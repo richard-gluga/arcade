@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "id": "skyslice",
+  "title": "SkySlice",
+  "tagline": "Slice the night sky across six modes, trap Titans, and reveal a twilight alpine lake.",
+  "description": "Send twin-tipped laser beams across a starry night board to seal chambers before Chargers, Splitters, Phantoms, and crowned Titans break your line. Empty chambers dissolve to reveal a luminous alpine twilight lake beneath. Features six distinct modes (12-level Ascent campaign across four worlds, Infinite wave scaling, 60-second Blitz, 8-constellation Star Hunt, 8-cut Precision, and seeded UTC Daily challenges), Slow Time focus, five crystal powers, unlockable orb/beam/sky styles, and synthesized WebAudio.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "authors": [
+    "@richard-gluga"
+  ],
+  "tier": "verified",
+  "engine": {
+    "type": "web-static",
+    "version": "es2022",
+    "entry": "index.html",
+    "renderer": "canvas2d"
+  },
+  "platforms": [
+    "web"
+  ],
+  "devices": [
+    {
+      "profile": "web-desktop",
+      "status": "verified",
+      "fps_target": 60,
+      "aspect_ratios": [
+        "16:9",
+        "4:3"
+      ],
+      "notes": "120 Hz fixed-step simulation verified at 1280x960 (4:3) and 1280x720 / 1920x1080 (16:9) with mouse, WASD/Arrow keyboard, and Web Gamepad API controls."
+    },
+    {
+      "profile": "web-mobile",
+      "status": "verified",
+      "fps_target": 60,
+      "aspect_ratios": [
+        "16:9",
+        "4:3"
+      ],
+      "notes": "Responsive landscape and auto-rotated portrait touch/swipe controls."
+    }
+  ],
+  "controls": {
+    "primary": "mouse",
+    "supported": [
+      "mouse",
+      "keyboard",
+      "touch",
+      "gamepad"
+    ],
+    "players": {
+      "min": 1,
+      "max": 1,
+      "modes": [
+        "solo"
+      ]
+    }
+  },
+  "categories": [
+    "arcade",
+    "puzzle",
+    "action"
+  ],
+  "tags": [
+    "2d",
+    "area-capture",
+    "daily-challenge",
+    "infinite",
+    "synth",
+    "instant-play",
+    "offline"
+  ],
+  "media": {
+    "icon": "mark.svg",
+    "cover": "store/cover.webp",
+    "screenshots": [
+      "store/screen_1.webp",
+      "store/screen_2.webp",
+      "store/screen_3.webp"
+    ]
+  },
+  "monetization": {
+    "price_usd": 0,
+    "ads": false,
+    "iap": false,
+    "dlc": false
+  },
+  "permissions": {
+    "network": false
+  },
+  "ai_disclosure": {
+    "tools": [
+      "Gemini",
+      "Claude",
+      "Antigravity",
+      "ImageGen"
+    ],
+    "scope": [
+      "code",
+      "2d-art",
+      "music",
+      "sfx",
+      "level-design",
+      "testing"
+    ],
+    "prompts_doc": "ARTWORK.md",
+    "notes": "Twilight alpine lake artwork generated with ImageGen (prompt in ARTWORK.md); 120 Hz geometric room-splitting engine, six modes, procedural D-major WebAudio synth, and deterministic Node test suite built with AI coding agents."
+  },
+  "testing": {
+    "run_command": "python3 -m http.server 8080 --directory games/skyslice",
+    "check_command": "./games/skyslice/tests/check.sh"
+  }
+}

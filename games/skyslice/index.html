@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101333" />
+    <title>SkySlice</title>
+    <link rel="icon" href="./mark.svg" type="image/svg+xml" />
+    <link rel="preload" href="./assets/dusk.webp" as="image" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <svg
+      aria-hidden="true"
+      width="0"
+      height="0"
+      style="position: absolute"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <symbol id="infiniteIcon" viewBox="0 0 24 24">
+          <path d="M12 12C9 8 8 7 6 7a5 5 0 0 0 0 10c4 0 8-10 12-10a5 5 0 0 1 0 10c-2 0-3-1-6-5Z" stroke-width="2.6" />
+        </symbol>
+        <symbol id="dailyIcon" viewBox="0 0 24 24">
+          <rect x="3" y="5" width="18" height="16" rx="3" />
+          <path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5" />
+        </symbol>
+        <symbol id="gemIcon" viewBox="0 0 24 24">
+          <path d="M12 1 21 10 12 23 3 10Z M3 10h18M12 1l4 9-4 13-4-13z" />
+        </symbol>
+        <symbol id="ascentIcon" viewBox="0 0 24 24">
+          <path d="M2 20 10 4l5 10 3-6 5 12Z M7 11l3 2 3-2" />
+        </symbol>
+        <symbol id="blitzIcon" viewBox="0 0 24 24">
+          <path d="M14 2 4 14h7l-1 8 10-12h-7Z" fill="currentColor" />
+        </symbol>
+        <symbol id="huntIcon" viewBox="0 0 24 24">
+          <path d="m12 2 3 6.7 7.1.8-5.3 5 1.4 7-6.2-3.6-6.2 3.6 1.4-7-5.3-5L9 8.7Z" fill="currentColor" />
+        </symbol>
+        <symbol id="precisionIcon" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="8" />
+          <path d="M12 1v6m0 10v6M1 12h6m10 0h6" />
+          <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+        </symbol>
+        <symbol id="trophyIcon" viewBox="0 0 24 24">
+          <path d="M6 3h12v5q0 7-6 7T6 8ZM6 5H2q0 6 5 6m11-6h4q0 6-5 6m-5 4v6m-4 0h8" />
+        </symbol>
+        <symbol id="pauseIcon" viewBox="0 0 24 24">
+          <rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor" stroke="none" />
+          <rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol id="soundIcon" viewBox="0 0 24 24">
+          <path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor" stroke-width="1.3" />
+          <path d="M16 8.5q3 3.5 0 7M19 5.5q5 6.5 0 13" />
+        </symbol>
+        <symbol id="muteIcon" viewBox="0 0 24 24">
+          <path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor" stroke-width="1.3" />
+          <path d="m16 10 5 5m0-5-5 5" />
+        </symbol>
+        <symbol id="helpIcon" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9.4 9a2.7 2.7 0 0 1 5.4.2c0 2.2-2.8 2.4-2.8 4.3M12 17v.1" />
+        </symbol>
+        <symbol id="heart" viewBox="0 0 30 30">
+          <linearGradient id="coral" x2=".25" y2="1">
+            <stop stop-color="#ffb7d9" />
+            <stop offset=".4" stop-color="#ff5087" />
+            <stop offset="1" stop-color="#ee1b5f" />
+          </linearGradient>
+          <path
+            fill="url(#coral)"
+            stroke="#ff93be"
+            stroke-width=".8"
+            d="M15 27C12 24 2 18 2 10a7 7 0 0 1 13-3 7 7 0 0 1 13 3c0 8-10 14-13 17Z"
+          />
+          <path d="M5 10q.6-4 4.5-4.3" stroke="white" stroke-width="2" opacity=".8" />
+        </symbol>
+        <symbol id="sliceIcon" viewBox="0 0 26 26">
+          <path d="M13 2v7m0 8v7M9 6l4-4 4 4M9 20l4 4 4-4" />
+          <path d="m13 10 3 3-3 3-3-3z" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol id="timeIcon" viewBox="0 0 24 24">
+          <path d="M6 3h12m0 18H6M7 3v3q0 3 5 6-5 3-5 6v3m10 0v-3q0-3-5-6 5-3 5-6V3" />
+          <path d="m10 8 2 2 2-2zm-1 11 3-3 3 3z" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol id="flagIcon" viewBox="0 0 24 24"><path d="M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0" /></symbol>
+        <symbol id="mouseIcon" viewBox="0 0 24 24">
+          <rect x="5" y="2" width="14" height="20" rx="7" />
+          <path d="M12 3v8H5" />
+          <path d="M11 3v7H6q0-6 5-7" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol id="closeIcon" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+      </defs>
+    </svg>
+
+    <main>
+      <header>
+        <h1><img src="./mark.svg" alt="" />Sky<span>Slice</span></h1>
+        <div class="hud">
+          <div><small id="stage">Level</small><b id="level">01</b></div>
+          <div>
+            <small>Score <span id="combo"></span></small><b id="score">000000</b>
+          </div>
+          <div>
+            <small id="resource">Lives</small
+            ><b id="hearts" aria-label="3 lives">
+              <svg><use href="#heart" /></svg><svg><use href="#heart" /></svg
+              ><svg><use href="#heart" /></svg> </b
+            ><b id="budget" hidden></b>
+          </div>
+        </div>
+        <nav aria-label="Game controls">
+          <button id="help" title="How to play" aria-label="How to play">
+            <svg><use href="#helpIcon" /></svg>
+          </button>
+          <button id="mute" title="Mute (M)" aria-label="Mute">
+            <svg><use href="#soundIcon" /></svg>
+          </button>
+          <button id="pause" title="Pause and settings (Esc)" aria-label="Pause and settings">
+            <svg><use href="#pauseIcon" /></svg>
+          </button>
+        </nav>
+      </header>
+      <div class="field">
+        <section id="board" aria-label="Playfield">
+          <div class="readout">
+            <div class="mission">
+              <span id="mission"></span>
+              <button id="collection" title="Trophies and styles (T)">
+                <svg><use href="#trophyIcon" /></svg>Trophies
+              </button>
+            </div>
+            <div class="meter">
+              <button id="mode" title="Game modes (G)" aria-haspopup="dialog">
+                <svg><use href="#ascentIcon" /></svg><span id="modeName">Ascent</span
+                ><svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" /></svg>
+              </button>
+              <span><b id="percent">0%</b><span id="unit">captured</span></span>
+              <div
+                id="track"
+                role="progressbar"
+                aria-label="Area captured"
+                aria-valuemin="0"
+                aria-valuemax="70"
+                aria-valuenow="0"
+              >
+                <div id="fill"></div>
+              </div>
+              <span
+                ><svg><use href="#flagIcon" /></svg><span id="goalLabel">Goal</span>
+                <b id="goal">70%</b></span
+              >
+              <span id="record" title="Best score in this mode"
+                ><svg><use href="#trophyIcon" /></svg><b id="high">0</b></span
+              >
+            </div>
+          </div>
+          <div class="case">
+            <i></i><i></i><i></i><i></i>
+            <canvas
+              id="field"
+              width="960"
+              height="600"
+              tabindex="0"
+              aria-label="Slice here. Move with arrow keys, rotate with Space, cut with Enter."
+              >Use the arrow keys and Enter to cut.</canvas
+            >
+          </div>
+        </section>
+      </div>
+      <footer>
+        <div class="tools">
+          <div class="axis" role="group" aria-label="Cut direction">
+            <button id="vertical" aria-label="Vertical" aria-pressed="true">
+              <svg><use href="#sliceIcon" /></svg><span>Vertical</span>
+            </button>
+            <button id="horizontal" aria-label="Horizontal" aria-pressed="false">
+              <svg><use href="#sliceIcon" /></svg><span>Horizontal</span>
+            </button>
+          </div>
+          <button id="focus" title="Slow the orbs for 4 seconds, once per level (F)">
+            <svg><use href="#timeIcon" /></svg><span>Slow time</span><kbd>F</kbd>
+          </button>
+          <button id="power" title="Capture a crystal to charge this slot (E)">
+            <svg><use href="#gemIcon" /></svg><span>Crystal</span><kbd>E</kbd>
+          </button>
+        </div>
+        <div class="hint">
+          <div id="notice" role="status"></div>
+          <span class="mouse"
+            ><svg><use href="#mouseIcon" /></svg>Click to slice</span
+          >
+          <span class="mouse"><kbd>Space</kbd> or right-click to rotate</span>
+          <span class="mouse"><kbd>G</kbd> Game modes</span>
+          <span class="touch">Tap to slice or swipe along your cut</span>
+        </div>
+      </footer>
+    </main>
+
+    <dialog id="menu" aria-labelledby="heading">
+      <button id="close" aria-label="Close">
+        <svg><use href="#closeIcon" /></svg>
+      </button>
+      <small id="eyebrow">SkySlice</small>
+      <h2 id="heading">Paused</h2>
+      <section id="picker" hidden>
+        <div id="choices"></div>
+        <p>Switch anytime. Each mode saves its own run.</p>
+      </section>
+      <section id="dailyPanel" hidden>
+        <div class="challengeArt">
+          <svg><use href="#dailyIcon" /></svg><strong id="challengeTitle"></strong>
+          <p id="dailyRule"></p>
+        </div>
+        <p id="todayStats"></p>
+        <div class="row"><button id="copyCode"></button><button id="todayRank">Today’s scores</button></div>
+        <label class="codeLine"
+          ><input
+            id="entryCode"
+            aria-label="Challenge code"
+            maxlength="12"
+            placeholder="SKY-YYYYMMDD"
+            autocomplete="off"
+            spellcheck="false"
+          /><button id="openCode">Replay code</button></label
+        >
+        <p class="fine" id="codeStatus" role="status"></p>
+      </section>
+      <section id="album" hidden>
+        <div class="tabs" role="group" aria-label="Collection pages">
+          <button data-tab="medals">Medals</button><button data-tab="badges">Badges</button
+          ><button data-tab="styles">Styles</button>
+        </div>
+        <div id="shelf"></div>
+      </section>
+      <section id="instructions" hidden>
+        <p>
+          <strong>Capture the sky.</strong> Send a beam across the board. Both ends must reach a wall before
+          an orb touches it. Slow time gives you four seconds per board.
+        </p>
+        <p>
+          <strong>Trap the orbs.</strong> Empty sections fill with light. If both sides have orbs, the beam
+          stays as a wall. Slice again on either side.
+        </p>
+        <p><strong id="objective"></strong> <span id="rules"></span></p>
+        <p>
+          <strong>Risk &amp; reward.</strong> Take 5% or more to build a combo. Get +300 for 15%, +800 for 30%
+          and +150 for a close call. Stars build combos in Star Hunt.
+        </p>
+        <p id="specialRules"></p>
+        <details>
+          <summary>Crystal powers</summary>
+          <div id="powerGuide"></div>
+        </details>
+        <p class="keys">
+          Tap or click to cut. Swipe to choose the direction, or use the buttons. On a keyboard, aim with
+          arrows, rotate with Space and cut with Enter. Hold and drag for precise aim. Release outside to
+          cancel. A second tap queues your next cut. F slows time, E uses a crystal, G switches modes, T opens
+          trophies and Esc pauses.
+        </p>
+      </section>
+      <section id="result" hidden>
+        <p id="summary"></p>
+        <div id="spoils"></div>
+        <div class="numbers">
+          <span>Score<strong id="final"></strong></span
+          ><span><span id="bestLabel">Best</span><strong id="best"></strong></span>
+        </div>
+      </section>
+      <section id="options">
+        <label>Music<input type="range" min="0" max="100" id="music" /><output for="music"></output></label>
+        <label
+          >Effects<input type="range" min="0" max="100" id="effects" /><output for="effects"></output
+        ></label>
+        <div class="row"><button id="sound">Mute</button><button id="fullscreen">Fullscreen</button></div>
+        <div class="row">
+          <button id="guide">How to play</button><button id="restart">Restart run</button>
+        </div>
+        <div class="row">
+          <button id="showAlbum">Trophies</button
+          ><button id="vibrate" aria-pressed="false">Vibration off</button>
+        </div>
+      </section>
+      <button id="primary">Resume</button>
+      <div id="extra">
+        <button id="switch">Game modes</button><button id="rank">Leaderboard</button
+        ><button id="privacy">Privacy</button>
+      </div>
+      <div id="status">Checking save</div>
+    </dialog>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
