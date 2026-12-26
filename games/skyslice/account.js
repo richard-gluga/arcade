@@ -1,17 +1,19 @@
-import { validState, mergeRecords } from './contract.js';
+import { validState, mergeRecords, recordsFromState } from './contract.js';
 
 const SAVE_KEY = 'arcade.skyslice.save.v4';
 const LEGACY_KEY = 'skyslice:offline-guest:v1';
 
 /**
- * Zero-telemetry, offline-first save adapter for Open Slop Arcade.
+ * Zero-telemetry, offline-first save & score adapter for Open Slop Arcade.
  * Persists game state under `arcade.skyslice.*` in localStorage (wrapped in try/catch
- * for strict privacy sandboxes) and emits a local `arcade:save` CustomEvent on `window`
- * that an optional sandbox host shim can bridge via postMessage without coupling
- * public game source to any network SDK or parent frame.
+ * for strict privacy sandboxes) and emits bounded `arcade:slot-ready`, `arcade:save`,
+ * and `arcade:score` CustomEvents on `window` so an optional sandbox host shim can
+ * sync cloud saves and Top-100 leaderboards via postMessage without coupling public
+ * game source to any network SDK or parent frame.
  */
 export function connect({ state, restore, status, onServicesChange }) {
   let ready = false;
+  const bestSent = {};
 
   function readStored() {
     try {
@@ -24,20 +26,57 @@ export function connect({ state, restore, status, onServicesChange }) {
     }
   }
 
-  function writeStored(snapshot) {
+  function writeStored(snapshot, { emit = true, label = 'Saved locally' } = {}) {
     try {
       const serialized = JSON.stringify(snapshot);
       localStorage.setItem(SAVE_KEY, serialized);
-      window.dispatchEvent(new CustomEvent('arcade:save', { detail: { key: SAVE_KEY, payload: serialized } }));
-      status('Saved locally');
+      if (emit) {
+        window.dispatchEvent(
+          new CustomEvent('arcade:save', {
+            detail: {
+              key: SAVE_KEY,
+              slotId: 'progress',
+              schemaVersion: 1,
+              payload: serialized,
+            },
+          })
+        );
+      }
+      status(label);
     } catch {
       status('Session only');
     }
   }
 
+  function emitScoreCheckpoint() {
+    if (!ready) return;
+    try {
+      const records = recordsFromState(state());
+      let improved = false;
+      const clean = {};
+      for (const [k, v] of Object.entries(records || {})) {
+        if (Number.isSafeInteger(v) && v >= 0) {
+          const prev = bestSent[k] ?? 0;
+          const next = Math.max(prev, v);
+          clean[k] = next;
+          if (next > prev) {
+            bestSent[k] = next;
+            improved = true;
+          }
+        }
+      }
+      if (improved && Object.keys(clean).length > 0) {
+        window.dispatchEvent(new CustomEvent('arcade:score', { detail: { records: clean } }));
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+
   function save() {
     if (!ready) return;
-    writeStored(state());
+    writeStored(state(), { emit: true });
+    emitScoreCheckpoint();
   }
 
   async function init() {
@@ -47,18 +86,33 @@ export function connect({ state, restore, status, onServicesChange }) {
     status(seed ? 'Saved locally' : 'Ready to play');
 
     window.addEventListener('arcade:load-save', (ev) => {
+      const slotId = ev.detail?.slotId || 'progress';
+      if (slotId !== 'progress') return;
       try {
-        const incoming = typeof ev.detail?.payload === 'string' ? JSON.parse(ev.detail.payload) : ev.detail?.payload;
+        const incoming =
+          typeof ev.detail?.payload === 'string' ? JSON.parse(ev.detail.payload) : ev.detail?.payload;
         if (!validState(incoming)) return;
         const current = state();
         const merged = validState(current) ? mergeRecords(current, incoming) : incoming;
-        writeStored(merged);
+        const differed = JSON.stringify(merged) !== JSON.stringify(incoming);
+        writeStored(merged, {
+          emit: differed,
+          label: ev.detail?.cloud ? 'Cloud synced' : 'Saved locally',
+        });
         restore(merged);
-        status('Cloud save loaded');
       } catch {
         /* ignore malformed external payloads */
       }
     });
+
+    window.addEventListener('arcade:sync-status', (ev) => {
+      if ((ev.detail?.slotId || 'progress') !== 'progress') return;
+      if (ev.detail?.kind === 'synced') status('Cloud synced');
+    });
+
+    window.dispatchEvent(
+      new CustomEvent('arcade:slot-ready', { detail: { slotId: 'progress', schemaVersion: 1 } })
+    );
 
     onServicesChange?.();
   }
@@ -67,10 +121,10 @@ export function connect({ state, restore, status, onServicesChange }) {
     init,
     available: () => ready,
     save,
-    checkpoint: () => {},
+    checkpoint: emitScoreCheckpoint,
     start: () => {},
-    end: () => {},
-    quitDaily: () => {},
+    end: () => emitScoreCheckpoint(),
+    quitDaily: () => emitScoreCheckpoint(),
     feature: () => {},
     privacy: () => {},
     boards: () => {},
