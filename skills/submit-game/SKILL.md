@@ -30,17 +30,17 @@ Before opening a Pull Request, confirm your game obeys all six rules:
 2. **Add Automated Headless Verification:**
    - Create `games/<id>/tests/check.sh` (using `test-and-profile`) that runs headless in an isolated `XDG_DATA_HOME` temp folder and exits `0` with zero script/shader errors.
 3. **Capture Store Media & Write `manifest.json`:**
-   - Follow `create-manifest` to capture `store/cover.webp` and `store/screen_*.webp` (including active gameplay with HUD visible) and author `games/<id>/manifest.json` (new community games start at `"tier": "sandbox"`).
+   - Follow `create-manifest` to create `games/<id>/store/.gdignore`, capture `store/cover.webp` and `store/screen_1..3.webp` (including active gameplay with HUD visible), record `store/trailer.mp4` via `./build/record_trailer.sh <id>` (required whenever `"web"` is not in `platforms`), and author `games/<id>/manifest.json` (new community games start at `"tier": "sandbox"`).
 4. **Run All Local Pre-PR Gates from Repo Root:**
    ```bash
-   # 1. Local manifest schema, asset path & font-license check
+   # 1. Local manifest schema, trailer/screenshot & font-license check
    python3 ./build/validate_repo.py <id>
 
    # 2. Automated headless gameplay & regression suite
    ./games/<id>/tests/check.sh
 
-   # 3. (If targeting Android / RG477V) Verify clean arm64-v8a APK compilation
-   ./build/build_apk.sh <id>
+   # 3. (If targeting Android / RG477V) Verify clean arm64-v8a APK compilation & prune cache
+   ./build/build_apk.sh <id> --clean-cache
 
    # 4. Verify storefront catalog builds cleanly
    python3 ./build/build_catalog.py

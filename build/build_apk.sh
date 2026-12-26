@@ -51,7 +51,8 @@ Targets:
 
 Options:
   --debug               Build debug-signed APK (default; immediately installable on RG477V)
-  --release             Build release-optimized APK
+  --release             Build release-optimized APK (falls back to debug-signed if no release keystore is configured)
+  --clean-cache         Remove transient games/<id>/.godot cache & superseded duplicate APKs after build
   --output <file.apk>   Custom output APK path (valid when building a single game)
   --deploy [ip:port]    Install the built APK onto a connected Android device via USB or Wi-Fi adb
   --launch              After --deploy, launch the game immediately on the device
@@ -476,6 +477,29 @@ build_single_game() {
   pkg_name="${preset_info#*|}"
 
   mkdir -p "$DIST_DIR"
+
+  # If --release was requested without a release keystore configured in export_presets.cfg
+  # or Godot editor settings, fall back cleanly to debug-signed mode instead of failing at 98%.
+  if [[ "$build_mode" == "release" ]]; then
+    local has_rel_ks
+    has_rel_ks="$(python3 - "$game_dir/export_presets.cfg" "$GODOT_SETTINGS_FILE" <<'PYEOF'
+import os, re, sys
+for p in sys.argv[1:]:
+    if os.path.isfile(p):
+        txt = open(p, encoding="utf-8", errors="ignore").read()
+        m = re.search(r'(?m)^(?:keystore/release|export/android/release_keystore)\s*=\s*"([^"]+)"', txt)
+        if m and os.path.isfile(m.group(1)):
+            print("yes")
+            sys.exit(0)
+print("no")
+PYEOF
+)"
+    if [[ "$has_rel_ks" != "yes" ]]; then
+      warn "No release keystore configured for '$slug' — falling back to debug-signed APK export."
+      build_mode="debug"
+    fi
+  fi
+
   local out_apk="$custom_out"
   if [[ -z "$out_apk" ]]; then
     out_apk="$DIST_DIR/${slug}-rg477v-${build_mode}.apk"
@@ -492,7 +516,7 @@ build_single_game() {
     export_flag="--export-release"
   fi
 
-  rm -f "$out_apk"
+  rm -f "$out_apk" "${out_apk}.idsig" "${out_apk}.sha256"
   log "Exporting '$active_preset' -> $out_apk ..."
   "$GODOT_BIN" --headless --path "$game_dir" "$export_flag" "$active_preset" "$out_apk"
 
@@ -518,6 +542,19 @@ PYEOF
   size_human="$(du -h "$out_apk" | cut -f1)"
 
   ok "Compiled & verified APK: $out_apk ($size_human, arm64-v8a, Android signature valid)"
+
+  if [[ "$CLEAN_CACHE" == "true" ]]; then
+    rm -rf "$game_dir/.godot"
+    if [[ -z "$custom_out" ]]; then
+      local alt_mode="release"
+      [[ "$build_mode" == "release" ]] && alt_mode="debug"
+      rm -f "$DIST_DIR/${slug}-rg477v-${alt_mode}.apk" \
+            "$DIST_DIR/${slug}-rg477v-${alt_mode}.apk.idsig" \
+            "$DIST_DIR/${slug}-rg477v-${alt_mode}.apk.sha256"
+    fi
+    log "Cleaned transient .godot cache and duplicate APKs for '$slug'."
+  fi
+
   LAST_BUILT_APK="$out_apk"
   LAST_BUILT_PKG="$pkg_name"
 }
@@ -589,6 +626,7 @@ BUILD_ALL=false
 SETUP_ONLY=false
 LIST_ONLY=false
 BUILD_MODE="debug"
+CLEAN_CACHE=false
 CUSTOM_OUT=""
 DO_DEPLOY=false
 DEPLOY_ADDR=""
@@ -627,6 +665,10 @@ while [[ $# -gt 0 ]]; do
       BUILD_MODE="release"
       shift
       ;;
+    --clean-cache)
+      CLEAN_CACHE=true
+      shift
+      ;;
     --output|-o)
       [[ $# -ge 2 ]] || err "--output requires a file path"
       CUSTOM_OUT="$2"
@@ -659,6 +701,17 @@ if [[ "$LIST_ONLY" == "true" ]]; then
   list_games_and_apks
   exit 0
 fi
+
+# Route temporary files (apksigner / Java / mktemp) into build/dist/_tmp instead of /tmp
+# so hosts with small tmpfs quotas (~50 MB) never fail mid-signing.
+mkdir -p "$DIST_DIR"
+WORK_TMP_DIR="$(mktemp -d "$DIST_DIR/_tmp.XXXXXX")"
+cleanup_work_tmp() {
+  rm -rf "$WORK_TMP_DIR"
+}
+trap cleanup_work_tmp EXIT
+export TMPDIR="$WORK_TMP_DIR"
+export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:+$JAVA_TOOL_OPTIONS }-Djava.io.tmpdir=$WORK_TMP_DIR"
 
 ensure_toolchain
 
