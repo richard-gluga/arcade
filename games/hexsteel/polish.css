@@ -1,0 +1,35 @@
+/* Final command-room details: readable state, reliable focus and reachable actions. */
+:where(button,a,input,select):focus-visible{outline:3px solid #b8f5e4;outline-offset:3px;box-shadow:0 0 0 5px #09212d}
+button:disabled{cursor:not-allowed}
+#modal{overscroll-behavior:contain}#modal-content{scrollbar-width:thin;scrollbar-color:#668c85 #0d222c;overscroll-behavior:contain;scroll-padding-block:18px 85px}
+.settings-row select{max-width:60%;background:#16333f;color:#f0dfbc;border:1px solid #8da99e60;border-radius:5px;padding:10px}
+.resume-details{font-size:11px;line-height:1.6;color:#c4dfc9;margin:8px 0 0;padding:8px 12px;border-left:2px solid #c8c88d;background:#102a32aa}
+#continue-button.has-save{border-color:#c9d9a37a;color:#ebdfb2;background:#2b4241}
+.field-status{position:absolute;z-index:3;left:18px;top:52px;max-width:calc(100% - 190px);background:#102c37eb;border:1px solid #82bdae70;padding:8px 11px;color:#c3ead2;font-size:10px;text-align:left;line-height:1.5;box-shadow:0 6px 18px #00151e44}
+.field-status.urgent{color:#ffe0a0;border-color:#e5ba6770;background:#343126ed}
+.field-status[hidden]{display:none}.order-receipt>strong{display:block;font-size:15px;color:#f8dda0}.order-receipt>small{display:block;color:#b6d6cb;line-height:1.7}
+.impact-list{display:flex;flex-direction:column;gap:6px;margin-top:9px}.impact-list>span{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #a2cdbb25;padding-top:5px}.impact-list b{font-size:10px;font-weight:500}.impact-list small{font-size:10px;white-space:nowrap;color:#ffd4bd}
+.ability-card{display:flex;flex-direction:column}.ability-card .eyebrow{font-size:9px;line-height:1.7}.ability-card h3{margin-top:7px}.ability-card .ability-status{font-size:11px;min-height:34px;margin-top:auto}.ability-status.ready{color:#ace2bc}.ability-status.blocked{color:#e5bd9e}.ability-card button{min-height:42px}
+.mission-targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:20px 0}.mission-targets button{text-align:left;padding:15px;background:linear-gradient(130deg,#27463f,#152d3b);border-color:#b6c99c66}.mission-targets strong,.mission-targets small,.mission-targets span{display:block}.mission-targets strong{font-size:14px;color:#eed9a6}.mission-targets small{font-size:11px;line-height:1.7;margin:8px 0;color:#bfd2c3}.mission-targets span{font-size:10px;letter-spacing:.06em;color:#a1c6ba}
+.briefing-subtitle{font:20px Georgia,serif;color:#ecdbb5}.medal-checklist{display:grid;gap:7px;margin:15px 0 22px;text-align:left}.medal-check{display:flex;align-items:center;gap:12px;border:1px solid #90a49b30;padding:12px;background:#102932;border-radius:5px}.medal-check>span{font-size:23px;color:#879c98}.medal-check.good{border-color:#b9c68a55;background:#203d3c}.medal-check.good>span{color:#edd291}.medal-check>div{flex:1}.medal-check strong{display:block;font-size:12px;font-weight:500;color:#e0dec4}.medal-check small{display:block;font-size:10px;color:#b7c8bd;margin-top:5px}.medal-check>b{font-size:10px;color:#a4b9b0;font-weight:500}.medal-check.good>b{color:#d8e6b4}
+.operation-card .operation-state{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#bad2be;margin-bottom:9px}.operation-card.completed{border-color:#c5ce9470}.operation-card .medal-stars{font-size:18px;margin:6px 0 12px}.operation-card.locked .operation-state{color:#b6b6ae}
+.army-readiness{display:flex;align-items:center;gap:12px;padding:14px 16px;margin-bottom:17px;background:linear-gradient(110deg,#294c46,#17333f);border:1px solid #b7d3995c;border-radius:6px}.army-readiness strong{font:24px Georgia,serif;color:#e9dab0}.army-readiness p{margin:0;font-size:11px;line-height:1.8;color:#bcd5c5}.army-readiness b{color:#eddbb2}
+.army-health{height:5px;background:#061a25;border-radius:3px;margin:8px 0;overflow:hidden}.army-health i{display:block;height:100%;background:linear-gradient(90deg,#6fba9d,#d2e3a0)}.veteran-card.injured .army-health i{background:#d9a075}.veteran-card .training-ready{color:#edda9b}.veteran-card .veteran-note{grid-column:1/-1;color:#9fbab0;font-size:10px;line-height:1.6;margin:0}
+.sticky-orders{position:sticky;bottom:-1px;padding:12px 0 4px;background:linear-gradient(0deg,#102630 82%,#10263000);margin-top:15px;z-index:1;display:flex;gap:8px;flex-wrap:wrap}.sticky-orders button{flex:1;min-height:44px;font-size:11px}.sticky-orders .primary{flex-basis:100%}.operation-intro .sticky-orders .primary{margin-top:0}
+.warfront-history [data-replay]{min-height:40px}.warfront-history small{line-height:1.7}
+@media(max-width:600px){
+ .field-status{left:9px;top:76px;max-width:calc(100% - 18px);font-size:9px;padding:6px 9px;pointer-events:auto}
+ .mission-targets{grid-template-columns:1fr}.medal-check{padding:10px;gap:8px}.medal-check>b{font-size:9px}.medal-check strong{font-size:11px}.medal-check small{font-size:9px}
+ .settings-row{gap:8px}.settings-row select{font-size:11px;padding:9px 5px}.ability-card{padding:14px}.ability-card button{min-height:44px}.resume-details{font-size:10px;padding:6px 9px}
+ .sticky-orders{padding-bottom:max(5px,env(safe-area-inset-bottom))}.army-readiness{padding:11px}.army-readiness strong{font-size:22px}
+ #game[data-order="ability"] .unit-actions{display:grid;grid-template-columns:1fr 1fr}#game[data-order="ability"] .unit-actions .wide{grid-column:auto}#game[data-order="ability"] .unit-actions button{font-size:10px;min-height:40px;padding:7px}
+ .impact-list b,.impact-list small{font-size:9px}#game[data-order="ability"] #intel-hint{max-height:3.4em;overflow-y:auto}
+ .recon-map button{min-height:26px}.map-tools button{min-width:36px;min-height:36px}
+}
+@media(max-height:500px) and (orientation:landscape){.field-status{top:37px;left:9px;max-width:calc(100% - 125px);font-size:8px;padding:5px 8px}.sticky-orders{padding-top:8px}.sticky-orders button{min-height:36px}.resume-details{font-size:9px;padding:4px 8px;margin-top:5px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(min-width:951px){
+ #game:is([data-order="ability"],[data-order="building"],[data-order="route"]) .objective{display:none}
+ #game:is([data-order="ability"],[data-order="building"],[data-order="route"]) .panel-bottom{position:static;flex-shrink:0}
+ .unit-actions button{scroll-margin-block:12px 75px}
+}

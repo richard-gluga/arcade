@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Flip Street · The house flipping game</title>
+    <meta name="theme-color" content="#203652" />
+    <meta
+      name="description"
+      content="Scout a neighborhood, bid on fixer-uppers, restore rooms and sell for a profit in Flip Street."
+    />
+    <link rel="icon" href="./art/key.svg" />
+    <link rel="preload" as="image" href="./art/map0.webp" />
+    <link rel="preload" as="font" href="./art/fredoka.woff2" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="studio.css" />
+    <link rel="stylesheet" href="empire.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main id="game">
+      <section id="map" aria-label="Neighborhood map">
+        <div id="world"><div id="weather" aria-hidden="true"></div><div id="pins"></div></div>
+      </section>
+      <section id="workshop" hidden></section>
+      <header id="hud"></header>
+      <footer id="dock"></footer>
+      <div id="toast" role="status"></div>
+    </main>
+    <dialog id="modal" aria-labelledby="title"></dialog>
+  </body>
+</html>

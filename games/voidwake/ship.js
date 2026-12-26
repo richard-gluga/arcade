@@ -1,0 +1,15 @@
+import {captainActive} from './captains.js';
+import { SHIP_FORMS } from './content.js';
+import { gravityFactor } from './cosmos.js';
+export const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+export const has = (s, id) => s.tech.includes(id);
+export const equipped = (s,id) => s.equipped.includes(id);
+export const shipForm = s => SHIP_FORMS.findLast(f=>s.tech.length>=f.at);
+export const crewAt = (s, id) => s.crew.filter(c => c.room === id&&!s.deck?.orders.some(o=>o.crew===c.id)).length;
+export const capacity = s => 16 + crewAt(s,'reactor') + (has(s,'reactor') ? 4 : 0) + (has(s,'zero') ? 6 : 0) + (has(s,'symbiosis') ? 2 : 0) + (has(s,'inertia')?4:0) + (equipped(s,'amberheart')?2:0);
+export const available = s => s.systems.reactor.health<=12||s.deck?.sealed.reactor?6:Math.max(6, Math.floor(capacity(s) * (.45 + .55 * s.systems.reactor.health / 100)));
+export const load = s => Object.values(s.systems).reduce((n, v) => n + v.power, 0);
+export const maxHull = s => 180 + (s.captain?.id==='voss'?35:0) + (has(s,'alloy') ? 45 : 0) + (has(s,'leviathan') ? 100 : 0) + (has(s,'reinforce')?70:0) + (has(s,'inertia')?40:0);
+export const maxShield = s => 65 + (has(s,'capacitor') ? 30 : 0) + (has(s,'bastion') ? 70 : 0) + (has(s,'leviathan') ? 40 : 0) + (has(s,'reflector')?35:0) + (equipped(s,'silkshield')?25:0);
+export const efficiency = (s, id) => id==='reactor'?available(s)/capacity(s):s.systems[id].health<=12||s.deck?.sealed[id]?0:s.systems[id].power / 2 * (id==='support'&&has(s,'symbiosis')?2:1) * (id==='support'&&has(s,'biosphere')?1.5:1) * (.2 + .8 * s.systems[id].health / 100) * (.8 + crewAt(s,id) * .28) * Math.min(1, available(s) / Math.max(1, load(s))) * (s.oxygen < 35 ? .55 : 1);
+export const travelSpeed = s => efficiency(s,'engines')*(has(s,'drive')?1.25:1)*(has(s,'warp')?1.45:1)*(has(s,'afterburn')?1.2:1)*(has(s,'graviton')?1.2:1)*(s.ops.boost>0?(has(s,'afterburn')?3:2):1)*gravityFactor(s)*(captainActive(s,'vale')?3:1);

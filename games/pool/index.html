@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111a19">
+  <meta name="description" content="Play 3D 8-ball pool. Aim from above or down the cue, master spin, and build your tournament career.">
+  <title>Baize · Pool Club</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23111a19'/%3E%3Ccircle cx='20' cy='20' r='14' fill='%23d5b675'/%3E%3Ccircle cx='20' cy='20' r='8' fill='%23111a19'/%3E%3Ctext x='20' y='25' text-anchor='middle' font-family='Arial' font-size='14' fill='white'%3E8%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <a class="brand" href="./" aria-label="Baize Pool Club home"><span class="brand-ball">8</span><span>BAIZE<small>POOL CLUB</small></span></a>
+    <span class="session-label"><i></i> AFTER HOURS · TABLE 01</span>
+    <button id="club-button" class="club-button" popovertarget="club-panel"><span aria-hidden="true">☰</span> Club</button>
+  </header>
+  <main aria-label="Pool game">
+    <section class="scoreboard" aria-label="Match scoreboard">
+      <div class="player-score current" id="human-score"><span class="score-avatar" id="score-avatar"><img src="./assets/portraits/player-male-v1.webp" width="128" height="128" alt="Male player portrait"></span><div class="player-info"><span class="player-name" id="player-name">You</span><span class="player-group" id="player-group">Open table</span></div><div class="ball-inventory" id="player-balls"></div></div>
+      <div class="match-chip"><div><span id="round-label">PRACTICE</span><span class="match-discipline">8-BALL</span></div><span class="turn-badge" id="turn-badge" role="status">Your turn</span></div>
+      <div class="player-score opponent" id="opponent-score"><div class="ball-inventory" id="opponent-balls"></div><div class="player-info"><span class="player-name" id="opponent-name">Alex Morgan</span><span class="player-group" id="opponent-group">Open table</span></div><span class="score-avatar opponent-avatar"><img src="./assets/portraits/opponent-v1.webp" width="128" height="128" alt="Computer opponent portrait"></span></div>
+    </section>
+    <section class="table-stage" id="table-stage" data-view="top" aria-label="Interactive pool table">
+      <canvas id="table" aria-label="Pool table. Click or drag the overhead view to aim. Drag the cue view to aim. Left and right arrow keys fine tune; Space shoots." tabindex="0"></canvas>
+      <div class="stage-top"><div><div class="eyebrow" id="match-eyebrow">AFTER HOURS / TABLE 01</div><h1 id="match-title">Your table. Your night.</h1></div><span class="room-mark" aria-hidden="true">BAIZE<span>EST. AFTER HOURS</span></span></div>
+      <div class="pane-overlay" id="top-pane" hidden><span>01 / OVERHEAD</span><small>Click the cloth to aim</small></div><div class="pane-overlay" id="cue-pane" hidden><span>02 / DOWN THE CUE</span><small>Drag left or right to aim</small></div>
+      <div class="stage-bottom"><span id="table-hint">Click the cloth to aim · Set power · Take the shot</span><span class="view-indicator" id="view-indicator">OVERHEAD VIEW</span></div>
+      <div id="pocket-feedback" class="pocket-feedback" role="status" aria-live="polite"></div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <div class="renderer-error" id="renderer-error" hidden><h2>3D graphics are unavailable</h2><p>Enable WebGL or hardware acceleration in your browser, then reload to play.</p></div>
+    </section>
+    <div class="table-toolbar">
+      <div class="camera-controls"><span class="toolbar-label">CAMERA</span><div class="segmented" role="group" aria-label="Camera view"><button class="selected" id="top-view" aria-pressed="true"><span aria-hidden="true">▦</span> Top down</button><button id="cue-view" aria-pressed="false"><span aria-hidden="true">◎</span> Cue view</button><button id="split-view" aria-pressed="false"><span aria-hidden="true">◫</span> Split view</button></div></div>
+      <div class="table-options"><label class="prediction-label"><input id="prediction-toggle" type="checkbox" checked><span class="switch"></span><span>Aim guide</span></label><button class="rerack-button" id="rerack-button" aria-label="Restart practice rack" title="Restart practice rack"><span aria-hidden="true">↻</span><span>New rack</span></button></div>
+    </div>
+    <section class="shot-panel" aria-label="Shot controls">
+      <div class="shot-feedback"><span class="eyebrow" id="shot-number">YOUR OPENING SHOT</span><h2 id="shot-heading">Make the break.</h2><p id="shot-message">Line up your shot. The table is yours.</p></div>
+      <div class="power-control"><div class="control-heading"><label for="power">SHOT POWER</label><output id="power-value" for="power">65<span>%</span></output></div><input id="power" type="range" min="5" max="100" value="65" aria-label="Shot power"><div class="range-labels"><span>SOFT TOUCH</span><span>FULL POWER</span></div></div>
+      <div class="spin-control"><div class="spin-surface"><canvas id="spin-pad" width="150" height="150" tabindex="0" role="application" aria-label="Cue ball spin. Click to set spin, or use arrow keys while focused. Home resets spin."></canvas></div><div class="spin-description"><span class="toolbar-label">CUE SPIN</span><strong id="spin-type">Center ball</strong><p id="spin-description">A clean, natural roll.</p><button id="reset-spin" class="tiny-button">Reset spin</button></div></div>
+      <div class="shot-action"><button id="shoot-button" class="primary-button shoot-button">Take the shot <kbd>SPACE</kbd></button><div class="shot-shortcuts"><span>Fine aim <kbd>←</kbd> <kbd>→</kbd></span><button id="fine-button" class="tiny-button" popovertarget="fine-panel">Adjust shot <span aria-hidden="true">↗</span></button></div></div>
+    </section>
+    <footer><span class="club-status"><i></i> CLUB ROOM <span class="career-mini">/ <strong id="career-wins">0</strong> WINS · <strong id="career-money">$0</strong> EARNED</span></span><button type="button" id="save-status" class="save-status-button">Opening your save…</button></footer>
+  </main>
+  <section id="club-panel" class="settings-tray club-panel" popover aria-label="Club menu"><div class="tray-heading"><span class="eyebrow">YOUR CLUBHOUSE</span><button class="tray-close" popovertarget="club-panel" popovertargetaction="hide" aria-label="Close club menu">×</button></div><p class="club-intro">The next title is yours to chase.</p>    <nav aria-label="Club navigation"><button class="nav-button" id="enter-tournament"><span aria-hidden="true">♜</span> Tournaments</button><button class="nav-button" id="career-nav">My career</button></nav>
+    <div class="club-tools">
+      <button class="profile-button" id="profile-button" aria-label="Open player profile"><span id="profile-avatar" class="avatar-mini"><img src="./assets/portraits/player-male-v1.webp" width="128" height="128" alt="Male player portrait"></span><span id="profile-name">Your career</span></button>
+      <button class="tool-button" id="help-button" aria-label="How to play" title="How to play"><span class="help-icon">?</span></button>
+      <button class="tool-button" id="audio-button" popovertarget="audio-panel" aria-label="Sound settings" title="Sound settings">♫</button>
+      <button class="tool-button" id="fullscreen-button" aria-label="Enter fullscreen" aria-pressed="false" title="Fullscreen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
+    </div><p class="club-help">Career, tournaments & settings.<br>Press Escape to return to the table.</p></section>
+  <section id="audio-panel" class="settings-tray audio-panel" popover aria-label="Sound settings"><div class="tray-heading"><span class="eyebrow">THE CLUB SOUNDTRACK</span><button class="tray-close" popovertarget="audio-panel" popovertargetaction="hide" aria-label="Close sound settings">×</button></div><div class="now-playing"><span class="record-icon" aria-hidden="true">♫</span><div><strong>After Hours</strong><span>Original lo-fi lounge · 76 BPM</span></div></div><div class="audio-controls"><button class="sound-button" id="music-button" aria-pressed="true">Music on</button><button class="sound-button" id="sound-button" aria-pressed="true">Effects on</button></div><label class="volume-control" for="volume">Volume<input id="volume" type="range" min="0" max="100" value="45"></label></section>
+  <section id="fine-panel" class="settings-tray fine-controls" popover aria-label="Fine shot adjustments"><div class="tray-heading"><span class="eyebrow">FINE ADJUSTMENTS</span><button class="tray-close" popovertarget="fine-panel" popovertargetaction="hide" aria-label="Close fine adjustments">×</button></div><label for="aim-angle">Cue angle <output id="aim-value">0.0°</output></label><input id="aim-angle" type="range" min="-180" max="180" step="0.1" value="0"><label for="side-spin">Side spin <output id="side-value">0</output></label><input id="side-spin" type="range" min="-100" max="100" value="0"><label for="top-spin">Top / back spin <output id="top-value">0</output></label><input id="top-spin" type="range" min="-100" max="100" value="0"><p class="small-note">Arrow keys fine tune each slider. Close to take your shot.</p></section>
+</div>
+<dialog id="welcome-dialog" class="welcome-dialog"><form id="welcome-form"><div class="eyebrow">WELCOME TO THE CLUB</div><h2>Every champion<br>starts somewhere.</h2><p>Choose your player. Make the table yours.</p><div class="avatar-options"><label class="avatar-option selected"><input type="radio" name="avatar" value="male" checked><span class="avatar-portrait male"><img src="./assets/portraits/player-male-v1.webp" width="256" height="256" alt="Male pool player in a green waistcoat"></span><strong>Male player</strong><span class="selection-mark">✓</span></label><label class="avatar-option"><input type="radio" name="avatar" value="female"><span class="avatar-portrait female"><img src="./assets/portraits/player-female-v1.webp" width="256" height="256" alt="Female pool player in a green waistcoat"></span><strong>Female player</strong><span class="selection-mark">✓</span></label></div><label for="player-input" class="field-label">Your player name</label><input type="text" id="player-input" placeholder="The next champion" maxlength="24" required value="Player One" autocomplete="nickname"><button class="primary-button" type="submit" id="start-button">Step up to the table</button><button type="button" id="welcome-account" class="outline-button">Account / load cloud save</button><p class="small-note">Play as a guest or sync with your arcade account. This player name is local to your career. All prizes are fictional.</p></form></dialog>
+<dialog id="content-dialog"><button class="dialog-close" id="close-dialog" aria-label="Close dialog">×</button><div id="dialog-content"></div></dialog>
+<script type="module" src="./app.js"></script>
+</body></html>

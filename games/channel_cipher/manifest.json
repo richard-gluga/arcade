@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "id": "channel_cipher",
+  "title": "The Channel Cipher",
+  "tagline": "Adventure \u00b7 Travel mystery \u2014 27 stops \u00b7 108 spots \u00b7 8 puzzles.",
+  "description": "Explore 27 landmarks across Paris, the Eurostar, London and Oxford using realistic public transport maps, fares and times. Examine 108 spots, solve 8 puzzles and ace authentic trivia.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "authors": [
+    "@richard-gluga"
+  ],
+  "tier": "verified",
+  "engine": {
+    "type": "web-static",
+    "version": "es2022",
+    "entry": "index.html",
+    "renderer": "canvas2d"
+  },
+  "platforms": [
+    "web"
+  ],
+  "devices": [
+    {
+      "profile": "web-desktop",
+      "status": "verified",
+      "fps_target": 60,
+      "aspect_ratios": [
+        "16:9",
+        "4:3"
+      ],
+      "notes": "Zero-install desktop browser play inside offline-enforced CSP sandbox."
+    },
+    {
+      "profile": "web-mobile",
+      "status": "verified",
+      "fps_target": 60,
+      "aspect_ratios": [
+        "16:9",
+        "4:3"
+      ],
+      "notes": "Responsive mobile and tablet browser touch layout."
+    }
+  ],
+  "controls": {
+    "primary": "mouse",
+    "supported": [
+      "mouse",
+      "keyboard",
+      "touch",
+      "gamepad"
+    ],
+    "players": {
+      "min": 1,
+      "max": 1,
+      "modes": [
+        "solo"
+      ]
+    }
+  },
+  "categories": [
+    "adventure",
+    "strategy",
+    "arcade"
+  ],
+  "tags": [
+    "2d",
+    "mystery",
+    "instant-play",
+    "offline"
+  ],
+  "media": {
+    "icon": "icon.svg",
+    "cover": "store/cover.webp",
+    "screenshots": [
+      "store/screen_1.webp",
+      "store/screen_2.webp"
+    ]
+  },
+  "monetization": {
+    "price_usd": 0,
+    "ads": false,
+    "iap": false,
+    "dlc": false
+  },
+  "permissions": {
+    "network": false
+  },
+  "ai_disclosure": {
+    "tools": [
+      "Gemini",
+      "Claude",
+      "Antigravity",
+      "ImageGen"
+    ],
+    "scope": [
+      "code",
+      "2d-art",
+      "music",
+      "sfx",
+      "testing"
+    ],
+    "prompts_doc": "ARTWORK.md",
+    "notes": "The Channel Cipher gameplay, visuals, synthesized WebAudio soundtrack/SFX, and tests generated with AI coding agents."
+  },
+  "testing": {
+    "run_command": "python3 -m http.server 8080 --directory games/channel_cipher",
+    "check_command": "./games/channel_cipher/tests/check.sh"
+  }
+}

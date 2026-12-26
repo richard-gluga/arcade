@@ -1,0 +1,19 @@
+Riff Rally driver greetings
+==========================
+
+Five original character greetings synthesized offline with Kokoro-82M v1.0
+(hexgrad). Voice casting, language, speed and dialogue are recorded in
+src/driver-greetings.json. These are fictional character voices.
+
+Roxy: af_heart. Kira: bf_emma. Moss: am_puck.
+Cinder: 70% am_fenrir and 30% am_michael. Jett: bm_george.
+Playback uses the recorded pitch and speed, with no runtime pitch shifting.
+
+Model and voice packs: https://huggingface.co/hexgrad/Kokoro-82M
+License: Apache 2.0 (see Kokoro-Apache-2.0.txt).
+ONNX conversion and authoring tool: https://github.com/thewh1teagle/kokoro-onnx
+kokoro-onnx authoring library: MIT, copyright 2024 thewh1teagle.
+
+Only the rendered MP3 ships with the game. No voice model, Python runtime or
+cloud speech service is needed by players. Reproduction and audio processing
+are in scripts/render-driver-greetings.py.

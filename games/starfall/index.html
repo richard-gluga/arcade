@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080e16"><meta name="description" content="A beautiful Asteroids-inspired space roguelite. Shatter asteroid fields, build an outrageous ship, and face three colossal bosses. Free in your browser.">
+  <title>Starfall: Void Raiders</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css"><script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      
+      <div class="masthead-center"><span class="live-dot"></span> DEEP SPACE / OPEN FREQUENCY</div>
+      <div id="account-menu"></div>
+    </header>
+    <div class="flight-header"><div><span class="micro">FLIGHT COMPUTER</span><strong id="sector-label">THE SHATTERED BELT</strong></div><div class="record"><span class="micro">PERSONAL BEST</span><strong id="best">000000</strong></div><div class="tools"><button id="sound" aria-label="Toggle sound" title="Toggle sound">♫ <span>SOUND ON</span></button><button id="settings" aria-label="Settings" title="Settings">⚙</button><button id="fullscreen" aria-label="Fullscreen" aria-pressed="false" title="Fullscreen (F)">⛶</button></div></div>
+    <section class="flight-window" id="flight-window" aria-label="Starfall flight arena">
+      <canvas id="game" tabindex="0" aria-label="Space combat arena. Left/right arrows or A/D rotate. Up/down arrows or W/S apply forward/reverse thrust. Release to coast. Space fires forward, Shift dashes, Q catches or launches an asteroid, and E triggers nova."></canvas>
+      <section id="launch" class="launch">
+        <div class="launch-heading"><div class="eyebrow"><span></span> AN ARCADE ODYSSEY</div>
+        <h1>SMALL SHIP.<br>BIG <em>UNIVERSE.</em></h1>
+        <p class="intro">Outrun the ordinary. Shatter the belt.<br>Build a ship the void will remember.</p>
+        </div><div class="launch-controls"><div class="ship-picker" role="group" aria-label="Choose your ship"><button data-ship="wayfarer" aria-pressed="true">01 WAYFARER<small>GRAVITY SLING</small></button><button data-ship="wraith" aria-pressed="false">02 WRAITH<small>DASH ECHO</small></button><button data-ship="bulwark" aria-pressed="false">03 BULWARK<small>ESCORT DRONES</small></button></div>
+        <p class="ship-detail" id="ship-detail">Long-range sling. Heavy asteroid throws.</p>
+        <div class="route-picker"><button id="route-free" aria-pressed="true">FRESH FLIGHT</button><button id="route-daily" aria-pressed="false">DAILY SEED</button><span id="flight-code">NEW HORIZONS</span></div>
+        <div class="mode-picker" role="group" aria-label="Game mode"><button id="mode-campaign" aria-pressed="true">EXPEDITION <span>12 WAVES</span></button><button id="mode-endless" aria-pressed="false">ENDLESS <span>SURVIVE</span></button></div>
+        <div class="launch-actions"><button class="primary launch-button" id="start">LAUNCH EXPEDITION <span>↗</span></button>
+        <button class="continue-button" id="continue-flight" hidden>CONTINUE FLIGHT <span>↗</span></button></div>
+        <div class="launch-secondary"><button id="workshop">Research & shop <span>↗</span></button><button id="how">Flight manual <span>↗</span></button><button id="rankings">Leaderboards <span>↗</span></button></div>
+        </div><div class="launch-note"><span class="live-dot"></span> <span id="hangar-wallet">240 CR · 2 DATA</span> · BUILD YOUR FLEET.</div>
+      </section>
+      <div class="ship-caption" id="ship-caption"><span class="micro">YOUR SHIP / SF–01</span><strong id="ship-name">THE WAYFARER</strong><span>Small footprint. Unreasonable firepower.</span></div>
+      <div class="hud" id="hud" hidden><div><span class="micro">SCORE</span><strong id="score">000000</strong><span id="combo">×1</span></div><div class="wave-block"><span class="micro" id="wave-number">WAVE 01 / 12</span><strong id="encounter">FIRST CONTACT</strong><span id="threat-level" class="micro"></span></div><button id="pause" aria-label="Pause game">Ⅱ</button></div>
+      <div class="boss-hud" id="boss-hud" hidden><div><span id="boss-name"></span><span id="boss-phase">CORE 01</span></div><div class="boss-track"><i id="boss-health"></i></div></div>
+      <div id="encounter-objective" class="encounter-objective" hidden></div>
+      <div id="announcement" class="announcement" role="status" aria-live="polite"></div>
+      <div class="inflight-tip" id="inflight-tip" hidden>← → TURN <b>·</b> ↑ ↓ THRUST <b>·</b> RELEASE TO COAST</div>
+      <div id="touch-controls" class="touch-controls" hidden><div id="joystick" aria-label="Drag left/right to turn, up/down for forward/reverse thrust"><div id="stick"></div><span>TURN / THRUST</span></div><div class="touch-actions"><button id="touch-sling" aria-label="Catch or launch asteroid">◎<small>SLING</small></button><button id="touch-dash" aria-label="Dash">»<small>DASH</small></button><button id="touch-nova" aria-label="Nova blast">✳<small>NOVA</small></button></div></div>
+      <div class="combat-footer" id="combat-footer" hidden><div><span class="micro">HULL INTEGRITY</span><strong id="hull">▰ ▰ ▰ ▰ ▰</strong></div><div id="powers" class="powers"></div><div class="abilities"><button id="sling"><span id="sling-label">◎ SLING <kbd>Q</kbd></span><i><b id="sling-meter"></b></i></button><button id="dash"><span>» DASH <kbd>SHIFT</kbd></span><i><b id="dash-meter"></b></i></button><button id="nova"><span>✳ NOVA <kbd>E</kbd></span><i><b id="nova-meter"></b></i></button></div></div>
+    </section>
+  </main>
+  <dialog id="panel" aria-labelledby="panel-title"><div id="panel-body"></div></dialog><div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

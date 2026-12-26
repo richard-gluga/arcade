@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#040816">
+  <meta name="description" content="Pilot twelve futuristic ships across deformable spacetime warp-grids, bend time with Chrono-Dilation, refract lasers through Prism Pylons, and conquer five Dyson Megastructure bosses.">
+  <title>Chrono Rift — Quantum Vanguard</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  
+  
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="app-shell" class="rift-shell">
+    <canvas id="arena-canvas" tabindex="0" aria-label="Chrono Rift 3D quantum arena"></canvas>
+    <canvas id="fx-overlay-canvas" aria-hidden="true"></canvas>
+
+    <!-- Top Tactical Holographic HUD -->
+    <header id="hud-bar" class="hud-bar" aria-label="Tactical telemetry">
+      <div class="hud-vitals" id="hud-vitals">
+        <div class="gauge-row" title="Nanoweave Hull Integrity">
+          <span class="gauge-lbl">HULL</span>
+          <div class="gauge-track"><div id="bar-hull" class="gauge-fill fill-hull"></div></div>
+          <span id="val-hull" class="gauge-val">100</span>
+        </div>
+        <div class="gauge-row" title="Regenerating Aegis Energy Shield">
+          <span class="gauge-lbl">AEGIS</span>
+          <div class="gauge-track"><div id="bar-shield" class="gauge-fill fill-shield"></div></div>
+          <span id="val-shield" class="gauge-val">55</span>
+        </div>
+        <div class="gauge-row" title="Chrono-Dilation Flux Capacitor (Hold Shift or Q)">
+          <span class="gauge-lbl">CHRONO</span>
+          <div class="gauge-track"><div id="bar-flux" class="gauge-fill fill-flux"></div></div>
+          <span id="val-flux" class="gauge-val">100</span>
+        </div>
+      </div>
+
+      <div class="hud-center" id="hud-center">
+        <div class="telemetry-pill">
+          <span id="hud-sector" class="tele-eyebrow">SECTOR 01 · WAVE 1</span>
+          <strong id="hud-score" class="tele-score">0</strong>
+        </div>
+        <div class="telemetry-sub">
+          <span id="hud-combo" class="combo-chip">×1 OVERCLOCK</span>
+          <span id="hud-shards" class="shard-chip" title="Quantum Shards">⬡ 0</span>
+          <span id="hud-skill-state" class="skill-chip">SKILL READY</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button type="button" id="btn-foundry" class="cyber-icon-btn" title="Cyber Foundry Upgrades (F)" aria-label="Cyber Foundry">
+          <span aria-hidden="true">⬡</span><span class="btn-txt">Foundry</span>
+        </button>
+        <button type="button" id="btn-codex" class="cyber-icon-btn" title="Tactical Codex &amp; Records" aria-label="Tactical Codex">
+          <span aria-hidden="true">◈</span><span class="btn-txt">Codex</span>
+        </button>
+        <button type="button" id="btn-leaderboards" class="cyber-icon-btn" title="Global Quantum Rankings" aria-label="Leaderboards">
+          <span aria-hidden="true">★</span><span class="btn-txt">Ranks</span>
+        </button>
+        <button type="button" id="btn-help" class="cyber-icon-btn" title="How to Play (H)" aria-label="How to Play">
+          <span aria-hidden="true">?</span>
+        </button>
+        <button type="button" id="btn-sound" class="cyber-icon-btn" title="Toggle Audio Mute (M)" aria-label="Mute audio" aria-pressed="false">
+          <span class="sound-on" aria-hidden="true">🔊</span>
+          <span class="sound-off" aria-hidden="true" hidden>🔇</span>
+        </button>
+        <button type="button" id="btn-fullscreen" class="cyber-icon-btn" title="Toggle Fullscreen" aria-label="Toggle fullscreen">
+          <span aria-hidden="true">⛶</span>
+        </button>
+        <button type="button" id="btn-pause" class="cyber-icon-btn" title="Pause &amp; Settings (Esc / P)" aria-label="Settings and pause">
+          <span aria-hidden="true">⚙</span>
+        </button>
+        <div id="account-menu" class="account-slot">
+          <span id="account-fallback" class="account-pill">Guest</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Colossal Sector Boss Bar -->
+    <div id="boss-banner" class="boss-banner" hidden aria-live="polite">
+      <div class="boss-head">
+        <strong id="boss-name">SOL-ARCHON</strong>
+        <span id="boss-phase">PHASE 1</span>
+      </div>
+      <div class="boss-track">
+        <div id="boss-fill" class="boss-fill"></div>
+      </div>
+      <div id="boss-status" class="boss-status" hidden></div>
+    </div>
+
+    <!-- Flight controls -->
+    <div class="encounter" id="encounter" hidden><strong></strong><div></div></div>
+    <div id="combat-dock" class="combat-dock" hidden>
+      <div class="flight-keys">
+        <span><kbd>WASD</kbd> or <kbd>↕ ↔</kbd> Move</span>
+        <span><kbd>T</kbd> <span id="fire-hint">Auto-fire ON</span></span>
+        <span><kbd>Esc</kbd> Pause</span>
+      </div>
+      <button type="button" id="btn-autofire-toggle" class="dock-pill" aria-pressed="false" title="Toggle Continuous Auto-Fire (T)">
+        AUTO-FIRE: OFF
+      </button>
+      <div class="dock-right">
+        <button type="button" id="btn-touch-chrono" tabindex="-1" class="tactical-trigger chrono-trigger" aria-label="Activate Chrono-Dilation">
+          <span class="trig-key">SHIFT</span>
+          <strong>CHRONO</strong>
+        </button>
+        <button type="button" id="btn-touch-skill" tabindex="-1" class="tactical-trigger skill-trigger" aria-label="Trigger Signature Skill">
+          <span class="trig-key">SPACE</span>
+          <strong id="lbl-touch-skill">SKILL</strong>
+        </button>
+      </div>
+    </div>
+
+    <!-- Title & Exo-Frame Hangar Command Overlay -->
+    <section id="title-screen" class="overlay-screen" aria-labelledby="game-title">
+      <div class="command-deck">
+        <div class="title-header">
+          <div class="title-brand">
+            <span class="eyebrow-tag">QUANTUM VANGUARD · DYSON BREACH PROTOCOL</span>
+            <h1 id="game-title">CHRONO <span>RIFT</span></h1>
+            <p class="subtitle"><span class="keyboard-help"><kbd>Enter</kbd> Launch · <kbd>WASD</kbd> or arrows to fly · Auto-aim &amp; fire<br><kbd>Space</kbd> Use skill · Hold <kbd>Shift</kbd> to slow time</span><span class="touch-help">Drag left to fly and right to aim and fire. Tap Chrono to slow time.</span></p>
+          </div>
+          <div class="career-strip" aria-label="Personal records">
+            <div class="mini-stat"><span>BEST SCORE</span><strong id="ts-score">0</strong></div>
+            <div class="mini-stat"><span>MAX WAVE</span><strong id="ts-wave">0</strong></div>
+            <div class="mini-stat"><span>BOSSES</span><strong id="ts-bosses">0</strong></div>
+            <div class="mini-stat shard-stat"><span>SHARDS</span><strong id="ts-shards">⬡ 0</strong></div>
+          </div>
+        </div>
+
+        <div class="deck-section">
+          <div class="section-head-row">
+            <div class="section-label">SELECT EXO-FRAME CHASSIS</div>
+            <div id="hangar-custom-bar" class="hangar-custom-bar" aria-label="Frame mastery and hull paints">
+              <div class="mastery-box">
+                <span id="mastery-label" class="mastery-lbl">MASTERY LV 0</span>
+                <div class="mastery-track"><div id="mastery-fill" class="mastery-fill"></div></div>
+              </div>
+              <div id="paint-swatches" class="paint-swatches" role="group" aria-label="Hull paint finish"></div>
+            </div>
+          </div>
+          <div id="frame-grid" class="frame-grid" role="radiogroup" aria-label="Select Exo-Frame"></div>
+        </div>
+
+        <div id="heat-bar" class="heat-bar" aria-label="Rift Heat difficulty">
+          <div class="heat-left">
+            <strong id="heat-title">🔥 RIFT HEAT 0</strong>
+            <small id="heat-desc">Win Campaign to unlock stackable Rift Heat modifiers (+15% Score &amp; +8% Shards / Lv).</small>
+          </div>
+          <div id="heat-controls" class="heat-controls" hidden>
+            <button type="button" id="btn-heat-down" class="heat-step-btn" aria-label="Decrease Rift Heat">−</button>
+            <span id="heat-val" class="heat-pill">0</span>
+            <button type="button" id="btn-heat-up" class="heat-step-btn" aria-label="Increase Rift Heat">+</button>
+          </div>
+        </div>
+
+        <div class="deck-row">
+          <div class="mode-picker" role="radiogroup" aria-label="Select Mission Mode">
+            <label class="mode-card">
+              <input type="radio" name="rift-mode" value="campaign" checked>
+              <span class="mode-body">
+                <strong>Campaign</strong>
+                <small>5 Sectors · 20 Waves</small>
+              </span>
+            </label>
+            <label class="mode-card">
+              <input type="radio" name="rift-mode" value="endless">
+              <span class="mode-body">
+                <strong>Endless Breach</strong>
+                <small>Infinite Escalation</small>
+              </span>
+            </label>
+            <label class="mode-card">
+              <input type="radio" name="rift-mode" value="blitz">
+              <span class="mode-body">
+                <strong>Overclock Blitz</strong>
+                <small>180s Score Attack</small>
+              </span>
+            </label>
+            <label class="mode-card">
+              <input type="radio" name="rift-mode" value="daily">
+              <span class="mode-body">
+                <strong>Daily Rift</strong>
+                <small id="daily-mode-sub">12 Waves · Seeded</small>
+              </span>
+            </label>
+          </div>
+
+          <div class="launch-actions">
+            <button type="button" id="btn-play" class="btn-launch">DEPLOY INTO RIFT</button>
+            <button type="button" id="btn-new-run" class="btn-secondary" hidden>Fresh Run</button>
+            <button type="button" id="btn-station" class="btn-secondary">✦ Station (O)</button>
+            <button type="button" id="btn-title-foundry" class="btn-secondary">⬡ Foundry</button>
+            <button type="button" id="btn-title-help" class="btn-secondary">Field Manual</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Card Quantum Augment Draft Overlay -->
+    <section id="augment-overlay" class="overlay-screen" hidden aria-labelledby="augment-heading">
+      <div class="augment-deck">
+        <span class="eyebrow-tag" id="augment-wave-tag">WAVE CLEARED · QUANTUM MATRIX STABILIZED</span>
+        <h2 id="augment-heading">Select Quantum Augment</h2>
+        <p class="augment-sub">Choose 1 module (keys <strong>1</strong>–<strong>3</strong>). Collect 3 matching tags for a <strong>Set Bonus</strong> or pair ingredients to unlock <strong>Evolutions</strong>.</p>
+        <div id="augment-synergy-bar" class="synergy-bar" aria-label="Tag set bonus progress"></div>
+        <div id="augment-cards" class="augment-grid" role="group" aria-label="Quantum Augment choices"></div>
+        <div class="draft-footer">
+          <button type="button" id="btn-reroll-draft" class="btn-secondary">⟳ Reroll [R] · 1</button>
+          <span id="draft-banish-info" class="draft-token-info">✕ 2 Banish tokens available</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Branching Sector Route Map Overlay -->
+    <section id="route-overlay" class="overlay-screen" hidden aria-labelledby="route-heading">
+      <div class="augment-deck route-deck">
+        <span class="eyebrow-tag" id="route-wave-tag">QUANTUM VECTOR NAVIGATION</span>
+        <h2 id="route-heading">Chart Next Rift Breach</h2>
+        <p class="augment-sub">Select your trajectory for the upcoming wave (keys <strong>1</strong>, <strong>2</strong>, or <strong>3</strong>).</p>
+        <div id="route-cards" class="augment-grid" role="group" aria-label="Branching sector routes"></div>
+      </div>
+    </section>
+
+    <!-- Quantum Bazaar Black-Market Shop Overlay -->
+    <section id="shop-overlay" class="overlay-screen" hidden aria-labelledby="shop-heading">
+      <div class="augment-deck shop-deck">
+        <div class="shop-header">
+          <div>
+            <span class="eyebrow-tag">BLACK-MARKET RELAY DOCKED</span>
+            <h2 id="shop-heading">Quantum Bazaar</h2>
+          </div>
+          <div class="shop-wallet">
+            <span>AVAILABLE SHARDS</span>
+            <strong id="shop-shard-balance">⬡ 0</strong>
+          </div>
+        </div>
+        <div id="shop-offers" class="shop-grid" role="group" aria-label="Quantum Bazaar offers"></div>
+        <div class="draft-footer">
+          <button type="button" id="btn-leave-shop" class="btn-launch">Launch Next Wave [Esc] →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shared Holographic Modal Dialog (Foundry, Settings/Pause, Codex, Help, Victory/Defeat) -->
+    <dialog id="modal" class="cyber-modal" aria-labelledby="modal-title">
+      <div class="modal-frame">
+        <header class="modal-head">
+          <h2 id="modal-title">System Console</h2>
+          <button type="button" id="modal-close" class="modal-close-btn" aria-label="Close dialog">✕</button>
+        </header>
+        <div id="modal-body" class="modal-body"></div>
+        <footer id="modal-footer" class="modal-footer"></footer>
+      </div>
+    </dialog>
+
+    <div id="toast" class="cyber-toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

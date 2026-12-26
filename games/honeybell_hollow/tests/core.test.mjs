@@ -1,0 +1,19 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as game from '../core.js';
+import {validState,mergeAllTime,recordsFromState} from '../contract.js';
+const move=(s,p)=>{s.run.x=p.x;s.run.z=p.z;s.run.cooldown=0;};
+test('worker gathers distinct flowers, delivers, settles once and earns upgrades',()=>{
+  const s=game.emptyState();game.startShift(s,'worker');assert.ok(validState(s));
+  for(let i=0;i<8;i++){move(s,game.FLOWERS[i]);assert.equal(game.interact(s).type,'gather');}
+  assert.equal(s.run.bag,8);move(s,game.FLOWERS[10]);assert.equal(game.interact(s).type,'full');assert.equal(s.run.bag,8);
+  move(s,game.HIVE);assert.equal(game.interact(s).type,'deliver');assert.equal(s.run.delivered,8);assert.equal(game.readyToReport(s),true);
+  s.run.cooldown=0;const result=game.interact(s);assert.equal(result.type,'complete');assert.equal(result.bonus,80);assert.equal(game.target(s),8);assert.equal(s.jobs,1);assert.equal(s.honey,111);
+  assert.equal(game.interact(s),null);assert.equal(s.jobs,1);assert.ok(game.buyUpgrade(s,'basket'));assert.equal(s.honey,81);assert.equal(game.capacity(s),10);assert.ok(validState(s));
+  assert.ok(game.nextShift(s));assert.equal(s.day,2);game.startShift(s,'worker');assert.equal(game.target(s),12);assert.ok(validState(s));
+});
+test('scout discoveries are unique and restore without creating rewards',()=>{const s=game.emptyState();game.startShift(s,'scout');for(const p of game.PATCHES.slice(0,3)){move(s,p);assert.equal(game.interact(s).type,'survey');s.run.cooldown=0;assert.equal(game.interact(s),null);}assert.equal(game.readyToReport(s),true);const copy=JSON.parse(JSON.stringify(s));assert.ok(validState(copy));assert.deepEqual(copy,s);move(s,game.HIVE);assert.equal(game.interact(s).type,'complete');assert.equal(s.mastery.scout,1);assert.equal(game.target(s),3);assert.ok(validState(s));});
+test('fighter needs two nearby bursts, no repeated kill reward, and can recover',()=>{const s=game.emptyState();game.startShift(s,'fighter');const r=s.run;move(s,{x:15,z:15});r.enemies.forEach((e,i)=>{e.x=i===0?15:-20;e.z=i===0?15:-20;});assert.equal(game.interact(s).hit,1);assert.equal(r.repelled,0);r.cooldown=0;assert.equal(game.interact(s).kills,1);assert.equal(r.repelled,1);r.cooldown=0;assert.equal(game.interact(s).kills,0);assert.equal(r.repelled,1);r.health=1;r.hurt=0;r.enemies[1]={x:15,z:15,hp:2,rest:0,hit:0};const events=game.tick(s,.02);assert.ok(events.some(e=>e.type==='rescue'));assert.equal(r.health,3);assert.equal(r.repelled,1);assert.ok(validState(s));});
+test('movement, energy, cooldowns and long play stay bounded and serializable',()=>{for(const role of Object.keys(game.ROLES)){const s=game.emptyState();game.startShift(s,role);for(let i=0;i<12000;i++)game.tick(s,.05,{x:Math.sin(i*.01),z:Math.cos(i*.01),boost:i%100<50});assert.ok(validState(s),role);assert.ok(s.run.x>=-game.WORLD_EDGE&&s.run.x<=game.WORLD_EDGE);assert.ok(s.run.energy>=0&&s.run.energy<=100);}});
+test('hornet knockback at the meadow boundary remains saveable',()=>{const s=game.emptyState();game.startShift(s,'fighter');Object.assign(s.run,{x:23,z:23});Object.assign(s.run.enemies[0],{x:23.8,z:23});game.tick(s,.05);assert.equal(s.run.health,2);assert.ok(validState(s));});
+test('state validator rejects poisoned and malformed saves; record merge is monotonic',()=>{const s=game.emptyState();game.startShift(s,'worker');for(const value of [NaN,Infinity,-1,1e10]){const b=structuredClone(s);b.honey=value;assert.equal(validState(b),false);}const b=structuredClone(s);b.run.surveyed=[0,0];assert.equal(validState(b),false);const c=structuredClone(s);c.run.enemies[0].password='no';assert.equal(validState(c),false);assert.deepEqual(mergeAllTime({merit:99,jobs:2},{merit:10,jobs:3}),{merit:99,jobs:3});s.merit=100;s.honey=90;assert.deepEqual(recordsFromState(s),{merit:100,jobs:0});});

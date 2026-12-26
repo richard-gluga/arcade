@@ -1,0 +1,46 @@
+/* Route planning and reconnaissance sit inside the existing command room. */
+.recon-map{position:absolute;left:20px;bottom:34px;width:150px;z-index:3;padding:5px;background:#071823ed;border:1px solid #b9d5c548;border-radius:4px;box-shadow:0 8px 24px #0005}
+.recon-map canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:none}
+.recon-map button{width:100%;padding:5px 6px;border:0;background:transparent;color:#d9e9db;font:10px DM,sans-serif;letter-spacing:.08em;cursor:pointer}
+.recon-map button:hover{color:#ffe8a0;background:#ffffff09}
+.objective strong{display:block;color:#f0dfae;font-size:13px;line-height:1.5;margin-top:6px}
+.objective p{font-size:11px;line-height:1.6;margin:6px 0}
+.mission-objective-toggle{position:absolute;right:18px;top:12px;z-index:3;min-height:32px;padding:7px 11px;background:#0a202cf2;color:#edd493;font-size:10px;border:1px solid #afc8b74a;border-radius:3px}
+#objective-progress{font-size:10px;color:#9cd3be;line-height:1.55;margin-bottom:6px}
+#game[data-order="route"] .intel{border-color:#e4c57f99}
+#game[data-order="route"] #intel-hint{color:#f4dfb1}
+.confirm-move{box-shadow:0 0 22px #f2d68c20}
+#game[data-order="moving"] #field{cursor:progress}
+#game[data-order="route"] .battle-label{border-color:#ead59a88;color:#ffedb8;background:#29271bf2}
+@media(min-width:951px){.objective{margin-top:12px}.command-panel{overflow-y:auto;scrollbar-width:thin}}
+@media(max-width:950px){
+ .recon-map{width:106px;left:12px;bottom:34px;padding:3px}.recon-map button{padding:3px;font-size:9px}
+ .objective{display:none}
+ .mission-objective-toggle{top:9px;right:10px;font-size:9px}
+ .battle-label{max-width:calc(100% - 145px)}#phase-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #game[data-order="route"] .unit-actions{grid-template-columns:1fr 1fr}
+ #game[data-order="route"] .unit-actions .wide{grid-column:auto}
+ #game[data-order="route"] .unit-actions button{font-size:11px;min-height:36px;padding:7px}
+}
+@media(max-width:600px){.recon-map{width:83px;bottom:16px;left:9px}.recon-map button{font-size:8px}.map-caption{display:none}.map-tools{bottom:16px}.battle-label{max-width:calc(100% - 24px);font-size:8px}.mission-objective-toggle{top:8px;right:9px;font-size:8px;padding:5px 7px;min-height:28px}.battle-label{max-width:calc(100% - 119px)}}
+@media(max-height:500px) and (orientation:landscape){.recon-map{width:76px;bottom:12px}.mission-objective-toggle{top:7px;font-size:8px;min-height:26px}.map-tools{bottom:12px}}
+@media(prefers-reduced-motion:reduce){.confirm-move{transition:none}}
+
+@media(min-width:951px) and (max-height:950px){.resources{padding:14px 0}.intel{margin-top:12px;padding-top:12px}.unit-identity{min-height:82px}#portrait{width:82px;height:78px}.objective{padding-top:9px;margin-top:10px}.objective strong{font-size:12px}.objective p{font-size:10px;margin:4px 0}.panel-bottom{margin-top:10px;position:sticky;bottom:15px;background:#10222f;padding:6px 0}.save-status{margin-top:5px}}
+
+/* Crystal logistics and explicit construction placement. */
+.industry-toggle{top:50px;color:#a8f1ee;border-color:#83e4e446}
+#game[data-order="building"] .intel{border-color:#8edbf099}
+#game[data-order="building"] #intel-hint{color:#c1f4ff}
+#game[data-order="building"] .battle-label{border-color:#84d5e887;color:#b9f4ff;background:#102d3df2}
+.unit-actions .crystal{color:#baf7f2;background:linear-gradient(130deg,#244e55,#183b47);border-color:#75d6d33b}
+.confirm-build{box-shadow:0 0 22px #89ddeb24}
+.construction-roster{grid-template-columns:repeat(2,minmax(0,1fr))}
+.construction-roster .roster-card{display:flex;flex-direction:column}
+.construction-roster .roster-card button{margin-top:auto}
+.industry-flow{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #75d6d344;background:#0c2530;border-radius:5px;padding:15px 13px;color:#b4f1ea;font-size:12px}
+.industry-flow b{color:#dbcd96}.industry-ledger{display:flex;gap:16px;justify-content:space-between;margin-bottom:22px;font-size:8px;letter-spacing:1px;color:#a2babb}.industry-ledger b{display:block;color:#b8f3ed;font-size:20px;letter-spacing:0}
+@media(max-width:950px){.industry-toggle{top:46px}}
+@media(max-width:600px){.industry-toggle{top:41px}.construction-roster .cost{font-size:11px}.industry-flow{font-size:10px;padding:12px 8px}.industry-ledger{gap:8px;font-size:7px}.industry-ledger b{font-size:16px}}
+@media(max-width:600px) and (orientation:portrait){#game[data-order="building"] .unit-actions{display:grid;grid-template-columns:1fr 1fr}#game[data-order="building"] .unit-actions .wide{grid-column:auto}.unit-actions .crystal{flex-basis:43%}.unit-actions .crystal.wide{flex-basis:100%}}
+@media(max-height:500px) and (orientation:landscape){.industry-toggle{top:39px}}

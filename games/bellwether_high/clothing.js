@@ -1,0 +1,9 @@
+import {CLOTHES,SLOTS,SHOP_SPOTS,HOME_WARDROBE,clothing} from './clothing-content.js';
+export {CLOTHES,SLOTS,SHOP_SPOTS,HOME_WARDROBE,clothing} from './clothing-content.js';
+const near=(s,p)=>Math.hypot(s.x-p.x,s.y-p.y)<65;
+export const currentShop=s=>Object.keys(SHOP_SPOTS).find(id=>s.room===SHOP_SPOTS[id].room&&near(s,SHOP_SPOTS[id]))||null;
+export const canChange=s=>s.room==='home'&&near(s,HOME_WARDROBE)||!!currentShop(s);
+const no=msg=>({ok:false,msg,kind:'error'}),ok=msg=>({ok:true,msg,kind:'success'});
+export function buyClothing(s,id){const p=clothing(id),shop=currentShop(s);if(!p||!shop||p.shop!==shop)return no('Visit the shop stocking this piece and use its fitting room.');if(s.wardrobe.owned.includes(id))return no('Already yours. Choose Wear this to put it on.');if(s.cash<p.price)return no(`You need $${p.price-s.cash} more. Your existing clothes are always free to wear.`);s.cash-=p.price;s.wardrobe.owned.push(id);return ok(`${p.name} is yours. It is in your wardrobe; choose Wear this to put it on.`);}
+export function wearClothing(s,slot,id){if(!canChange(s))return no('Use your wardrobe at home or a shop fitting room to change.');if(!Object.hasOwn(SLOTS,slot))return no('Choose a clothing category.');if(id==='none'){if(slot==='outfit')return no('Choose an outfit to wear.');}else{const p=clothing(id);if(!p||p.slot!==slot||!s.wardrobe.owned.includes(id))return no('That piece is not in your wardrobe yet.');}if(s.wardrobe[slot]===id)return ok('You are already wearing this look.');s.wardrobe[slot]=id;return ok(id==='none'?`${SLOTS[slot]} put away. Your look is saved.`:`Now wearing ${clothing(id).name}. Your look is saved.`);}
+export function previewLook(s,slot,id){const next={look:s.look,wardrobe:{...s.wardrobe}};if(id==='none'&&slot!=='outfit'||clothing(id)?.slot===slot)next.wardrobe[slot]=id;return next;}

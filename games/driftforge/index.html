@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#050d1d" />
+    <title>Driftforge · Deep space mining</title>
+    <link rel="icon" href="./assets/mark.svg" />
+    <link rel="preload" as="image" href="./assets/aurelia.webp" />
+    <link rel="stylesheet" href="./style.css?belt=1" />
+    <script type="module" src="./app.js?belt=1"></script>
+  </head>
+  <body>
+    <main id="game" class="loading">
+      <canvas
+        id="space"
+        tabindex="0"
+        aria-label="Mining field. Tap an asteroid to extract ore, or fly with WASD and mine with Space."
+      ></canvas>
+      <header>
+        <h1><img src="./assets/mark.svg" alt="" />Drift<span>forge</span></h1>
+        <div id="stats">
+          <button data-view="market" id="wallet" data-icon="credit">
+            <span><small>Credits</small><b id="money">250</b></span>
+          </button>
+          <button data-view="market" id="cargo" data-icon="box">
+            <span><small>Cargo</small><b id="weight">0 / 24 t</b></span>
+          </button>
+        </div>
+        <div id="vitals">
+          <span
+            >Hull <b id="hp"></b><i><em id="hullBar"></em></i
+          ></span>
+          <span
+            >Shield <b id="sp"></b><i><em id="shieldBar"></em></i
+          ></span>
+        </div>
+        <div id="tools">
+          <button
+            id="mute"
+            class="tool"
+            data-icon="sound"
+            aria-label="Mute audio"
+            title="Toggle sound"
+          ></button>
+          <button
+            id="help"
+            class="tool"
+            data-view="help"
+            data-icon="help"
+            aria-label="How to play"
+            title="How to play"
+          ></button>
+          <button
+            id="pause"
+            class="tool"
+            data-view="pause"
+            data-icon="pause"
+            aria-label="Pause and settings"
+            title="Pause and settings (Esc)"
+          ></button>
+          <div id="account"></div>
+        </div>
+      </header>
+      <button id="contract" data-view="contracts">
+        <small data-icon="contract"><span id="contractTitle">Active contract</span> <i id="count"></i></small>
+        <strong id="goal"></strong>
+        <span class="track"><i id="bar"></i></span>
+        <span class="reward"><span id="rewardLabel">Reward</span> <b id="reward"></b></span>
+      </button>
+      <button id="campaign" data-view="campaign">
+        <canvas width="164" height="150" id="emblem" data-raider></canvas>
+        <span
+          ><small><span id="campaignTitle">Campaign</span> <kbd>C</kbd></small
+          ><strong id="chapter"></strong
+        ></span>
+        <span data-icon="arrow"></span>
+      </button>
+      <button id="orders" data-view="orders">
+        <small id="stage"></small><strong id="task"></strong>
+        <span class="track"><i id="objectiveBar"></i></span><b id="objectiveCount"></b>
+      </button>
+      <button id="signal" data-icon="signal" hidden><span></span></button>
+      <div id="toast" role="status" hidden></div>
+      <div id="rush" role="status" hidden></div>
+      <div id="hint"></div>
+      <div id="dock">
+        <button id="sector" data-view="galaxy">
+          <canvas id="radar" width="256" height="256"></canvas>
+          <span><small id="sector-number">Sector 01</small><b id="location">Aurelia Belt</b></span>
+        </button>
+        <nav aria-label="Ship services">
+          <button data-view="galaxy" data-icon="galaxy"><span>Galaxy</span><kbd>G</kbd></button>
+          <button data-view="shipyard" data-icon="ship" id="shipyard">
+            <span>Shipyard</span><kbd>U</kbd>
+          </button>
+          <button data-icon="market" id="market"><span>Market</span><kbd>M</kbd></button>
+        </nav>
+        <div id="actions">
+          <button id="engage" data-icon="crosshair"><span>Fight</span><kbd>F</kbd></button>
+          <button id="boost" data-icon="jet"><span>Boost</span><kbd>Shift</kbd></button>
+          <button id="scan" data-icon="scan"><span>Scan</span><kbd>Q</kbd></button>
+          <button id="mine" class="gold" data-icon="laser"><span>Mine</span><kbd>Space</kbd></button>
+        </div>
+      </div>
+      <div id="combat">
+        <button id="guide" data-icon="signal"><span>Guide</span><kbd>E</kbd></button>
+        <button id="dash" data-icon="jet"><span>Dash</span><kbd>Shift</kbd></button>
+        <button id="pulse" class="gold" data-icon="scan"><span>Pulse</span><kbd>Space</kbd></button>
+      </div>
+      <section id="handoff" aria-label="Next stage" hidden>
+        <div id="summary" role="status"></div>
+        <div id="routes"></div>
+        <i id="timer"></i>
+      </section>
+      <div id="loading">Entering orbit…</div>
+    </main>
+    <dialog id="panel" aria-labelledby="heading">
+      <div class="head">
+        <div>
+          <small id="eyebrow"></small>
+          <h2 id="heading"></h2>
+        </div>
+        <button id="close" class="tool" data-icon="close" aria-label="Close"></button>
+      </div>
+      <div id="content"></div>
+      <footer><span id="status"></span><b id="funds"></b></footer>
+    </dialog>
+  </body>
+</html>

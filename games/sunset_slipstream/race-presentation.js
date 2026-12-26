@@ -1,0 +1,33 @@
+import {TRACKS,DRIVERS,raceLaps} from './sunset-slipstream-tracks.js';
+import {roadAt,LENGTH,mod} from './core.js';
+import {CARS} from './sunset-slipstream-garage.js';
+import {carArt} from './vehicle-art.js';
+export const circuitName=r=>Number.isInteger(r.track)?TRACKS[r.track].name:'The Sunset Run';
+export function nearbyRivals(r){return (r.rivals||[]).filter(c=>c.finish===null).map(c=>({id:c.id,name:DRIVERS[c.id],distance:c.distance-r.distance,seconds:(c.distance-r.distance)/Math.max(2500,(c.speed+r.speed)/2)})).sort((a,b)=>Math.abs(a.distance)-Math.abs(b.distance)).slice(0,2);}
+export function cornerAhead(r){let strongest={curve:0,distance:0};for(let d=2400;d<=12000;d+=1200){const curve=roadAt(r.distance+d,r.track??null).curve;if(Math.abs(curve)>Math.abs(strongest.curve))strongest={curve,distance:d};}return Math.abs(strongest.curve)<.58?null:{...strongest,direction:strongest.curve>0?'RIGHT':'LEFT',severity:Math.abs(strongest.curve)>1?'TIGHT':'SWEEPING'};}
+export class RaceAwareness{
+ constructor(){this.canvas=document.getElementById('course-map');this.ctx=this.canvas.getContext('2d');this.lastCorner='';this.lastRival=0;this.cooldown=0;this.messageTime=0;this.message='';}
+ reset(){this.lastCorner='';this.lastRival=0;this.cooldown=0;this.messageTime=0;this.message='';document.getElementById('crew-message').hidden=true;}
+ say(text){this.message=text;this.messageTime=4.5;const e=document.getElementById('crew-message');e.textContent='CREW · '+text;e.hidden=false;}
+ update(r,dt,live){
+  if(live){this.cooldown=Math.max(0,this.cooldown-dt);this.messageTime=Math.max(0,this.messageTime-dt);if(!this.messageTime)document.getElementById('crew-message').hidden=true;}
+  const turn=cornerAhead(r),key=turn?.direction||'',near=nearbyRivals(r);
+  document.getElementById('corner-cue').textContent=turn?`${turn.curve>0?'↱':'↰'} ${turn.severity} ${turn.direction}`:'↑ STRAIGHT AHEAD';
+  document.getElementById('nearby-rivals').innerHTML=near.map(n=>`<span><b>${n.name}</b> ${n.distance>=0?'AHEAD':'BEHIND'} <strong>~${Math.abs(n.seconds).toFixed(1)}s</strong></span>`).join('')||'<span>YOUR LINE · YOUR PACE</span>';
+  if(live&&!this.cooldown){if(key&&key!==this.lastCorner&&r.speed>5000){this.say(`${turn.severity==='TIGHT'?'Brake before':'Smooth through'} the ${turn.direction.toLowerCase()}.`);this.cooldown=7;}else{const behind=near.find(c=>c.distance<0&&c.distance>-3500);if(behind&&behind.id!==this.lastRival){this.say(`${behind.name} is closing. Protect your exit.`);this.lastRival=behind.id;this.cooldown=8;}}}
+  this.lastCorner=key;this.draw(r);
+ }
+ draw(r){const c=this.ctx,w=this.canvas.width,h=this.canvas.height,length=Number.isInteger(r.track)?TRACKS[r.track].length:LENGTH,points=[];let x=0;for(let i=0;i<=80;i++){x+=roadAt(i/80*length,r.track??null).curve;points.push({x,y:i});}const lo=Math.min(...points.map(p=>p.x)),hi=Math.max(...points.map(p=>p.x));const point=f=>{const p=points[Math.min(80,Math.max(0,Math.round(f*80)))];return{x:12+(p.x-lo)/Math.max(1,hi-lo)*(w-24),y:h-10-p.y/80*(h-20)};};c.clearRect(0,0,w,h);c.strokeStyle='#91b3b8';c.lineWidth=5;c.lineJoin='round';c.beginPath();for(let i=0;i<=80;i++){const p=point(i/80);i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y);}c.stroke();const start=point(0),end=point(1);c.fillStyle='#fff2c9';c.fillRect(start.x-4,start.y-2,8,4);c.fillRect(end.x-4,end.y-2,8,4);for(const car of r.rivals||[]){const p=point(mod(car.distance,length)/length);c.fillStyle='#ffc184';c.fillRect(p.x-3,p.y-3,6,6);}const p=point(mod(r.distance,length)/length);c.fillStyle='#132b3a';c.fillRect(p.x-6,p.y-6,12,12);c.fillStyle='#b9ffed';c.beginPath();c.moveTo(p.x,p.y-6);c.lineTo(p.x+5,p.y+5);c.lineTo(p.x-5,p.y+5);c.fill();}
+}
+export class RaceBroadcast{
+ constructor(){this.element=document.getElementById('race-broadcast');this.kind=null;this.time=0;this.phase='';}
+ clear(){this.kind=null;this.element.hidden=true;document.body.classList.remove('broadcasting');}
+ start(r,{finish=false,reduced=false,quick=null,done}={}){this.kind=finish?'finish':'intro';this.time=0;this.run=r;this.reduced=reduced;this.done=done;this.quick=quick;this.phase='';this.element.hidden=false;document.body.classList.add('broadcasting');this.render();}
+ update(dt){if(!this.kind)return;this.time+=dt;this.render();if(this.time>(this.kind==='intro'?3.7:5.1))this.skip();}
+ skip(){if(!this.kind)return;const done=this.done;this.clear();done?.();}
+ render(){const r=this.run,phase=this.kind==='intro'?(this.time<2.1?'flyover':'grid'):(this.time<1.2?'flag':'podium');if(this.phase===phase)return;this.phase=phase;const place=r.order?.length?r.order.indexOf(0)+1:1,order=r.status==='won'?(r.order?.length?r.order.slice(0,3):[0]):[];
+  this.element.innerHTML=`<div class="broadcast-banner"><span class="eyebrow">SUNSET MOTORSPORT · ${this.kind==='intro'?'LIVE FROM THE CIRCUIT':'OFFICIAL CLASSIFICATION'}</span><h2>${phase==='flyover'?circuitName(r):phase==='grid'?'The grid is ready.':phase==='flag'?'CHEQUERED FLAG':r.status==='won'?(r.rivals?(place<=3?'THE PODIUM':'RACE COMPLETE'):'RUN COMPLETE'):'RUN COMPLETE'}</h2><p>${this.kind==='intro'?`${r.vehicle?CARS[r.vehicle.car].name:'Kestrel S1'} · ${r.activity?.laps|| (r.mode==='career'?raceLaps(r):1)} ${r.mode==='license'?'challenge':'lap'+((r.activity?.laps||(r.mode==='career'?raceLaps(r):1))>1?'s':'')}`:circuitName(r)}</p></div>${phase==='grid'?`<div class="broadcast-grid">${[...(r.rivals||[]).slice().sort((a,b)=>b.distance-a.distance).map(c=>c.id),0].map((id,i)=>`<span><b>${String(i+1).padStart(2,'0')}</b> ${id?DRIVERS[id]:'YOU'}<small>${id?'RIVAL':'READY TO RACE'}</small></span>`).join('')}</div>`:phase==='flag'?'<div class="finish-flag" aria-hidden="true"></div>':phase==='podium'&&r.rivals?`<div class="broadcast-podium">${order.map((id,i)=>`<div class="podium-step place-${i+1}">${id===0&&r.vehicle?carArt(r.vehicle):'<span class="podium-driver">'+(id?DRIVERS[id][0]:'★')+'</span>'}<strong>${id?DRIVERS[id]:'YOU'}</strong><b>${i+1}</b></div>`).join('')}</div>`:''}<div class="broadcast-actions"><button id="broadcast-skip" class="primary">${this.kind==='intro'?'SKIP TO START':'VIEW RESULTS'} <span>→</span></button>${this.kind==='finish'&&this.quick?'<button id="broadcast-quick">RACE AGAIN ↻</button>':''}<small>ENTER / A TO CONTINUE</small></div>`;
+  document.getElementById('broadcast-skip').onclick=()=>this.skip();document.getElementById('broadcast-skip').focus({preventScroll:true});if(document.getElementById('broadcast-quick'))document.getElementById('broadcast-quick').onclick=()=>{const quick=this.quick;this.clear();quick();};
+ }
+ camera(r){if(this.kind!=='intro'||this.phase!=='flyover'||this.reduced)return null;return {...r,distance:Math.min(28000,this.time*12500),x:Math.sin(this.time)*.2,speed:0};}
+}

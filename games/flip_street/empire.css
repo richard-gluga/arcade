@@ -1,0 +1,939 @@
+#dock nav button {
+  min-width: 4.96em;
+  padding-inline: 0.25em;
+}
+.upgraded {
+  position: absolute;
+  top: 95%;
+  right: 0;
+  font-size: 0.68em;
+  color: #6c390a;
+  background: #ffd358;
+  padding: 0.21em 0.51em;
+  border-radius: 1em;
+  border: 2px solid var(--ink);
+}
+.quickTools {
+  display: flex;
+  gap: 5px;
+  padding: 7px 0 0;
+}
+.quickTools button {
+  position: relative;
+  gap: 4px;
+  flex: 1;
+  background: linear-gradient(#ebf8ff, #c6e7ff);
+  color: #164671;
+  border-radius: 11px;
+  min-height: 36px;
+  font-size: 0.95em;
+  border: 1px solid #91b9d0;
+  box-shadow: inset 0 -2px #b4d3ee;
+}
+.quickTools .portrait {
+  height: 1.65em;
+  width: 1.65em;
+  border-width: 1px;
+}
+.quickTools .dot {
+  width: 10px;
+  height: 10px;
+  top: 0;
+  right: 0;
+}
+.quickTools button:last-child {
+  background: linear-gradient(#f9efff, #e6d8fb);
+  box-shadow: inset 0 -2px #dac2eb;
+  border-color: #c9acda;
+  color: #654682;
+}
+.quickTools button:hover {
+  filter: saturate(1.7);
+}
+.workList .line.job {
+  min-height: clamp(44px, 7.16dvh, 72px);
+  padding-block: 0.43em;
+}
+.toolsMenu,
+.officeTiles,
+.estateRack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0.4em 0 0.9em;
+}
+.toolsMenu button,
+.officeTile,
+.estateCard {
+  position: relative;
+  min-width: 0;
+  gap: 0.28em;
+  flex-direction: column;
+  text-align: center;
+  border: 2px solid #ddc796;
+  border-radius: 16px;
+  padding: 0.7em 0.22em 0.83em;
+  background: linear-gradient(#fffdf4, #ffefc8);
+  box-shadow: 0 3px #c9b178;
+  overflow: hidden;
+}
+.toolsMenu button:hover,
+.officeTile:hover,
+.estateCard:hover {
+  border-color: #388f73;
+  box-shadow: 0 3px #297561;
+}
+.toolsMenu button:disabled {
+  opacity: 0.65;
+}
+.toolsMenu .picture,
+.toolsMenu .picture.tools4,
+.toolsMenu .art,
+.toolsMenu .portrait {
+  width: 3.1em;
+  height: 3.1em;
+}
+.toolsMenu small,
+.officeTile small,
+.estateCard small {
+  margin: 2px 0 0;
+  font-size: 0.83em;
+}
+.weatherStrip {
+  padding: 0.86em 1em;
+  background: #1e526a;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 16px;
+  margin-bottom: 1em;
+  gap: 1em;
+}
+.weatherStrip small {
+  margin-top: 0.28em;
+  color: #c3f5ea;
+}
+.weatherStrip .soft {
+  color: var(--ink);
+  flex-shrink: 0;
+}
+.officeTile {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 0.65em;
+  text-align: left;
+  font-size: 1.09em;
+  min-height: 5em;
+}
+.officeTile .portrait,
+.officeTile .picture,
+.officeTile .art,
+.officeTile .estateIcon {
+  width: 3.34em;
+  height: 3.34em;
+  flex-shrink: 0;
+}
+.officeTile:nth-child(2),
+.officeTile:nth-child(5) {
+  background: linear-gradient(#ffebee, #fcdfda);
+  border-color: #e7aaa5;
+  box-shadow: 0 3px #d4948d;
+}
+.officeTile:nth-child(3),
+.officeTile:nth-child(6) {
+  background: linear-gradient(#e1f6ff, #c2e8ff);
+  border-color: #95c9e1;
+  box-shadow: 0 3px #70aaca;
+}
+.speech {
+  font-size: 1.1em;
+  line-height: 1.43;
+  margin: 10px 0;
+  padding: 1.1em;
+  background: #ddf5ed;
+  color: #17483c;
+  border-radius: 4px 24px 24px;
+  border: 1.5px solid #9accb9;
+}
+.story .portrait,
+.contacts .portrait {
+  width: 4.1em;
+  height: 4.1em;
+}
+.story .full,
+.preview .full {
+  margin-top: 0.5em;
+}
+#modal:is(.city, .walk, .visit, .film, .landmarks, .deed, .wash) {
+  width: min(804px, 95vw);
+}
+#modal:is(.office, .hands, .puzzle, .design, .contacts) {
+  width: min(558px, 95vw);
+}
+#modal .memory .cover {
+  height: 100%;
+  margin: 0;
+}
+.memory.rendered .cover {
+  display: none;
+}
+.cabinet {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+.cabinet div {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  background: #f0e7d7;
+  border-radius: 15px;
+  text-align: center;
+  min-height: 79px;
+  font-size: 1.46em;
+}
+.cabinet .found {
+  background: #ffebac;
+  box-shadow: inset 0 0 0 2px #ffbe4d;
+}
+.cabinet small {
+  font-size: 0.56em;
+}
+#modal .actions button {
+  min-width: 0;
+}
+.citySwitcher {
+  display: flex;
+  gap: 5px;
+  justify-content: space-between;
+  margin-bottom: 0.55em;
+}
+.citySwitcher button {
+  flex: 1;
+  border-radius: 10px;
+  padding: 0.6em 0.25em;
+  background: #f0e2c1;
+}
+.citySwitcher .active {
+  background: #215c59;
+  color: white;
+}
+.skyline {
+  position: relative;
+  aspect-ratio: 2.25;
+  isolation: isolate;
+  overflow: hidden;
+  background: #9cc958;
+  border-radius: 17px;
+  margin-bottom: 0.66em;
+  border: 2px solid #658b49;
+}
+.skyline:before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  background:
+    linear-gradient(transparent 10%, #52873655 22%, #71ab4ed5 75%),
+    var(--sky) 50% 30% / cover;
+  filter: blur(1.5px);
+  z-index: -1;
+}
+.skyline.season4:before {
+  background:
+    linear-gradient(transparent, #e8f5ffc2),
+    var(--sky) center/cover;
+}
+.road {
+  position: absolute;
+  top: 46%;
+  width: 110%;
+  height: 14%;
+  background: #8b817d;
+  border-block: 5px solid #e0c9ac;
+  transform: rotate(-2deg);
+  box-shadow: 0 3px #81714c;
+}
+.road:before {
+  content: '';
+  position: absolute;
+  inset: 49% 0 0;
+  border-top: 3px dashed #ffde6e;
+}
+.little {
+  position: absolute;
+  display: block;
+  width: 23%;
+  height: 45%;
+  top: 2%;
+  filter: drop-shadow(0 5px 3px #1a381c4a);
+}
+.little:nth-of-type(1) {
+  left: 8%;
+}
+.little:nth-of-type(2) {
+  left: 38%;
+}
+.little:nth-of-type(3) {
+  right: 8%;
+}
+.little:nth-of-type(n + 4) {
+  top: 50%;
+}
+.little:nth-of-type(4) {
+  left: 1%;
+}
+.little:nth-of-type(5) {
+  left: 26%;
+}
+.little:nth-of-type(6) {
+  left: 51%;
+}
+.little:nth-of-type(7) {
+  left: 76%;
+}
+.little svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.little small {
+  position: absolute;
+  bottom: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(9px, 1.46vw, 14px);
+  padding: 0.28em 0.58em;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  white-space: nowrap;
+  background: #f5ffe9;
+  color: #146044;
+}
+.little:disabled {
+  filter: grayscale(0.83);
+}
+.little:disabled small {
+  color: #584e42;
+  background: #e8d4ab;
+}
+.little:enabled:hover {
+  scale: 1.05;
+}
+.civics {
+  position: absolute;
+  top: 43%;
+  right: 3%;
+  font-size: clamp(18px, 4vw, 34px);
+  pointer-events: none;
+  text-shadow: 0 4px #23354270;
+}
+.city h3 {
+  margin-top: 1.1em;
+}
+.walkStage {
+  position: relative;
+  height: clamp(205px, 53dvh, 510px);
+  margin: 0 calc(-1 * var(--pad));
+  background: linear-gradient(#90d8ff, #f5f4c2);
+  isolation: isolate;
+}
+.walkStage canvas {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  display: block;
+}
+.walkStage .compass {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  left: 10px;
+  background: #182c44df;
+  padding: 9px 13px;
+  color: white;
+  border-radius: 15px;
+  pointer-events: none;
+  font-size: 0.96em;
+}
+.walkStage .compass small {
+  color: #ffeab4;
+}
+.walkStage .pad {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.pad .soft {
+  height: 42px;
+  width: 42px;
+  min-height: 0;
+  font-size: 1.17em;
+  opacity: 0.9;
+  padding: 0;
+  touch-action: none;
+}
+.walk article {
+  padding-top: 0;
+}
+.noWalk {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100%, 53dvh);
+  max-height: 100%;
+  aspect-ratio: 1;
+  background: url(art/rooms.webp) 0 0/400% 400%;
+}
+.walkStage:not(.rendered) .compass small:not(.guide2d),
+.walkStage.rendered .guide2d {
+  display: none;
+}
+.stage.memory,
+.stage.memory .cover {
+  position: relative;
+  overflow: hidden;
+}
+#modal .memory .cover :is(.yard, .inside) {
+  inset: 0;
+}
+.walkStage.rendered .noWalk,
+.walkStage:not(.rendered) .pad {
+  display: none;
+}
+.roomTabs {
+  margin: 0.72em 0;
+}
+#searchText small {
+  margin-top: 4px;
+}
+.bluePlan {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  color: white;
+  text-align: center;
+  background-color: #2567a3;
+  background-image:
+    linear-gradient(#fff2 1px, transparent 1px), linear-gradient(90deg, #fff2 1px, transparent 1px);
+  background-size: 18px 18px;
+  padding: 0.5em;
+  border: 3px solid #245586;
+  border-radius: 12px;
+}
+.bluePlan div {
+  padding: 1.6em 0;
+}
+.floorGrid,
+.piecePicker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0.6em auto 1em;
+}
+.floorGrid {
+  background: repeating-linear-gradient(#ddac70, #ddac70 20px, #c29258 21px, #c29258 23px);
+  border: 5px solid #85512f;
+  border-radius: 12px;
+  padding: 0.53em;
+}
+.floorGrid button {
+  position: relative;
+  height: clamp(38px, 7.4vh, 68px);
+  border-radius: 11px;
+  border: 2px dashed #7743239e;
+  font-size: 1.35em;
+  color: #754629;
+  background: #fffce329;
+}
+.floorGrid b {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  font-size: 14px;
+  border-radius: 5px;
+  background: var(--ink);
+  color: white;
+  padding: 3px 6px;
+}
+.floorGrid .focus,
+.piecePicker .focus {
+  box-shadow: 0 0 0 3px #108563;
+  background: #bff3cc;
+  border-color: #fff;
+}
+.piecePicker button {
+  flex-direction: column;
+  background: white;
+  gap: 0.25em;
+  border: 1px solid #ebd8af;
+  border-radius: 12px;
+  padding: 0.45em 0.18em;
+}
+.design .picture.furniture {
+  background-image: url(art/decorSet.webp);
+  display: block;
+  box-shadow: none;
+  max-height: 100%;
+  width: auto;
+  aspect-ratio: 1;
+  height: 3.45em;
+}
+.design .tabs {
+  margin-top: 0.75em;
+}
+.scrub {
+  background: url(art/sweep.webp) 50% 0/100% 200%;
+  aspect-ratio: 2;
+  overflow: hidden;
+  border-radius: 16px;
+}
+.scrub2 {
+  background-position: 50% 100%;
+}
+.scrub canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+#washMeter {
+  margin-top: 1em;
+}
+.estateCard {
+  text-align: left;
+  align-items: stretch;
+  padding: 0 0 0.7em;
+  gap: 0.5em;
+}
+.estateCard > div:last-child {
+  padding: 0 0.85em;
+}
+.estateCard strong {
+  font-size: 1.18em;
+}
+.estateCard span {
+  display: block;
+  margin-top: 0.42em;
+  font-size: 0.93em;
+  color: #17614b;
+}
+.estateCard span svg {
+  vertical-align: middle;
+}
+.estateImage,
+.estateIcon,
+.oldFrame,
+.newFrame {
+  position: relative;
+  background-image: var(--estate);
+  background-size: 100% 200%;
+  background-position: 50% 0;
+  background-repeat: no-repeat;
+  aspect-ratio: 2;
+}
+.estateIcon {
+  display: block;
+  height: 5em;
+  background-size: 200% 200%;
+  background-position: 50% 100%;
+  margin: auto;
+  border-radius: 13px;
+  aspect-ratio: 1;
+}
+.estateImage.after,
+.newFrame {
+  background-position: 50% 100%;
+}
+.deed article > .estateImage {
+  border-radius: 15px;
+  margin: 0 0 12px;
+}
+.deed .note small,
+.story .note small {
+  display: block;
+  margin: 0.4em 0;
+}
+.estateRack .estateImage {
+  width: 100%;
+}
+.estateRack .estateImage:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 -13px 22px #1c24452e;
+}
+.workGrid,
+.crest {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  width: min(100%, 48dvh);
+  margin: 0 auto;
+  gap: 4px;
+  padding: 9px;
+  background: #243653;
+  border-radius: 14px;
+}
+.workGrid button {
+  position: relative;
+  min-width: 0;
+  border-radius: 8px;
+  background: #475571;
+  aspect-ratio: 1;
+  color: #a9bdd2;
+  font-size: clamp(16px, 3.1vh, 28px);
+  font-weight: 700;
+  box-shadow: inset 0 -3px #0c234444;
+}
+.workGrid .open {
+  background: #ac7b49;
+  color: white;
+}
+.workGrid .target {
+  background: #fdb343;
+  color: #623714;
+}
+.workGrid .here {
+  background: #fff2be;
+}
+.puzzle1 {
+  background: #0e91b5;
+}
+.puzzle1 button {
+  background: #52ccdc;
+  color: #17769c;
+}
+.puzzle1 .open {
+  background: #a7f5eb;
+  color: #266997;
+}
+.puzzle1 .target {
+  background: #ffdb64;
+  color: #133755;
+}
+.puzzle1 .reef {
+  background: #3299b0;
+}
+.crest {
+  width: min(33%, 15dvh);
+  margin-bottom: 0.42em;
+  padding: 4px;
+  gap: 2px;
+}
+.rune {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 7px;
+  color: white;
+  font-size: 1.4em;
+  text-shadow: 0 2px 2px #1828447e;
+}
+.crest .rune {
+  font-size: 0.75em;
+  aspect-ratio: 1;
+  border-radius: 3px;
+}
+.r0 {
+  background: #de5745;
+}
+.r1 {
+  background: #457bca;
+}
+.r2 {
+  background: #1aa77b;
+}
+.r3 {
+  background: #be7218;
+}
+.puzzle2 .placed:after {
+  content: '✓';
+  font-size: 12px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0.16em 0.4em;
+  background: #145f46;
+  color: white;
+  border-radius: 6px;
+}
+.puzzle3 button {
+  background: #f2ddb5;
+  color: #574332;
+}
+.puzzle3 .fixed {
+  background: #8fdaf8;
+}
+.puzzle3 .conflict {
+  background: #ff8a7c;
+}
+.puzzle4 {
+  width: 100%;
+  gap: 6px;
+  padding: 6px;
+}
+.puzzle4 button {
+  aspect-ratio: auto;
+  color: var(--ink);
+  font-size: 1em;
+  flex-direction: column;
+  background: #e3d8bb;
+  padding: 9px 3px;
+  gap: 0.42em;
+  min-height: 60px;
+}
+.puzzle4 button.finish {
+  background: #ffcd68;
+}
+.puzzle4 button.placed {
+  background: #91ebb7;
+}
+.puzzle4 button:disabled {
+  opacity: 0.74;
+}
+.puzzle4 small {
+  font-size: 0.83em;
+  color: inherit;
+  line-height: 1.35;
+}
+.puzzle5 {
+  gap: 2px;
+}
+.puzzle5 button {
+  color: #8096b4;
+}
+.puzzle5 svg {
+  width: 100%;
+  height: 100%;
+}
+.puzzle5 button.lit {
+  background: #206957;
+  color: #fbd474;
+}
+.workGrid .nextSquare {
+  outline: 4px solid #ffec42;
+  z-index: 1;
+  filter: brightness(1.25);
+}
+.puzzle article > p {
+  margin-top: 0;
+}
+.puzzle .note {
+  text-align: center;
+  margin-bottom: 0;
+}
+.film article {
+  padding-top: 0;
+}
+.film .filmText {
+  padding-top: 1em;
+}
+.filmText p {
+  margin: 0.36em 0 0.6em;
+}
+.film article > .film {
+  aspect-ratio: 2;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 0 calc(-1 * var(--pad));
+}
+.oldFrame,
+.newFrame {
+  position: absolute;
+  inset: 0;
+}
+.newFrame {
+  animation: grandReveal 4.4s cubic-bezier(0.47, 0.05, 0.12, 1) both;
+}
+.glint {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 10%;
+  background: linear-gradient(90deg, transparent, #fffcdcaa, transparent);
+  animation: flashReveal 4.4s cubic-bezier(0.47, 0.05, 0.12, 1) both;
+}
+.ribbon {
+  position: absolute;
+  bottom: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fff;
+  padding: 0.4em 1em;
+  background: #143651de;
+  border: 2px solid #ffdd78;
+  border-radius: 30px;
+  font: 700 clamp(16px, 3.2vw, 32px) Fredoka;
+  white-space: nowrap;
+  animation: awardIn 4s both;
+}
+@keyframes grandReveal {
+  0%,
+  26% {
+    clip-path: inset(0 100% 0 0);
+  }
+  90%,
+  100% {
+    clip-path: inset(0);
+  }
+}
+@keyframes flashReveal {
+  0%,
+  26% {
+    left: -10%;
+  }
+  90%,
+  100% {
+    left: 100%;
+  }
+}
+@keyframes awardIn {
+  0%,
+  70% {
+    opacity: 0;
+    bottom: -15%;
+  }
+  100% {
+    opacity: 1;
+    bottom: 6%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glint {
+    display: none;
+  }
+  .newFrame,
+  .ribbon {
+    animation: none;
+  }
+}
+@media (max-width: 1100px) {
+  #dock nav button {
+    min-width: 4.65em;
+  }
+  .quickTools button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 930px) and (min-aspect-ratio: 9/10), (max-height: 550px) {
+  #dock nav button {
+    min-width: 4.28em;
+    font-size: 13px;
+  }
+  .quickTools button {
+    min-height: 29px;
+    font-size: 12px;
+  }
+  .quickTools button .ic {
+    display: none;
+  }
+}
+@media (max-width: 730px) and (min-height: 551px), (max-aspect-ratio: 9/10) and (min-height: 551px) {
+  #dock nav button {
+    min-width: 0;
+    font-size: clamp(11px, 3.2vw, 15px);
+  }
+  .quickTools button {
+    min-height: 31px;
+  }
+  .workList .line.job {
+    min-height: 41px;
+    font-size: 0.95em;
+  }
+}
+@media (max-width: 540px) {
+  .officeTiles,
+  .toolsMenu,
+  .estateRack {
+    gap: 7px;
+  }
+  .officeTile {
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
+    padding: 0.59em 0.2em;
+    font-size: 1em;
+  }
+  .officeTile .estateIcon {
+    margin: 0;
+  }
+  .officeTile .portrait,
+  .officeTile .picture,
+  .officeTile .art,
+  .officeTile .estateIcon {
+    height: 2.65em;
+    width: 2.65em;
+  }
+  .citySwitcher button {
+    font-size: 0.79em;
+  }
+  .skyline {
+    aspect-ratio: 1.74;
+  }
+  .skyline .little small {
+    font-size: 8px;
+  }
+  .workGrid {
+    gap: 3px;
+    padding: 6px;
+  }
+  .workGrid.puzzle4 button {
+    font-size: 0.88em;
+  }
+  .walkStage {
+    height: 46dvh;
+  }
+  .roomTabs button,
+  .design .tabs button {
+    font-size: 12px;
+  }
+  .estateCard strong {
+    font-size: 1em;
+  }
+  .estateCard > div:last-child {
+    padding: 0 0.47em;
+  }
+  .estateCard span {
+    font-size: 0.89em;
+  }
+  .quickTools button .ic {
+    display: none;
+  }
+}
+@media (max-height: 550px) and (max-width: 720px) {
+  #dock nav button {
+    min-width: 0;
+    flex: 1;
+    font-size: 10px;
+  }
+  #dock nav {
+    width: 50%;
+  }
+  .quickTools .portrait {
+    display: none;
+  }
+}
+@media (max-height: 550px) {
+  .workGrid {
+    width: min(53vw, 87dvh);
+  }
+  .workGrid.puzzle4 {
+    width: 100%;
+  }
+  .walkStage {
+    height: 61dvh;
+  }
+  .pad .soft {
+    width: 33px;
+    height: 33px;
+  }
+}

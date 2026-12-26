@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Design and stress-test cozy houses, multi-story skyscrapers, stone arches, suspension bridges, and hydraulic drawbridges in a 3D physics diorama. Unlock 9 structural materials across 18 commissions.">
+  <title>Keystone · More AI Slop</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game">
+    <div id="canvas-stage">
+      <canvas id="viewport-3d" aria-hidden="true"></canvas>
+      <canvas id="viewport-overlay" tabindex="0" aria-label="Keystone architectural drafting and 3D physics viewport. Drag between joints or grid points to build structural members, Right-Click or X to erase, J or Double-Click a joint to toggle a Split Drawbridge Hinge, M for Symmetry Mirror, Space to start or stop the stability test, Z and Y to undo or redo, Mouse Wheel to zoom, Right-Drag or Orbit mode to rotate the 3D diorama, Escape for menu."></canvas>
+    </div>
+
+    <!-- Title Screen Over Live 3D Architectural Diorama -->
+    <section id="title-screen" aria-label="Keystone title screen">
+      <div class="title-vignette" aria-hidden="true"></div>
+      <div class="title-live-pill" aria-hidden="true"><span class="pulse-dot"></span> LIVE 3D PHYSICS DIORAMA</div>
+
+      <div class="title-card">
+        <div class="title-top">
+          <div class="title-brand-block">
+            <span class="title-kicker">STRUCTURAL ARCHITECTURE &amp; PHYSICS</span>
+            <h1><span class="keystone-glyph" aria-hidden="true">🏛</span> KEYSTONE</h1>
+            <p class="title-tagline">Build cozy timber cottages, stone arch viaducts, guy-wired lighthouses, seismic skyscrapers, and hydraulic drawbridges—then put your engineering to the test.</p>
+          </div>
+          <div class="title-records" aria-label="Personal engineering records">
+            <div><small>SCORE</small><strong id="rec-score">0</strong></div>
+            <div><small>STARS</small><strong id="rec-stars">0 / 54</strong></div>
+            <div><small>CLEARED</small><strong id="rec-cleared">0 / 18</strong></div>
+            <div><small>CONTRACTS</small><strong id="rec-challenges">0</strong></div>
+          </div>
+        </div>
+
+        <div class="mode-cards" role="radiogroup" aria-label="Select engineering mode">
+          <button type="button" class="mode-card selected" data-mode="campaign" aria-pressed="true">
+            <strong>ARCHITECT CAMPAIGN</strong>
+            <span>18 handcrafted houses, towers &amp; bridges. Unlock all 9 materials!</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="sandbox" aria-pressed="false">
+            <strong>SANDBOX STUDIO</strong>
+            <span>5 scenic 3D plots, all 9 materials unlocked &amp; custom storm/quake triggers.</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="challenge" aria-pressed="false">
+            <strong>ENDLESS CONTRACTS</strong>
+            <span>Procedural bridge, homestead &amp; high-rise commissions for infinite mastery.</span>
+          </button>
+        </div>
+
+        <div class="title-cta-row">
+          <button id="btn-play" type="button" class="btn-primary">START COMMISSION</button>
+          <button id="btn-title-sandbox" type="button" class="btn-sandbox">🏗 FREE-PLAY SANDBOX (∞)</button>
+          <button id="btn-title-atlas" type="button" class="btn-secondary">COMMISSION ATLAS (18)</button>
+          <button id="btn-title-guide" type="button" class="btn-ghost">ARCHITECT’S GUIDE</button>
+        </div>
+
+        <div class="title-footer">
+          
+          <span id="title-save-status" class="save-badge">LOCAL DEVICE SAVE</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top Architectural Header -->
+    <header id="hud-top">
+      <div class="hud-left">
+        
+
+        <button id="btn-level-select" type="button" class="hud-pill ingame-only" hidden title="Open Commission Atlas & Level Select [L]">
+          <span id="hud-level-tag" class="pill-tag">L01</span>
+          <strong id="hud-level-name">Whispering Creek</strong>
+          <span aria-hidden="true">▾</span>
+        </button>
+
+        <div id="hud-budget-box" class="hud-meter ingame-only" hidden title="Material Cost vs. Target 2/3-Star Budget">
+          <span class="meter-top"><small>BUDGET</small><strong id="hud-budget-text">$0 / $2,050</strong></span>
+          <i class="meter-track"><b id="hud-budget-bar"></b></i>
+        </div>
+
+        <div id="hud-stress-box" class="hud-meter stress-meter ingame-only" hidden title="Peak Structural Member Stress (Keep <= 85% with 0 breaks for 3 Stars!)">
+          <span class="meter-top"><small>PEAK STRESS</small><strong id="hud-stress-text">0%</strong></span>
+          <i class="meter-track"><b id="hud-stress-bar"></b></i>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-sandbox-mode" type="button" class="icon-btn ingame-only" hidden title="Switch to Free-Play Sandbox Mode (Unlimited Materials & Supplies)"><span>🏗</span><small>SANDBOX</small></button>
+        <button id="btn-stamp" type="button" class="icon-btn ingame-only" hidden title="Share or Import Blueprint Stamp Code"><span>📋</span><small>STAMP</small></button>
+        <button id="btn-atlas" type="button" class="icon-btn ingame-only" hidden title="Commission Atlas & Demolition Lab [L]"><span>🗺</span><small>LEVELS</small></button>
+        <button id="btn-ranks" type="button" class="icon-btn" title="Public Leaderboards"><span>🏆</span><small>RANKS</small></button>
+        <button id="btn-guide" type="button" class="icon-btn ingame-only" hidden title="Architect’s Guide & Controls [F1]"><span>?</span><small>GUIDE</small></button>
+        <button id="btn-sound" type="button" class="icon-btn" aria-label="Toggle audio mute" title="Toggle Audio Mute">♪</button>
+        <button id="btn-fullscreen" type="button" class="icon-btn" aria-label="Toggle fullscreen" title="Toggle Fullscreen">⛶</button>
+        <button id="btn-menu" type="button" class="icon-btn" aria-label="Open pause and settings menu" title="Pause, Audio & Settings [Esc]">Ⅱ</button>
+        <div id="account-menu"></div>
+      </div>
+    </header>
+
+    <!-- Collapsible Commission Brief & Sandbox Controls -->
+    <aside id="brief-panel" class="ingame-only" hidden aria-label="Commission brief and site conditions">
+      <button id="btn-toggle-brief" type="button" class="brief-header">
+        <span id="brief-kind-badge" class="kind-badge">BRIDGE</span>
+        <strong id="brief-subtitle">Triangulated Timber Footbridge</strong>
+        <span id="brief-chevron" aria-hidden="true">▾</span>
+      </button>
+      <div id="brief-body" class="brief-body">
+        <p id="brief-text"></p>
+        <div id="hazard-chips" class="hazard-chips"></div>
+        <div id="sandbox-controls" class="sandbox-controls" hidden>
+          <span class="sb-label">FREE-PLAY PLOT (∞ SUPPLIES):</span>
+          <div class="sb-row">
+            <button type="button" class="sb-chip" data-sb-terrain="meadow">Meadow</button>
+            <button type="button" class="sb-chip" data-sb-terrain="gorge">Gorge</button>
+            <button type="button" class="sb-chip" data-sb-terrain="canal">Canal</button>
+            <button type="button" class="sb-chip" data-sb-terrain="faultline">Quake</button>
+            <button type="button" class="sb-chip" data-sb-terrain="spires">Spires</button>
+          </div>
+          <span class="sb-label">WEATHER &amp; PHYSICS:</span>
+          <div class="sb-row">
+            <button id="btn-sb-wind" type="button" class="sb-chip">🌬 Gale</button>
+            <button id="btn-sb-snow" type="button" class="sb-chip">❄ Blizzard</button>
+            <button id="btn-sb-flood" type="button" class="sb-chip" title="Surging Flash-Flood River Current & Buoyancy">🌊 Flood</button>
+            <button id="btn-sb-quake" type="button" class="sb-chip">〰 Quake</button>
+            <button id="btn-sb-unbreakable" type="button" class="sb-chip" title="Test extreme deflection without beams snapping">🛡 God Mode</button>
+          </div>
+          <span class="sb-label">SPAWN LIVE TRAFFIC &amp; LOADS:</span>
+          <div class="sb-row">
+            <button type="button" class="sb-chip" data-sb-veh="coupe">🚗 Coupe</button>
+            <button type="button" class="sb-chip" data-sb-veh="truck">🚚 Truck</button>
+            <button type="button" class="sb-chip" data-sb-veh="dumptruck">🚛 24t</button>
+            <button type="button" class="sb-chip" data-sb-veh="rally">🏎 Rally</button>
+            <button id="btn-sb-boulder" type="button" class="sb-chip">🪨 Boulder</button>
+          </div>
+          <div class="sb-row">
+            <button id="btn-sb-template" type="button" class="sb-chip sb-accent" title="Load a starter showcase structure for this plot">✨ Load Sample Build</button>
+            <button id="btn-sb-demolab" type="button" class="sb-chip" title="Play Controlled Demolition Commissions">🧨 Demolition Lab</button>
+          </div>
+        </div>
+        <div id="contract-controls" class="sandbox-controls" hidden>
+          <button id="btn-next-contract" type="button" class="sb-chip sb-accent">🎲 Roll New Contract</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Top-Right 3D Camera, Lighting Mood, X-Ray & Sim Pod -->
+    <aside id="cam-pod" class="ingame-only" hidden aria-label="3D camera, lighting and simulation controls">
+      <button id="btn-sky" type="button" class="pod-btn" title="Cycle 3D Time-of-Day Lighting (Day / Golden Sunset / Starlit Night / Dawn Mist) [K]">☀ DAY</button>
+      <button id="btn-ride-cam" type="button" class="pod-btn" title="Ride-Along Chase / Penthouse Camera during Test & Replay [V]">🎥 RIDE</button>
+      <button id="btn-orbit-mode" type="button" class="pod-btn" title="Toggle 3D Diorama Orbit Drag (or hold Right/Middle Mouse anytime) [O]">3D ORBIT</button>
+      <button id="btn-cam-reset" type="button" class="pod-btn" title="Reset to Front Blueprint View [Home]">FIT 2D</button>
+      <button id="btn-zoom-out" type="button" class="pod-btn pod-zoom" aria-label="Zoom out" title="Zoom Out [−]">−</button>
+      <button id="btn-zoom-in" type="button" class="pod-btn pod-zoom" aria-label="Zoom in" title="Zoom In [+]">+</button>
+      <button id="btn-xray" type="button" class="pod-btn" title="Toggle Live Force-Flow X-Ray & Unbraced Mechanism Warnings [F]">⚡ X-RAY</button>
+      <button id="btn-ghost" type="button" class="pod-btn active" title="Toggle Personal-Best Ghost Hologram [U]">👻 PB</button>
+      <button id="btn-heatmap" type="button" class="pod-btn active" title="Toggle Live Stress Heatmap Colors [H]">HEAT</button>
+      <button id="btn-speed" type="button" class="pod-btn" title="Cycle Simulation Speed (1× / 2× / 0.5× Slow-Mo)">1×</button>
+    </aside>
+
+    <!-- Live Simulation Phase & Failure Diagnostic Banner -->
+    <div id="phase-banner" role="status" aria-live="polite" hidden></div>
+
+    <!-- Floating Selection Stamp Bar (when beams/joints are box-selected) -->
+    <div id="selection-bar" class="floating-bar" hidden aria-label="Selection actions">
+      <strong id="sel-count-label">0 selected</strong>
+      <button id="btn-sel-stack" type="button" class="sb-chip sb-accent" title="Duplicate selected story upward & auto-connect vertical columns">↑ Stack Story</button>
+      <button id="btn-sel-clone" type="button" class="sb-chip" title="Clone selection +3m right">⧉ Clone →</button>
+      <button id="btn-sel-del" type="button" class="sb-chip" title="Delete selected beams [Del]">🗑 Delete</button>
+      <button id="btn-sel-clear" type="button" class="sb-chip">✕</button>
+    </div>
+
+    <!-- Floating Live Kinetic Detonator & Winch Bar (during active test) -->
+    <div id="kinetic-bar" class="floating-bar" hidden aria-label="Live kinetic controls">
+      <button id="btn-detonate" type="button" class="sb-chip detonate-btn" hidden title="Fire all armed Explosive Separation Bolts immediately [D]">🧨 DETONATE [D]</button>
+      <button id="btn-act-retract" type="button" class="sb-chip" hidden title="Reel in Winches & Pistons">⏪ Reel</button>
+      <button id="btn-act-auto" type="button" class="sb-chip active" hidden title="Automatic Phase Sequence">⚙ Auto</button>
+      <button id="btn-act-extend" type="button" class="sb-chip" hidden title="Pay out / Extend Winches & Pistons">⏩ Extend</button>
+      <button id="btn-open-replay" type="button" class="sb-chip sb-accent" hidden title="Scrub 10-Second Black-Box Forensics Replay [R]">⏪ Black-Box Replay</button>
+    </div>
+
+    <!-- Floating Black-Box 10-Second Failure Forensics Scrubber -->
+    <div id="replay-bar" class="floating-bar replay-bar" hidden aria-label="Black-box structural replay scrubber">
+      <button id="btn-rep-play" type="button" class="sb-chip" title="Play or Pause Replay">⏸</button>
+      <button id="btn-rep-snap" type="button" class="sb-chip detonate-btn" title="Jump to exact First Fracture timestamp">⚡ First Snap</button>
+      <input id="replay-slider" type="range" min="0" max="10" value="0" aria-label="Replay timeline">
+      <span id="replay-time-label" class="replay-time">0.00s</span>
+      <button id="btn-rep-exit" type="button" class="sb-chip sb-accent">🔧 Edit &amp; Reinforce</button>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Bottom Architectural Material Palette & Drafting Toolbar -->
+    <footer id="hud-bottom" class="ingame-only" hidden>
+      <div class="dock-test-cluster">
+        <button id="btn-test" type="button" class="btn-test" title="Start or Stop Structural Physics Test [Space]">
+          <span id="test-icon" aria-hidden="true">▶</span>
+          <span id="test-label">TEST</span>
+        </button>
+      </div>
+
+      <div class="dock-materials-wrap">
+        <div id="mat-info-strip" class="mat-info-strip">Pine Timber · Max 3.0m · $75/m · Balanced framing strut</div>
+        <div id="material-bar" class="material-bar" role="toolbar" aria-label="Structural building materials"></div>
+      </div>
+
+      <div class="dock-tools" role="toolbar" aria-label="Drafting tools">
+        <button id="tool-build" type="button" class="tool-btn active" title="Draw Beams & Continuous Spans [B]"><span>✏</span><small>DRAW</small></button>
+        <button id="tool-curve" type="button" class="tool-btn" title="Parametric Arch & Parabolic Suspension Cable + Auto-Hangers [C]"><span>⌒</span><small>CURVE</small></button>
+        <button id="tool-truss" type="button" class="tool-btn" title="Smart Auto-Truss Brush — Drag to Triangulate Spans [T]"><span>△</span><small>TRUSS</small></button>
+        <button id="tool-select" type="button" class="tool-btn" title="Box-Select, Stack Story Upward & Arrow-Key Nudge [S]"><span>⬚</span><small>SELECT</small></button>
+        <button id="tool-erase" type="button" class="tool-btn" title="Erase Beams (or Right-Click / Right-Drag anytime) [X]"><span>✖</span><small>ERASE</small></button>
+        <button id="tool-hinge" type="button" class="tool-btn" title="Mechanism Tool — Click Joint for Split Hinge, or Click Beam for Winch / Counterweight / Explosive Bolt / Hydraulic % [J]"><span>⚙</span><small>MECH</small></button>
+        <button id="tool-pin" type="button" class="tool-btn" hidden title="Sandbox Custom Anchor Pin — Place or Toggle Fixed Foundation Pins Anywhere [P]"><span>📌</span><small>PIN</small></button>
+        <button id="btn-mirror" type="button" class="tool-btn active" title="Symmetry Mirror Across Centerline [M]"><span>⇆</span><small>MIRROR</small></button>
+        <button id="btn-grid" type="button" class="tool-btn active" title="Toggle Blueprint Grid [G]"><span>#</span><small>GRID</small></button>
+        <button id="btn-hint" type="button" class="tool-btn" title="Toggle Architectural Blueprint Hint [?]"><span>💡</span><small>HINT</small></button>
+        <button id="btn-undo" type="button" class="tool-btn" title="Undo [Ctrl+Z]"><span>↶</span><small>UNDO</small></button>
+        <button id="btn-redo" type="button" class="tool-btn" title="Redo [Ctrl+Y]"><span>↷</span><small>REDO</small></button>
+        <button id="btn-clear" type="button" class="tool-btn danger" title="Clear Current Blueprint"><span>🗑</span><small>CLEAR</small></button>
+      </div>
+    </footer>
+
+    <!-- Bounded Accessible Modal Dialog (Atlas, Results, Unlock Showcase, Pause/Audio, Guide) -->
+    <dialog id="modal" aria-labelledby="modal-title">
+      <div class="modal-shell">
+        <header class="modal-head">
+          <h2 id="modal-title">Commission Atlas</h2>
+          <button id="modal-close" type="button" class="modal-close" aria-label="Close dialog">✕</button>
+        </header>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </dialog>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "id": "cyber_sanctum",
+  "title": "Cyber Sanctum",
+  "tagline": "Action RPG \u00b7 Cyberpunk dungeon loot \u2014 5 classes \u00b7 Sanctum Town \u00b7 Infinite vaults.",
+  "description": "Choose a Technomancer, Chrome Ronin, Aegis Paladin, Hex-Slinger or Necro-Rigger. Rest, shop and temper cyber-relics in Sanctum Town, then walk into infinite procedural vaults for six-tier loot and escalating abyssal bosses.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "authors": [
+    "@richard-gluga"
+  ],
+  "tier": "verified",
+  "engine": {
+    "type": "web-static",
+    "version": "es2022",
+    "entry": "index.html",
+    "renderer": "webgl2"
+  },
+  "platforms": [
+    "web"
+  ],
+  "devices": [
+    {
+      "profile": "web-desktop",
+      "status": "verified",
+      "fps_target": 60,
+      "aspect_ratios": [
+        "16:9",
+        "4:3"
+      ],
+      "notes": "Zero-install desktop browser play inside offline-enforced CSP sandbox."
+    },
+    {
+      "profile": "web-mobile",
+      "status": "verified",
+      "fps_target": 60,
+      "aspect_ratios": [
+        "16:9",
+        "4:3"
+      ],
+      "notes": "Responsive mobile and tablet browser touch layout."
+    }
+  ],
+  "controls": {
+    "primary": "mouse",
+    "supported": [
+      "mouse",
+      "keyboard",
+      "touch",
+      "gamepad"
+    ],
+    "players": {
+      "min": 1,
+      "max": 1,
+      "modes": [
+        "solo"
+      ]
+    }
+  },
+  "categories": [
+    "action",
+    "adventure",
+    "rpg"
+  ],
+  "tags": [
+    "3d",
+    "infinite",
+    "boss-fights",
+    "instant-play",
+    "offline"
+  ],
+  "media": {
+    "icon": "assets/icon.svg",
+    "cover": "store/cover.webp",
+    "screenshots": [
+      "store/screen_1.webp",
+      "store/screen_2.webp"
+    ]
+  },
+  "monetization": {
+    "price_usd": 0,
+    "ads": false,
+    "iap": false,
+    "dlc": false
+  },
+  "permissions": {
+    "network": false
+  },
+  "ai_disclosure": {
+    "tools": [
+      "Gemini",
+      "Claude",
+      "Antigravity",
+      "ImageGen"
+    ],
+    "scope": [
+      "code",
+      "3d-models",
+      "shaders",
+      "music",
+      "sfx",
+      "testing"
+    ],
+    "prompts_doc": "ARTWORK.md",
+    "notes": "Cyber Sanctum gameplay, visuals, synthesized WebAudio soundtrack/SFX, and tests generated with AI coding agents."
+  },
+  "testing": {
+    "run_command": "python3 -m http.server 8080 --directory games/cyber_sanctum",
+    "check_command": "./games/cyber_sanctum/tests/check.sh"
+  }
+}

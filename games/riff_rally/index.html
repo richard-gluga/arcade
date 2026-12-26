@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#171a1b" />
+  <meta name="description" content="Riff Rally. A full-throttle isometric combat racer. Race eighteen circuits across six planets, fight with ten signature vehicles, earn points, and build your dream machine." />
+  <title>Riff Rally — Turn it up. Tear it up.</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <script type="module" crossorigin src="./assets/index-Apn5cQb4.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three-BljjUxrF.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-BBUgyBJY.css">
+</head>
+<body>
+  <div id="app">
+    <div id="world" aria-label="3D isometric racing game"></div>
+    <div class="film-grain" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <header id="header" class="site-header">
+      <button class="wordmark" data-action="home" aria-label="Riff Rally home"><span class="logo-mark">ϟ</span><span>RIFF<span class="wordmark-light">RALLY</span><small>COMBAT RACING CLUB</small></span></button>
+      <nav aria-label="Main navigation">
+        <button class="nav-link active" data-action="home">THE RACE</button>
+        <button class="nav-link" data-action="tour">THE TOUR <span class="nav-new">6 WORLDS</span></button>
+        <button class="nav-link" data-action="garage">THE GARAGE <span class="nav-dot"></span></button>
+        <button class="nav-link" data-action="howto">HOW TO PLAY <span class="link-arrow">↗</span></button>
+      </nav>
+      <div class="header-actions"><span class="bank"><span class="coin-icon">$</span><span data-wallet>0</span></span><button id="audio-button" class="icon-button" data-action="audio" aria-label="Toggle audio" title="Toggle audio (M)"><span id="audio-icon">♪</span></button><button class="icon-button fullscreen-button" data-action="fullscreen" aria-label="Toggle fullscreen" title="Fullscreen">⛶</button></div>
+    </header>
+
+    <main id="home" class="screen home-screen">
+      <section class="hero">
+        <div class="eyebrow"><span class="orange-line"></span> SIX WORLDS. EIGHTEEN CIRCUITS.</div>
+        <h1>TURN IT UP.<br><span>TEAR IT UP.</span></h1>
+        <p class="hero-copy">Big riffs. Bad rivals. Absolutely no brakes.<br>Welcome to the loudest tour in the galaxy.</p>
+        <div id="home-driver"></div>
+        <div class="hero-cta"><button class="button button-primary" data-action="race"><span class="flag-icon">⚑</span> LET’S RACE <span class="button-arrow">↗</span></button><span class="race-meta">3 LAPS<span>4 DRIVERS · ALL OUT</span></span></div>
+        <div class="home-extra-links"><button class="garage-link" id="home-events-button" data-action="events">CUPS & SPECIAL EVENTS <span>↗</span></button><button class="garage-link tour-home-link" data-action="tour">EXPLORE THE WORLDS <span>↗</span></button><button class="garage-link" data-action="garage">BUILD YOUR MONSTER <span>→</span></button></div>
+        <div class="hero-features"><span><i>ϟ</i> ARCADE COMBAT</span><span><i>♫</i> ORIGINAL ROCK</span><span><i>◎</i> BUILT TO UPGRADE</span></div>
+        <div id="home-champion"></div>
+      </section>
+      <div class="track-pin"><span class="live-dot"></span><span id="home-planet-label">LIVE FROM AURELIA</span><span class="pin-coordinates" id="home-coordinates">SECTOR 01 / SOLAR RIM</span></div>
+      <section class="circuit-card" id="home-circuit-card"></section>
+      <footer class="home-footer"><span><i class="status-dot"></i> NO DOWNLOAD. JUST DRIVE.</span><span class="footer-center">INSPIRED BY THE GOLDEN AGE OF COMBAT RACING.</span><span>EST. 1993 <span class="footer-cross">✳</span> REBORN TODAY</span></footer>
+    </main>
+
+    <section id="tour" class="screen tour-screen hidden" aria-label="Interstellar racing tour">
+      <div class="tour-heading"><span class="eyebrow">THE INTERSTELLAR TOUR</span><h1>SIX WORLDS.<span> ONE LEGEND.</span></h1></div>
+      <div id="tour-total" class="tour-total"></div>
+      <section id="planet-summary" class="planet-summary" aria-label="Planet details and progression"></section>
+      <section class="tour-panel" aria-label="Planet circuits">
+        <div class="tour-panel-heading"><span id="tour-panel-title"></span><span id="tour-conditions"></span></div>
+        <div id="circuit-list" class="circuit-list"></div>
+        <div class="tour-launch-panel"><p id="tour-unlock-note"></p><div><button class="button button-secondary" id="tour-preview-course">SET AS HOME CIRCUIT</button><button class="button button-primary" id="tour-launch" aria-describedby="tour-unlock-note">RACE REDROCK ↗</button></div></div>
+      </section>
+      <div class="tour-bottom"><nav id="planet-route" class="planet-route" aria-label="Tour planets"></nav><div class="tour-bottom-notes"><span id="tour-scoring"></span><span>POINTS OPEN WORLDS. WINNINGS BUILD MONSTERS.</span></div></div>
+    </section>
+
+    <section id="garage" class="screen garage-screen hidden" aria-label="Upgrade garage">
+      <div class="garage-heading"><span class="eyebrow">MAKE IT YOURS</span><h1>THE GARAGE<span>.</span></h1><p>Build your fleet. Tune your ride. Own the road.</p></div>
+      <div class="showroom-inspect" id="showroom-inspect" aria-label="Vehicle inspection: drag to rotate"><div class="inspection-controls"><button data-turn="-1" aria-label="Rotate vehicle left">←</button><span>DRAG TO EXPLORE <i>360°</i></span><button data-turn="1" aria-label="Rotate vehicle right">→</button></div></div><div class="garage-car-info" id="garage-car-info"></div>
+      <section class="garage-panel" aria-label="Garage shop">
+        <div class="garage-tabs" role="tablist" aria-label="Garage departments">
+          <button id="garage-tab-upgrades" role="tab" aria-selected="true" data-garage-tab="upgrades">UPGRADE SHOP <span>10</span></button>
+          <button id="garage-tab-custom" role="tab" aria-selected="false" tabindex="-1" data-garage-tab="custom">STYLE SHOP <span>NEW</span></button>
+          <button id="garage-tab-vehicles" role="tab" aria-selected="false" tabindex="-1" data-garage-tab="vehicles">VEHICLE DEALER <span>10 RIDES</span></button>
+        </div>
+        <div class="shop-toolbar"><div id="shop-filters" class="shop-filters"></div><span id="shop-count"></span></div>
+        <p id="shop-note" class="shop-note">ONE PURCHASE. YOUR ENTIRE FLEET. SIX STAGES PER UPGRADE.</p>
+        <div class="garage-scroll" id="garage-scroll">
+          <div id="custom-workshop" class="hidden" role="tabpanel" aria-labelledby="garage-tab-custom"></div>
+          <div id="garage-cosmetics"></div>
+          <div class="upgrade-grid" id="upgrade-grid" role="tabpanel" aria-labelledby="garage-tab-upgrades"></div>
+          <div class="vehicle-grid hidden" id="vehicle-grid" role="tabpanel" aria-labelledby="garage-tab-vehicles"></div>
+        </div>
+      </section>
+      <div class="garage-footer"><button class="button button-secondary" data-action="home">← BACK TO THE TRACK</button><p id="garage-save-note"><span class="status-dot"></span> YOUR FLEET SAVES AUTOMATICALLY</p><button class="button button-primary" id="garage-race-button" data-action="race">RACE HELLCAT <span>↗</span></button></div>
+    </section>
+
+    <section id="race-hud" class="screen race-hud hidden" aria-label="Race information">
+      <div class="race-top"><div class="race-brand">RIFF<span>RALLY</span><small id="hud-track-name">REDROCK RACEWAY</small></div><div class="lap-panel"><span class="small-label" id="lap-label">LAP</span><strong id="lap-value">01<span>/03</span></strong></div><div class="time-panel"><span class="small-label" id="time-label">RACE TIME</span><strong id="time-value">00:00.00</strong><span id="best-lap">BEST —</span></div><button class="icon-button" data-action="pause" aria-label="Pause race">Ⅱ</button></div>
+      <div class="leaderboard" id="leaderboard"></div>
+      <div class="minimap-box"><canvas id="minimap" width="240" height="180" aria-label="Track minimap"></canvas><span><i id="hud-planet-name">AURELIA</i> / SECTOR <b id="sector">01</b></span></div>
+      <div class="player-marker" id="player-marker">YOU<span>▾</span></div><div class="race-message" id="race-message"></div><div class="countdown hidden" id="countdown"></div>
+      <div class="driving-feedback" id="driving-feedback" data-state="idle"><span class="steering-wheel" id="steering-wheel" aria-hidden="true"><i></i></span><span id="driving-label">TAP TO TURN · HOLD TO DRIFT</span><div class="drift-meter"><i id="drift-fill"></i><b></b></div></div><div class="race-bottom"><div class="health-panel"><span class="small-label"><i class="health-cross">✚</i> ARMOR <b id="health-number">100%</b></span><div class="meter"><i id="health-bar"></i></div><span class="controls-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> DRIVE <span> / </span><kbd>X</kbd> HOLD SLIDE <span> / </span><kbd>R</kbd> RESET</span></div><div class="speed-panel"><strong id="speed-value">0</strong><span>KM/H</span><div class="rpm-bar" id="rpm-bar"></div></div><div class="weapons-panel"><span class="vehicle-power" id="vehicle-power">FEED THE FIRE</span><div class="weapon"><span class="weapon-icon" id="weapon-icon">♨</span><span><b id="rocket-count">6</b> <small id="weapon-name">HELLFIRE</small></span><kbd>SPACE</kbd></div><span class="weapon-status" id="weapon-status">READY</span><div class="nitro"><span>ϟ</span><div><span class="small-label">NITRO <kbd>SHIFT</kbd></span><div class="meter"><i id="nitro-bar"></i></div></div></div></div></div>
+      <div class="touch-controls" id="touch-controls"><div class="touch-steering"><button class="touch-drift" data-key="KeyX" aria-label="Hold drift">HOLD</button><button data-key="ArrowLeft" aria-label="Steer left">◀</button><button data-key="ArrowRight" aria-label="Steer right">▶</button></div><div><button data-key="Space" aria-label="Fire signature weapon">➤</button><button data-key="ShiftLeft" aria-label="Nitro boost">ϟ</button><button data-key="ArrowDown" aria-label="Brake">▰</button><button data-key="ArrowUp" aria-label="Accelerate">▲</button></div></div>
+    </section>
+
+    <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-backdrop"></div><div id="modal-content" class="modal-content"></div></div>
+    <div id="toast" class="toast" role="status"></div>
+    <div id="loading" class="loading-screen"><div class="loading-logo">RIFF<span>RALLY</span></div><div class="loading-line"><i></i></div><span>WARMING UP THE AMPS…</span></div>
+  </div>
+</body>
+</html>

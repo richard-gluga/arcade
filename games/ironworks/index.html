@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1e1b18">
+  <meta name="description" content="Build sprawling automated factories on an alien frontier with dual-lane conveyor belts, robotic inserters, steam and solar power grids, oil refining, research labs, turret defenses, and an orbital rocket launch.">
+  <title>Ironworks · More AI Slop</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game">
+    <canvas id="viewport" tabindex="0" aria-label="Ironworks factory simulation canvas. WASD or Arrow keys to move, Z and C or Middle-Mouse Drag to orbit 3D camera, Mouse Wheel to zoom, Left-Click or drag to build, Hold Right-Click to mine or deconstruct, R or Shift+Wheel to rotate buildings, Q for pipette, E for inventory and crafting, T for technology tree, M for world map, P for power and production stats, Alt for machine overlays, Space to fire weapon, Escape for menu."></canvas>
+
+    <!-- Title / Deployment Screen (Over Live 3D Megabase Attract-Mode Diorama!) -->
+    <section id="title-screen" aria-label="Ironworks title screen">
+      <div class="title-vignette" aria-hidden="true"></div>
+      <div class="title-live-tag" aria-hidden="true"><span class="live-dot"></span> LIVE 3D MEGABASE SIMULATION</div>
+      <div class="title-card">
+        <div class="title-top-row">
+          <div class="title-header">
+            <div class="title-badge">PLANETARY AUTOMATION &amp; DRONE LOGISTICS</div>
+            <h1><span class="title-gear" aria-hidden="true">⚙</span> IRONWORKS</h1>
+            <p class="title-sub">Engineer dual-lane conveyor buses, dispatch flying 3D Quad-Drones, pilot Spider-Walker Mechs, defend with Flamethrowers &amp; Siege Artillery, and launch an Orbital Rocket.</p>
+          </div>
+          <div class="title-records" id="title-records">
+            <span><small>RATING</small><strong id="rec-score">0</strong></span>
+            <span><small>ITEMS</small><strong id="rec-items">0</strong></span>
+            <span><small>TECHS</small><strong id="rec-techs">0 / 24</strong></span>
+            <span><small>ROCKETS</small><strong id="rec-rockets">0</strong></span>
+          </div>
+        </div>
+
+        <div class="mode-grid" role="radiogroup" aria-label="Select world scenario">
+          <button type="button" class="mode-card selected" data-mode="standard" aria-pressed="true">
+            <strong>FRONTIER</strong>
+            <span>Classic automation &amp; defense. Pollution triggers alien raids.</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="peaceful" aria-pressed="false">
+            <strong>ARCHITECT</strong>
+            <span>Peaceful factory engineering. Hives stay passive unless attacked.</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="railworld" aria-pressed="false">
+            <strong>RICH FRONTIER</strong>
+            <span>Massive high-yield ore veins spaced wide for megabase buses.</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="ribbon" aria-pressed="false">
+            <strong>RIBBON WORLD</strong>
+            <span>Tight horizontal land bridge between deep ocean chasms.</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="deathworld" aria-pressed="false">
+            <strong>DEATHWORLD</strong>
+            <span>26 dense Spore Hives &amp; fierce Behemoth swarms. Fortify fast!</span>
+          </button>
+        </div>
+
+        <div class="title-actions">
+          <button id="btn-play" type="button" class="btn-primary">DEPLOY ENGINEER</button>
+          <button id="btn-new-world" type="button" class="btn-secondary" hidden>START NEW FRONTIER</button>
+          <button id="btn-title-help" type="button" class="btn-ghost">CONTROLS &amp; GUIDE</button>
+        </div>
+        <div class="title-footer">
+          
+          <span id="title-save-status" class="save-pill">LOCAL DEVICE SAVE</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top Industrial Header (Account, Sound & Fullscreen always accessible; Factory meters appear in-game) -->
+    <header id="hud-top">
+      <div class="hud-left-cluster">
+        
+        <button id="hud-power" type="button" class="hud-meter ingame-only" hidden title="Power Grid Status · Click for Production & Power Graphs [P]">
+          <span class="meter-label">⚡ GRID <canvas id="power-spark" width="44" height="11" aria-hidden="true"></canvas></span>
+          <strong id="hud-power-val">0 / 0 kW</strong>
+          <i class="meter-bar"><b id="hud-power-fill"></b></i>
+        </button>
+        <button id="hud-research" type="button" class="hud-meter research-meter ingame-only" hidden title="Active Technology Research · Click to open Tech Tree [T]">
+          <span class="meter-label">🔬 TECH</span>
+          <strong id="hud-research-name">Select Research [T]</strong>
+          <i class="meter-bar"><b id="hud-research-fill"></b></i>
+        </button>
+        <div id="hud-clock" class="hud-chip ingame-only" hidden title="Planetary Daylight Cycle">☀ DAY</div>
+      </div>
+
+      <div class="hud-right-cluster">
+        <button id="btn-inv" type="button" class="hud-btn ingame-only" hidden title="Inventory & Hand-Crafting [E]"><span>🎒</span><small>CRAFT</small></button>
+        <button id="btn-tech" type="button" class="hud-btn ingame-only" hidden title="Technology Tree [T]"><span>🔬</span><small>TECH</small></button>
+        <button id="btn-bpbook" type="button" class="hud-btn ingame-only" hidden title="Blueprint Book & Starter Templates [Shift+B]"><span>📘</span><small>BOOK</small></button>
+        <button id="btn-map" type="button" class="hud-btn ingame-only" hidden title="Tactical World Map & Pollution [M]"><span>🗺</span><small>MAP</small></button>
+        <button id="btn-stats" type="button" class="hud-btn ingame-only" hidden title="Production & Power Graphs [P]"><span>📊</span><small>STATS</small></button>
+        <button id="btn-flow" type="button" class="hud-btn ingame-only" hidden title="Bottleneck & Flow Visualizer [V]"><span>🔍</span><small>FLOW</small></button>
+        <button id="btn-alt" type="button" class="hud-btn active ingame-only" hidden title="Toggle Alt-Mode Recipe Overlays [Alt]"><span>ALT</span></button>
+        <button id="btn-sound" type="button" class="hud-btn" aria-label="Toggle mute" title="Toggle Audio Mute">♪</button>
+        <button id="btn-fullscreen" type="button" class="hud-btn" aria-label="Toggle fullscreen" title="Toggle Fullscreen">⛶</button>
+        <button id="btn-menu" type="button" class="hud-btn" aria-label="Open menu" title="Menu, Audio & Controls [Esc]">Ⅱ</button>
+        <div id="account-menu"></div>
+      </div>
+    </header>
+
+    <!-- Collapsible Guided Factory Milestones -->
+    <aside id="milestone-panel" hidden aria-label="Engineering objectives">
+      <button id="btn-toggle-milestones" type="button" class="milestone-head">
+        <span>📋 OBJECTIVES</span>
+        <b id="milestone-count">0/7</b>
+      </button>
+      <ol id="milestone-list" class="milestone-list"></ol>
+    </aside>
+
+    <!-- Top-Right Factorio Radar Minimap & Intuitive 3D Camera Orbit/Zoom Pod -->
+    <aside id="minimap-box" hidden aria-label="Sector radar minimap and 3D camera controls">
+      <canvas id="minimap" width="156" height="156" title="Click to open Tactical Sector Map [M]"></canvas>
+      <div class="minimap-bar">
+        <span id="minimap-coords">80, 80</span>
+        <button id="btn-poll-toggle" type="button" title="Toggle Pollution Cloud Overlay">☁ POL</button>
+      </div>
+      <div id="cam-controls" class="cam-pod" role="group" aria-label="3D camera orbit and zoom controls">
+        <button id="btn-orbit-l" type="button" class="cam-btn" title="Orbit 3D Camera Left 45° [Z or [ ] · Drag Middle-Mouse or Alt+Drag to free-orbit">⟲</button>
+        <button id="btn-cam-reset" type="button" class="cam-compass" title="Reset Camera to North &amp; Center Engineer [Home]">
+          <span id="compass-dial" class="compass-dial" aria-hidden="true"><b>N</b></span>
+        </button>
+        <button id="btn-orbit-r" type="button" class="cam-btn" title="Orbit 3D Camera Right 45° [C or ] ] · Drag Middle-Mouse or Alt+Drag to free-orbit">⟳</button>
+        <button id="btn-zoom-out" type="button" class="cam-btn" aria-label="Zoom out" title="Zoom Out [− or Mouse Wheel]">−</button>
+        <button id="btn-zoom-pct" type="button" class="cam-zoom-pct" title="Current Zoom · Click to Reset 100%">100%</button>
+        <button id="btn-zoom-in" type="button" class="cam-btn" aria-label="Zoom in" title="Zoom In [+ or Mouse Wheel]">+</button>
+      </div>
+    </aside>
+
+    <!-- Contextual Placement & Building Rotation Bar (Self-Teaching!) -->
+    <div id="build-bar" class="build-bar" hidden aria-live="polite">
+      <div class="bb-item">
+        <span id="bb-icon" class="bb-icon"></span>
+        <strong id="bb-name">Building</strong>
+      </div>
+      <span id="bb-facing" class="bb-facing">EAST ▶</span>
+      <div id="bb-rot-group" class="bb-actions">
+        <button id="bb-rot-ccw" type="button" class="bb-btn" title="Rotate Counter-Clockwise [Shift+R or Shift+Wheel Up]">↺</button>
+        <button id="bb-rot-cw" type="button" class="bb-btn bb-btn-hi" title="Rotate Clockwise 90° [R or Shift+Wheel]">↻ Rotate <kbd>R</kbd></button>
+      </div>
+      <button id="bb-book" type="button" class="bb-btn" hidden title="Open Blueprint Book & Templates [Shift+B]">📘 Book</button>
+      <button id="bb-cancel" type="button" class="bb-btn bb-close" title="Clear Cursor [Right-Click / Q / Esc]">✕</button>
+    </div>
+
+    <!-- Toast & Raid Alert Banner -->
+    <div id="raid-banner" role="alert" hidden>⚠ PERIMETER ALERT · SPORE RAID INBOUND</div>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Bottom-Left Hand-Crafting Queue -->
+    <aside id="craft-queue" hidden aria-label="Hand-crafting queue"></aside>
+
+    <!-- Bottom-Center Riveted Quickbar & Status Dock -->
+    <footer id="hud-bottom" hidden>
+      <div class="dock-wing dock-vitals">
+        <div class="vital-row" title="Engineer Suit Integrity (Auto-regenerates; press H for Field Ration)">
+          <span>HP</span>
+          <div class="vital-bar"><i id="hp-fill"></i><b id="hp-val">250</b></div>
+        </div>
+        <div class="vital-row ammo-row">
+          <span id="ammo-label" title="Equipped Magazine Rounds · Hold Space to Fire">🔫 <b id="ammo-val">15</b></span>
+          <button id="btn-vehicle" type="button" class="mini-act" hidden title="Board or Exit Rover / Spider-Walker [Enter]">🚗 BOARD</button>
+          <button id="btn-heal" type="button" class="mini-act" title="Use Field Ration [H]">+HP (<b id="ration-val">0</b>)</button>
+        </div>
+      </div>
+
+      <div id="quickbar" class="quickbar" role="toolbar" aria-label="Build quickbar slots 1 through 0"></div>
+
+      <div class="dock-wing dock-tools">
+        <button id="btn-rotate" type="button" class="tool-btn" title="Rotate Ghost, Blueprint or Building [R]">↻ R</button>
+        <button id="btn-pipette" type="button" class="tool-btn" title="Pipette Building / Clear Cursor [Q]">💧 Q</button>
+        <button id="btn-blueprint" type="button" class="tool-btn" title="Blueprint Copy & Stamp Tool [B] (Drag to copy, Click to stamp)">📐 B</button>
+        <button id="btn-deconstruct" type="button" class="tool-btn" title="Drag-Box Deconstruct & Clear Trees/Rocks [X]">✖ X</button>
+        <button id="btn-undo" type="button" class="tool-btn" title="Undo Last Placement [Ctrl+Z]">↶ Z</button>
+        <button id="btn-grid" type="button" class="tool-btn" title="Toggle Engineering Tile Grid [G]"># G</button>
+      </div>
+    </footer>
+
+    <!-- Touch / Mobile Controls Overlay -->
+    <div id="touch-controls" hidden aria-label="Touch controls">
+      <div id="touch-pad" class="touch-pad">
+        <div id="touch-knob" class="touch-knob"></div>
+      </div>
+      <div class="touch-actions">
+        <button id="touch-mine" type="button">MINE</button>
+        <button id="touch-fire" type="button">FIRE</button>
+        <button id="touch-rot" type="button">ROT</button>
+      </div>
+    </div>
+
+    <!-- Rich Floating Tooltip -->
+    <div id="hover-tip" role="tooltip" hidden></div>
+
+    <!-- Modal Dialog Host -->
+    <dialog id="modal" aria-modal="true">
+      <div class="modal-shell">
+        <header class="modal-head">
+          <h2 id="modal-title">PANEL</h2>
+          <button id="modal-close" type="button" class="modal-x" aria-label="Close dialog">✕</button>
+        </header>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </dialog>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

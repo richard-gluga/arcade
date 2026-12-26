@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no"
+    />
+    <title>Haven · Dream House Designer</title>
+    <meta name="theme-color" content="#395f4e" />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <main id="game" aria-label="Haven house designer">
+      <canvas
+        id="view"
+        tabindex="0"
+        aria-label="3D property. Drag to orbit, shift-drag to pan and scroll to zoom. Use the catalogue to build."
+      ></canvas>
+      <canvas id="air" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none"></canvas>
+      <div id="vignette"></div>
+      <header id="top">
+        <button id="project" class="panel" data-action="plots" aria-label="My homes and save status"></button>
+        <nav id="modes" class="panel" aria-label="View mode"></nav>
+        <div id="utilities">
+          <button id="light" data-action="light" class="panel"></button>
+          <div id="tools" class="panel"></div>
+        </div>
+      </header>
+      <div id="floors" class="panel" hidden></div>
+      <aside id="left" class="rail"></aside>
+      <aside id="right" class="rail"></aside>
+      <div id="context" hidden class="panel"></div>
+      <section id="dock" class="panel" aria-label="Catalogue">
+        <div class="row" id="tabs"></div>
+        <div id="shelf">
+          <div id="filters" class="row"></div>
+          <div id="tray" class="row">
+            <button data-action="prev" aria-label="Previous items"></button>
+            <div id="cards" aria-label="Pieces"></div>
+            <button data-action="next" aria-label="More items"></button>
+          </div>
+        </div>
+      </section>
+      <div id="photo" class="panel" hidden></div>
+      <div id="steps" role="group" aria-label="Drag to walk" hidden></div>
+      <section id="visit" aria-label="First person" hidden>
+        <div id="where"></div>
+        <div id="dot"></div>
+        <button id="interact" class="panel" hidden>
+          <kbd>E</kbd>
+          <span><b id="verb"></b><small id="subject"></small></span>
+        </button>
+        <div id="reply" class="panel" hidden>
+          <div id="face"></div>
+          <div aria-live="polite">
+            <b id="speaker"></b>
+            <div id="words"></div>
+          </div>
+          <div class="choices"><button id="follow"></button><button id="ask"></button></div>
+        </div>
+        <div id="walkTips">WASD to walk · Drag to look · E to interact · Esc to build</div>
+      </section>
+      <div id="notice" role="status" aria-live="polite"></div>
+    </main>
+    <dialog id="dialog" aria-labelledby="heading"></dialog>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

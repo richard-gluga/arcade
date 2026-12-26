@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#6dd1fb">
+  <title>Wombat’s Wobble Workshop</title>
+  <meta name="description" content="Build wobbly toys with Wombat and twelve animal friends. Play sixteen little picture puzzles and bring your village to life.">
+  <link rel="icon" href="./assets/wombat.webp">
+  <link rel="preload" href="./assets/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="./assets/friends.webp">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" class="library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs id="paint"></defs>
+    <symbol id="play" viewBox="0 0 48 48"><path d="M10 8Q10 1 17 5L42 20Q48 24 42 28L17 43Q10 47 10 40Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 48 48"><rect x="9" y="5" width="11" height="38" rx="4"/><rect x="28" y="5" width="11" height="38" rx="4"/></symbol>
+    <symbol id="sound" viewBox="0 0 48 48"><path d="M4 16H12L22 7Q26 4 26 9V39Q26 44 22 41L12 32H4Q2 32 2 30V18Q2 16 4 16Z"/><path d="M32 17Q38 24 32 31M38 11Q49 24 38 37" stroke-linecap="round" fill="none" stroke="currentColor" stroke-width="4"/></symbol>
+    <symbol id="off" viewBox="0 0 48 48"><path d="M3 16H12L25 5V43L12 32H3Z"/><path d="M32 18 43 30M43 18 32 30" stroke-linecap="round" stroke="currentColor" stroke-width="5"/></symbol>
+    <symbol id="gear" viewBox="0 0 48 48"><path fill-rule="evenodd" d="M19 2H29L31 9 37 7 43 14 40 20 46 23 45 31 38 32 38 39 30 43 25 38 20 45 12 41 12 34 5 34 2 25 8 21 4 15 10 8 17 10ZM33 24A9 9 0 1 0 15 24A9 9 0 0 0 33 24"/></symbol>
+    <symbol id="home" viewBox="0 0 48 48"><path d="M7 20H41V39Q41 43 37 43H11Q7 43 7 39Z" fill="#ffbc31"/><path d="M4 23 24 6 44 23Z" stroke="#eb5134" fill="#eb5134" stroke-linejoin="round" stroke-width="6"/><path d="M18 43V33A6 6 0 0 1 30 33V43" fill="#844324"/><circle cx="24" cy="18" r="4" fill="white"/></symbol>
+  </svg>
+  <main id="game" data-phase="welcome">
+    <div id="welcome">
+      <img class="hero" src="./assets/wombat.webp" alt="Wombat waves a spanner" draggable="false">
+      <div class="brand">
+        <h1>
+          <svg viewBox="0 0 600 345" aria-label="Wombat’s Wobble Workshop" role="img">
+            <g transform="rotate(-4 300 64)">
+              <text x="300" y="82" class="first">Wombat’s</text>
+            </g>
+            <g id="letters"></g>
+            <g transform="rotate(-3 300 257)">
+              <rect x="47" y="221" rx="35" width="506" height="103" fill="#713911"/>
+              <rect x="53" y="223" rx="30" width="494" height="92" fill="#05778d" stroke="#fff3cb" stroke-width="7"/>
+              <rect x="56" y="226" rx="27" width="488" height="78" fill="#07adac"/>
+              <text x="300" y="287" class="last">WORKSHOP</text>
+              <circle cx="82" cy="266" r="8" fill="url(#metal)"/><circle cx="517" cy="266" r="8" fill="url(#metal)"/>
+            </g>
+          </svg>
+        </h1>
+        <button id="start" class="go" disabled><svg><use href="#play"/></svg>Play</button>
+      </div>
+    </div>
+    <div id="bench" hidden>
+      <img class="helper" src="./assets/wombat.webp" alt="" draggable="false">
+      <button id="hear" aria-label="Repeat the clue"><svg><use href="#sound"/></svg><span id="prompt" aria-live="polite"></span></button>
+      <div id="stage" role="img"></div>
+      <div id="choices" role="group" aria-label="Choose a piece"></div>
+    </div>
+    <div id="town" hidden>
+      <h2 id="village-title">My village</h2>
+      <div id="lots"></div>
+      <button id="back" class="go"><svg><use href="#play"/></svg>Play</button>
+    </div>
+    <div id="sparkles" aria-hidden="true"></div>
+    <button id="tally" class="tool" aria-label="My village"><svg><use href="#home"/></svg><span id="count">0</span></button>
+    <div class="tools">
+      <button class="tool" id="mute" aria-label="Mute sound"><svg><use href="#sound"/></svg></button>
+      <button class="tool" id="settings" aria-label="Settings"><svg><use href="#gear"/></svg></button>
+    </div>
+  </main>
+  <div id="account"></div>
+  <dialog id="panel" aria-labelledby="title">
+    <h2 id="title">Settings</h2>
+    <p>Tap a piece or drag it onto the toy. Tap the question to hear it again. The house opens your village.</p>
+    <label>Mute all<input id="muted" type="checkbox"></label>
+    <label>Music<input id="music" type="range" min="0" max="100"></label>
+    <label>Effects<input id="effects" type="range" min="0" max="100"></label>
+    <label>Voice<input id="speech" type="range" min="0" max="100"></label>
+    <div class="actions"><button id="scores" hidden>Scores</button><button id="privacy" hidden>Privacy</button><button id="full" hidden>Full screen</button></div>
+    <small id="save-status">Opening the workshop…</small>
+    <button id="resume" class="go" autofocus><svg><use href="#play"/></svg><span>Back</span></button>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,39 @@
+import { DIFFICULTIES, careerPrize } from "./sunset-slipstream-tracks.js";
+import { selectedBuild, performanceRating } from "./sunset-slipstream-garage.js";
+import { SOUNDTRACKS } from "./music-scores.js";
+import { ROUGHNESS } from "./vehicle-physics.js";
+import { garageSummary } from "./garage-view.js";
+import { CUPS, TRACKS, UPGRADES, DRIVERS, DRIVER_COLORS, POINTS, racePrize, cupPrize, standings } from "./sunset-slipstream-tracks.js";
+export const money = (n) => "$" + Math.floor(n).toLocaleString("en");
+export const ordinal = (n) => n + (["st", "nd", "rd"][n - 1] || "th");
+const clock = (t) => t === null ? "DNF" : `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, "0")}`;
+function routeMap(track) {
+  const points = Array.from({ length: 65 }, (_, i) => {
+    const t = i / 64 * Math.PI * 2, r = 26 + Math.sin(t * track.curves[0]) * 5 + Math.cos(t * track.curves[1]) * 3;
+    return `${(48 + Math.cos(t) * r * 1.4).toFixed(1)},${(38 + Math.sin(t) * r).toFixed(1)}`;
+  }).join(" ");
+  return `<svg class="track-map" viewBox="0 0 96 76" aria-hidden="true"><polyline points="${points}" fill="none" stroke="#101f30" stroke-width="9"/><polyline points="${points}" fill="none" stroke="${track.accent}" stroke-width="3"/><path d="M84 35v8" stroke="#fff5d6" stroke-width="3"/></svg>`;
+}
+function standingsTable(cup) {
+  return `<table class="standings"><caption>Championship standings · ${cup.results.length}/${CUPS[cup.id].tracks.length} races</caption><thead><tr><th>POS</th><th>DRIVER</th><th>POINTS</th></tr></thead><tbody>${standings(cup.results).map((r, i) => `<tr class="${r.id === 0 ? "you" : ""}"><td>${i + 1}</td><td><i style="background:${DRIVER_COLORS[r.id]}"></i>${r.name}</td><td>${r.points}</td></tr>`).join("")}</tbody></table>`;
+}
+export function careerHTML(c) {
+  const cup = c.cup, live = cup?.run?.status === "racing", done = cup?.paid;
+  return `<div class="career-stats"><div><span>PRIZE MONEY</span><strong>${money(c.wallet)}</strong></div><div><span>LIFETIME WINNINGS</span><strong>${money(c.earnings)}</strong></div><div><span>CUP TITLES</span><strong>${c.titles}</strong></div></div>
+ <p class="career-intro">Eight championships. Six drivers. A world title to chase. Finish a cup in the top three to unlock the next tournament.</p>
+ ${cup && !done ? `<div class="career-launch"><span>${CUPS[cup.id].name} · ${TRACKS[CUPS[cup.id].tracks[Math.min(CUPS[cup.id].tracks.length - 1, cup.results.length)]].name}</span><button class="primary" id="career-race">${live ? "RESUME ROUND " + (cup.results.length + 1) : cup.run && !cup.run.settled ? "VIEW RACE RESULT" : "RACE ROUND " + (cup.results.length + 1)} <span>→</span></button></div>` : ""}
+ <section class="club-callout"><div><span class="eyebrow">THERE IS MORE TO MASTER</span><strong>Motorsport Club</strong><p>License rewards · Ghost laps · Rival rematches · Special championships</p></div><button id="career-club">ENTER THE CLUB →</button></section>${garageSummary(c)}<section class="career-difficulty"><label for="career-difficulty">RIVAL DIFFICULTY</label><select id="career-difficulty">${Object.entries(DIFFICULTIES).map(([id, d]) => `<option value="${id}" ${c.difficulty === id ? "selected" : ""}>${d.name}</option>`).join("")}</select><p>${DIFFICULTIES[c.difficulty].description} Same prizes at every difficulty. Changes apply to your next race.</p><small>Selected build: ${performanceRating(selectedBuild(c))} PR · 8 championships / 33 races. Works parts unlock after Sunset Masters; Prototype parts after All Weather Cup.</small></section>
+ <div class="cup-grid">${CUPS.map((t) => `<button class="cup-card ${cup?.id === t.id ? "current" : ""}" data-cup="${t.id}" ${t.id > c.unlocked ? "disabled" : ""} style="--cup:${t.color}"><span class="cup-number">0${t.id + 1} <b>${c.medals[t.id] ? ordinal(c.medals[t.id]) + " BEST" : t.id > c.unlocked ? "LOCKED" : "OPEN"}</b></span><strong>${t.name}</strong><span>${t.subtitle}</span><small>${t.tracks.length} rounds · ${t.laps} laps · Recommended ${t.recommended} PR</small><small>${t.tracks.map((i) => TRACKS[i].name).join(" · ")}</small><em>${t.id > c.unlocked ? "Podium in " + CUPS[t.id - 1].name : cup?.id === t.id && !done ? "TOURNAMENT IN PROGRESS →" : "ENTER TOURNAMENT →"}</em></button>`).join("")}</div>
+ ${cup ? `<section class="current-cup"><div class="section-label"><h3>${CUPS[cup.id].name}</h3><span>${done ? "CUP COMPLETE" : live ? "RACE IN PROGRESS" : "READY FOR ROUND " + (cup.results.length + 1)}</span></div><div class="track-grid">${CUPS[cup.id].tracks.map((id, i) => {
+    const t = TRACKS[id], result = cup.results[i];
+    return `<div class="track-card ${i === cup.results.length && !done ? "next" : ""}">${routeMap(t)}<div><span>ROUND ${i + 1} · ${CUPS[cup.id].laps} LAPS · ${(t.length * CUPS[cup.id].laps / 6e4).toFixed(1)} KM</span><strong>${t.name}</strong><small>${result ? ordinal(result.order.indexOf(0) + 1) + " · " + clock(result.time) : t.subtitle}<br>${ROUGHNESS[id] > 0.55 ? "ROUGH ASPHALT · softer springs" : ROUGHNESS[id] < 0.25 ? "SMOOTH TARMAC · firm setup" : "MIXED SURFACE · balanced setup"}<br><span class="track-song">♪ ${SOUNDTRACKS[id].title}</span></small></div></div>`;
+  }).join("")}</div><div class="tournament-detail">${standingsTable(cup)}<div class="prize-panel"><span class="eyebrow">RACE PODIUM PRIZES</span><p><b>1st ${money(racePrize(cup.id, 1))}</b><br>2nd ${money(racePrize(cup.id, 2))}<br>3rd ${money(racePrize(cup.id, 3))}</p><small>New races pay finish money for 4th–6th: ${[4, 5, 6].map((p) => money(careerPrize({ season: 2, cup: cup.id }, p))).join(" / ")}. Retirements pay nothing. Points: 10 / 7 / 5 / 3 / 2 / 1. Cup podium bonus: ${[1, 2, 3].map((n) => money(cupPrize(cup.id, n))).join(" / ")}.</small></div></div>${done ? `<p class="cup-complete">${ordinal(standings(cup.results).findIndex((d) => d.id === 0) + 1)} OVERALL · ${money(cupPrize(cup.id, standings(cup.results).findIndex((d) => d.id === 0) + 1))} CUP BONUS BANKED</p><p class="career-intro">Choose an unlocked cup above to race again. Your garage and prize money carry forward.</p>` : ``}</section>` : '<p class="career-empty">Enter Coastal Club to line up for your first tournament. No entry fee.</p>'}
+`;
+}
+export function resultHTML(c) {
+  const cup = c.cup, r = cup.run, place = r.order.indexOf(0) + 1, prize = r.status === "won" ? careerPrize(r, place) : 0, overall = standings(cup.results).findIndex((d) => d.id === 0) + 1;
+  return `<div class="race-finish-heading"><div><span>${TRACKS[r.track].name} · ROUND ${r.round + 1}</span><strong>${r.status === "lost" ? "RETIRED" : ordinal(place) + " PLACE"}</strong></div><div class="earned"><span>RACE PRIZE BANKED</span><strong>${money(prize)}</strong></div></div><div class="podium">${[1, 0, 2].map((index) => {
+    const id = r.order[index];
+    return `<div class="podium-step p${index + 1} ${id === 0 ? "you" : ""}" style="--driver:${DRIVER_COLORS[id]}"><span>${DRIVERS[id]}</span><strong>${index + 1}</strong><small>${money(racePrize(cup.id, index + 1))}</small></div>`;
+  }).join("")}</div><p class="career-intro">${r.status === "lost" ? "Race retired. The remaining drivers completed their laps." : `Finish time ${clock(r.finish)} · ${POINTS[place - 1]} championship points earned.`} Wallet: <b>${money(c.wallet)}</b>.</p>${standingsTable(cup)}${cup.paid ? `<div class="cup-complete">${ordinal(overall)} IN ${CUPS[cup.id].name.toUpperCase()}<strong>${money(cupPrize(cup.id, overall))} CUP BONUS BANKED</strong><span>${overall <= 3 && cup.id < CUPS.length - 1 ? CUPS[cup.id + 1].name + " unlocked." : overall === 1 ? "Champion of the cup." : "Race again and chase the podium."}</span></div>` : ""}<button id="career-next" class="primary">${cup.paid ? "BACK TO CAREER" : "NEXT RACE"} <span>→</span></button><div class="menu-actions"><button id="career-garage">CAREER & GARAGE</button><button id="results-title">TITLE SCREEN</button></div>`;
+}

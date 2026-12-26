@@ -1,0 +1,8 @@
+/* Integrated view controls remain reachable above the engineering panel. */
+.ship-view{position:absolute;right:88px;top:18px;display:flex;align-items:center;gap:3px;padding:4px;background:#071525db;border:1px solid #7fb7c14a;border-radius:5px;box-shadow:0 4px 18px #0005;backdrop-filter:blur(12px)}
+.ship-view button{min-width:36px;min-height:36px;padding:5px 10px;background:#112536;border-color:#7fb7c133;font-size:18px}
+.ship-view #ship-fit{font-size:9px;letter-spacing:.08em;margin-left:3px}.ship-view>span{font:9px monospace;color:#b5d5df;min-width:32px;text-align:center}
+@media(max-width:720px){.ship-view{right:78px;top:8px;gap:1px;padding:2px;backdrop-filter:none}.ship-view button{min-width:32px;min-height:34px;padding:4px 7px}.ship-view #ship-fit{font-size:8px}.ship-view>span{min-width:28px;font-size:8px}.battlefield:has(.ship-view:not([hidden])) .sector-stamp{display:none}}
+@media(max-height:500px){.ship-view{top:6px;right:78px}.ship-view button{min-height:30px}}
+/* On short landscape screens, keep the enlarged command core clear of EMP. */
+@media(min-width:721px) and (max-height:500px){#game.in-combat .battlefield>#pulse-button{left:auto;right:12px;bottom:113px;transform:none;width:145px;min-height:38px;padding:5px;font-size:14px}#game.in-combat .battlefield>#pulse-button span{font-size:6px;margin-top:3px}}

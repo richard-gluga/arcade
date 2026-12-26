@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#2b1946">
+  <meta name="description" content="Grow from Age 0 to 90 in a cel-shaded anime-chibi world of social conformity, Aura streaks, blind-box fashion capsules, group-chat DMs, and interactive social-feed, dress-up, and focus mini-games.">
+  <title>Main Character — Kawaii Life &amp; The Feed</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  
+  
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="app-shell" class="life-shell">
+    <canvas id="world-canvas" tabindex="0" aria-label="Main Character cel-shaded anime room and chibi avatar"></canvas>
+    <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- Top Integrated Kawaii HUD -->
+    <header id="hud-bar" class="hud-bar" aria-label="Life status and controls">
+      <div class="hud-identity">
+        <div class="age-badge">
+          <strong id="hud-age">AGE 0</strong>
+          <span id="hud-turn" class="turn-pill">TURN 1/3</span>
+        </div>
+        <div class="stage-meta">
+          <span id="hud-stage" class="stage-name">Nursery Years</span>
+          <div class="econ-row">
+            <span id="hud-money" class="econ-chip money-chip" title="Available Cash">$0</span>
+            <span id="hud-followers" class="econ-chip feed-chip" title="Social Feed Followers &amp; Creator Tier">🌱 @you · 0</span>
+            <span id="hud-streak" class="econ-chip streak-chip" title="Main-Character Aura Streak Multiplier">🔥 ×1.1 AURA</span>
+            <span id="hud-score" class="econ-chip score-chip" title="Life Fulfillment Score">✦ 0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-stats" aria-label="Core life attributes">
+        <div class="stat-meter" title="Happiness (low happiness risks Burnout &amp; breaks Aura Streak!)">
+          <span class="stat-lbl">😊 Happy</span>
+          <div class="stat-track"><div id="bar-happiness" class="stat-fill fill-happy"></div></div>
+          <strong id="val-happiness" class="stat-val">80</strong>
+        </div>
+        <div class="stat-meter" title="Physical Health &amp; Stamina">
+          <span class="stat-lbl">❤️ Health</span>
+          <div class="stat-track"><div id="bar-health" class="stat-fill fill-health"></div></div>
+          <strong id="val-health" class="stat-val">86</strong>
+        </div>
+        <div class="stat-meter" title="Intelligence (unlocks scholarships &amp; 2.5× adult salaries)">
+          <span class="stat-lbl">🧠 Intel</span>
+          <div class="stat-track"><div id="bar-intelligence" class="stat-fill fill-intel"></div></div>
+          <strong id="val-intelligence" class="stat-val">24</strong>
+        </div>
+        <div class="stat-meter" title="Looks &amp; Charm (boosts crushes, clout &amp; style)">
+          <span class="stat-lbl">✨ Looks</span>
+          <div class="stat-track"><div id="bar-looks" class="stat-fill fill-looks"></div></div>
+          <strong id="val-looks" class="stat-val">54</strong>
+        </div>
+        <div class="stat-meter" title="Relationships &amp; Social Connection">
+          <span class="stat-lbl">🤝 Social</span>
+          <div class="stat-track"><div id="bar-socials" class="stat-fill fill-social"></div></div>
+          <strong id="val-socials" class="stat-val">56</strong>
+        </div>
+        <div class="stat-meter conform-meter" title="Social Conformity vs. Personal Authenticity">
+          <span class="stat-lbl" id="lbl-conformity">⚖️ Conform</span>
+          <div class="stat-track"><div id="bar-conformity" class="stat-fill fill-conform"></div></div>
+          <strong id="val-conformity" class="stat-val">42%</strong>
+        </div>
+      </div>
+
+      <div class="hud-tools">
+        <button type="button" id="btn-gacha" class="tool-btn gacha-btn" title="Blind-Box Kawaii Fashion Capsule (K)" aria-label="Blind-Box Fashion Capsule" hidden>
+          <span aria-hidden="true">🎁</span><span id="lbl-tickets" class="tool-txt">🎟️ 1</span>
+        </button>
+        <button type="button" id="btn-circle" class="tool-btn" title="Inner Circle Mutuals, Peace Boba, Career &amp; Home (C)" aria-label="Inner Circle and Career">
+          <span aria-hidden="true">👥</span><span class="tool-txt">Circle</span>
+        </button>
+        <button type="button" id="btn-dress-hud" class="tool-btn" title="Mirror Check: Dress-Up Studio (D)" aria-label="Dress-Up Studio" hidden>
+          <span aria-hidden="true">👕</span><span class="tool-txt">Dress</span>
+        </button>
+        <button type="button" id="btn-feed-hud" class="tool-btn" title="FeedCraft: Social Media Studio (F)" aria-label="Social Feed Studio" hidden>
+          <span aria-hidden="true">📱</span><span class="tool-txt">Feed</span>
+        </button>
+        <button type="button" id="btn-ranks" class="tool-btn" title="Public Leaderboards" aria-label="Leaderboards">
+          <span aria-hidden="true">★</span><span class="tool-txt">Ranks</span>
+        </button>
+        <button type="button" id="btn-help" class="tool-btn" title="How to Play (H)" aria-label="How to Play">
+          <span aria-hidden="true">?</span>
+        </button>
+        <button type="button" id="btn-sound" class="tool-btn" title="Toggle Audio Mute (M)" aria-label="Mute audio" aria-pressed="false">
+          <span class="sound-on" aria-hidden="true">🔊</span>
+          <span class="sound-off" aria-hidden="true" hidden>🔇</span>
+        </button>
+        <button type="button" id="btn-fullscreen" class="tool-btn" title="Toggle Fullscreen" aria-label="Toggle fullscreen">
+          <span aria-hidden="true">⛶</span>
+        </button>
+        <button type="button" id="btn-pause" class="tool-btn" title="Settings &amp; Pause (Esc / P)" aria-label="Settings and pause">
+          <span aria-hidden="true">⚙</span>
+        </button>
+        <div id="account-menu" class="account-slot">
+          <span id="account-fallback" class="account-pill">Guest</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Live Pop-Up Group-Chat / DM Phone Toast (0 turn cost, instant teen drama & bond boost!) -->
+    <aside id="dm-popup" class="dm-popup" hidden aria-label="Incoming Direct Message">
+      <div class="dm-head">
+        <div class="dm-sender-wrap">
+          <canvas id="dm-portrait-canvas" class="dm-portrait" width="36" height="36" aria-hidden="true"></canvas>
+          <strong id="dm-sender">💬 Chloe</strong>
+        </div>
+        <button type="button" id="btn-dm-dismiss" class="dm-close" aria-label="Dismiss message">✕</button>
+      </div>
+      <p id="dm-bubble" class="dm-bubble"></p>
+      <div id="dm-replies" class="dm-replies"></div>
+    </aside>
+
+    <!-- Bottom Interactive Kawaii Life Turn & Dilemma Dock -->
+    <section id="life-dock" class="life-dock" hidden aria-label="Current turn choices">
+      <div class="dock-status-strip">
+        <div class="status-left">
+          <span id="trend-chip" class="trend-chip">✨ TRENDING: Quiet Luxury</span>
+          <span id="career-chip" class="career-chip">Nursery · Sunlit Nursery</span>
+          <span id="quest-strip" class="quest-strip"></span>
+          <span id="burnout-chip" class="burnout-chip" hidden>😵‍💫 BURNT OUT — Pick a Cozy/Unplugged action</span>
+        </div>
+        <p id="turn-receipt" class="turn-receipt" role="status" aria-live="polite">
+          Welcome to the world! Every 3 actions you age by 1 year and unlock new life choices.
+        </p>
+      </div>
+
+      <!-- Milestone / Conformity / Receipts Resurfaced Dilemma Card -->
+      <div id="dilemma-box" class="dilemma-box" hidden>
+        <div class="dilemma-head">
+          <span class="eyebrow-pill">⚡ MAIN-CHARACTER CROSSROADS</span>
+          <h2 id="dilemma-title">Crossroads</h2>
+          <p id="dilemma-prompt"></p>
+        </div>
+        <div class="dilemma-choices">
+          <button type="button" id="btn-dilemma-left" class="dilemma-btn">
+            <span class="key-hint">1</span>
+            <strong id="dl-left-title">Option A</strong>
+            <small id="dl-left-desc"></small>
+          </button>
+          <button type="button" id="btn-dilemma-right" class="dilemma-btn alt">
+            <span class="key-hint">2</span>
+            <strong id="dl-right-title">Option B</strong>
+            <small id="dl-right-desc"></small>
+          </button>
+        </div>
+      </div>
+
+      <!-- Regular Turn Actions + Embedded Mini-Game Launch Cards -->
+      <div id="action-grid" class="action-grid" role="group" aria-label="Choose an action for this turn"></div>
+    </section>
+
+    <!-- TITLE SCREEN OVERLAY WITH LIVE CHIBI PREVIEW & HAIRSTYLE PICKER -->
+    <section id="title-screen" class="overlay-screen" aria-labelledby="game-title">
+      <div class="title-card">
+        <div class="title-top">
+          <div class="title-copy">
+            <span class="eyebrow-pill">✦ KAWAII LIFE SIM · SOCIAL CONFORMITY &amp; THE FEED</span>
+            <h1 id="game-title">MAIN <span>CHARACTER</span></h1>
+            <p class="title-sub">
+              Grow from Age 0 to 90! Build Aura streaks, reply to messy group-chat DMs, unbox blind-box fashion capsules, and balance studying for your future against viral clout, cliques, and real friendships.
+            </p>
+          </div>
+          <div class="record-strip" aria-label="Personal bests">
+            <div class="rec-box"><span>BEST AURA</span><strong id="ts-score">0</strong></div>
+            <div class="rec-box"><span>PEAK FEED</span><strong id="ts-followers">0</strong></div>
+            <div class="rec-box"><span>EARNED</span><strong id="ts-earned">$0</strong></div>
+            <div class="rec-box"><span>ARCHETYPES</span><strong id="ts-archetypes">0 / 8</strong></div>
+          </div>
+        </div>
+
+        <div class="title-builder-grid">
+          <div class="chibi-preview-card">
+            <canvas id="title-chibi-canvas" width="196" height="206" aria-label="Live customizable chibi preview"></canvas>
+            <button type="button" id="btn-title-fit" class="preview-fit-pill" title="Preview Harajuku outfits">👗 Preview Fit</button>
+          </div>
+
+          <div class="builder-controls">
+            <div class="custom-group">
+              <span class="group-label">1. PALETTE &amp; EYES</span>
+              <div id="avatar-swatches" class="avatar-swatches" role="radiogroup" aria-label="Character palette"></div>
+            </div>
+            <div class="custom-group">
+              <span class="group-label">2. ANIME HAIRSTYLE</span>
+              <div id="hair-picker" class="hair-picker" role="radiogroup" aria-label="Anime hairstyle"></div>
+            </div>
+            <div class="custom-group">
+              <span class="group-label">3. VIBE MODE</span>
+              <div class="mode-grid" role="radiogroup" aria-label="Simulation mode">
+                <label class="mode-pill">
+                  <input type="radio" name="life-mode" value="standard" checked>
+                  <span><strong>Modern Life</strong><small>Balanced · Ranked</small></span>
+                </label>
+                <label class="mode-pill">
+                  <input type="radio" name="life-mode" value="pressure">
+                  <span><strong>Clout Pressure</strong><small>Harsh Cliques · 1.25×</small></span>
+                </label>
+                <label class="mode-pill">
+                  <input type="radio" name="life-mode" value="sandbox">
+                  <span><strong>Cozy Sandbox</strong><small>No Burnout · Free Closet</small></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="title-cta-row">
+          <button type="button" id="btn-play" class="btn-primary-lg">✨ BEGIN NEW LIFE (AGE 0)</button>
+          <button type="button" id="btn-fresh-life" class="btn-secondary-lg" hidden>Start Fresh Life</button>
+          <button type="button" id="btn-title-ranks" class="btn-secondary-lg">★ Leaderboards</button>
+          <button type="button" id="btn-title-help" class="btn-secondary-lg">How to Play</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MINI-GAME 1: FEEDCRAFT — SOCIAL MEDIA STUDIO & COMMENT CLAPBACK -->
+    <section id="feed-overlay" class="overlay-screen" hidden aria-labelledby="feed-heading">
+      <div class="feed-studio-card">
+        <header class="studio-head">
+          <div>
+            <span class="eyebrow-pill" id="feed-trend-banner">🔥 TRENDING NOW</span>
+            <h2 id="feed-heading">📱 FeedCraft — Compose Your Post</h2>
+          </div>
+          <button type="button" id="btn-feed-close" class="close-pill" aria-label="Close Social Feed Studio">✕ Back</button>
+        </header>
+
+        <div class="feed-body" id="feed-composer-view">
+          <div class="phone-preview-col">
+            <div class="phone-bezel">
+              <div class="phone-notch" aria-hidden="true"><span></span></div>
+              <div class="phone-top-bar">
+                <strong id="feed-handle-badge">🌱 @you.main</strong>
+                <span id="feed-cur-followers">0 followers</span>
+              </div>
+              <canvas id="feed-preview-canvas" width="320" height="220" aria-label="Live chibi post photo preview"></canvas>
+              <div class="phone-react-strip" aria-hidden="true">
+                <span>❤️ 💬 ↗</span>
+                <span>🔖</span>
+              </div>
+              <p id="feed-caption-preview" class="phone-caption">quiet mornings.</p>
+            </div>
+
+            <div class="timing-widget" aria-label="Live algorithm traffic wave">
+              <div class="timing-labels">
+                <span>FYP ALGORITHM WAVE</span>
+                <strong id="timing-hint">Hit Publish in the glowing green peak!</strong>
+              </div>
+              <div class="timing-bar">
+                <div class="timing-sweet-zone"></div>
+                <div id="timing-cursor" class="timing-cursor"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="feed-controls-col">
+            <div class="control-section">
+              <span class="group-label">1. POST MOMENT</span>
+              <div id="feed-subjects" class="choice-chip-grid" role="radiogroup" aria-label="Post subject"></div>
+            </div>
+            <div class="control-section">
+              <span class="group-label">2. AESTHETIC FILTER</span>
+              <div id="feed-filters" class="choice-row" role="radiogroup" aria-label="Photo filter"></div>
+            </div>
+            <div class="control-section">
+              <span class="group-label">3. CAPTION VIBE</span>
+              <div id="feed-tones" class="choice-stack" role="radiogroup" aria-label="Caption tone"></div>
+            </div>
+            <button type="button" id="btn-publish-post" class="btn-primary-lg full-w">🚀 PUBLISH TO FYP (1 Turn)</button>
+          </div>
+        </div>
+
+        <!-- Live Rollout + Interactive Comment Section Bonus -->
+        <div id="feed-results-view" class="feed-results-view" hidden>
+          <div class="viral-banner" id="feed-verdict-banner">
+            <strong id="feed-verdict-title">VIRAL HIT!</strong>
+            <span id="feed-verdict-sub"></span>
+          </div>
+          <div class="engagement-counters">
+            <div class="eng-box"><span>❤️ LIKES</span><strong id="res-likes">0</strong></div>
+            <div class="eng-box"><span>💬 COMMENTS</span><strong id="res-comments">0</strong></div>
+            <div class="eng-box"><span>📈 FOLLOWERS</span><strong id="res-followers">+0</strong></div>
+            <div class="eng-box"><span>😊 VIBE</span><strong id="res-impact">+0</strong></div>
+          </div>
+          <div id="feed-comment-stream" class="comment-stream" aria-label="Live comment reactions"></div>
+
+          <!-- Interactive Comment Clapback / Pin Bonus! -->
+          <div id="comment-duel-box" class="comment-duel-box">
+            <span class="group-label">⚡ COMMENT SECTION BONUS — REACT TO TOP REPLIES:</span>
+            <div class="duel-btn-row">
+              <button type="button" class="btn-secondary-lg" data-comment-tactic="pin">📌 Pin Sweet Mutual (+45 Followers)</button>
+              <button type="button" class="btn-secondary-lg" data-comment-tactic="clapback">🔥 Spicy Clapback (2× Viral OR Drama!)</button>
+              <button type="button" class="btn-secondary-lg" data-comment-tactic="mute">🧘 Mute Trolls (+Peace)</button>
+            </div>
+          </div>
+          <p id="comment-duel-receipt" class="turn-receipt" hidden></p>
+
+          <button type="button" id="btn-feed-done" class="btn-primary-lg">Continue Life →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MINI-GAME 2: MIRROR CHECK — CHIBI CLIQUE RUNWAY JUDGES & KAWAII CLOSET -->
+    <section id="dress-overlay" class="split-runway-overlay" hidden aria-labelledby="dress-heading">
+      <div class="runway-stage-controls">
+        <div class="occasion-float-card">
+          <span class="eyebrow-pill">👕 MIRROR CHECK · LIVE CLIQUE VIBE CHECK</span>
+          <h2 id="dress-heading">High School Hallway Hangout</h2>
+          <p id="dress-occasion-sub"></p>
+          <div id="dress-attendees" class="attendee-pills"></div>
+        </div>
+
+        <div class="runway-bottom-hud">
+          <div class="spin-row">
+            <button type="button" id="btn-spin-left" class="spin-btn" aria-label="Strike pose">✌️ Strike Kawaii Pose!</button>
+            <button type="button" id="btn-dress-gacha" class="spin-btn gacha-inline-btn">🎁 Pull Blind-Box Capsule</button>
+          </div>
+          <div class="fit-live-meters">
+            <div class="fit-bar-row">
+              <span>☁️ Comfort</span>
+              <div class="stat-track"><div id="bar-fit-comfort" class="stat-fill fill-health"></div></div>
+              <strong id="val-fit-comfort">80</strong>
+            </div>
+            <div class="fit-bar-row">
+              <span>🔥 Fashion</span>
+              <div class="stat-track"><div id="bar-fit-fashion" class="stat-fill fill-looks"></div></div>
+              <strong id="val-fit-fashion">50</strong>
+            </div>
+            <div class="fit-bar-row">
+              <span>💼 Polish</span>
+              <div class="stat-track"><div id="bar-fit-smart" class="stat-fill fill-intel"></div></div>
+              <strong id="val-fit-smart">50</strong>
+            </div>
+            <div id="fit-synergy-tag" class="synergy-tag">Watch chibi friends react live as you swap clothes!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right/Bottom Boutique Wardrobe & Hair Salon Rack -->
+      <div class="wardrobe-panel">
+        <header class="studio-head compact">
+          <div>
+            <strong>Kawaii Closet &amp; Salon</strong>
+            <span id="dress-wallet" class="wallet-tag">Wallet: $0</span>
+          </div>
+          <button type="button" id="btn-dress-close" class="close-pill" aria-label="Cancel and close fitting room">✕ Cancel</button>
+        </header>
+
+        <div id="dress-editor-view" class="dress-editor-view">
+          <div class="occasion-picker-row">
+            <label for="dress-occasion-select">Event:</label>
+            <select id="dress-occasion-select"></select>
+            <label for="dress-hair-select">Hair:</label>
+            <select id="dress-hair-select"></select>
+          </div>
+
+          <div class="slot-tabs" role="tablist" aria-label="Clothing category">
+            <button type="button" class="slot-tab active" data-slot="top" role="tab" aria-selected="true">👕 Tops</button>
+            <button type="button" class="slot-tab" data-slot="bottom" role="tab" aria-selected="false">👖 Bottoms</button>
+            <button type="button" class="slot-tab" data-slot="shoes" role="tab" aria-selected="false">👟 Kicks</button>
+            <button type="button" class="slot-tab" data-slot="head" role="tab" aria-selected="false">🎧 Neko &amp; Shades</button>
+          </div>
+
+          <div id="garment-list" class="garment-list" role="listbox" aria-label="Garments in selected category"></div>
+
+          <footer class="wardrobe-footer">
+            <button type="button" id="btn-step-out" class="btn-primary-lg full-w">✨ WEAR &amp; STEP OUT (1 Turn)</button>
+          </footer>
+        </div>
+
+        <!-- Clique Walk-In Reaction Scene -->
+        <div id="dress-reaction-view" class="dress-reaction-view" hidden>
+          <div id="dress-outcome-banner" class="viral-banner"></div>
+          <div id="dress-reactions-list" class="comment-stream"></div>
+          <button type="button" id="btn-dress-done" class="btn-primary-lg full-w">Slay &amp; Continue →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MINI-GAME 3: NOTIFICATION STORM — KAWAII FEVER, BOBA & DOOMSCROLL SKULLS -->
+    <section id="focus-overlay" class="overlay-screen" hidden aria-labelledby="focus-heading">
+      <div class="focus-card">
+        <header class="studio-head">
+          <div>
+            <span class="eyebrow-pill" id="focus-fever-pill">🎯 DEEP FLOW VS. GROUP-CHAT FOMO</span>
+            <h2 id="focus-heading">Notification Storm</h2>
+          </div>
+          <div class="focus-telemetry">
+            <span id="focus-timer" class="timer-pill">15.0s</span>
+            <span id="focus-combo" class="combo-pill">×1 FLOW</span>
+            <span id="focus-caught" class="caught-pill">0 Stars</span>
+            <button type="button" id="btn-focus-close" class="close-pill" aria-label="Cancel focus session">✕ Leave</button>
+          </div>
+        </header>
+
+        <p class="focus-help">
+          Catch <strong>⭐ Stars</strong> &amp; <strong>🧋 Boba Boosts</strong> (keys <strong>1</strong>–<strong>3</strong>) to trigger <strong>🌈 KAWAII FEVER (2× points!)</strong> — dodge red <strong>💀 Doomscroll Skulls</strong>! Reply <strong>[R]</strong> to save friendships or <strong>DND [D]</strong> to protect Flow!
+        </p>
+
+        <div id="focus-arena" class="focus-arena" aria-label="Three-lane focus desk">
+          <canvas id="focus-bg-canvas" class="focus-bg-canvas" aria-hidden="true"></canvas>
+          <div class="focus-lane" data-lane="0"><span class="lane-key">Lane 1</span></div>
+          <div class="focus-lane" data-lane="1"><span class="lane-key">Lane 2</span></div>
+          <div class="focus-lane" data-lane="2"><span class="lane-key">Lane 3</span></div>
+          <div id="focus-orbs-layer" class="focus-orbs-layer"></div>
+
+          <div id="focus-ping-popup" class="focus-ping-popup" hidden>
+            <div class="ping-meta">
+              <strong id="ping-sender">📱 Chloe</strong>
+              <span id="ping-text"></span>
+            </div>
+            <div class="ping-actions">
+              <button type="button" id="btn-ping-reply" class="ping-btn reply">💬 Reply [R] (+Bestie, Reset Flow)</button>
+              <button type="button" id="btn-ping-mute" class="ping-btn mute">🔕 DND [D] (Keep Fever, −Social)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lane-tap-bar">
+          <button type="button" class="lane-tap-btn" data-tap-lane="0">⭐ Lane 1 [1]</button>
+          <button type="button" class="lane-tap-btn" data-tap-lane="1">⭐ Lane 2 [2]</button>
+          <button type="button" class="lane-tap-btn" data-tap-lane="2">⭐ Lane 3 [3]</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shared Bounded Modal Dialog (Gacha Unbox, Inner Circle & Peace Boba, Settings/Pause, Help, Life Documentary) -->
+    <dialog id="modal" class="life-modal" aria-labelledby="modal-title">
+      <div class="modal-frame">
+        <header class="modal-head">
+          <h2 id="modal-title">Main Character</h2>
+          <button type="button" id="modal-close" class="close-pill" aria-label="Close dialog">✕</button>
+        </header>
+        <div id="modal-body" class="modal-body"></div>
+        <footer id="modal-footer" class="modal-footer"></footer>
+      </div>
+    </dialog>
+
+    <div id="toast" class="life-toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

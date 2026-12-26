@@ -1,0 +1,18 @@
+Riff Rally character race radio
+==============================
+
+96 original fictional character lines synthesized offline with Kokoro-82M v1.0
+(hexgrad). Dialogue, language, speed and exact voice weights are recorded in
+src/race-radio-lines.json. Player and champion casting matches their established
+greetings. Dusty uses am_adam, Viper af_nicole, and Roadkill am_liam.
+Playback uses the recorded pitch and speed with no runtime pitch shifting.
+
+Model and voice packs: https://huggingface.co/hexgrad/Kokoro-82M
+License: Apache 2.0 (see Kokoro-Apache-2.0.txt).
+ONNX conversion and authoring tool: https://github.com/thewh1teagle/kokoro-onnx
+kokoro-onnx authoring library: MIT, copyright 2024 thewh1teagle.
+
+Only the rendered MP3 ships with the game. No voice model, Python runtime or
+cloud service runs in the browser. Regenerate using render-driver-greetings.py
+with --script src/race-radio-lines.json --prefix race-radio
+--manifest src/race-radio-cues.json, plus the model directory.

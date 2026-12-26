@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "id": "haven",
+  "title": "Haven",
+  "tagline": "Creative \u00b7 House design \u2014 9 locations \u00b7 2,368 pieces.",
+  "description": "Build a dream home in 3D, furnish every room and plant a garden. Take your time and change anything, with no budget or deadlines.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "authors": [
+    "@richard-gluga"
+  ],
+  "tier": "verified",
+  "engine": {
+    "type": "web-static",
+    "version": "es2022",
+    "entry": "index.html",
+    "renderer": "canvas2d"
+  },
+  "platforms": [
+    "web"
+  ],
+  "devices": [
+    {
+      "profile": "web-desktop",
+      "status": "verified",
+      "fps_target": 60,
+      "aspect_ratios": [
+        "16:9",
+        "4:3"
+      ],
+      "notes": "Zero-install desktop browser play inside offline-enforced CSP sandbox."
+    },
+    {
+      "profile": "web-mobile",
+      "status": "verified",
+      "fps_target": 60,
+      "aspect_ratios": [
+        "16:9",
+        "4:3"
+      ],
+      "notes": "Responsive mobile and tablet browser touch layout."
+    }
+  ],
+  "controls": {
+    "primary": "mouse",
+    "supported": [
+      "mouse",
+      "keyboard",
+      "touch",
+      "gamepad"
+    ],
+    "players": {
+      "min": 1,
+      "max": 1,
+      "modes": [
+        "solo"
+      ]
+    }
+  },
+  "categories": [
+    "strategy",
+    "arcade"
+  ],
+  "tags": [
+    "2d",
+    "instant-play",
+    "offline"
+  ],
+  "media": {
+    "icon": "icon.svg",
+    "cover": "store/cover.webp",
+    "screenshots": [
+      "store/screen_1.webp",
+      "store/screen_2.webp"
+    ]
+  },
+  "monetization": {
+    "price_usd": 0,
+    "ads": false,
+    "iap": false,
+    "dlc": false
+  },
+  "permissions": {
+    "network": false
+  },
+  "ai_disclosure": {
+    "tools": [
+      "Gemini",
+      "Claude",
+      "Antigravity"
+    ],
+    "scope": [
+      "code",
+      "2d-art",
+      "music",
+      "sfx",
+      "testing"
+    ],
+    "notes": "Haven gameplay, visuals, synthesized WebAudio soundtrack/SFX, and tests generated with AI coding agents."
+  },
+  "testing": {
+    "run_command": "python3 -m http.server 8080 --directory games/haven",
+    "check_command": "./games/haven/tests/check.sh"
+  }
+}

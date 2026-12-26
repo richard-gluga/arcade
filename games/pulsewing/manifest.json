@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "id": "pulsewing",
+  "title": "Pulsewing",
+  "tagline": "Pulsewing \u2014 zero-install open-source browser game on Open Slop Arcade.",
+  "description": "Pulsewing \u2014 zero-install open-source browser game on Open Slop Arcade.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "authors": [
+    "@richard-gluga"
+  ],
+  "tier": "verified",
+  "engine": {
+    "type": "web-static",
+    "version": "es2022",
+    "entry": "index.html",
+    "renderer": "canvas2d"
+  },
+  "platforms": [
+    "web"
+  ],
+  "devices": [
+    {
+      "profile": "web-desktop",
+      "status": "verified",
+      "fps_target": 60,
+      "aspect_ratios": [
+        "16:9",
+        "4:3"
+      ],
+      "notes": "Zero-install desktop browser play inside offline-enforced CSP sandbox."
+    },
+    {
+      "profile": "web-mobile",
+      "status": "verified",
+      "fps_target": 60,
+      "aspect_ratios": [
+        "16:9",
+        "4:3"
+      ],
+      "notes": "Responsive mobile and tablet browser touch layout."
+    }
+  ],
+  "controls": {
+    "primary": "mouse",
+    "supported": [
+      "mouse",
+      "keyboard",
+      "touch",
+      "gamepad"
+    ],
+    "players": {
+      "min": 1,
+      "max": 1,
+      "modes": [
+        "solo"
+      ]
+    }
+  },
+  "categories": [
+    "arcade",
+    "action"
+  ],
+  "tags": [
+    "2d",
+    "instant-play",
+    "offline"
+  ],
+  "media": {
+    "icon": "assets/icon.svg",
+    "cover": "store/cover.webp",
+    "screenshots": [
+      "store/screen_1.webp",
+      "store/screen_2.webp"
+    ]
+  },
+  "monetization": {
+    "price_usd": 0,
+    "ads": false,
+    "iap": false,
+    "dlc": false
+  },
+  "permissions": {
+    "network": false
+  },
+  "ai_disclosure": {
+    "tools": [
+      "Gemini",
+      "Claude",
+      "Antigravity"
+    ],
+    "scope": [
+      "code",
+      "2d-art",
+      "music",
+      "sfx",
+      "testing"
+    ],
+    "notes": "Pulsewing gameplay, visuals, synthesized WebAudio soundtrack/SFX, and tests generated with AI coding agents."
+  },
+  "testing": {
+    "run_command": "python3 -m http.server 8080 --directory games/pulsewing",
+    "check_command": "./games/pulsewing/tests/check.sh"
+  }
+}

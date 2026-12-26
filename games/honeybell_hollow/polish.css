@@ -1,0 +1,65 @@
+/* The meadow remains the stage; cream paper, dark sage and honey carry the UI. */
+:root{--paper:#fffbed;--sage:#314d40;--muted:#677459;--edge:#d8dcc1}
+button{transition:background .16s,box-shadow .16s,transform .16s}
+button:not(:disabled):active{transform:translateY(1px)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #357e89;outline-offset:4px}
+.primary{background:#405e46;color:#fff9e6;border:1px solid #73906a;box-shadow:0 4px 0 #2d4736,0 9px 22px #344b3926;letter-spacing:.2px}
+.primary:hover{background:#527353;box-shadow:0 4px 0 #2d4736,0 12px 26px #344b3938}
+.secondary{color:var(--sage);background:#f3f3df;border-color:var(--edge);font-size:13px;min-height:44px}
+.secondary:hover{background:#e7ecd4;border-color:#9faa87}
+.at-home #vignette{background:linear-gradient(90deg,#f7f5e8fa 0%,#f7f5e8ee 25%,#f5f4e775 47%,transparent 68%),linear-gradient(0deg,#455b3526,transparent 30%)}
+#home .eyebrow{color:#687955;letter-spacing:2px}#home h1{color:#344f3e;text-shadow:0 2px #fff8}#home h1 em{color:#b78332}
+.intro{color:#657356!important}.role{background:#fffbee99;border-color:#c9cfb4;box-shadow:0 3px 15px #5261390a}
+.role:hover{background:#fffbed;box-shadow:0 4px 20px #52613920}.role.selected{background:#fdf5d8;border-color:#bd994e;box-shadow:0 0 0 2px #c8aa6c38,0 5px 20px #82692d18}
+.role-caption,#role-description{color:#647259}.home-note{color:#6c785e}.selected-dot{background:#405e46;color:#fff9e6}
+.bee-card,.day-pill,.bottom-dock,.quest{background:#fffbecef;border:1px solid #fffbec;box-shadow:0 6px 24px #263e2820,inset 0 0 0 1px #dfe3c966;backdrop-filter:blur(12px)}
+.bee-card{border-radius:20px}.bee-card .eyebrow{color:#477c83;letter-spacing:1.3px}#hud-name{color:var(--sage)}#hearts{color:#ae6556}
+.day-pill{border-radius:14px}.day-pill small{color:#657255;font-size:10px}
+.quest{width:238px;padding:19px;border-radius:8px 22px 22px 22px;border-left:3px solid #cfac60}
+.quest .eyebrow{font-size:8px;letter-spacing:1.5px;color:#78805a}.quest h2{font-size:26px;color:var(--sage);line-height:1.1;margin:11px 0}
+.quest #quest-detail{font-size:12px;line-height:1.65;color:#677356}.quest #quest-tip{display:none}
+.quest-track{height:5px;background:#e1e5c9;margin:17px 0 10px}.quest-track span{background:linear-gradient(90deg,#849c62,#beaa59);transition:width .35s}
+.quest-bottom{font-size:10px;color:#667454}.quest-bottom span:last-child{color:#9c742a}
+.requests-button,.expedition-button{background:transparent;border:0;border-top:1px solid #dce1c5;border-radius:0;text-align:left;padding:11px 0;font-size:11px;min-height:36px;color:#4c654b}
+.expedition-button{margin:0}.expedition-button small{display:none}.life-status{font-size:11px;padding:10px 11px;margin-top:1px;line-height:1.5;color:#4d6446;background:#edf0d8;border:1px solid #d9dfbc;border-radius:9px}
+.bottom-dock{border-radius:20px;padding:13px 24px;gap:22px}.dock-button{min-width:44px;min-height:44px}.dock-button small{font-size:9px;color:#536747}.cargo small,.energy small{font-size:8px;color:#667556}.energy>div{height:5px}
+.weather-strip button{font-size:11px;background:#fffbedcf;color:#476245;min-height:32px}.location{color:#314e3b;text-shadow:0 1px 5px #fff9d8}.location small{font-size:7px;letter-spacing:2px}.location strong{font-size:13px}
+.destination{background:#fffbeceb;border:1px solid #fefbe7;color:#3c5844;border-radius:12px;font-size:12px;padding:11px 14px;box-shadow:0 3px 18px #2b432122}.destination small{font-size:10px}
+.minimap{border:4px solid #fffbe9;box-shadow:0 0 0 1px #849771,0 5px 25px #2c43272b}
+#action{background:#3d604a;color:#fffbed;border-color:#99aa7d;border-radius:15px;padding:14px 22px;box-shadow:0 4px 0 #2c4736,0 7px 22px #213c3633;font-size:14px}#action kbd{border-color:#95ac8b;color:#fffbed}#action-hint{font-size:11px;color:#2e4b39;text-shadow:0 1px 4px #fffbdf}
+.control-hint{color:#40583c;font-size:10px}.control-hint kbd{background:#fff9e4b8;border-color:#c9d2af}#toast{border:1px solid #fffef2;box-shadow:0 8px 28px #31472a30;color:#3e5844;font-size:13px;line-height:1.5}
+#impact-feedback{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 100px 10px #af675e66;transition:opacity .3s;z-index:2}.impact #impact-feedback{opacity:1}
+#panel{width:min(580px,calc(100vw - 32px));padding:0 28px 24px;border-radius:22px;border:1px solid #fffef5;background:var(--paper);box-shadow:0 30px 120px #17372b66;scroll-padding-top:76px;scrollbar-color:#bac5a2 transparent}
+#panel::backdrop{background:#1f372c87;backdrop-filter:blur(9px)}
+#panel .panel-head{position:sticky;top:0;z-index:4;margin:0 -3px;padding:17px 3px 13px;background:var(--paper);border-bottom:1px solid var(--edge)}
+#panel .panel-head .eyebrow{font-size:9px;letter-spacing:2px;color:#7a865e}#panel .panel-head button{min-width:44px;min-height:44px;border:1px solid #d8ddc1;border-radius:50%;font-family:inherit}
+#panel .panel-title{font-size:40px;line-height:1.04;color:var(--sage);margin:24px 0 14px;max-width:440px}
+#panel .panel-copy{font-size:13px;line-height:1.75;color:#66745a}.panel-buttons{gap:10px}.panel-buttons .primary{min-height:49px;font-size:14px}
+.pause-summary{display:grid;grid-template-columns:repeat(3,1fr);background:#eaf0da;border:1px solid #dbe2c6;border-radius:13px;padding:17px 10px;text-align:center;margin-top:20px}.pause-summary span{font-size:9px;letter-spacing:1px;color:#6f7e58}.pause-summary strong{display:block;font:25px Georgia,serif;color:#3e5c40;margin-top:5px}.pause-save{font-size:11px;color:#61764e;text-align:center;margin:12px 0}
+.pause-buttons{display:grid;grid-template-columns:1fr 1fr;margin-top:18px}.pause-buttons #resume{grid-column:1/-1}.pause-buttons .secondary{padding:12px 10px;font-size:12px}
+.panel-footer{display:flex;justify-content:space-between;gap:12px;font-size:8px;letter-spacing:1px;color:#7a8965;border-top:1px solid #dce2ca;padding-top:17px;margin-top:25px}.controller-legend{display:none;letter-spacing:0;font-size:10px}#shell[data-input=gamepad] .controller-legend{display:inline}
+.settings-heading{font:22px Georgia,serif;color:var(--sage);margin:25px 0 5px}.setting{font-size:13px;color:#4f644b;min-height:53px;padding:10px 0}.setting select{max-width:53%;padding:9px 4px;background:#eef1dc;color:#3e5c40;border:1px solid #cbd5b5;border-radius:8px;font:inherit}.setting input[type=range]{min-height:32px}.controls-guide{margin-top:20px;font-size:12px;line-height:1.8;color:#617256}.controls-guide summary{cursor:pointer;min-height:38px;color:#3e5c40}.controls-guide p{margin:10px 0}
+#panel .life-card p,#panel .request-card p,#panel .skill-card p{font-size:13px;color:#657359}#panel .life-card{border-color:#dce2c7;border-radius:13px}#panel .life-tabs button{font-size:12px;min-height:42px}
+#celebration{background:#fffbedf2;border:1px solid #fffef5;border-radius:20px;box-shadow:0 14px 60px #27432a3d;padding:20px 26px;backdrop-filter:blur(12px);pointer-events:auto}#celebration strong{color:#3e5c40}#celebration p{color:#667356;font-size:12px;line-height:1.65}#celebration-continue{padding:10px 17px;min-height:40px;border-radius:20px;background:#e7ecd0;color:#405c3e;font-size:12px;margin-top:3px}#celebration-continue:disabled{opacity:.35}
+#shell[data-input=gamepad] #joystick,#shell[data-input=gamepad] #dash{display:none}#shell[data-input=gamepad] #action kbd{display:inline-block}
+.reduced-motion *{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+@media(min-width:1100px) and (min-height:720px){#home{width:480px}h1{font-size:72px}.intro{font-size:15px!important;line-height:1.7!important}.role-portrait{height:76px}.role-caption{font-size:11px}.home-note{font-size:10px}#start{min-height:55px;font-size:15px}.quest{top:134px}.location{top:125px}}
+@media(max-width:700px){
+ .at-home #vignette{background:linear-gradient(0deg,#f7f5e8 0%,#f7f5e8f2 40%,#f7f5e86b 64%,transparent 84%)}
+ #home .eyebrow{font-size:7px;letter-spacing:1.4px}.role-caption{font-size:9px}.home-note{font-size:9px}
+ .bee-card{border-radius:15px}.day-pill small{display:none}.quest{width:170px;top:157px;padding:12px;border-radius:6px 16px 16px 16px}.quest .eyebrow{font-size:7px;letter-spacing:.8px}.quest h2{font-size:20px;margin:8px 0}.quest #quest-detail{display:none}.quest-track{margin:9px 0 7px}.quest-bottom{font-size:9px}.requests-button,.expedition-button{font-size:10px;min-height:32px;padding:7px 0}.life-status{font-size:10px;padding:7px;margin-top:2px}
+ .weather-strip button{font-size:10px;min-height:30px}.location strong{font-size:10px}.location small{font-size:6px;letter-spacing:1px}.destination{font-size:9px;padding:8px 9px;max-width:166px}.destination small{font-size:8px}.bottom-dock{padding:9px 10px;gap:8px;border-radius:16px}.cargo small{font-size:7px}.dock-button small{font-size:8px}.dock-button{min-width:38px;min-height:44px}.cargo{min-width:76px}.cargo>span{font-size:23px}#action{font-size:11px;padding:12px;max-width:152px}#action-hint{font-size:9px;max-width:135px}#toast{font-size:11px}
+ #panel{padding:0 20px 20px;width:calc(100vw - 24px);border-radius:18px;max-height:calc(100dvh - 24px)}#panel .panel-head{padding-top:12px;padding-bottom:9px}#panel .panel-title{font-size:32px;margin:21px 0 12px}#panel .panel-copy{font-size:12px}#panel .life-card p,#panel .request-card p,#panel .skill-card p{font-size:12px}.panel-buttons .primary{font-size:13px}.pause-buttons .secondary{font-size:11px;min-height:48px}.panel-footer{font-size:7px}.setting{font-size:12px}#celebration{max-width:calc(100vw - 32px);padding:15px 19px}#celebration p{font-size:11px}
+}
+@media(max-width:360px){.quest{width:154px;padding:10px;top:154px}.quest h2{font-size:18px}.quest .eyebrow{font-size:6px}.quest-bottom{font-size:8px}.requests-button,.expedition-button{font-size:9px;min-height:28px}.life-status{font-size:9px}.bottom-dock{gap:5px;padding:8px}.cargo{min-width:67px}.dock-button small{font-size:7px}.dock-button{min-width:34px}.destination{max-width:147px;font-size:8px}#action{max-width:125px;padding:10px 8px;font-size:10px}#action-hint{max-width:100px;font-size:8px}.pause-buttons{grid-template-columns:1fr}.pause-buttons .secondary{min-height:44px}}
+@media(max-height:500px) and (min-width:600px){.quest{top:91px;width:174px;padding:11px}.quest h2{font-size:19px;margin:7px 0}.quest #quest-detail{display:none}.quest .eyebrow{font-size:6px}.quest-track{margin:9px 0 6px}.quest-bottom{font-size:8px}.requests-button,.expedition-button{font-size:9px;min-height:26px;padding:6px 0}.life-status{font-size:9px;padding:6px}.bottom-dock{padding:7px 14px;gap:12px}.dock-button{min-height:40px}.dock-button small{font-size:8px}.cargo small,.energy small{font-size:7px}.location strong{font-size:10px}.destination{font-size:9px;padding:8px 10px}#action{font-size:11px;padding:10px 16px}.weather-strip button{font-size:9px;min-height:28px}#panel{max-height:calc(100dvh - 20px)}#panel .panel-title{font-size:30px}#panel .panel-head{padding-top:10px;padding-bottom:8px}}
+@media(max-width:700px){.bottom-dock .energy{display:block;position:absolute;left:10px;top:-14px;width:82px;padding:4px 6px;background:#fffbed;border-radius:6px}.bottom-dock .energy small{display:none}.bottom-dock .energy>div{height:4px;margin:0}}
+@media(max-width:700px){.quest{width:calc(100% - 24px);display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:0 10px;padding:12px}.quest .eyebrow,.quest-track{display:none}.quest h2{display:block;grid-column:1/-1;font-size:21px;margin:0 0 8px}.quest-bottom{grid-column:1/-1;margin-bottom:9px}.requests-button,.expedition-button{min-height:34px;margin:0;padding:5px 0;font-size:10px;line-height:1.4}.life-status{margin:0;padding:5px;font-size:10px;line-height:1.35}.location{display:none}}
+@media(max-width:360px){.quest{top:149px;width:calc(100% - 24px);display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:0 8px;padding:6px 10px}.quest .eyebrow,.quest-track,.quest-bottom{display:none}.quest h2{display:block;grid-column:1/-1;font-size:16px;margin:0 0 4px}.requests-button,.expedition-button{min-height:26px;margin:0;padding:3px 0;font-size:8px;line-height:1.4}.life-status{margin:0;padding:2px 4px;font-size:8px;line-height:1.2}.location{display:none}}
+
+#panel.atlas-open{width:min(860px,calc(100vw - 32px))}
+@keyframes menu-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+#panel[open]{animation:menu-arrive .18s ease-out}
+#shell[data-input=gamepad] #celebration-continue::before{content:'A · '}
+@media(prefers-reduced-motion:reduce){#panel[open]{animation:none}}
+@media(max-width:360px){#danger{top:220px;bottom:auto;left:12px;transform:none;width:108px;max-width:108px;padding:7px 8px;font-size:8px;line-height:1.45}}

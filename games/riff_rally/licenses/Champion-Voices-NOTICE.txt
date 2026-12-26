@@ -1,0 +1,19 @@
+Riff Rally champion introductions
+================================
+
+Five original fictional character introductions synthesized offline with
+Kokoro-82M v1.0 (hexgrad). Dialogue, voice casting, language and speed are recorded
+in src/champion-greetings.json. No runtime pitch shifting is used.
+
+Sable Voss: af_bella. Zero Kelvin: bm_lewis. Bloomfang: am_santa.
+Baron Brimstone: am_eric. Vesper: bf_lily.
+
+Model and voice packs: https://huggingface.co/hexgrad/Kokoro-82M
+License: Apache 2.0 (see Kokoro-Apache-2.0.txt).
+ONNX conversion and authoring tool: https://github.com/thewh1teagle/kokoro-onnx
+kokoro-onnx authoring library: MIT, copyright 2024 thewh1teagle.
+
+Only the rendered MP3 ships with the game. No model, Python runtime or external
+speech service is needed by players. Reproduction and processing are in
+scripts/render-driver-greetings.py, using --script src/champion-greetings.json
+--prefix champions --manifest src/champion-voice-cues.json.

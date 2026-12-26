@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+    <title>Lunaris · Moon Base</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./guidance.css" />
+    <link rel="stylesheet" href="./construction.css" />
+    <link rel="stylesheet" href="./surface.css" />
+    <link rel="stylesheet" href="./development.css" />
+    <link rel="stylesheet" href="./work.css" />
+    <link rel="icon" href="./mark.svg" />
+  </head>
+  <body>
+    <canvas
+      id="world"
+      aria-label="Lunar terrain. Drag to move, scroll to zoom, tap a structure to inspect it."
+      tabindex="0"
+    ></canvas>
+    <div class="edges"></div>
+    <header>
+      <div class="brand">
+        <img src="mark.svg" alt="" />
+        <div>
+          LUNARIS<small><span id="sol">SOL 01</span> <span id="clock">06:00</span></small>
+        </div>
+      </div>
+      <div id="stats"></div>
+      <div class="system">
+        <div class="tempo">
+          <button data-a="pause" aria-label="Pause" title="Pause (Space)"></button
+          ><button data-a="speed" title="Change speed" aria-label="Change speed">1×</button>
+        </div>
+        <button data-a="settings" title="Settings & help" aria-label="Settings & help"></button>
+        <div id="account"></div>
+      </div>
+    </header>
+    <button id="waypoint" data-a="guide:course" hidden></button>
+    <aside id="coach" class="glass" aria-label="Mission guidance" aria-live="polite" hidden></aside>
+    <aside id="objectives" class="glass"></aside>
+    <button class="glass" id="supply" data-a="cargo">
+      <img class="earth" src="art/earth.webp" alt="" />
+      <span>Earth supply<b id="eta"></b></span><i data-icon="arrow"></i>
+    </button>
+    <button class="glass" id="frontier" data-a="page:frontier">Frontier</button>
+    <div id="fieldActions" class="glass"></div>
+    <div id="alert" data-a="page:safety"></div>
+    <div id="zoom" class="glass">
+      <button data-a="in" title="Zoom in" aria-label="Zoom in">+</button
+      ><button data-a="out" title="Zoom out" aria-label="Zoom out">−</button
+      ><button data-a="center" title="Centre map" aria-label="Centre map" data-icon="focus"></button>
+    </div>
+    <div id="radar">
+      <button data-a="radar" aria-label="Sector map" title="Sector map">
+        <canvas width="256" height="256" id="mini"></canvas><span>N</span></button
+      ><small id="region"></small>
+    </div>
+    <nav class="glass" id="dock"></nav>
+    <button id="drive" class="glass" data-a="drive">
+      <span class="car"></span><span>Drive buggy</span><i data-icon="arrow"></i>
+    </button>
+    <button class="glass" id="work" data-a="work" hidden></button>
+    <div id="toast" role="status"></div>
+    <dialog aria-labelledby="title"><div id="panel"></div></dialog>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

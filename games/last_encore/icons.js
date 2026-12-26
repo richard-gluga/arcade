@@ -1,0 +1,20 @@
+const shapes = {
+  left:'<path d="M30 10 16 24l14 14"/>',
+  right:'<path d="m18 10 14 14-14 14"/>',
+  close:'<path d="m12 12 24 24m0-24L12 36"/>',
+  sound:'<path d="M6 18h8L25 9v30L14 30H6zM31 17q7 7 0 14m5-20q13 13 0 26"/>',
+  silent:'<path d="M6 18h8L25 9v30L14 30H6zM32 19l10 10m0-10L32 29"/>',
+  menu:'<path d="M7 13h34M7 24h34M7 35h34"/>',
+  hint:'<path d="M18 32c0-7-7-7-7-16a13 13 0 0 1 26 0c0 9-7 9-7 16zm0 5h12m-10 5h8m-4-10V21l-4-4m4 4 4-4"/>',
+  search:'<circle cx="20" cy="20" r="13"/><path d="m30 30 12 12m-9-14 10 10q2 3-2 5L30 32M12 19q1-6 7-7"/>',
+  clue:'<circle cx="18" cy="18" r="13"/><path d="m27 27 15 15m-13-17 14 14-4 4-14-14M11 16q1-4 6-5M33 5h11m-5.5-5v11M6 32v8m-4-4h8"/>',
+  map:'<path d="M3 11 17 5l14 6 14-6v32l-14 6-14-6-14 6Zm14-6v12m0 12v8m14-26v17m0 7v8"/><path d="M8 31q4-12 13-9t16-4" stroke-dasharray="2 4"/><path d="m34 13 6 6m0-6-6 6"/><circle cx="9" cy="32" r="2"/>',
+  book:'<path d="M8 38V9q0-4 5-4h24v32H12q-8 2-1 6h27M14 5v32m22 0v6m-17-3h10M21 13h11m-11 5h7"/><path fill="currentColor" d="m22 25 4-4 4 4-4 4z"/><path d="M32 37v9l-3-2-3 2v-9" fill="#192226"/>',
+  people:'<circle cx="24" cy="15" r="8"/><path d="M10 42v-4a14 12 0 0 1 28 0v4ZM35 12a6 6 0 1 1 0 11m5 4q6 2 6 11h-4M13 12a6 6 0 1 0 0 11m-5 4q-6 2-6 11h4M20 28l4 6 4-6m-4 6v7"/>',
+  gavel:'<g transform="rotate(-43 23 21)"><path d="M15 6h11v25H15zM12 5h17v5H12zM12 28h17v5H12zM26 16h20v6H26z" fill="currentColor" fill-opacity=".17"/><path d="M15 13h11m0 12H15"/></g><path d="M3 43h25l-2-5H5z"/>',
+  done:'<path d="m10 25 9 9 20-21"/>',
+  arrow:'<path d="M6 24h35M29 11l13 13-13 13"/>',
+  pin:'<path d="M24 44C20 36 10 27 10 18a14 14 0 0 1 28 0c0 9-10 18-14 26Z"/><circle cx="24" cy="18" r="5"/>',
+  spark:'<path fill="currentColor" stroke="none" d="M24 0C27 19 29 21 48 24 29 27 27 29 24 48 21 29 19 27 0 24 19 21 21 19 24 0Z"/>',
+};
+export const icon = name => '<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">' + shapes[name] + '</svg>';

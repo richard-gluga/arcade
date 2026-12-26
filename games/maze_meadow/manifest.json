@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "id": "maze_meadow",
+  "title": "Little Maze Meadow",
+  "tagline": "Look & explore \u2014 Follow the little paths. Let\u2019s find the picnic!",
+  "description": "Follow the little paths. Let\u2019s find the picnic!",
+  "version": "1.0.0",
+  "license": "MIT",
+  "authors": [
+    "@richard-gluga"
+  ],
+  "tier": "verified",
+  "engine": {
+    "type": "web-static",
+    "version": "es2022",
+    "entry": "index.html",
+    "renderer": "canvas2d"
+  },
+  "platforms": [
+    "web"
+  ],
+  "devices": [
+    {
+      "profile": "web-desktop",
+      "status": "verified",
+      "fps_target": 60,
+      "aspect_ratios": [
+        "16:9",
+        "4:3"
+      ],
+      "notes": "Zero-install desktop browser play inside offline-enforced CSP sandbox."
+    },
+    {
+      "profile": "web-mobile",
+      "status": "verified",
+      "fps_target": 60,
+      "aspect_ratios": [
+        "16:9",
+        "4:3"
+      ],
+      "notes": "Responsive mobile and tablet browser touch layout."
+    }
+  ],
+  "controls": {
+    "primary": "touch",
+    "supported": [
+      "mouse",
+      "keyboard",
+      "touch",
+      "gamepad"
+    ],
+    "players": {
+      "min": 1,
+      "max": 1,
+      "modes": [
+        "solo"
+      ]
+    }
+  },
+  "categories": [
+    "adventure"
+  ],
+  "tags": [
+    "2d",
+    "kids",
+    "early-learning",
+    "instant-play",
+    "offline"
+  ],
+  "media": {
+    "icon": "assets/cover.svg",
+    "cover": "store/cover.webp",
+    "screenshots": [
+      "store/screen_1.webp",
+      "store/screen_2.webp"
+    ]
+  },
+  "monetization": {
+    "price_usd": 0,
+    "ads": false,
+    "iap": false,
+    "dlc": false
+  },
+  "permissions": {
+    "network": false
+  },
+  "ai_disclosure": {
+    "tools": [
+      "Gemini",
+      "Claude",
+      "Antigravity"
+    ],
+    "scope": [
+      "code",
+      "2d-art",
+      "music",
+      "sfx",
+      "testing"
+    ],
+    "notes": "Little Maze Meadow gameplay, visuals, synthesized WebAudio soundtrack/SFX, and tests generated with AI coding agents."
+  },
+  "testing": {
+    "run_command": "python3 -m http.server 8080 --directory games/maze_meadow",
+    "check_command": "./games/maze_meadow/tests/check.sh"
+  }
+}

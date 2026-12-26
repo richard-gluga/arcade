@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "id": "pool",
+  "title": "Baize \u00b7 Pool Club",
+  "tagline": "3D pool \u00b7 Tournaments \u2014 3 tournaments \u00b7 Career saves.",
+  "description": "Baize \u00b7 Pool Club \u2014 zero-install open-source browser game on Open Slop Arcade.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "authors": [
+    "@richard-gluga"
+  ],
+  "tier": "verified",
+  "engine": {
+    "type": "web-static",
+    "version": "es2022",
+    "entry": "index.html",
+    "renderer": "webgl2"
+  },
+  "platforms": [
+    "web"
+  ],
+  "devices": [
+    {
+      "profile": "web-desktop",
+      "status": "verified",
+      "fps_target": 60,
+      "aspect_ratios": [
+        "16:9",
+        "4:3"
+      ],
+      "notes": "Zero-install desktop browser play inside offline-enforced CSP sandbox."
+    },
+    {
+      "profile": "web-mobile",
+      "status": "verified",
+      "fps_target": 60,
+      "aspect_ratios": [
+        "16:9",
+        "4:3"
+      ],
+      "notes": "Responsive mobile and tablet browser touch layout."
+    }
+  ],
+  "controls": {
+    "primary": "mouse",
+    "supported": [
+      "mouse",
+      "keyboard",
+      "touch",
+      "gamepad"
+    ],
+    "players": {
+      "min": 1,
+      "max": 1,
+      "modes": [
+        "solo"
+      ]
+    }
+  },
+  "categories": [
+    "strategy",
+    "puzzle",
+    "sports"
+  ],
+  "tags": [
+    "3d",
+    "billiards",
+    "instant-play",
+    "offline"
+  ],
+  "media": {
+    "icon": "icon.svg",
+    "cover": "store/cover.webp",
+    "screenshots": [
+      "store/screen_1.webp",
+      "store/screen_2.webp"
+    ]
+  },
+  "monetization": {
+    "price_usd": 0,
+    "ads": false,
+    "iap": false,
+    "dlc": false
+  },
+  "permissions": {
+    "network": false
+  },
+  "ai_disclosure": {
+    "tools": [
+      "Gemini",
+      "Claude",
+      "Antigravity",
+      "ImageGen"
+    ],
+    "scope": [
+      "code",
+      "3d-models",
+      "shaders",
+      "music",
+      "sfx",
+      "testing"
+    ],
+    "prompts_doc": "ARTWORK.md",
+    "notes": "Baize \u00b7 Pool Club gameplay, visuals, synthesized WebAudio soundtrack/SFX, and tests generated with AI coding agents."
+  },
+  "testing": {
+    "run_command": "python3 -m http.server 8080 --directory games/pool",
+    "check_command": "./games/pool/tests/check.sh"
+  }
+}

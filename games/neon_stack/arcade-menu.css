@@ -1,0 +1,3 @@
+/* The shared account button keeps its own top-right viewport position. */
+.chrome { right:max(168px,calc(env(safe-area-inset-right) + 156px)); align-items:flex-start; gap:6px; flex-wrap:wrap; }
+.chrome-actions { align-items:center; }

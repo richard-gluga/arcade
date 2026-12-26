@@ -1,0 +1,21 @@
+Phonics sounds: Phonicademy (phonicademy.com)
+Copyright Phonicademy, operated by Pixeliro. Used under the Phonicademy
+Free Personal & Commercial License v2.0 (30 October 2026).
+https://phonicademy.com/audio-license
+
+These recordings are incorporated into Little Sound Garden under the
+provider's game-use permission. They are not offered as an audio pack.
+The licence permits incorporation and modification in personal/commercial
+products with attribution. It does not permit independent asset redistribution,
+AI/ML use, voice cloning, ownership claims or implied endorsement.
+See the licence URL for the full terms. File provenance and checksums are
+recorded in attribution.json. The Phonicademy MP3 files are unmodified. The separate o.wav licence follows.
+
+Short British-English o /ɒ/: o.wav
+"Open back rounded vowel.ogg", recorded by Denelson83, via Wikimedia Commons.
+https://commons.wikimedia.org/wiki/File:Open_back_rounded_vowel.ogg
+Licensed under Creative Commons Attribution-ShareAlike 3.0 Unported:
+https://creativecommons.org/licenses/by-sa/3.0/
+Changes: converted to mono 16-bit PCM WAV and adjusted peak level to 0.8.
+The adapted o.wav is distributed under the same CC BY-SA 3.0 licence.
+This licence applies to o.wav, independently of the Phonicademy recordings.

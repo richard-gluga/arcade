@@ -1,0 +1,11 @@
+import {CAMPAIGN_WAVES,isEndless} from './orbital-endless.js';
+export const ASSAULTS=[
+ {id:'swarm',name:'Brood tide',icon:'swarm',color:'#a9eabf',formation:'converge',roster:['drone','drone','splitter','skimmer','carrier','aegis'],count:1.12,health:.94,shield:1,description:'Dense broods converge on the station. Layer flak and chain lightning behind your forward batteries.'},
+ {id:'armor',name:'Iron procession',icon:'armor',color:'#f6b99c',formation:'spearhead',roster:['armor','armor','mirror','mender','bomber','lancer'],count:.92,health:1.12,shield:1,description:'An armored spearhead advances under repair cover. Bring piercing fire and target the tenders.'},
+ {id:'ion',name:'Ion blockade',icon:'ion',color:'#b9a8ff',formation:'lanes',roster:['shield','aegis','disruptor','leech','vortex','skimmer'],count:1,health:1,shield:1.2,description:'Shield networks and jammers divide the lanes. Energy weapons and well-timed EMP bursts open a path.'},
+ {id:'raider',name:'Ghost flank',icon:'raider',color:'#8fe3f1',formation:'pincer',roster:['blink','wraith','skimmer','rammer','mirror','disruptor'],count:1.04,health:1,shield:1,description:'Fast raiders attack both flanks. Overlapping coverage and slowing fields protect the homeworld.'},
+ {id:'siege',name:'Siege constellation',icon:'siege',color:'#f4d28a',formation:'lanes',roster:['bomber','lancer','minelayer','carrier','vortex','mender'],count:.96,health:1.08,shield:1,description:'Ranged batteries establish a siege line. Long-range weapons, interceptors and repair support buy time.'}
+];
+// Three-wave doctrines rotate against the eight-boss cycle.
+export const assaultFor=run=>isEndless(run)&&run.wave>CAMPAIGN_WAVES?ASSAULTS[Math.floor((run.wave-CAMPAIGN_WAVES-1)/3)%ASSAULTS.length]:null;
+export function endlessInsignia(){return '<svg viewBox="0 0 200 140" fill="none" aria-hidden="true"><ellipse cx="100" cy="70" rx="91" ry="47" stroke="currentColor" opacity=".16"/><ellipse cx="100" cy="70" rx="72" ry="63" stroke="currentColor" stroke-dasharray="2 8" opacity=".5"/><path d="M100 70C76 31 27 31 27 70s49 39 73 0 73-39 73 0-49 39-73 0Z" stroke="currentColor" stroke-width="5"/><circle cx="100" cy="70" r="8" fill="currentColor"/><path d="M10 70h10m160 0h10M100 2v10m0 116v10" stroke="currentColor"/></svg>';}

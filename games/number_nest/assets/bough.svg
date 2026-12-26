@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 500">
+ <defs>
+  <linearGradient id="bark" x2="1" y2=".3">
+   <stop stop-color="#713a32"/><stop offset=".8" stop-color="#ae623b"/><stop offset="1" stop-color="#d18747"/>
+  </linearGradient>
+  <linearGradient id="canopy" x2=".35" y2="1">
+   <stop stop-color="#9de24a"/><stop offset="1" stop-color="#259f5f"/>
+  </linearGradient>
+  <g id="l">
+   <path d="M0 0Q-9-67 82-71Q74 4 0 0" fill="url(#canopy)"/>
+   <path d="M0 0Q54-34 82-71Q62 11 0 0" fill="#238a51" opacity=".57"/>
+   <path d="M2-2L55-44" fill="none" stroke="#c6ee60" stroke-linecap="round" stroke-width="5"/>
+  </g>
+  <g id="p">
+    <use href="#l" transform="rotate(97)"/><use href="#l" transform="rotate(42) scale(1.1)"/><use href="#l" transform="rotate(-9) scale(.8)"/>
+  </g>
+  <g id="bloom">
+   <path d="M0-9C-16-57 39-44 13-6C57-26 60 26 15 8C47 46-6 62-5 16C-35 57-58 8-14 5C-65-8-26-50 0-9" fill="#ff98a0"/>
+   <circle r="13" fill="#ffda42"/><circle cx="-3" cy="-4" r="5" fill="#fff699"/>
+  </g>
+ </defs>
+ <path d="M-40 500L-10 24L85 0Q132 143 280 50Q254 96 113 141Q106 221 35 333L-23 484Z" fill="url(#bark)"/>
+ <path d="M26 317Q59 190 54 159M14 246L25 202M83 175Q97 137 93 101" fill="none" stroke="#6e3131" stroke-width="8" opacity=".48" stroke-linecap="round"/>
+ <path fill="#167e60" d="M-17 32L286-35Q302 83 184 102C188 180 79 238 20 168L0 213Z"/>
+ <path fill="url(#canopy)" d="M-10-19L395-37C425 10 384 67 292 53Q261 124 195 78Q161 146 102 114Q58 186-14 142Z"/>
+ <use href="#p" transform="translate(41 155) rotate(63) scale(1.21)"/>
+ <use href="#p" transform="translate(86 108) rotate(9) scale(.87)"/>
+ <use href="#p" transform="translate(228 39) rotate(39) scale(.88)"/>
+ <use href="#p" transform="translate(352 -8) rotate(42) scale(.75)"/>
+ <use href="#bloom" transform="translate(104 117) rotate(14) scale(.92)"/>
+ <use href="#bloom" transform="translate(65 167) scale(.56)"/>
+ <use href="#bloom" transform="translate(286 40) rotate(45) scale(.7)"/>
+ <use href="#l" transform="translate(18 363) rotate(18) scale(.7)"/>
+ <use href="#l" transform="translate(13 363) rotate(65) scale(.5)"/>
+</svg>

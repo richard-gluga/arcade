@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Primordia — From Tidepool to Starlight</title>
+  <meta name="description" content="Evolve your own 3D species across five eras—Cell, Creature, Tribal, Civilization, and a 48-star Space cluster—with live organic sculpting, procedural animation, and planetary terraforming.">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="app-shell" aria-label="Primordia evolutionary game">
+    <canvas id="viewport-3d" aria-label="3D evolutionary world viewport"></canvas>
+
+    <!-- Top Global Bar (Visible on Title & In-Game) -->
+    <header id="hud-top" aria-label="Status and controls">
+      <div class="top-left">
+        <a id="arcade-home" class="chip-btn" href="" aria-label="Back to More AI Slop Arcade">← Arcade</a>
+        <div id="stage-pill" class="stat-pill" hidden>
+          <span id="hud-era-badge" class="era-tag">Era 1 · Cell</span>
+          <span id="hud-species-name" class="species-tag">Aquamorpha</span>
+        </div>
+        <div id="resource-pill" class="stat-pill" hidden>
+          <span id="hud-resource-main">25 DNA</span>
+          <span id="hud-resource-sub" class="muted-text">Molt 0/3</span>
+        </div>
+        <div id="score-pill" class="stat-pill" hidden>
+          <span id="hud-score">0 pts</span>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <button id="btn-editor" class="chip-btn accent-btn" type="button" hidden aria-label="Open 3D Creator Studio">✦ Studio [B]</button>
+        <button id="btn-rankings" class="chip-btn" type="button" aria-label="Open Leaderboards">🏆 Ranks</button>
+        <button id="btn-sound" class="chip-btn icon-btn" type="button" aria-label="Toggle master mute" title="Toggle Audio">🔊</button>
+        <button id="btn-fullscreen" class="chip-btn icon-btn" type="button" aria-label="Toggle fullscreen" title="Fullscreen">⛶</button>
+        <button id="btn-menu" class="chip-btn" type="button" aria-label="Open game menu and guide">☰ Menu</button>
+        <div id="account-menu" class="account-slot">
+          <span id="account-fallback" class="save-badge">Guest</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Title Screen Overlay -->
+    <section id="title-screen" aria-labelledby="game-title">
+      <div class="title-card">
+        <div class="eyebrow">5-Stage 3D Evolutionary Odyssey</div>
+        <h1 id="game-title">Primordia</h1>
+        <p class="subtitle">Sculpt a living species from a glowing tidepool cell into a walking creature, a musical tribe, a planetary civilization, and a starfaring galactic empire.</p>
+
+        <div class="mode-tabs" role="tablist" aria-label="Select game mode">
+          <button type="button" class="mode-tab active" data-mode="lineage" role="tab" aria-selected="true">Lineage</button>
+          <button type="button" class="mode-tab" data-mode="expedition" role="tab" aria-selected="false">Expeditions</button>
+          <button type="button" class="mode-tab" data-mode="sandbox" role="tab" aria-selected="false">Sandbox Lab</button>
+        </div>
+
+        <p id="mode-desc" class="mode-desc">Progress across all 5 eras—Cell, Creature, Tribal, Civilization, and Space—carrying your species genetics and consequence traits forward.</p>
+
+        <div id="era-quickstart" class="era-quickstart" aria-label="Starting evolutionary stage">
+          <span class="qs-label">Era:</span>
+          <div id="era-buttons" class="era-btn-row"></div>
+        </div>
+
+        <div class="title-actions">
+          <button id="btn-play" class="primary-cta" type="button">▶ Begin Evolution</button>
+          <button id="btn-title-studio" class="secondary-cta" type="button">✦ Creator Studio</button>
+          <button id="btn-title-guide" class="secondary-cta" type="button">📖 Evolutionary Guide</button>
+        </div>
+
+        <div id="title-summary" class="title-summary"></div>
+      </div>
+    </section>
+
+    <!-- Stage-Adaptive Bottom Gameplay HUD -->
+    <section id="hud-bottom" aria-label="Stage actions" hidden>
+      <div id="advance-banner" class="advance-banner" hidden>
+        <span id="advance-label">Evolutionary milestone reached!</span>
+        <button id="btn-advance" class="advance-cta" type="button">Advance to Next Era →</button>
+      </div>
+
+      <div class="dock-panel">
+        <div id="context-status" class="context-status"></div>
+        <div id="action-bar" class="action-bar" role="toolbar" aria-label="Stage abilities and commands"></div>
+      </div>
+    </section>
+
+    <!-- Touch Thumb Steering Pad (Cell, Creature & UFO Surface Flight) -->
+    <div id="touch-pad" class="touch-pad" hidden aria-hidden="true">
+      <div id="touch-knob" class="touch-knob"></div>
+    </div>
+
+    <!-- Interactive 6-Mode 3D Creator Studio Overlay -->
+    <section id="editor-overlay" class="editor-overlay" hidden aria-label="3D Creator Studio">
+      <div class="editor-header">
+        <div class="editor-tabs" id="editor-kind-tabs" role="tablist" aria-label="Creation type">
+          <button type="button" data-ekind="cell">Cell</button>
+          <button type="button" data-ekind="creature">Creature</button>
+          <button type="button" data-ekind="tribal">Tribal</button>
+          <button type="button" data-ekind="building">City</button>
+          <button type="button" data-ekind="vehicle">Vehicle</button>
+          <button type="button" data-ekind="ufo">UFO</button>
+        </div>
+        <div class="editor-top-actions">
+          <span id="editor-complexity-badge" class="stat-pill" title="Structural Complexity">6/28</span>
+          <button id="btn-editor-undo" class="mini-btn" type="button" title="Undo last Studio edit (Ctrl+Z)" disabled>↶ Undo</button>
+          <span id="editor-dna-badge" class="stat-pill">DNA: 25</span>
+          <button id="btn-editor-done" class="primary-cta compact-cta" type="button">✓ Save &amp; Return</button>
+        </div>
+      </div>
+
+      <aside class="editor-drawer">
+        <div id="editor-evo-banner" class="editor-evo-banner" hidden></div>
+
+        <div class="editor-row name-row">
+          <button id="btn-prev-name" class="mini-btn" type="button" aria-label="Previous species name">◀</button>
+          <strong id="editor-species-title">Aquamorpha</strong>
+          <button id="btn-next-name" class="mini-btn" type="button" aria-label="Next species name">▶</button>
+          <button id="btn-mutate" class="mini-btn" type="button" title="Generate random mutation">🎲 Mutate</button>
+        </div>
+
+        <div id="editor-stats-line" class="editor-stats-line"></div>
+
+        <!-- Spine & Posture Sculpting Strip -->
+        <div id="spine-controls" class="editor-row">
+          <span class="row-label">Spine:</span>
+          <button id="btn-vert-add" class="mini-btn" type="button">+ Bone</button>
+          <button id="btn-vert-rem" class="mini-btn" type="button">− Bone</button>
+          <button id="btn-vert-fat" class="mini-btn" type="button">Fatten</button>
+          <button id="btn-vert-slim" class="mini-btn" type="button">Slim</button>
+          <button id="btn-vert-up" class="mini-btn" type="button" title="Raise selected vertebra">Raise</button>
+          <button id="btn-vert-down" class="mini-btn" type="button" title="Lower selected vertebra">Lower</button>
+        </div>
+
+        <div id="posture-controls" class="editor-row" hidden>
+          <span class="row-label">Posture:</span>
+          <button type="button" class="mini-btn" data-posture="biped">🦖 Biped</button>
+          <button type="button" class="mini-btn" data-posture="quadruped">🐾 Quad</button>
+          <button type="button" class="mini-btn" data-posture="tall">🦕 Tall</button>
+          <button type="button" class="mini-btn" data-posture="crawler">🦎 Low</button>
+        </div>
+
+        <div class="editor-row palette-row">
+          <button type="button" class="swatch" data-swatch="0x22d3ee,0x0284c7,0xfef08a" style="background:#22d3ee" aria-label="Tidepool Cyan"></button>
+          <button type="button" class="swatch" data-swatch="0x34d399,0x059669,0xfde047" style="background:#34d399" aria-label="Emerald Flora"></button>
+          <button type="button" class="swatch" data-swatch="0xf97316,0xb91c1c,0xfef3c7" style="background:#f97316" aria-label="Solar Amber"></button>
+          <button type="button" class="swatch" data-swatch="0xa855f7,0x4c1d95,0x67e8f9" style="background:#a855f7" aria-label="Nebula Violet"></button>
+          <button type="button" class="swatch" data-swatch="0xf43f5e,0x881337,0xfda4af" style="background:#f43f5e" aria-label="Crimson Coral"></button>
+          <button type="button" class="swatch" data-swatch="0xeab308,0x422006,0xfef08a" style="background:#eab308" aria-label="Savanna Gold"></button>
+          <select id="editor-pattern" aria-label="Skin pattern">
+            <option value="spots">Spots</option>
+            <option value="stripes">Stripes</option>
+            <option value="scales">Scales</option>
+            <option value="carapace">Carapace</option>
+            <option value="biolum">Biolum</option>
+            <option value="smooth">Smooth</option>
+          </select>
+        </div>
+
+        <!-- Category Filter Tabs for Biological Parts -->
+        <div id="editor-cat-tabs" class="editor-cat-tabs" role="tablist" aria-label="Part categories" hidden></div>
+
+        <!-- Part / Outfit / Block Palette Grid -->
+        <div id="editor-palette" class="editor-palette" aria-label="Attachable parts"></div>
+
+        <!-- Equipped Parts Selector Strip -->
+        <div id="editor-equipped" class="editor-equipped" aria-label="Equipped parts on creature"></div>
+
+        <!-- Selected Item Inspector & Live Animation Preview -->
+        <div id="editor-inspector" class="editor-row inspector-row">
+          <button id="btn-item-bone-prev" class="mini-btn" type="button" title="Move part toward tail">◀ Bone</button>
+          <button id="btn-item-bone-next" class="mini-btn" type="button" title="Move part toward head">Bone ▶</button>
+          <button id="btn-item-depth-back" class="mini-btn" type="button" title="Move block aft (-Z)" hidden>Z−</button>
+          <button id="btn-item-depth-fwd" class="mini-btn" type="button" title="Move block forward (+Z)" hidden>Z+</button>
+          <button id="btn-item-bigger" class="mini-btn" type="button">Scale +</button>
+          <button id="btn-item-smaller" class="mini-btn" type="button">Scale −</button>
+          <button id="btn-item-rot" class="mini-btn" type="button">Rotate</button>
+          <button id="btn-item-tilt" class="mini-btn" type="button" title="Tilt pitch angle">Tilt</button>
+          <button id="btn-item-paint" class="mini-btn" type="button" title="Cycle block material color" hidden>Paint</button>
+          <button id="btn-item-mirror" class="mini-btn" type="button">Mirror</button>
+          <button id="btn-item-del" class="mini-btn danger-btn" type="button">Remove</button>
+        </div>
+
+        <div class="editor-row preview-row">
+          <button type="button" class="mini-btn" data-anim="walk">Walk</button>
+          <button type="button" class="mini-btn" data-anim="sing">Sing</button>
+          <button type="button" class="mini-btn" data-anim="dance">Dance</button>
+          <button type="button" class="mini-btn" data-anim="strike">Strike</button>
+          <button id="btn-save-sporepedia" class="mini-btn accent-btn" type="button">💾 Sporepedia</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Shared Bounded Modal Dialog (Settings, Timeline Guide, Sporepedia, Expeditions) -->
+    <dialog id="modal" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h2 id="modal-title">Menu</h2>
+        <button id="modal-close" class="mini-btn" type="button" aria-label="Close dialog">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </dialog>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

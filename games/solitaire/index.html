@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000080">
+  <meta name="description" content="Classic Windows Klondike Solitaire with Draw 1, Draw 3, Vegas scoring, 12 iconic card backs, and the bouncing card trail victory cascade.">
+  <title>Classic Solitaire</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="win-shell" class="win-shell">
+    <!-- Classic Windows 95/98 Title Bar -->
+    <header class="win-titlebar" id="titlebar">
+      <div class="titlebar-left">
+        <img class="titlebar-icon" src="./assets/icon.svg" alt="" width="18" height="18">
+        <span class="titlebar-text">Solitaire</span>
+      </div>
+      <div class="titlebar-controls">
+        <button type="button" id="btn-sound" class="win-chrome-btn" aria-label="Toggle mute" title="Toggle Sound (M)">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2V6z" fill="currentColor"/><path class="sound-waves" d="M11 5.2c1.1 1 1.1 4.6 0 5.6M13 3.5c2 2 2 7 0 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path class="sound-mute-x" d="M11 6l3.5 4M14.5 6L11 10" fill="none" stroke="#c00000" stroke-width="1.8" stroke-linecap="round" hidden/></svg>
+        </button>
+        <button type="button" id="btn-leaderboards" class="win-chrome-btn" aria-label="Open leaderboards" title="Leaderboards">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2h8v4a4 4 0 0 1-8 0V2z" fill="#eab308" stroke="#000" stroke-width="1.1"/><path d="M4 3H2v2a2 2 0 0 0 2 2M12 3h2v2a2 2 0 0 1-2 2" fill="none" stroke="#000" stroke-width="1.1"/><path d="M8 10v3M5 13h6" stroke="#000" stroke-width="1.4" stroke-linecap="square"/></svg>
+        </button>
+        <div id="account-menu" class="account-menu-slot">
+          <button type="button" id="account-fallback" class="win-chrome-btn win-chrome-wide" aria-label="Account status">Guest</button>
+        </div>
+        <button type="button" id="btn-fullscreen" class="win-chrome-btn" aria-label="Toggle fullscreen" title="Fullscreen">
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Classic Windows Menu Bar & Quick Actions -->
+    <nav class="win-menubar" id="menubar" aria-label="Solitaire menu">
+      <div class="menubar-menus">
+        <div class="menu-root">
+          <button type="button" id="menu-game-btn" class="menu-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-game"><u>G</u>ame</button>
+          <div id="menu-game" class="win-dropdown" role="menu" hidden>
+            <button type="button" role="menuitem" data-cmd="deal"><span><u>D</u>eal</span><kbd>F2</kbd></button>
+            <button type="button" role="menuitem" data-cmd="replay"><span><u>R</u>eplay Deal</span><kbd></kbd></button>
+            <div class="menu-sep" role="separator"></div>
+            <button type="button" role="menuitem" data-cmd="undo" id="mi-undo"><span><u>U</u>ndo</span><kbd>Ctrl+Z</kbd></button>
+            <button type="button" role="menuitem" data-cmd="hint"><span>H<u>i</u>nt</span><kbd>H</kbd></button>
+            <button type="button" role="menuitem" data-cmd="autocomplete" id="mi-autocomplete" hidden><span><u>A</u>uto-Complete</span><kbd></kbd></button>
+            <div class="menu-sep" role="separator"></div>
+            <button type="button" role="menuitem" data-cmd="deck"><span>Dec<u>k</u>…</span><kbd></kbd></button>
+            <button type="button" role="menuitem" data-cmd="options"><span><u>O</u>ptions…</span><kbd></kbd></button>
+            <button type="button" role="menuitem" data-cmd="stats"><span><u>S</u>tatistics…</span><kbd></kbd></button>
+            <div class="menu-sep" role="separator"></div>
+            <button type="button" role="menuitem" data-cmd="leaderboards"><span><u>L</u>eaderboards…</span><kbd></kbd></button>
+          </div>
+        </div>
+        <div class="menu-root">
+          <button type="button" id="menu-help-btn" class="menu-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-help"><u>H</u>elp</button>
+          <div id="menu-help" class="win-dropdown" role="menu" hidden>
+            <button type="button" role="menuitem" data-cmd="help"><span><u>H</u>ow to Play</span><kbd>F1</kbd></button>
+            <button type="button" role="menuitem" data-cmd="about"><span><u>A</u>bout Solitaire…</span><kbd></kbd></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menubar-quick" role="toolbar" aria-label="Quick game controls">
+        <button type="button" id="btn-autocomplete" class="win-quick-btn win-quick-gold" hidden>✨ Auto-Complete</button>
+        <button type="button" id="btn-deal" class="win-quick-btn" title="Deal new hand (F2)">Deal</button>
+        <button type="button" id="btn-undo" class="win-quick-btn" title="Undo last move (Ctrl+Z)" disabled>Undo</button>
+        <button type="button" id="btn-hint" class="win-quick-btn" title="Show hint (H)">Hint</button>
+        <button type="button" id="btn-deck" class="win-quick-btn hide-xs" title="Choose card back">Deck</button>
+        <button type="button" id="btn-options" class="win-quick-btn" title="Game & audio options">Options</button>
+      </div>
+    </nav>
+
+    <!-- Felt Table Stage -->
+    <main class="table-stage" id="table-stage">
+      <canvas id="board-canvas" tabindex="0" aria-label="Classic Solitaire playing table. Use mouse, touch, or arrow keys with Enter and Space to play."></canvas>
+
+      <!-- Unobtrusive Victory Cascade Banner -->
+      <div id="cascade-banner" class="cascade-banner" hidden role="status" aria-live="polite">
+        <span id="cascade-banner-text">You Win!</span>
+        <div class="cascade-banner-actions">
+          <button type="button" id="btn-cascade-results" class="win-btn win-btn-sm">Results</button>
+          <button type="button" id="btn-cascade-deal" class="win-btn win-btn-sm win-btn-default">Deal Again</button>
+        </div>
+      </div>
+
+      <!-- Classic Windows Welcome / Title Overlay -->
+      <section id="title-screen" class="title-overlay" aria-labelledby="welcome-heading">
+        <div class="win-panel welcome-card">
+          <div class="win-panel-titlebar">
+            <img src="./assets/icon.svg" alt="" width="16" height="16">
+            <span id="welcome-heading">Classic Solitaire</span>
+          </div>
+          <div class="welcome-body">
+            <div class="welcome-hero">
+              <div class="welcome-fan" aria-hidden="true">
+                <canvas id="welcome-fan-canvas" width="220" height="110"></canvas>
+              </div>
+              <div class="welcome-copy">
+                <h1>Windows Classic Solitaire</h1>
+                <p>Authentic Klondike Solitaire with Draw 1 &amp; Draw 3, Standard &amp; Vegas scoring, 12 nostalgic card backs, and the bouncing card trail finale.</p>
+              </div>
+            </div>
+
+            <fieldset class="win-group">
+              <legend>Choose Game Mode</legend>
+              <div class="mode-grid" role="radiogroup" aria-label="Game rules mode">
+                <label class="mode-option"><input type="radio" name="title-mode" value="draw1" checked><span><strong>Draw 1</strong><small>Classic · Standard scoring</small></span></label>
+                <label class="mode-option"><input type="radio" name="title-mode" value="draw3"><span><strong>Draw 3</strong><small>3-card fan · Standard scoring</small></span></label>
+                <label class="mode-option"><input type="radio" name="title-mode" value="vegas1"><span><strong>Vegas (Draw 1)</strong><small>-$52 buy-in · 1 pass</small></span></label>
+                <label class="mode-option"><input type="radio" name="title-mode" value="vegas3"><span><strong>Vegas (Draw 3)</strong><small>-$52 buy-in · 3 passes</small></span></label>
+              </div>
+            </fieldset>
+
+            <div class="welcome-stats" id="welcome-stats" aria-live="polite">
+              <span>Wins: <strong id="ws-wins">0</strong></span>
+              <span>Best Score: <strong id="ws-score">0</strong></span>
+              <span>Best Streak: <strong id="ws-streak">0</strong></span>
+            </div>
+
+            <div class="welcome-actions">
+              <button type="button" id="btn-start-play" class="win-btn win-btn-default win-btn-lg">Deal &amp; Play</button>
+              <button type="button" id="btn-start-new" class="win-btn win-btn-lg" hidden>New Deal</button>
+              <button type="button" id="btn-title-deck" class="win-btn">Card Backs…</button>
+              <button type="button" id="btn-title-help" class="win-btn">How to Play</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Toast Notification -->
+      <div id="toast" class="win-toast" role="status" aria-live="polite" hidden></div>
+    </main>
+
+    <!-- Classic Windows Sunken Status Bar -->
+    <footer class="win-statusbar" id="status-bar" aria-label="Game status">
+      <div class="status-cell status-msg" id="status-msg">Click stock to draw, drag cards, or double-click to send to foundation.</div>
+      <div class="status-cell status-mode" id="status-mode">Draw 1</div>
+      <div class="status-cell status-num" id="status-moves">Moves: 0</div>
+      <div class="status-cell status-num" id="status-score">Score: 0</div>
+      <div class="status-cell status-num" id="status-time">Time: 0</div>
+    </footer>
+  </div>
+
+  <!-- Classic Windows 95 Beveled Modal Dialog -->
+  <dialog id="modal" class="win-dialog" aria-labelledby="modal-title">
+    <div class="win-panel dialog-shell">
+      <div class="win-panel-titlebar">
+        <span id="modal-title">Options</span>
+        <button type="button" id="modal-close" class="win-close-x" aria-label="Close dialog">×</button>
+      </div>
+      <div id="modal-body" class="dialog-body"></div>
+      <div id="modal-footer" class="dialog-footer"></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

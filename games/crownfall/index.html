@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#101936" />
+    <title>Crownfall · Castle Defense</title>
+    <link rel="icon" href="data:," />
+    <link rel="preload" href="./assets/cinzel.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./expansion.css" />
+    <link rel="stylesheet" href="./royal.css" />
+  </head>
+  <body>
+    <main id="game">
+      <header>
+        <div id="account"></div>
+        <div id="stats" hidden></div>
+        <nav aria-label="Game controls">
+          <button id="rank" title="Leaderboards" aria-label="Leaderboards" data-icon="cup"></button>
+          <button id="help" title="How to play" aria-label="How to play" data-icon="book"></button>
+          <button id="mute" title="Mute" aria-label="Mute" data-icon="sound"></button>
+          <button id="settings" title="Settings" aria-label="Settings" data-icon="settings"></button>
+          <button id="pause" title="Pause" aria-label="Pause" data-icon="pause" hidden></button>
+        </nav>
+      </header>
+      <section id="home" aria-label="New siege">
+        <div id="motes" aria-hidden="true"></div>
+        <div class="mast">
+          <div class="regalia"><i></i><span id="crown"></span><i></i></div>
+          <h1 data-title="Crownfall">Crownfall</h1>
+          <div class="subtitle"><i></i>Choose your terrain<i></i></div>
+        </div>
+        <div id="choices" role="group" aria-label="Terrain"></div>
+        <div id="start">
+          <button id="campaign">Campaign</button>
+          <button id="found" class="primary" disabled>Build Castle</button>
+          <button id="resume" class="primary" hidden></button>
+          <button id="frontiers">All 7 lands</button>
+        </div>
+      </section>
+      <section id="play" hidden>
+        <div id="field">
+          <canvas
+            tabindex="0"
+            id="board"
+            aria-label="Castle map. Move with arrow keys and press Enter to place or inspect."
+          ></canvas>
+          <canvas id="markers" aria-hidden="true"></canvas>
+          <div id="camera" role="group" aria-label="Camera controls"></div>
+          <div id="unsupported" hidden>
+            3D rendering requires WebGL 2. Enable hardware acceleration and reload the game.
+          </div>
+          <div id="notice" role="status"></div>
+        </div>
+        <aside>
+          <div id="forecast"></div>
+          <div id="actions"></div>
+          <div id="orders"></div>
+        </aside>
+      </section>
+    </main>
+    <dialog aria-labelledby="dialogTitle" id="panel">
+      <div class="modal-head">
+        <h2 id="dialogTitle"></h2>
+        <button id="close" aria-label="Close" data-icon="close"></button>
+      </div>
+      <div id="contents"></div>
+    </dialog>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

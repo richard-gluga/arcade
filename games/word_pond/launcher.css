@@ -1,0 +1,19 @@
+/* Only the launcher is themed. Account dialogs stay in the shared SDK. */
+#launcher-toggle {
+  width: var(--tool); height: var(--tool); opacity: 1; color: #1477af; border: 3px solid white;
+  background: linear-gradient(white,#edfbff);
+  box-shadow: inset 0 -3px 1px #c6ebf5, 0 4px 0 #2c91bd, 0 7px 9px #1665a53b;
+}
+#launcher-toggle .user-icon { width: 60%; height: 60%; }
+#launcher-toggle .status-dot { right: 0; bottom: 0; }
+.privacy-toggle {
+  bottom: max(12px,env(safe-area-inset-bottom)); right: var(--side);
+  color: #135173; background: #eeffffe8; border: none; border-radius: 18px;
+  padding: 6px 12px; font: 500 13px Fredoka,sans-serif;
+}
+@media (max-aspect-ratio: 6/5), (max-height: 520px) {
+  .privacy-toggle { top: calc(var(--top) + var(--tool) + 10px); bottom: auto; }
+}
+@media (max-width: 540px) and (max-height: 710px) and (orientation: portrait) {
+  .privacy-toggle { right: auto; left: 10px; top: calc(var(--top) + var(--tool) + 6px); padding: 3px 9px; font-size: 12px; }
+}

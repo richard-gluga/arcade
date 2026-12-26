@@ -1,0 +1,534 @@
+#campaign,
+#frontiers {
+  border-color: #c59959;
+  background: linear-gradient(#182f40ed, #091523f0);
+  font-family: Cinzel, Georgia, serif;
+  font-size: clamp(16px, 1.6vw, 22px);
+  min-width: 7em;
+}
+#frontiers {
+  order: 4;
+}
+#campaign {
+  order: 0;
+}
+#panel[data-scene='campaign'] {
+  width: min(830px, 94vw, 96dvh);
+}
+#panel[data-scene='heroes'],
+#panel[data-scene='frontiers'] {
+  width: min(640px, 94vw);
+}
+#panel[data-scene='research'] {
+  width: min(1000px, 96vw);
+}
+#panel[data-scene='campaign'] #contents {
+  gap: 9px;
+  padding-top: 14px;
+}
+.atlas {
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: url(assets/domains.webp) center/cover;
+  border-radius: 8px;
+  border: 2px solid #e5b567;
+  position: relative;
+}
+.atlas button {
+  width: clamp(29px, 5vw, 46px);
+  aspect-ratio: 1;
+  position: absolute;
+  translate: -50% -50%;
+  border: 2px solid var(--cream);
+  border-radius: 50%;
+  font-size: clamp(15px, 2.6vw, 24px);
+  padding: 0;
+  box-shadow:
+    0 0 0 2px #191531,
+    0 4px 6px #0009;
+}
+.atlas .claimed {
+  background: #184b46;
+}
+.atlas .locked {
+  background: #293044da;
+  color: #ebedf6;
+}
+button.chosen,
+button.chosen:disabled {
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+  opacity: 1;
+}
+.atlas button.chosen {
+  box-shadow:
+    0 0 0 3px #1b1a38,
+    0 0 0 6px var(--gold);
+}
+.chapter,
+.goals,
+.stock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+.chapter button {
+  font-size: 16px;
+}
+.chapter .primary {
+  min-width: 100px;
+  font-size: 20px;
+}
+.goals,
+.stock,
+.entry {
+  background: #101835;
+  padding: 9px;
+  border-radius: 5px;
+  font-size: 14px;
+}
+.goals span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.goals span:not(.earned) svg {
+  filter: grayscale(1);
+}
+.earned,
+.entry b,
+.lands b,
+.tree h3,
+.tree strong {
+  color: var(--gold);
+}
+.stock {
+  margin-top: 6px;
+  color: var(--gold);
+}
+.roster,
+.pair,
+.lands {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.lands {
+  grid-template-columns: 1fr;
+}
+.lands button {
+  text-align: left;
+  justify-content: start;
+  padding: 5px;
+  gap: 12px;
+}
+.lands img {
+  width: 25%;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.lands small,
+.cast small {
+  display: block;
+  color: var(--pale);
+}
+.roster {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.roster button,
+.pair button {
+  padding: 6px 3px;
+  flex-direction: column;
+}
+.roster button {
+  justify-content: start;
+  font-size: clamp(11px, 2.6vw, 16px);
+}
+.roster img {
+  width: 92%;
+  border-radius: 4px;
+}
+.tabs {
+  gap: 4px;
+}
+.tabs button {
+  padding: 6px;
+  flex: 1;
+  font-size: 14px;
+  min-height: 34px;
+}
+.tabs .undo {
+  flex: 0;
+  min-width: 35px;
+}
+.tabs .undo span {
+  display: none;
+}
+#orders .leader,
+#orders .study {
+  padding: 5px 7px;
+  min-height: 40px;
+}
+.leader img {
+  width: 30px;
+  border-radius: 4px;
+}
+.cast {
+  width: 100%;
+  margin-bottom: 10px;
+  justify-content: start;
+  text-align: left;
+  gap: 16px;
+  padding: 6px 10px;
+  font-size: 19px;
+}
+.cast img {
+  width: 52px;
+  border-radius: 6px;
+}
+.cast.chosen {
+  background: #563d38;
+}
+.tree {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.tree section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.tree button {
+  gap: 8px;
+  flex: 1;
+  font-size: 15px;
+  padding: 7px 9px;
+}
+.tree .cost {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--gold);
+}
+.tree button.child {
+  margin-left: 13px;
+  position: relative;
+}
+.tree button.child:before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: -8px;
+  width: 10px;
+  height: calc(50% + 8px);
+  border: solid #e0bf75;
+  border-width: 0 0 2px 2px;
+}
+.tree button.child:has(+ .child):before {
+  height: calc(100% + 10px);
+  border-bottom: 0;
+}
+.tree button:disabled {
+  opacity: 0.74;
+}
+.tree button.known {
+  opacity: 1;
+}
+.banner {
+  max-height: 24dvh;
+  object-fit: cover;
+}
+.realm[data-land='volcano'],
+.realm[data-land='tundra'] {
+  --accent: #ff9985;
+}
+.realm[data-land='coast'],
+.realm[data-land='forest'] {
+  --accent: #ffe18a;
+}
+.foes img {
+  max-width: 34px;
+}
+.scout small {
+  letter-spacing: 0.07em;
+}
+.scout strong {
+  line-height: 1.1;
+}
+@media (max-width: 960px) {
+  .tree {
+    grid-template-columns: 1fr;
+  }
+  .tree .child {
+    min-height: 58px;
+  }
+  .tree section {
+    gap: 8px;
+  }
+  #panel[data-scene='research'] {
+    width: min(94vw, 570px);
+  }
+  #start {
+    gap: 10px;
+  }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 680px) and (min-height: 491px) {
+  #start {
+    display: grid;
+    width: min(92vw, 470px);
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  #start .primary {
+    grid-row: 1;
+    grid-column: 1/-1;
+    justify-self: center;
+    padding: 6px 20px;
+  }
+  #start:has(#resume:not([hidden])) {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px 6px;
+  }
+  #start #campaign,
+  #start #frontiers,
+  #start .secondary {
+    min-width: 0;
+    font-size: clamp(13px, 3.8vw, 18px);
+    white-space: nowrap;
+    padding: 6px 3px;
+  }
+  #home {
+    gap: min(2.1dvh, 20px);
+  }
+  #choices {
+    gap: min(1.9dvh, 16px);
+  }
+  .realm .copy {
+    min-height: 13.5dvh;
+  }
+  .tabs button {
+    padding: 3px;
+    font-size: 13px;
+    min-height: 30px;
+  }
+  #orders {
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  #orders button,
+  #orders .study,
+  #orders .leader {
+    padding: 3px;
+    font-size: clamp(12px, 3.5vw, 17px);
+    gap: 3px;
+    flex: auto;
+  }
+  #orders .primary {
+    font-size: clamp(15px, 4.5vw, 21px);
+    min-height: 36px;
+  }
+  .leader img {
+    width: 26px;
+  }
+  .cast img {
+    width: 40px;
+  }
+  .cast {
+    font-size: 15px;
+    margin-bottom: 5px;
+  }
+  .combat p {
+    font-size: 13px;
+  }
+  .report {
+    display: block;
+    margin: 3px 0;
+    padding: 2px 5px;
+    font-size: 13px;
+  }
+  .tool {
+    font-size: clamp(11px, 3.2vw, 14px);
+  }
+  .tool img {
+    width: clamp(22px, 7vw, 35px);
+  }
+  .tools {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hint {
+    font-size: 13px;
+  }
+  .scout strong {
+    font-size: 15px;
+  }
+  .scout small {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  .foes span {
+    font-size: 12px;
+  }
+  .foes img {
+    width: 19px;
+  }
+  .roster {
+    gap: 4px;
+  }
+  .chapter button,
+  .chapter .primary {
+    font-size: 14px;
+    min-width: 0;
+  }
+  .chapter p,
+  .goals,
+  .lands small {
+    font-size: 12px;
+  }
+  .goals {
+    gap: 3px;
+    padding: 6px;
+  }
+  .chapter h3 {
+    font-size: 18px;
+  }
+}
+@media (max-height: 705px) and (max-aspect-ratio: 1/1) {
+  .realm .copy {
+    min-height: 12dvh;
+  }
+  #home {
+    gap: 1.9dvh;
+  }
+  #start .primary {
+    min-height: 37px;
+    padding: 4px 16px;
+  }
+  .scout small {
+    display: none;
+  }
+  .combat h3 {
+    font-size: 16px;
+  }
+  .combat p {
+    margin: 1px 0;
+  }
+  .tools {
+    gap: 4px;
+    margin-block: 4px;
+  }
+  .stock {
+    font-size: 12px;
+    padding: 5px;
+  }
+  .tool {
+    min-height: 38px;
+  }
+}
+@media (max-height: 665px) and (min-aspect-ratio: 1/1) {
+  #orders {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  #orders .study,
+  #orders .leader,
+  #orders button {
+    padding: 4px 3px;
+    min-height: 32px;
+    font-size: 12px;
+    gap: 2px;
+  }
+  #orders .leader img {
+    width: 21px;
+  }
+  #orders .primary {
+    font-size: 15px;
+  }
+  #start #campaign,
+  #start #frontiers,
+  #start .secondary {
+    font-size: 15px;
+    min-width: 0;
+    padding: 5px 8px;
+  }
+  .tabs button {
+    padding: 2px 4px;
+    font-size: 12px;
+    min-height: 27px;
+  }
+  .cast {
+    margin-bottom: 4px;
+    padding: 4px;
+    font-size: 15px;
+  }
+  .cast img {
+    width: 36px;
+  }
+  .combat {
+    padding: 5px;
+    font-size: 13px;
+  }
+  .combat p {
+    margin: 2px 0;
+  }
+  .combat h3 {
+    font-size: 16px;
+  }
+  .tools .tool {
+    line-height: 1.1;
+    font-size: 12px;
+  }
+  .foes span {
+    font-size: 12px;
+  }
+  .foes img {
+    width: 18px;
+  }
+  .report {
+    display: block;
+    padding: 3px;
+    margin-top: 4px;
+    font-size: 13px;
+  }
+}
+
+.equipment {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#panel[data-scene='frontiers'] #contents {
+  padding-block: 12px 16px;
+}
+.lands img {
+  height: clamp(52px, 8.6dvh, 78px);
+}
+.tabs .undo span {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(100%);
+  overflow: hidden;
+}
+@media (max-width: 440px) {
+  .lands button {
+    font-size: 14px;
+    line-height: 1.25;
+    gap: 8px;
+  }
+  .lands img {
+    height: clamp(48px, 7.6dvh, 72px);
+  }
+  .lands small {
+    font-size: 11.5px;
+  }
+  .pair small {
+    font-size: 12px;
+  }
+  #panel[data-scene='heroes'] #contents {
+    gap: 10px;
+  }
+}

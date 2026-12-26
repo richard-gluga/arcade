@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07080f">
+  <meta name="description"
+    content="Choose from five techno-arcane cyberpunk classes, gear up in Sanctum Town, and descend infinite procedural 3D dungeon vaults for legendary loot.">
+  <title>Cyber Sanctum · More AI Slop</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <main id="game">
+    <canvas id="viewport" tabindex="0"
+      aria-label="Cyber Sanctum 3D action RPG view. WASD, Arrow keys, Gamepad Left Stick, or Left-Click to move and target foes, Enter or J to interact and attack, 1 to 4 or Q E R X for class skills and Awakening Ultimate, Space or Shift to Evade, 5 to 7 for Stims and Town Portal, B to customize controls and ability slots, K for Skill Constellation, Tab for Tactical Automap, I for inventory, Escape for menu."></canvas>
+
+    <div id="scene-veil" aria-hidden="true"></div>
+    <div id="combat-vignette" aria-hidden="true"></div>
+    <aside id="zone-cinematic" aria-hidden="true">
+      <span id="zc-kicker" class="zc-kicker">ENTERING VAULT</span>
+      <div class="zc-rule"><i class="zc-spear"></i><strong id="zc-title">SANCTUM PLAZA</strong><i
+          class="zc-spear right"></i></div>
+      <span id="zc-sub" class="zc-sub">NEON CATHEDRAL SAFE HAVEN</span>
+    </aside>
+
+    <header class="topbar">
+      
+      <div id="zone-readout" hidden data-tip-kind="topbar" data-tip-arg="zone">
+        <span id="zone-tag">SAFE SANCTUARY</span>
+        <strong id="zone-name">SANCTUM PLAZA</strong>
+      </div>
+      <div class="top-actions">
+        <button id="btn-hero" type="button" hidden aria-label="Open inventory and character sheet"
+          data-tip-kicker="OPERATIVE LOADOUT · [I / C]" data-tip-title="Hero Sheet, Paper-Doll &amp; Satchel"
+          data-tip-body="Inspect combat stats, invest Attribute Points, manage your 6 equipped Cyber-Relics, and equip or salvage loot."
+          data-tip-footer="Shortcut: Press I or C" data-tip-accent="#f2cb78">
+          <span aria-hidden="true">⚔</span><span class="btn-label">HERO</span><b id="attr-badge" hidden>!</b>
+        </button>
+        <button id="btn-skills" type="button" hidden aria-label="Open skill constellation tree"
+          data-tip-kicker="ASTRAL CONSTELLATION · [K]" data-tip-title="Skill Specialization &amp; Awakening Tree"
+          data-tip-body="Spend Mastery Points across Core Doctrines, swap Exclusive Skill Morphs freely, unlock Keystones, and attune your Awakening Ultimate."
+          data-tip-footer="Shortcut: Press K" data-tip-accent="#38e8ff">
+          <span aria-hidden="true">✵</span><span class="btn-label">SKILLS</span><b id="skill-badge" hidden>2</b>
+        </button>
+        <button id="btn-waypoints" type="button" hidden aria-label="Open astral waypoints"
+          data-tip-kicker="FAST TRAVEL · [V]" data-tip-title="Astral Waypoint Matrix"
+          data-tip-body="Teleport instantly to any attuned dungeon vault (unlocked every 3rd floor) or warp back to Sanctum Town."
+          data-tip-footer="Shortcut: Press V" data-tip-accent="#b86bff">
+          <span aria-hidden="true">✦</span><span class="btn-label">WARP</span>
+        </button>
+        <button id="btn-controls" type="button" hidden aria-label="Customize keybindings and ability slots"
+          data-tip-kicker="CUSTOM CONTROLS &amp; SLOTS · [B]" data-tip-title="Keybindings &amp; Action Bar Assignment"
+          data-tip-body="Rebind any keyboard key, switch control presets, and substitute or drag-and-drop which skills, Ultimate, Evade, or potions sit on each hotkey slot and Right-Click."
+          data-tip-footer="Shortcut: Press B · Drag HUD sockets anytime to swap" data-tip-accent="#48e5ff">
+          <span aria-hidden="true">⌨</span><span class="btn-label">KEYS</span>
+        </button>
+        <button id="btn-sound" type="button" aria-label="Mute audio" data-tip-kind="topbar"
+          data-tip-arg="sound">♪</button>
+        <button id="btn-fullscreen" type="button" aria-label="Enter fullscreen"
+          data-tip-kicker="DISPLAY MODE" data-tip-title="Toggle Fullscreen View"
+          data-tip-body="Expand Cyber Sanctum to fill your entire display for maximum console immersion."
+          data-tip-accent="#f2cb78">⛶</button>
+        <button id="btn-menu" type="button" aria-label="Menu and settings"
+          data-tip-kicker="SANCTUM COMMAND · [ESC]" data-tip-title="Pause, Audio &amp; Settings"
+          data-tip-body="Pause combat, adjust music &amp; sound effects volumes, configure controller rumble or Auto-Stim, view leaderboards, or switch operatives."
+          data-tip-footer="Shortcut: Press Escape" data-tip-accent="#f2cb78">Ⅱ <span class="btn-label">MENU</span></button>
+        <div id="account-menu"></div>
+      </div>
+    </header>
+
+    <section id="boss-bar" hidden aria-label="Boss health" data-tip-kind="target" data-tip-arg="boss">
+      <span id="boss-name">ABYSSAL SOVEREIGN</span>
+      <div class="boss-track"><b id="boss-hp-trail" aria-hidden="true"></b><i id="boss-hp-fill"></i></div>
+    </section>
+
+    <section id="target-banner" hidden aria-label="Targeted enemy" data-tip-kind="target" data-tip-arg="foe">
+      <div class="target-head">
+        <span id="target-name">CYBER-GHOUL</span>
+        <span id="target-affixes"></span>
+      </div>
+      <div class="target-track"><b id="target-hp-trail" aria-hidden="true"></b><i id="target-hp-fill"></i><u
+          id="target-shield-fill" aria-hidden="true"></u></div>
+    </section>
+
+    <section id="welcome" aria-label="Select operative class">
+      <div class="welcome-head">
+        <span class="eyebrow">TECHNO-ARCANE 3D ACTION RPG · INFINITE ABYSSAL VAULTS</span>
+        <h1>CYBER <em>SANCTUM</em></h1>
+        <p class="subtitle">Forge cyber-relics in Sanctum Plaza, then descend infinitely deeper 3D gothic vaults.</p>
+      </div>
+
+      <div class="welcome-stage-layout">
+        <div id="class-grid" class="class-grid" role="group" aria-label="Operative classes"></div>
+
+        <div class="stage-window-spacer" aria-hidden="true"></div>
+
+        <div class="welcome-right">
+          <article id="class-dossier" class="class-dossier" aria-live="polite"></article>
+          <div class="welcome-actions">
+            <button id="btn-enter" type="button" class="primary"
+              data-tip-kicker="ENTER THE SANCTUM · [ENTER / SPACE]"
+              data-tip-title="Deploy Selected Operative"
+              data-tip-body="Step into Sanctum Plaza (or resume your active dungeon floor) with your chosen operative class."
+              data-tip-footer="Keyboard: Enter / Space · Gamepad: Cross / A"
+              data-tip-accent="#f0c35a">ENTER SANCTUM <span>→</span></button>
+            <div class="welcome-links">
+              <button id="btn-welcome-controls" type="button"
+                data-tip-kicker="KEYBINDS &amp; ABILITY BAR · [B]"
+                data-tip-title="Customize Controls &amp; Skill Slots"
+                data-tip-body="Choose a keyboard preset, re-assign any key, and substitute which skills or abilities sit in each Action Bar slot."
+                data-tip-accent="#48e5ff">CONTROLS &amp; KEYS</button>
+              <span aria-hidden="true">·</span>
+              <button id="btn-help" type="button"
+                data-tip-kicker="CONTROLS &amp; MECHANICS · [H / F1]"
+                data-tip-title="Operative Field Manual"
+                data-tip-body="View quick-reference guides for Keyboard-Only, Mouse-Only, Hybrid KBM, and Gamepad play."
+                data-tip-accent="#38e8ff">HOW TO PLAY</button>
+              <span aria-hidden="true">·</span>
+              <button id="btn-rankings" type="button"
+                data-tip-kicker="GLOBAL &amp; PERSONAL RECORDS"
+                data-tip-title="Sanctum Leaderboards"
+                data-tip-body="View Top-100 signed-in rankings for Operative Renown, Deepest Breach Floor, and Monsters Vanquished."
+                data-tip-accent="#ffd166">LEADERBOARDS</button>
+              <span aria-hidden="true">·</span>
+              <button id="btn-settings" type="button"
+                data-tip-kicker="PREFERENCES &amp; SOUNDTRACK"
+                data-tip-title="Audio, Haptics &amp; Gameplay Settings"
+                data-tip-body="Customize music and SFX volumes, DualSense/Xbox vibration, Reduced Motion, and automatic Nano-Stim threshold."
+                data-tip-accent="#b86bff">SETTINGS</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="context-banner" hidden>
+      <button id="btn-interact" type="button" class="interact-pill"
+        data-tip-kicker="CONTEXT INTERACTION · [ENTER]"
+        data-tip-title="Interact with Nearby Object"
+        data-tip-body="Claim dropped relics, open vault chests &amp; shrines, converse with Town masters, or traverse portals &amp; stairs."
+        data-tip-accent="#f0c35a"></button>
+    </div>
+
+    <div id="touch-pad" hidden aria-hidden="true">
+      <div id="stick-base">
+        <div id="stick-nub"></div>
+      </div>
+    </div>
+
+    <div id="buff-strip" hidden aria-label="Active combat buffs"></div>
+
+    <section id="hud-dock" hidden aria-label="Vitals and abilities">
+      <div class="hud-vitals-wrap">
+        <div class="orb-globe hp-globe" aria-hidden="true" data-tip-kind="vital" data-tip-arg="hp">
+          <i id="hp-orb-fill"><span class="liquid-crest crest-back"></span><span class="liquid-crest"></span></i>
+          <span class="orb-shine"></span>
+          <span class="orb-rim"></span>
+        </div>
+
+        <div class="vitals-panel">
+          <div class="vital-row" data-tip-kind="vital" data-tip-arg="hp">
+            <span class="vital-label">LIFE</span>
+            <div class="vital-bar hp-bar"><i id="hp-fill"></i><b id="hp-text">120 / 120</b></div>
+          </div>
+          <div class="vital-row" data-tip-kind="vital" data-tip-arg="flux">
+            <span class="vital-label">FLUX</span>
+            <div class="vital-bar flux-bar"><i id="flux-fill"></i><b id="flux-text">100 / 100</b></div>
+          </div>
+          <div class="meta-row">
+            <span id="hero-lv" data-tip-kind="vital" data-tip-arg="xp">LV.1</span>
+            <div class="xp-bar" data-tip-kind="vital" data-tip-arg="xp"><i id="xp-fill"></i></div>
+            <span id="creds-text" class="creds-chip" data-tip-kind="stat" data-tip-arg="creds">75 ¤</span>
+            <span id="ward-text" class="ward-chip" hidden data-tip-kind="vital" data-tip-arg="ward">WARD 0</span>
+          </div>
+        </div>
+
+        <div class="orb-globe flux-globe mob-only-globe" aria-hidden="true" data-tip-kind="vital" data-tip-arg="flux">
+          <i id="flux-orb-fill-mob"><span class="liquid-crest crest-back"></span><span class="liquid-crest"></span></i>
+          <span class="orb-shine"></span>
+          <span class="orb-rim"></span>
+        </div>
+      </div>
+
+      <div class="skill-bar" role="group" aria-label="Combat skills and consumables">
+        <button id="act-primary" type="button" class="skill-btn primary-atk" aria-label="Primary attack"
+          data-bar-slot="0" data-ability="primary" data-tip-kind="hud-action" data-tip-arg="primary">
+          <span id="ico-primary" class="skill-art" aria-hidden="true"></span>
+          <kbd id="kbd-primary">J·CTL</kbd><strong id="lbl-primary">BOLT</strong><small id="cost-primary">COMBO</small><em id="cd-primary" hidden></em>
+        </button>
+        <button id="act-skill-0" type="button" class="skill-btn" aria-label="Skill 1"
+          data-bar-slot="1" data-ability="skill-0" data-tip-kind="hud-action" data-tip-arg="skill-0">
+          <span id="ico-skill-0" class="skill-art" aria-hidden="true"></span>
+          <kbd id="kbd-skill-0">1·Q</kbd><strong id="lbl-skill-0">SKILL 1</strong><small id="cost-skill-0">20</small><em
+            id="cd-skill-0" hidden></em>
+        </button>
+        <button id="act-skill-1" type="button" class="skill-btn" aria-label="Skill 2"
+          data-bar-slot="2" data-ability="skill-1" data-tip-kind="hud-action" data-tip-arg="skill-1">
+          <span id="ico-skill-1" class="skill-art" aria-hidden="true"></span>
+          <kbd id="kbd-skill-1">2·E</kbd><strong id="lbl-skill-1">SKILL 2</strong><small
+            id="cost-skill-1">18</small><em id="cd-skill-1" hidden></em>
+        </button>
+        <button id="act-skill-2" type="button" class="skill-btn" aria-label="Skill 3"
+          data-bar-slot="3" data-ability="skill-2" data-tip-kind="hud-action" data-tip-arg="skill-2">
+          <span id="ico-skill-2" class="skill-art" aria-hidden="true"></span>
+          <kbd id="kbd-skill-2">3·R</kbd><strong id="lbl-skill-2">SKILL 3</strong><small id="cost-skill-2">32</small><em
+            id="cd-skill-2" hidden></em>
+        </button>
+        <button id="act-ult" type="button" class="skill-btn ult-btn locked" aria-label="Awakening Ultimate"
+          data-bar-slot="4" data-ability="ult" data-tip-kind="hud-action" data-tip-arg="ult">
+          <span id="ico-ult" class="skill-art" aria-hidden="true"></span>
+          <kbd id="kbd-ult">4·X</kbd><strong id="lbl-ult">AWAKEN</strong><small id="cost-ult">LOCKED</small><em
+            id="cd-ult" hidden></em>
+        </button>
+        <button id="act-evade" type="button" class="skill-btn evade-btn" aria-label="Tactical Evade dash"
+          data-bar-slot="5" data-ability="evade" data-tip-kind="hud-action" data-tip-arg="evade">
+          <span id="ico-evade" class="skill-art" aria-hidden="true"></span>
+          <kbd id="kbd-evade">SPC·SHF</kbd><strong id="lbl-evade">EVADE</strong><small id="cnt-evade">×2</small><em id="cd-evade"
+            hidden></em>
+        </button>
+        <button id="act-hp-pot" type="button" class="skill-btn pot-hp" aria-label="Use Nano-Stim health potion"
+          data-bar-slot="6" data-ability="hp-pot" data-tip-kind="hud-action" data-tip-arg="hp-pot">
+          <span id="ico-hp-pot" class="skill-art" aria-hidden="true"></span>
+          <kbd id="kbd-hp-pot">5·F</kbd><strong id="lbl-hp-pot">STIM</strong><small id="cnt-hp-pot">×3</small><em id="cd-hp-pot" hidden></em>
+        </button>
+        <button id="act-flux-pot" type="button" class="skill-btn pot-flux" aria-label="Use Aether Cell flux potion"
+          data-bar-slot="7" data-ability="flux-pot" data-tip-kind="hud-action" data-tip-arg="flux-pot">
+          <span id="ico-flux-pot" class="skill-art" aria-hidden="true"></span>
+          <kbd id="kbd-flux-pot">6·G</kbd><strong id="lbl-flux-pot">CELL</strong><small id="cnt-flux-pot">×2</small><em id="cd-flux-pot" hidden></em>
+        </button>
+        <button id="act-portal" type="button" class="skill-btn portal-btn" aria-label="Open Rift Town Portal"
+          data-bar-slot="8" data-ability="portal" data-tip-kind="hud-action" data-tip-arg="portal">
+          <span id="ico-portal" class="skill-art" aria-hidden="true"></span>
+          <kbd id="kbd-portal">7·T</kbd><strong id="lbl-portal">TOWN</strong><small id="cnt-portal">WARP</small><em id="cd-portal" hidden></em>
+        </button>
+      </div>
+
+      <div class="orb-globe flux-globe desk-only-globe" aria-hidden="true" data-tip-kind="vital" data-tip-arg="flux">
+        <i id="flux-orb-fill"><span class="liquid-crest crest-back"></span><span class="liquid-crest"></span></i>
+        <span class="orb-shine"></span>
+        <span class="orb-rim"></span>
+      </div>
+    </section>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <footer class="status-strip">
+      <span id="save-status" data-tip-kind="footer" data-tip-arg="save">LOCAL SANCTUM · READY</span>
+      <span id="renown-readout" data-tip-kind="footer" data-tip-arg="renown">RENOWN 0 · DEEPEST F0</span>
+      <span id="control-hint" data-tip-kicker="CUSTOMIZABLE CONTROLS · [B / H]"
+        data-tip-title="Custom Keybinds, Ability Substitution &amp; Controller Support"
+        data-tip-body="Click here or press B anytime to re-assign any keyboard hotkey, choose a control preset, or substitute skills &amp; abilities across your HUD Action Bar and Right-Click."
+        data-tip-footer="Click or press B to customize · Press H for Field Manual"
+        data-tip-accent="#38e8ff">WASD/CLICK MOVE · 1–4 SKILLS &amp; ULT · SPC EVADE · ENTER INTERACT/ATK · [B] KEYS &amp; SLOTS</span>
+    </footer>
+
+    <dialog id="modal" aria-labelledby="modal-title">
+      <div class="modal-chrome-head">
+        <div class="modal-head">
+          <span class="eyebrow" id="modal-kicker">CYBER SANCTUM</span>
+          <button id="modal-close" type="button" aria-label="Close menu"
+            data-tip-kicker="CLOSE PANEL · [ESC]" data-tip-title="Return to Sanctum"
+            data-tip-body="Close this screen and resume active play (you can also press Escape or click outside the window)."
+            data-tip-accent="#f2cb78">✕</button>
+        </div>
+        <h2 id="modal-title"></h2>
+        <nav id="modal-tabs" class="modal-tabs" hidden aria-label="Sanctum screens"></nav>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </dialog>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+
+</html>

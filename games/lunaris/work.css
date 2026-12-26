@@ -1,0 +1,162 @@
+#work {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(var(--top) + var(--edge));
+  width: min(260px, 36vw);
+  display: flex;
+  align-items: center;
+  --tint: #87ffe4;
+  padding: 8px 12px 11px;
+  gap: 10px;
+  text-align: left;
+  border-radius: 12px;
+  overflow: hidden;
+}
+#work[hidden] {
+  display: none;
+}
+#work[data-team='site'],
+#work[data-team='module'] {
+  --tint: #ffb26a;
+}
+#work[data-team='lab'] {
+  --tint: #8fe2ff;
+}
+#work.held {
+  --tint: #ffc299;
+}
+#work span {
+  flex: 1;
+  min-width: 0;
+}
+#work svg {
+  width: 22px;
+  height: 22px;
+  color: var(--tint);
+}
+#work small,
+#work b {
+  display: block;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+#work small {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--tint);
+}
+#work strong {
+  color: var(--tint);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+#work i {
+  display: block;
+  width: 100%;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #485563;
+  height: 4px;
+}
+#work i::before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--tint);
+  transform-origin: left;
+  transform: scaleX(var(--progress));
+}
+#work.enroute i::before {
+  transform: none;
+  background: repeating-linear-gradient(120deg, #52dacc 0 8px, #35596b 8px 16px);
+}
+body:has(#work:not([hidden])) #alert:not(:empty) {
+  top: calc(var(--top) + var(--edge) + 62px);
+}
+.duration {
+  font-size: 0.9em;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.order progress {
+  accent-color: var(--mint);
+  width: 100%;
+  height: 8px;
+  display: block;
+  margin: 10px 0;
+}
+.order .actions {
+  align-items: center;
+}
+.order .actions span {
+  flex: 1;
+  font-size: 13px;
+}
+#toast {
+  white-space: pre-line;
+}
+@media (max-width: 980px) {
+  #work {
+    width: 30vw;
+    padding: 6px 8px 9px;
+    gap: 6px;
+  }
+  #work svg {
+    display: none;
+  }
+  #work b {
+    font-size: 12px;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait), (max-width: 650px) and (min-height: 500px) {
+  #work,
+  body:not(.guided) #work {
+    top: auto;
+    bottom: calc(var(--bottom) + 141px);
+    width: min(250px, 100vw - 150px);
+    left: calc(50% + 22px);
+  }
+  body.driving #work {
+    bottom: calc(var(--bottom) + 100px);
+  }
+  body.placing #work {
+    display: none;
+  }
+  body:has(#work:not([hidden])) #alert:not(:empty) {
+    top: calc(var(--top) + 135px);
+  }
+  body:has(#work:not([hidden])):not(.placing) #toast {
+    bottom: calc(var(--bottom) + 200px);
+    top: auto;
+  }
+  body.driving:has(#work:not([hidden])) #toast {
+    bottom: calc(var(--bottom) + 159px);
+  }
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  #work {
+    width: min(226px, 33vw);
+    padding: 4px 7px 7px;
+    gap: 6px;
+    left: 54%;
+  }
+  #work svg {
+    display: none;
+  }
+  #work b,
+  #work strong {
+    font-size: 11px;
+  }
+  #work small {
+    font-size: 9px;
+  }
+  body.guided #work {
+    left: 60%;
+  }
+}

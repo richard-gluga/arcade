@@ -1,0 +1,138 @@
+/* Keep the first landing focused until buggy controls are introduced. */
+body[data-stage='lab'] #dock [data-a='act:park'],
+body.inside :is(#fieldActions, #radar, #zoom, #frontier, #waypoint),
+body.walking #interact[hidden] {
+  display: none;
+}
+body:not(.driving) #dock [data-a='act:park'] svg {
+  color: var(--mint);
+}
+body.walking #dock .mode {
+  width: 166px;
+  gap: 4px;
+  text-align: left;
+  min-width: 0;
+}
+body.walking #dock .mode b,
+body.walking #dock .mode small {
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+body.walking #odometer {
+  color: var(--mint);
+}
+body.walking #dock .action {
+  width: clamp(80px, 7.6vw, 102px);
+  min-width: 0;
+}
+body.inside #dock [data-a='console'] {
+  width: 116px;
+}
+body.inside #world {
+  cursor: pointer;
+}
+body.inside #toast,
+body.inside #alert {
+  top: calc(var(--top) + 6px);
+  bottom: auto;
+}
+body.inside #alert:not(:empty) ~ #toast {
+  top: calc(var(--top) + 49px);
+}
+@media (min-width: 761px) and (max-width: 1080px) {
+  body:not(.driving, .placing) #dock .action {
+    width: clamp(65px, 9vw, 79px);
+  }
+}
+@media (max-width: 760px) and (orientation: portrait), (max-height: 530px) and (orientation: landscape) {
+  body.walking #dock .mode {
+    width: 122px;
+    font-size: 12px;
+    padding: 2px 6px;
+  }
+  body.walking #dock .action {
+    width: 67px;
+    font-size: 11px;
+  }
+  body.walking #dock [data-a='console'] {
+    width: 95px;
+  }
+  body.driving #dock .action {
+    min-width: 0;
+  }
+  body.driving #dock .mode {
+    font-size: 12px;
+  }
+  body.driving #dock .mode small {
+    font-size: 11px;
+  }
+  body.driving #fieldActions button {
+    padding: 9px 7px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  body.walking #dock {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+  }
+  body.walking #dock:has(#interact[hidden]),
+  body.inside #dock {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  body.inside #dock:not(:has([data-a='passages'])) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body.walking #dock .mode {
+    width: auto;
+    grid-column: 1/-1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    max-width: none;
+    border: none;
+  }
+  body.walking #dock .action,
+  body.inside #dock [data-a='console'] {
+    width: 100%;
+    height: 51px;
+  }
+  body.walking #radar {
+    bottom: calc(var(--bottom) + 96px);
+  }
+  body.walking #zoom {
+    bottom: calc(var(--bottom) + 96px);
+  }
+  body.walking:not(.inside) #toast {
+    bottom: calc(var(--bottom) + 111px);
+  }
+  body:not(.placing, .driving) #dock .action {
+    min-width: 0;
+    width: auto;
+    font-size: clamp(10px, 2.8vw, 12px);
+  }
+  body.driving:not(.walking) #dock .mode {
+    min-width: 0;
+    max-width: 38%;
+    padding-inline: 4px;
+  }
+  body.driving:not(.walking) #dock .action {
+    width: auto;
+    font-size: 11px;
+  }
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  body.walking #radar {
+    display: none;
+  }
+  body:not(.driving, .placing) #dock .action {
+    width: clamp(47px, 9.6vw, 69px);
+    font-size: 10px;
+  }
+  body.inside #toast {
+    display: none;
+  }
+}

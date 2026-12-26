@@ -1,0 +1,2002 @@
+@font-face {
+  font-family: Barlow;
+  src: url(assets/display.woff2);
+  font-weight: 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: DM;
+  src: url(assets/body-semibold.ttf);
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --text: #ecf8ff;
+  --accent: #95eeff;
+  --ink: #060d15;
+  --muted: #9fb5bf;
+  --mint: #66deec;
+  --panel: #0e1820;
+  --bottom: max(12px, env(safe-area-inset-bottom));
+  --top: max(14px, env(safe-area-inset-top));
+  --arcade-privacy-top: calc(100dvh - var(--bottom) - 28px);
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body,
+main,
+#scene,
+#title,
+#hud {
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+}
+body {
+  font:
+    16px/1.42 DM,
+    sans-serif;
+  background: var(--ink);
+  color: var(--text);
+  user-select: none;
+}
+#scene {
+  touch-action: none;
+  outline: none;
+}
+#hud {
+  pointer-events: none;
+}
+#dock,
+#utility,
+#title button,
+#panel {
+  pointer-events: auto;
+}
+#title {
+  pointer-events: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+button,
+.plate {
+  background: linear-gradient(140deg, #20333d, #0d1820 78%);
+  border: 1px solid #6b93a29c;
+  border-radius: 3px;
+  box-shadow:
+    0 3px 9px #03081287,
+    inset 0 1px #88d0ed21,
+    inset 0 -2px 4px #0407117d;
+}
+button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48em;
+  cursor: pointer;
+  transition:
+    filter 0.13s,
+    transform 0.13s,
+    border-color 0.13s;
+  padding: 0.55em 1.1em;
+  font-family: DM, sans-serif;
+  font-weight: 700;
+  text-shadow: 0 2px #101629;
+  letter-spacing: 0.035em;
+}
+button:hover:enabled {
+  filter: brightness(1.16);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+button:active:enabled {
+  transform: translateY(2px);
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--mint);
+  outline-offset: 4px;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+button svg,
+h3 svg,
+span svg,
+label svg,
+small svg,
+strong svg,
+p svg {
+  vertical-align: middle;
+  width: 1.25em;
+  height: 1.25em;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+button[aria-pressed='true'],
+.chosen {
+  background: #163d4a;
+  border-color: #61e4ff;
+  color: #b6f8ff;
+}
+button.primary {
+  background: linear-gradient(108deg, #ff633d, #ff492a 70%, #ed361e);
+  color: #100e0e;
+  border-color: #ff926d;
+  box-shadow:
+    inset 0 -3px #a42516,
+    0 0 22px #ff311725;
+  text-shadow: none;
+}
+button.primary svg {
+  color: currentColor;
+}
+button.primary:disabled {
+  background: #586585;
+  color: #e2e7fc;
+  text-shadow: none;
+  border-color: #8093b1;
+  box-shadow: 0 4px #0c1528;
+  opacity: 1;
+}
+#sign {
+  margin: 0;
+  position: absolute;
+  width: min(73vw, 110vh, 1220px);
+  left: 50%;
+  top: 17.4%;
+  transform: translate(-50%, -50%);
+}
+#sign img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 7px 10px #1c100993);
+}
+#boarding {
+  display: none;
+}
+.loading #scene {
+  background:
+    linear-gradient(#050e248a, #070e2136, #050d20d7),
+    url(assets/suncrest.webp) center / cover;
+}
+.loading #boarding {
+  display: block;
+  position: absolute;
+  text-align: center;
+  top: 79%;
+  width: 100%;
+  color: var(--text);
+  text-shadow: 0 2px 4px #080e1a;
+  letter-spacing: 0.08em;
+}
+#boarding a {
+  pointer-events: auto;
+  color: inherit;
+}
+.loading :is(#actions, #utility, #foot) {
+  visibility: hidden;
+}
+#actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 84%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 1.8vw, 30px);
+}
+#actions button {
+  width: clamp(160px, 14vw, 216px);
+  height: clamp(54px, 7vh, 70px);
+  font-size: clamp(16px, 1.38vw, 21px);
+  border-color: #77a9bb;
+}
+#actions .primary {
+  width: clamp(215px, 20vw, 320px);
+  border-color: #ff7444;
+  height: clamp(64px, 9.1vh, 90px);
+  font-size: clamp(23px, 2.1vw, 32px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+#utility {
+  position: absolute;
+  top: var(--top);
+  right: calc(max(12px, env(safe-area-inset-right)) + 51px);
+  display: flex;
+  gap: 9px;
+}
+.square {
+  width: 43px;
+  height: 43px;
+  min-height: 40px;
+  padding: 0;
+  font-size: 17px;
+  background: linear-gradient(#152534df, #0c141eed);
+  border-color: #62a9b988;
+  box-shadow: 0 2px 0 1px #0a122385;
+}
+.square svg {
+  color: var(--text);
+}
+#foot {
+  position: absolute;
+  bottom: var(--bottom);
+  left: max(16px, env(safe-area-inset-left));
+  right: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-shadow: 0 2px 3px #030914;
+  color: var(--muted);
+  font-size: 13px;
+}
+#record {
+  box-shadow: none;
+  background: #0b13286b;
+  border: 1px solid #657895a6;
+  font: inherit;
+  color: var(--text);
+  min-height: 36px;
+  border-radius: 3px;
+}
+#metrics {
+  position: absolute;
+  top: var(--top);
+  left: max(15px, env(safe-area-inset-left));
+  display: flex;
+  gap: 14px;
+}
+.plate {
+  background: linear-gradient(135deg, #101e27fa, #060e15f7);
+  border-color: #53839691;
+}
+#trip {
+  padding: 8px 15px;
+  min-width: 190px;
+}
+#place {
+  font:
+    900 16px Barlow,
+    sans-serif;
+  letter-spacing: 0.035em;
+}
+.track {
+  height: 5px;
+  border-radius: 4px;
+  background: #080e1e;
+  margin-top: 6px;
+  overflow: hidden;
+}
+.track b {
+  background: var(--accent);
+  display: block;
+  height: 100%;
+}
+.numbers {
+  display: flex;
+  align-items: center;
+  font:
+    900 19px Barlow,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.numbers span {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 0 15px;
+}
+.numbers span + span {
+  border-left: 1px solid #65738977;
+}
+#guard svg {
+  color: var(--mint);
+}
+#score svg {
+  color: #ff9668;
+}
+#advice {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--top) + 71px);
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #0d1622ad, #0c1523ed 22%, #0c1523ed 78%, #0d1622ad);
+  border-block: 1px solid #8bc2ce73;
+  color: var(--text);
+  border-radius: 3px;
+  font-size: clamp(13px, 1.1vw, 17px);
+  padding: 6px 15px;
+  text-align: center;
+  width: max-content;
+  max-width: 92vw;
+  box-shadow: 0 2px 0 #020b1e88;
+}
+#advice:empty {
+  display: none;
+}
+#advice.alert {
+  background: #8f2832;
+  color: #fffbd3;
+}
+#dock {
+  position: absolute;
+  bottom: calc(var(--bottom) + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+  width: min(96vw, 1050px);
+}
+#dock .plate {
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+#dock label {
+  padding: 0 3px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  line-height: 1.1;
+  color: #dce5f5;
+}
+kbd {
+  font:
+    600 11px DM,
+    sans-serif;
+  letter-spacing: 0.07em;
+  color: #a8b6cb;
+}
+#drive {
+  flex: 1.25;
+}
+#roster {
+  flex: 2.3;
+}
+.row {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+  justify-content: center;
+  flex: 1;
+}
+.row button {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  padding: 0 7px;
+  font-size: 15px;
+  background: linear-gradient(#17242d, #101920);
+  border: 1px solid #56667b;
+  box-shadow: 0 2px #0b1024;
+  border-radius: 3px;
+}
+.row button[aria-pressed='true'] {
+  border-color: var(--mint);
+  background: linear-gradient(130deg, #11414e, #0b2530);
+}
+#cars img {
+  height: 39px;
+  max-width: 100%;
+  object-fit: contain;
+}
+#cars button {
+  padding: 0 4px;
+}
+#cars .damaged {
+  border-color: #ffb558;
+}
+#cars .burn {
+  background: #942c2d;
+  border-color: #ff9776;
+}
+#cars span {
+  position: absolute;
+  color: #def6ff;
+  top: -3px;
+  right: 1px;
+  font-size: 13px;
+  text-shadow: 1px 1px 1px #221720;
+}
+#burst {
+  flex: 1;
+  flex-direction: column;
+  min-width: 145px;
+  font-size: 17px;
+  padding: 4px;
+}
+#burst svg {
+  width: 26px;
+  height: 26px;
+}
+dialog {
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 10% 0%, #16313c, transparent 60%), linear-gradient(153deg, #0b1921, #060f15 70%);
+  width: min(520px, 95vw);
+  max-width: 96vw;
+  max-height: calc(100dvh - 32px);
+  border: 1px solid #598a9f;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 4px #0d1423,
+    0 12px 50px #080b1bb3,
+    inset 0 2px #65cfff44;
+  padding: 0;
+  overflow: hidden;
+}
+dialog.wide {
+  width: min(900px, 95vw);
+}
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+dialog::backdrop {
+  background: #060d20ac;
+  backdrop-filter: blur(3px);
+}
+header,
+footer {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 17px 22px;
+  flex-shrink: 0;
+}
+header {
+  border-bottom: 1px solid #53648070;
+}
+footer {
+  border-top: 1px solid #53648070;
+  flex-wrap: wrap;
+}
+footer:empty {
+  display: none;
+}
+footer button {
+  flex: 1;
+}
+#content {
+  padding: 20px 22px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #407182 #101827;
+}
+small {
+  color: var(--accent);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+h2,
+h3,
+p {
+  margin: 0;
+}
+h2,
+h3 {
+  font:
+    900 32px/1.1 Barlow,
+    sans-serif;
+}
+h3 {
+  font-size: 19px;
+  margin-bottom: 5px;
+}
+p {
+  color: var(--muted);
+  font-size: 15px;
+}
+p + p,
+.stack > * + *,
+#content > p + div,
+#content > div + p {
+  margin-top: 13px;
+}
+b,
+em {
+  color: var(--accent);
+  font-style: normal;
+}
+#content button {
+  font-size: 15px;
+}
+.stack button {
+  width: 100%;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 13px;
+}
+.grid.two {
+  grid-template-columns: repeat(2, 1fr);
+}
+.tile {
+  border-radius: 3px;
+  padding: 14px;
+  background: linear-gradient(157deg, #26354888, #0d1724);
+  border: 1px solid #5c869976;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  align-items: stretch;
+}
+.tile p {
+  font-size: 14px;
+}
+.tile h3 {
+  margin: 0;
+}
+.tile h3 span {
+  font:
+    14px DM,
+    sans-serif;
+  color: var(--mint);
+}
+.tile p:last-of-type {
+  margin-bottom: auto;
+}
+.tile img {
+  height: clamp(70px, 12vh, 118px);
+  max-width: 100%;
+  object-fit: contain;
+  align-self: center;
+  margin: 2px auto 5px;
+}
+.tile button {
+  width: 100%;
+  padding: 0.45em 0.5em;
+  letter-spacing: 0;
+}
+.tabs {
+  display: flex;
+  gap: 9px;
+  margin-bottom: 16px;
+}
+.tabs button {
+  flex: 1;
+  padding: 3px;
+}
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 46px;
+}
+.line + .line {
+  border-top: 1px solid #ffffff1a;
+}
+.line strong {
+  font:
+    900 22px Barlow,
+    sans-serif;
+  color: var(--accent);
+}
+input[type='range'] {
+  accent-color: var(--accent);
+  width: 56%;
+}
+input[type='checkbox'] {
+  accent-color: var(--accent);
+  width: 23px;
+  height: 23px;
+}
+button.danger {
+  color: #ffae98;
+}
+.caption {
+  margin-bottom: 14px;
+}
+@media (max-width: 940px) {
+  #dock {
+    gap: 8px;
+  }
+  #burst {
+    min-width: 122px;
+    font-size: 14px;
+  }
+  .numbers span {
+    padding: 0 10px;
+  }
+  #dock .plate {
+    padding: 7px;
+  }
+  .row button {
+    font-size: 13px;
+  }
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 740px) and (min-height: 471px), (max-aspect-ratio: 83/100) and (min-height: 471px) {
+  #sign {
+    width: 96vw;
+    top: 22%;
+  }
+
+  #actions {
+    top: 80%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 10px;
+    width: min(90vw, 390px);
+    margin: auto;
+  }
+  #actions .primary {
+    grid-row: 1;
+    grid-column: 1/-1;
+    width: 100%;
+    height: clamp(50px, 7.2vh, 70px);
+  }
+  #actions button {
+    width: 100%;
+    height: 46px;
+    font-size: 15px;
+    padding: 0.4em;
+  }
+  #foot {
+    font-size: 11px;
+    left: 10px;
+    right: 82px;
+  }
+  #utility .square {
+    width: 37px;
+    min-height: 37px;
+    height: 37px;
+  }
+  #metrics {
+    display: block;
+    left: 10px;
+  }
+  #trip {
+    min-width: 0;
+    padding: 6px 9px;
+    width: calc(100vw - 165px);
+    max-width: 300px;
+  }
+  #place {
+    font-size: clamp(11px, 3.5vw, 16px);
+  }
+  .numbers {
+    font-size: 15px;
+    width: fit-content;
+    height: 36px;
+    margin-top: 10px;
+  }
+  #advice {
+    top: calc(var(--top) + 100px);
+    font-size: 12px;
+  }
+  #dock {
+    display: grid;
+    grid-template-columns: 1fr min(29vw, 155px);
+    gap: 9px;
+    bottom: calc(var(--bottom) + 4px);
+  }
+  #roster {
+    grid-column: 1/-1;
+    grid-row: 1;
+  }
+  #drive {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  #burst {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+    gap: 3px;
+  }
+  #cars img {
+    width: 100%;
+    max-width: 70px;
+  }
+  .row button {
+    padding: 0 3px;
+  }
+  #dock kbd {
+    display: none;
+  }
+  #dock label {
+    font-size: 12px;
+  }
+}
+@media (max-width: 560px) {
+  .grid,
+  .grid.two {
+    grid-template-columns: 1fr;
+  }
+  h2 {
+    font-size: 24px;
+  }
+  #content {
+    padding: 12px;
+  }
+  header,
+  footer {
+    padding: 12px;
+  }
+  .tile {
+    display: block;
+  }
+  .tile img {
+    float: left;
+    width: 77px;
+    margin: 0 12px 5px 0;
+  }
+  .tile p {
+    margin: 6px 0 !important;
+  }
+  .tile button {
+    margin-top: 7px;
+  }
+  footer button {
+    padding: 8px;
+    font-size: 14px;
+  }
+}
+@media (max-height: 600px) and (min-height: 471px) {
+  #actions {
+    top: 81%;
+    gap: 8px;
+  }
+  #actions button {
+    min-height: 36px;
+    height: 38px;
+  }
+  #actions .primary {
+    height: 44px;
+  }
+  #foot {
+    bottom: 6px;
+  }
+  #record {
+    min-height: 27px;
+  }
+  #sign {
+    max-width: 86vh;
+  }
+}
+@media (max-height: 470px) {
+  #sign {
+    width: min(55vw, 88vh);
+    top: 18%;
+  }
+  #foot #status,
+  #dock label {
+    display: none;
+  }
+  #actions {
+    top: 85%;
+    gap: 10px;
+  }
+  #actions button,
+  #actions .primary {
+    font-size: 14px;
+    padding: 0 10px;
+    width: auto;
+    height: 42px;
+    min-height: 38px;
+  }
+  #actions .primary {
+    font-size: 18px;
+    width: 145px;
+    height: 50px;
+  }
+  #foot {
+    top: 8px;
+    bottom: auto;
+    left: 9px;
+  }
+  #record {
+    min-height: 32px;
+    padding: 2px 7px;
+  }
+  #utility,
+  #metrics {
+    top: max(7px, env(safe-area-inset-top));
+  }
+  #utility {
+    right: calc(max(12px, env(safe-area-inset-right)) + 44px);
+  }
+  #utility .square {
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+  }
+  #metrics {
+    gap: 8px;
+  }
+  #trip {
+    min-width: 0;
+    padding: 3px 8px;
+  }
+  .numbers {
+    font-size: 13px;
+  }
+  .numbers span {
+    padding: 0 6px;
+  }
+  #place {
+    font-size: 13px;
+  }
+  .track {
+    margin-top: 2px;
+    height: 3px;
+  }
+  #advice {
+    top: 54px;
+    font-size: 12px;
+    padding: 3px 9px;
+  }
+  #dock {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    gap: 7px;
+  }
+  #dock .plate {
+    padding: 4px;
+  }
+  .row {
+    gap: 3px;
+  }
+  .row button {
+    min-height: 36px;
+    font-size: 12px;
+    padding: 0 4px;
+  }
+  #cars img {
+    height: 31px;
+  }
+  #burst {
+    min-width: 79px;
+    font-size: 12px;
+    flex-direction: row;
+  }
+  #burst svg {
+    width: 17px;
+  }
+  #content {
+    padding: 12px;
+  }
+  header,
+  footer {
+    padding: 7px 14px;
+  }
+  h2 {
+    font-size: 21px;
+  }
+  dialog {
+    max-height: 96dvh;
+  }
+  #panel button {
+    min-height: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+}
+
+/* The shared analytics client updates its visibility once a second. Keep
+   its launcher clear of the controls even on the very first frame. */
+body:has(#hud:not([hidden])) [data-arcade-analytics] {
+  --arcade-privacy-top: -100px;
+}
+#burst:disabled svg {
+  color: #c4cedf;
+}
+#burst kbd {
+  color: inherit;
+}
+#cars button[aria-pressed='true'] {
+  outline: 2px solid #86ffe5;
+  outline-offset: 0;
+}
+@media (max-width: 360px) and (max-height: 670px) {
+  #actions {
+    gap: 10px;
+  }
+  #actions button {
+    font-size: 14px;
+  }
+  #foot {
+    font-size: 10px;
+  }
+}
+@media (max-width: 600px) and (max-height: 470px) {
+  #drive .row button {
+    font-size: 11px;
+    padding: 0 2px;
+  }
+  #roster {
+    flex: 1.9;
+  }
+  #burst svg {
+    display: none;
+  }
+  #utility {
+    gap: 4px;
+  }
+  .numbers span {
+    padding: 0 4px;
+  }
+  #sign {
+    top: 25%;
+    width: 54vw;
+  }
+  #actions {
+    top: 86%;
+  }
+  #actions button {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  #actions .primary {
+    width: 120px;
+  }
+  #metrics {
+    gap: 6px;
+  }
+}
+@media (min-width: 720px) {
+  .grid.relics {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Coupling yard, route chart and report */
+.panorama {
+  width: 100%;
+  height: clamp(76px, 17vh, 160px);
+  display: block;
+  border-radius: 3px;
+  object-fit: fill;
+  border: 1px solid #805551;
+  margin-bottom: 12px;
+}
+.shunt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 0 14px;
+}
+.shunt button {
+  flex: 1;
+  max-width: 130px;
+  position: relative;
+  padding: 3px;
+  touch-action: none;
+}
+.shunt button:enabled {
+  cursor: grab;
+}
+.shunt button:disabled {
+  opacity: 1;
+  background: #171e32;
+}
+.shunt button b {
+  position: absolute;
+  left: -12px;
+  top: 40%;
+  width: 17px;
+  height: 17px;
+  line-height: 14px;
+  border: 1px solid #ffa34b;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--ink);
+  text-shadow: none;
+}
+.shunt img {
+  width: 100%;
+  max-height: 58px;
+  object-fit: contain;
+  pointer-events: none;
+}
+.gain,
+.learned {
+  color: var(--mint);
+}
+.tiers {
+  margin: 2px 0 10px;
+  padding-left: 20px;
+  font-size: 14px;
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.badges b {
+  border-radius: 3px;
+  padding: 4px 9px;
+  font-size: 13px;
+  background: #243643;
+  box-shadow: inset 0 0 0 1px #477c94;
+}
+#panel[data-view='result'] .panorama {
+  height: auto;
+}
+#panel .caption {
+  font-size: 14px;
+}
+#panel .forecast {
+  background: linear-gradient(105deg, #1d3440, #0e1b23);
+  padding: 8px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 5px 5px 0;
+  color: #e6edf7;
+}
+#panel .forecast b {
+  margin-right: 0.55em;
+}
+#panel .stationTabs button {
+  font-size: clamp(12px, 3.5vw, 15px);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+#panel .stationTabs {
+  gap: 5px;
+}
+#panel[data-view='station'] footer button {
+  padding-inline: 5px;
+}
+#orders {
+  position: absolute;
+  top: calc(var(--top) + 4px);
+  right: 180px;
+  border-radius: 3px;
+  padding: 6px 11px;
+  font-size: 14px;
+  background: #16213be8;
+  color: var(--mint);
+  font-variant-numeric: tabular-nums;
+}
+#orders:empty,
+#cars .flag:empty {
+  display: none;
+}
+#orders.urgent {
+  background: #7c341e;
+  color: #fff1c6;
+}
+#dock {
+  max-width: 1180px;
+  width: min(97vw, 1180px);
+  gap: 9px;
+}
+#drive {
+  flex: 1.12;
+  min-width: 214px;
+}
+#drive kbd {
+  display: none;
+}
+#drive .row button {
+  padding: 0 3px;
+}
+#steam {
+  border-radius: 4px;
+  line-height: 18px;
+  padding: 0 7px;
+  background: linear-gradient(to right, #125068 var(--charge), #0e2032 var(--charge));
+  font-size: 12px;
+  color: #e4fff7;
+  font-variant-numeric: tabular-nums;
+}
+#roster {
+  flex: 2.24;
+  min-width: 0;
+}
+#cars button {
+  min-height: 52px;
+  padding: 4px 3px 13px;
+  box-shadow: inset 0 -4px 0 #10182b;
+}
+#cars button::after {
+  content: '';
+  position: absolute;
+  height: 3px;
+  bottom: 0;
+  border-radius: 3px;
+  left: 0;
+  width: var(--life);
+  background: #6fe8f4;
+}
+#cars .damaged::after,
+#cars .burn::after {
+  background: #ffbe58;
+}
+#cars img {
+  height: 35px;
+  pointer-events: none;
+}
+#cars .flag {
+  top: -3px;
+  left: -2px;
+  right: auto;
+  border-radius: 4px;
+  padding: 0 2px;
+  color: #fff;
+  background: #982a17;
+  line-height: 16px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+}
+#cars .flag svg {
+  height: 15px;
+  width: 15px;
+  color: #ffdf70;
+  fill: #ff751e;
+}
+#cars .percent {
+  top: auto;
+  bottom: 3px;
+  right: 0;
+  left: 0;
+  font-size: 11px;
+  line-height: 13px;
+  text-align: center;
+  background: #0c1822cc;
+  font-variant-numeric: tabular-nums;
+}
+#cars button.leak {
+  border-color: #ff993e;
+  background: #843e25;
+}
+#cars button.walking {
+  outline-style: dashed;
+}
+#powers {
+  display: flex;
+  gap: 7px;
+  flex: 1.65;
+  min-width: 290px;
+}
+#powers button {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  padding: 3px;
+  gap: 5px;
+  letter-spacing: 0;
+  font-size: clamp(13px, 1.3vw, 16px);
+  line-height: 1.1;
+}
+#powers small {
+  font: 600 11px DM;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--mint);
+}
+#powers button:disabled {
+  opacity: 0.85;
+  color: #cbd4e7;
+  background: #192739;
+  box-shadow: inset 0 -3px #141f33;
+}
+#powers kbd {
+  font-size: 11px;
+}
+#lesson[data-step='repair'] #practiceActions button,
+#skill {
+  border-color: #75b4c6;
+  background: linear-gradient(135deg, #17333b, #091620);
+}
+#lesson[data-step='shield'] #practiceActions button,
+#tool {
+  border-color: #65acc3;
+  background: linear-gradient(135deg, #1b3541, #091b24);
+}
+#powers #burst {
+  min-width: 0;
+}
+#powers #burst svg {
+  width: 21px;
+  height: 21px;
+}
+@media (max-width: 1000px) {
+  #powers {
+    min-width: 245px;
+    gap: 4px;
+  }
+  #powers kbd,
+  #task kbd {
+    display: none;
+  }
+  #drive {
+    min-width: 184px;
+  }
+  #cars {
+    gap: 4px;
+  }
+  #orders {
+    left: auto;
+    right: 170px;
+    transform: none;
+    font-size: 12px;
+  }
+}
+@media (max-width: 850px) {
+  #drive {
+    min-width: 162px;
+  }
+  #dock .plate {
+    padding: 5px;
+  }
+  #powers {
+    min-width: 223px;
+  }
+  #powers button {
+    font-size: 12px;
+  }
+  #dock {
+    gap: 6px;
+  }
+  #cars button {
+    padding-inline: 1px;
+  }
+  #task,
+  #drive label {
+    font-size: 11px;
+  }
+  #orders {
+    top: calc(var(--top) + 52px);
+    right: 12px;
+  }
+  #advice {
+    top: calc(var(--top) + 87px);
+    font-size: 12px;
+  }
+}
+@media (max-width: 740px) and (min-height: 471px), (max-aspect-ratio: 83/100) and (min-height: 471px) {
+  #dock {
+    grid-template-columns: 1fr;
+    gap: 7px;
+    width: 96vw;
+  }
+  #powers {
+    grid-row: 3;
+    height: 48px;
+    gap: 7px;
+  }
+  #powers #burst {
+    flex-direction: row;
+  }
+  #powers #burst svg {
+    width: 17px;
+  }
+  #drive {
+    display: flex;
+    align-items: center;
+    flex-direction: row;
+    gap: 5px;
+    grid-column: 1;
+  }
+  #drive label {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 0;
+  }
+  #drive .row button {
+    min-height: 37px;
+  }
+  #powers button {
+    font-size: 14px;
+    gap: 1px;
+  }
+  #powers small {
+    font-size: 11px;
+  }
+  #orders {
+    top: calc(var(--top) + 57px);
+    right: 9px;
+    font-size: 11px;
+    padding: 6px 5px;
+    max-width: 46vw;
+    text-align: center;
+  }
+  #advice {
+    top: calc(var(--top) + 98px);
+    font-size: 12px;
+    padding: 5px 8px;
+  }
+  #cars button {
+    min-height: 49px;
+  }
+  #cars img {
+    height: 29px;
+    max-width: 58px;
+  }
+  #dock .plate {
+    gap: 4px;
+    padding: 5px 7px;
+  }
+  #roster label {
+    font-size: 12px;
+  }
+  #powers #burst svg {
+    display: none;
+  }
+}
+@media (max-height: 470px) {
+  #dock {
+    display: flex;
+    gap: 4px;
+  }
+  #dock .plate {
+    padding: 4px;
+  }
+  #dock #drive {
+    min-width: 138px;
+    flex: 1;
+  }
+  #drive .row {
+    gap: 2px;
+  }
+  #drive .row button {
+    font-size: 11px;
+    padding: 0;
+    min-height: 42px;
+  }
+  #dock #drive label {
+    display: block;
+    font-size: 0;
+    padding: 0;
+    height: 14px;
+    text-align: center;
+  }
+  #steam {
+    font-size: 11px;
+    line-height: 14px;
+    display: block;
+  }
+  #roster {
+    flex: 1.85;
+  }
+  #cars {
+    gap: 3px;
+  }
+  #cars img {
+    height: 26px;
+  }
+  #cars button {
+    min-height: 57px;
+    padding-inline: 1px;
+  }
+  #cars .percent {
+    font-size: 10px;
+  }
+  #powers {
+    min-width: 204px;
+    flex: 1.45;
+  }
+  #powers button {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  #powers small {
+    font-size: 10px;
+  }
+  #powers #burst svg {
+    display: none;
+  }
+  #powers kbd {
+    display: none;
+  }
+  #orders {
+    top: 46px;
+    right: 8px;
+    padding: 3px;
+    font-size: 10px;
+  }
+  #advice {
+    top: 48px;
+    padding: 3px;
+    font-size: 11px;
+    max-width: 51vw;
+  }
+  .panorama {
+    height: 83px;
+  }
+}
+@media (max-width: 600px) and (max-height: 470px) {
+  #dock #drive {
+    min-width: 120px;
+  }
+  #powers {
+    min-width: 170px;
+  }
+  #powers button {
+    font-size: 10px;
+    padding: 0;
+  }
+  #powers small {
+    font-size: 9px;
+  }
+  #cars .percent {
+    font-size: 9px;
+  }
+}
+@media (max-width: 560px) {
+  .panorama {
+    height: auto;
+  }
+  #panel .tile img {
+    height: 49px;
+  }
+  .shunt button {
+    padding: 0;
+  }
+  .shunt {
+    gap: 4px;
+  }
+  #panel .caption {
+    font-size: 13px;
+  }
+  .tile .tiers {
+    margin-top: 9px;
+  }
+}
+@media (max-width: 740px) and (min-height: 471px), (max-aspect-ratio: 83/100) and (min-height: 471px) {
+  #dock #drive {
+    flex-direction: row;
+  }
+  #drive .row {
+    width: 100%;
+    gap: 5px;
+  }
+  #drive .row button {
+    min-height: 42px;
+  }
+  #orders {
+    max-width: 41vw;
+    line-height: 1.15;
+  }
+}
+@media (min-width: 1100px) {
+  #drive kbd {
+    display: inline-block;
+  }
+}
+#powers button span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+#powers button kbd {
+  background: #09152d77;
+  border-radius: 4px;
+  padding: 1px 4px;
+  color: #fff;
+}
+#powers #burst kbd {
+  background: #ffedb065;
+  color: #421f21;
+}
+#panel .chosen:disabled {
+  opacity: 1;
+}
+#drive .target {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+#lesson[data-step='signal'] button:disabled::after,
+#drive .target::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  width: var(--hold);
+  background: var(--accent);
+}
+
+/* Cab lighting and maintenance panels */
+#actions .secondary,
+button#record {
+  background: linear-gradient(115deg, #14232af5, #070e14f2);
+  color: #e0eff5;
+  border-color: #54707d;
+}
+#actions .primary {
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  border-color: #ff916e;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%);
+}
+#actions .secondary {
+  border-left: 3px solid #92bbc5;
+}
+#actions #practice {
+  background: #0b1d25f7;
+  box-shadow: inset 4px 0 #64edff;
+  border: 1px solid #62def5;
+  color: #92f6ff;
+}
+#actions button,
+#panel header small,
+#place,
+#coach small {
+  font-family: Barlow, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+#actions button.secondary {
+  font-size: clamp(15px, 1.6vw, 23px);
+}
+#metrics #place,
+.numbers,
+h2,
+h3 {
+  font-family: Barlow, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+#trip .track b,
+#practiceDock .track b {
+  background: linear-gradient(90deg, #df3423, #ff734c);
+  box-shadow: 0 0 9px #ff5532;
+}
+#panel header,
+#panel footer {
+  background: #081017f2;
+  border-color: #294452;
+}
+#panel header small {
+  letter-spacing: 0.17em;
+}
+.tile:has(img),
+.crew-tile {
+  background: radial-gradient(ellipse 58% 37% at 50% 13%, #293e4b, #101a22 75%, #0b141c);
+}
+.tile img {
+  filter: drop-shadow(0 6px 5px #0009);
+}
+#coach .portrait,
+.crew-tile .portrait {
+  background: url(assets/engineers.webp) 0 0 / 200% 200% no-repeat;
+  width: 94px;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-bottom: 1px solid #63b9c9bd;
+}
+.crew-tile .hero-1 {
+  background-position: 100% 0;
+}
+.crew-tile .hero-2 {
+  background-position: 0 100%;
+}
+.crew-tile .hero-3 {
+  background-position: 100% 100%;
+}
+@media (max-height: 470px) {
+  #actions .primary {
+    letter-spacing: 0.06em;
+  }
+}
+
+/* Practice ride */
+#actions #practice {
+  font-size: clamp(17px, 1.8vw, 26px);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+#lesson {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(transparent 68%, #05101a66);
+}
+#exitLesson {
+  padding: 0 13px;
+  font-size: 14px;
+}
+#coach {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  top: var(--top);
+  left: max(16px, env(safe-area-inset-left));
+  width: min(536px, 100% - 300px);
+  padding: 12px 19px 16px 8px;
+  border-color: #5a899ec2;
+  background: linear-gradient(125deg, #343d51, #111f31 38%, #0a1528f5);
+  overflow: hidden;
+}
+#coach .portrait {
+  width: 94px;
+  flex-shrink: 0;
+}
+#coach h2 {
+  font-size: 28px;
+  margin-bottom: 5px;
+}
+#instruction {
+  color: #e5f9ff;
+  font-size: 16px;
+  line-height: 1.32;
+}
+#coach .track {
+  position: absolute;
+  inset: auto 0 0;
+}
+#lessonBar {
+  transition: width 0.3s;
+  background: linear-gradient(90deg, #138896, #7afaff);
+}
+#marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  aspect-ratio: 1;
+  border: 2px solid #b3f8ff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 4px #144954,
+    inset 0 0 5px #144954;
+}
+#marker::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 2px solid #b3f8ff;
+  border-radius: inherit;
+  animation: point 1.6s ease-out infinite;
+}
+@keyframes point {
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+#practiceDock {
+  position: absolute;
+  bottom: max(min(4%, 30px), var(--bottom));
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+#hint {
+  display: inline-block;
+  font-size: 15px;
+  color: #fff1cb;
+  background: #09152bef;
+  border: 1px solid #5a899e77;
+  border-radius: 3px;
+  padding: 4px 14px;
+}
+#practiceActions {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+#practiceActions button {
+  pointer-events: auto;
+  font-size: 18px;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  padding: 6px 16px;
+  width: min(42%, 208px);
+  min-height: 58px;
+}
+#lesson[data-step='signal'] button {
+  position: relative;
+}
+#practiceActions button:only-child {
+  width: min(82%, 276px);
+}
+#practiceActions small {
+  display: block;
+  text-transform: none;
+  font-size: 14px;
+  letter-spacing: 0;
+  font-weight: 600;
+  color: inherit;
+}
+#practiceActions kbd {
+  color: inherit;
+  padding: 1px 4px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  vertical-align: middle;
+}
+@media (max-width: 800px) {
+  #coach {
+    padding: 8px 12px 12px;
+    gap: 9px;
+  }
+  #coach .portrait {
+    width: 70px;
+  }
+  #coach h2 {
+    font-size: 23px;
+    margin-bottom: 3px;
+  }
+  #instruction {
+    font-size: 14px;
+  }
+  #practiceActions button {
+    padding: 6px;
+    font-size: 16px;
+  }
+  #practiceActions small,
+  #hint {
+    font-size: 13px;
+  }
+}
+@media (max-width: 740px) and (min-height: 471px), (max-aspect-ratio: 83/100) and (min-height: 471px) {
+  #coach {
+    top: calc(var(--top) + 48px);
+    width: calc(100% - 24px);
+    left: 12px;
+  }
+  #practiceDock {
+    bottom: max(min(10%, 80px), var(--bottom));
+  }
+  #exitLesson {
+    min-height: 37px;
+  }
+  #practiceActions button {
+    width: min(45%, 208px);
+  }
+}
+@media (max-height: 470px) {
+  #actions #practice {
+    font-size: clamp(12px, 2.1vw, 15px);
+    padding: 0;
+  }
+  #exitLesson {
+    min-height: 36px;
+    font-size: 12px;
+    padding: 0 8px;
+  }
+  #coach {
+    top: max(7px, env(safe-area-inset-top));
+    padding: 6px 11px 10px;
+    width: min(550px, 100% - 250px);
+    line-height: 1.1;
+  }
+  #coach .portrait {
+    display: none;
+  }
+  #coach small {
+    float: right;
+    font-size: 10px;
+    margin: 4px 0 0 5px;
+  }
+  #coach h2 {
+    font-size: 19px;
+    margin-bottom: 4px;
+  }
+  #instruction {
+    font-size: 13px;
+  }
+  #practiceDock {
+    bottom: var(--bottom);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+  }
+  #hint {
+    font-size: 12px;
+    max-width: 30%;
+    padding: 4px 8px;
+  }
+  #practiceActions {
+    margin-top: 0;
+    gap: 10px;
+  }
+  #practiceActions button,
+  #practiceActions button:only-child {
+    min-height: 46px;
+    width: min(25vw, 170px);
+    padding: 3px;
+    font-size: 14px;
+  }
+  #practiceActions button:only-child {
+    width: min(38vw, 220px);
+  }
+  #practiceActions small {
+    font-size: 12px;
+  }
+}
+@media (max-height: 620px) and (max-width: 740px), (max-width: 355px) {
+  #coach .portrait {
+    display: none;
+  }
+}
+@media (min-height: 471px) and (max-height: 560px) and (max-width: 740px) {
+  #coach {
+    padding-block: 5px 9px;
+  }
+  #coach h2 {
+    font-size: 19px;
+  }
+  #coach small {
+    font-size: 10px;
+  }
+  #instruction {
+    font-size: 13px;
+  }
+}
+@media (max-height: 470px) and (max-width: 740px) {
+  #practiceDock {
+    left: 6px;
+    right: 76px;
+  }
+}
+@media (max-height: 470px) and (max-width: 550px) {
+  #coach {
+    width: calc(100% - 20px);
+    left: 10px;
+    top: 49px;
+  }
+  #hint {
+    display: none;
+  }
+  #practiceActions button,
+  #practiceActions button:only-child {
+    width: 36vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #marker::after {
+    animation: none;
+  }
+  #lessonBar {
+    transition: none;
+  }
+}
+
+/* Lockshot follows the current car. Field supplies use the advice strip. */
+#task span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#round {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  color: #ffd180;
+  font-size: 0.94em;
+}
+#round.electric {
+  color: #7efaff;
+}
+#round.loading {
+  color: var(--muted);
+}
+#round svg {
+  width: 14px;
+  height: 14px;
+}
+#advice.offer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: max-content;
+  max-width: 98vw;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.offer strong {
+  font:
+    900 14px/1 Barlow,
+    sans-serif;
+  letter-spacing: 0.05em;
+  color: #a2e5ff;
+  text-transform: uppercase;
+  background: #05111df5;
+  padding: 7px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+}
+.offer button {
+  pointer-events: auto;
+  border: 1px solid #70d3e1;
+  border-left: 3px solid #70d3e1;
+  background: linear-gradient(110deg, #153c47f7, #07141def);
+  color: white;
+  padding: 5px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.16;
+  height: 49px;
+  min-width: 146px;
+  text-align: left;
+  box-shadow: 0 5px 15px #0005;
+}
+.offer button:last-child {
+  border-color: #ffb671;
+  background: linear-gradient(110deg, #44241cf7, #18171eef);
+}
+.offer button:hover,
+.offer button:focus-visible {
+  filter: brightness(1.28);
+}
+.offer button svg {
+  color: #8df5fd;
+}
+.offer button:last-child svg {
+  color: #ffd089;
+}
+.offer small {
+  display: block;
+  color: #d0e3ed;
+  font-size: 11px;
+  font-weight: 500;
+}
+.offer kbd {
+  margin-left: auto;
+}
+@media (max-width: 740px), (max-height: 470px) {
+  .offer strong {
+    font-size: 11px;
+    max-width: 44px;
+    padding: 6px;
+  }
+  .offer button {
+    padding: 4px 7px;
+    gap: 5px;
+    font-size: 12px;
+    min-width: 0;
+    height: 42px;
+  }
+  .offer button svg {
+    height: 16px;
+    width: 16px;
+  }
+  .offer kbd {
+    display: none;
+  }
+  .offer small {
+    font-size: 10px;
+  }
+}

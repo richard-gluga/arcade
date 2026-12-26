@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1b6976">
+  <meta name="description" content="Six big stages, branching paths and painted worlds. Sprint, spin and spring through a colorful Sonic-inspired platformer.">
+  <title>Emerald Rush · A Sonic-inspired adventure</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./special.css">
+  <link rel="preload" as="image" href="./assets/palm-coast-painted.webp">
+  <link rel="preload" as="image" href="./assets/hero-atlas.webp">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <canvas id="game" aria-label="Emerald Rush platformer. Use arrows or A and D to move, Space to jump, and Down or Shift to roll."></canvas>
+  <header class="topbar">
+    
+    <div class="top-actions">
+      <span class="zone-label"><i></i> <span id="zone-name">PALM COAST</span> <b id="zone-act">ACT 01</b></span>
+      <button id="sound" class="icon-button" aria-label="Mute sound" aria-pressed="true" title="Sound · M">♫</button>
+      <button id="fullscreen" class="icon-button" aria-label="Enter fullscreen" title="Fullscreen · F">⛶</button>
+      <button id="pause" class="icon-button" aria-label="Pause game" title="Pause · Escape" hidden>Ⅱ</button>
+      <div id="account-menu"></div>
+    </div>
+  </header>
+
+  <div id="hud" class="hud" hidden>
+    <div class="hud-stat rings-stat"><span class="ring-icon"></span><div><small>RINGS</small><strong id="rings">000</strong></div></div>
+    <div class="hud-stat"><small>TIME</small><strong id="time">0:00.00</strong></div>
+    <div class="hud-stat"><small>SCORE</small><strong id="score">000000</strong></div>
+  </div>
+
+  <section id="boss-hud" class="boss-hud" aria-label="Boss encounter" hidden>
+    <div class="boss-heading"><span id="boss-title"></span><strong id="boss-health-label"></strong></div>
+    <strong id="boss-name" class="boss-name"></strong>
+    <div id="boss-health" class="boss-health" role="progressbar" aria-label="Boss health" aria-valuemin="0"><i id="boss-health-fill"></i></div>
+    <p id="boss-hint" role="status" aria-live="polite"></p>
+  </section>
+
+  <main id="title" class="title-screen">
+    <div class="title-content">
+      <div class="eyebrow"><span class="tiny-star">✦</span> SIX WORLDS. SIX WAYS TO MOVE.</div>
+      <h1>GOTTA<br>GO <em>FAST.</em></h1>
+      <p id="intro" class="intro">Blue skies. Golden rings. No speed limit.<br>A little blue blur. A big coastal adventure.</p>
+      <div class="launch-row"><button id="start" class="primary">LET’S RUN <span>➜</span></button><button id="how" class="secondary" aria-label="How to play">?</button></div>
+      <div class="start-note"><span class="keycap">↵</span> Enter to start <span class="dot">·</span> Keyboard, touch & gamepad <button id="emerald-title" class="emerald-link" aria-label="Emerald collection">◇ <span>0 / 7</span></button></div>
+      <div class="stage-select" role="group" aria-label="Choose a stage"><button data-stage="palm-coast" aria-pressed="true"><small>ACT 01</small>Palm Coast</button><button data-stage="crystal-hollow" aria-pressed="false"><small>ACT 02</small>Crystal Hollow</button><button data-stage="sunset-citadel" aria-pressed="false"><small>ACT 03</small>Sunset Citadel</button><button data-stage="aurora-summit" aria-pressed="false"><small>ACT 04 · NEW</small>Aurora Summit</button><button data-stage="cinder-foundry" aria-pressed="false"><small>ACT 05 · NEW</small>Cinder Foundry</button><button data-stage="orbit-gardens" aria-pressed="false"><small>ACT 06 · NEW</small>Orbit Gardens</button></div>
+      <div class="level-card"><div id="stage-number" class="level-number">01</div><div><small>CHOOSE YOUR ADVENTURE</small><strong id="stage-name">Palm Coast</strong><span id="stage-description">A bigger coast · Upper & lower paths</span></div><span class="level-flower">✻</span></div>
+    </div>
+    <div class="vista-label"><span>↗</span> TAKE THE SCENIC ROUTE.<br><b>OR DON’T.</b></div>
+  </main>
+
+  <footer id="title-footer"><span><i></i> FREE TO RUN. MADE FOR FUN.</span><span>EVERY WORLD. A NEW ADVENTURE.</span></footer>
+  <div id="run-footer" hidden><div class="speed"><span>SPEED</span><div class="speed-track"><i id="speed-fill"></i></div><b id="speed">0</b></div><div class="route"><span id="route-label">COAST</span><div class="route-track"><i id="route-fill"></i><b id="route-player">➤</b></div><span>⚑</span></div><button id="emerald-open" class="emerald-link" aria-label="Emerald collection">◇ <span>0 / 7</span></button><span class="quick-controls"><kbd>SPACE</kbd> Jump <kbd>↓</kbd> Roll <kbd>ESC</kbd> Pause</span></div>
+  <div id="power-hud" role="group" aria-label="Active power-ups" hidden></div>
+  <div id="checkpoint-portal" hidden><span>◇ CHECKPOINT SPECIAL STAGE</span><button id="special-enter">ENTER CIRCUIT <kbd>E / X</kbd></button></div>
+  <section id="special-hud" aria-label="Emerald Circuit progress" hidden>
+    <div class="circuit-emblem" aria-hidden="true">◇</div>
+    <div class="circuit-score"><div class="circuit-heading"><span>EMERALD CIRCUIT</span><small id="circuit-sector">CHECKPOINT 01</small></div><strong id="circuit-rings">0 / 40</strong><div class="circuit-meter"><i id="circuit-fill"></i></div></div>
+    <div class="circuit-clock"><small>REMAINING</small><b id="circuit-time">25s</b><div class="circuit-clock-track"><i id="circuit-time-fill"></i></div></div>
+    <p id="circuit-hint"></p>
+  </section>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="touch" aria-label="Touch controls" hidden><div class="touch-move"><button data-control="left" aria-label="Move left">◀</button><button data-control="right" aria-label="Move right">▶</button></div><div class="touch-actions"><button data-control="roll" class="touch-roll" aria-label="Roll or charge spin dash">↻</button><button data-control="jump" class="touch-jump" aria-label="Jump">↑</button></div></div>
+
+  <dialog id="panel" aria-labelledby="panel-title"><button id="close-panel" class="dialog-close" aria-label="Close">×</button><div id="panel-body"></div></dialog>
+  <noscript><div class="no-script">Turn on JavaScript to play Emerald Rush.</div></noscript>
+</body>
+</html>

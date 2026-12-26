@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080d14">
+  <meta name="description" content="Your tail gets a second life. Unleash ghost riders, play daily neon mixtapes and challenge friends to beat your score in Circuit Serpent.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Circuit Serpent · Your tail gets a second life">
+  <meta property="og:description" content="Grow it. Evolve it. Bring yourself back from the dead. Play today's neon mixtape and challenge a friend to beat your signal.">
+  <meta property="og:url" content="">
+  <meta property="og:image" content="">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Circuit Serpent · More AI Slop</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body data-screen="title">
+  <header class="topbar">
+    
+    <div class="top-tools"><button id="sound" class="icon-button" aria-label="Mute sound" aria-pressed="true">♫</button><button id="settings" class="icon-button" aria-label="Settings">⚙</button><button id="fullscreen" class="icon-button" aria-label="Enter fullscreen">⛶</button></div>
+  </header>
+  <div id="account-menu"></div>
+  <main class="cabinet" aria-label="Circuit Serpent game">
+    <div class="arena" id="arena">
+      <canvas id="game" aria-label="Lightcycle arena. Arrow keys, WASD or swipe to steer in the direction on screen. Space to phase. F for Overdrive. X for Shedskin. Escape to pause."></canvas>
+        <div id="title" class="title-screen">
+          <div class="title-kicker"><span class="pill">SNAKE × LIGHTCYCLES</span><span>EVOLVE THE AFTERLIFE</span></div>
+          <h1>CIRCUIT<br><span>SERPENT</span></h1>
+          <p class="tagline">Your tail gets a second life.</p>
+          <p class="intro">Grow your tail. Release your ghost. Own the grid.</p>
+          <div class="mode-picker" aria-label="Game mode"><button data-mode="circuit" aria-pressed="true">Circuit <small>8 sectors · evolving loadout</small></button><button data-mode="endless" aria-pressed="false">Endless <small>Evolving runs · no finish line</small></button></div>
+          <div class="mixtape"><div><small id="mix-context">DAILY MIX</small><strong id="mix-name"></strong></div><div class="mix-actions"><button id="daily-mix" aria-pressed="true">Today</button><button id="shuffle-mix">Shuffle ↻</button></div></div>
+          <button id="start" class="primary">ENTER THE GRID <span>↗</span></button>
+          <button id="resume-checkpoint" class="continue-button" hidden>Resume sector checkpoint →</button>
+          <div class="title-links"><button id="how">How to play <span>↗</span></button><button id="rankings">Leaderboards <span>↗</span></button></div>
+        </div>
+
+      <div class="hud" id="hud">
+        <div class="hud-title"><small id="sector-label"></small><strong id="sector-name"></strong><span class="objective"><span aria-hidden="true">◆</span> <span id="objective-value"></span><span id="objective-label" class="sr-only"></span></span></div>
+        <div class="score-cluster"><div class="hud-stat"><small>SCORE</small><strong id="score">000000</strong></div><div id="combo-wrap" class="combo-wrap"><strong id="combo">×1</strong><div class="meter"><i id="combo-fill"></i></div></div></div>
+        <button id="pause" class="icon-button" aria-label="Pause game" hidden>Ⅱ</button>
+      </div>
+      <div id="encounter-status" class="encounter-status" hidden></div>
+      <div id="announcement" class="announcement" aria-live="polite"></div>
+      <div id="last-chance" class="last-chance" role="status" hidden></div>
+      <div id="countdown" class="countdown" hidden>3</div>
+      <div id="guide" class="opening-guide" hidden><small id="guide-step"></small><p id="guide-text"></p><button id="guide-shed" class="primary" hidden>PRESS X / RELEASE YOUR GHOST ↗</button><button id="guide-skip" class="guide-skip">Skip</button></div>
+      <div class="abilities" aria-label="Rider abilities">
+        <button id="phase" class="ability phase-control" disabled><span class="ability-key" aria-hidden="true">SPACE</span><span class="ability-symbol" aria-hidden="true">»</span><strong>PHASE</strong><small id="phase-label"></small><span id="phase-hint" class="sr-only"></span><div class="meter"><i id="phase-fill"></i></div></button>
+        <button id="shed" class="ability shed" disabled><span class="ability-key" aria-hidden="true">X</span><span class="ability-symbol" aria-hidden="true">◌</span><strong>SHED</strong><small id="shed-label"></small><span id="shed-hint" class="sr-only"></span><div class="meter"><i id="shed-fill"></i></div></button>
+        <button id="overdrive" class="ability overdrive" disabled><span class="ability-key" aria-hidden="true">F</span><span class="ability-symbol" aria-hidden="true">ϟ</span><strong>DRIVE</strong><small id="drive-label"></small><span id="drive-hint" class="sr-only"></span><div class="meter"><i id="drive-fill"></i></div></button>
+      </div>
+      <div id="touch" class="touch-controls" hidden><div class="dpad" aria-label="Steering controls"><button data-dir="3" aria-label="Steer up">↑</button><button data-dir="2" aria-label="Steer left">←</button><span></span><button data-dir="0" aria-label="Steer right">→</button><button data-dir="1" aria-label="Steer down">↓</button></div></div>
+      <span class="steering-hint" aria-hidden="true">WASD / ARROWS <span>STEER</span></span>
+    </div>
+  </main>
+  <dialog id="panel" aria-labelledby="panel-title"><div id="panel-body"></div><div id="run-details" hidden><div class="run-record"><small>PERSONAL BEST</small><strong id="best">000000</strong></div><div class="contract"><small id="contract-label"></small><strong id="contract-text"></strong><span id="coach"></span></div><strong id="evolution-build" hidden></strong><div id="signal-live" hidden></div></div></dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>

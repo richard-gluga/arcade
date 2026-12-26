@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#edf1d9"><meta name="description" content="A cozy little bee adventure. Gather nectar, explore a storybook meadow, and protect your hive in Honeybell Hollow.">
+  <title>Honeybell Hollow · A little bee adventure</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./polish.css"><link rel="stylesheet" href="./journal.css"><link rel="stylesheet" href="./hive.css">
+</head>
+<body>
+<main id="shell" class="at-home">
+  <canvas id="meadow" tabindex="0" aria-label="Honeybell meadow. Move with WASD or arrow keys, click to fly, E to interact, and Shift to dash."></canvas>
+  <div id="vignette" aria-hidden="true"></div><div id="impact-feedback" aria-hidden="true"></div>
+  <header class="brand"><img src="./assets/icon.svg" alt="" width="42" height="42"><div>honeybell<span>H O L L O W</span></div></header>
+  <div id="account-menu"></div>
+  <nav class="utility" aria-label="Game controls"><button id="sound" class="icon-button" aria-label="Mute audio" title="Mute audio"></button><button id="how" class="icon-button" aria-label="How to play" title="How to play">?</button><button id="settings" class="icon-button" aria-label="Settings" title="Settings">⚙</button><button id="fullscreen" class="icon-button wide-only" aria-label="Fullscreen" title="Fullscreen">⛶</button></nav>
+  <section id="home" aria-labelledby="home-title">
+    <p class="eyebrow"><span></span> A LITTLE BEE. A BIG WIDE WORLD.</p>
+    <h1 id="home-title">Life is sweeter<br>with <em>wings.</em></h1>
+    <p class="intro">Find flowers. Make friends. Grow your hive.</p>
+    <div class="choose-label"><span>CHOOSE YOUR LITTLE ADVENTURER</span><span class="line"></span></div>
+    <div class="roles" role="group" aria-label="Choose your bee role">
+      <button class="role selected" data-role="worker" aria-pressed="true"><span class="role-portrait" data-bee="worker"></span><span class="role-name">Worker</span><span class="role-caption">Gather & grow</span><span class="selected-dot">✓</span></button>
+      <button class="role" data-role="scout" aria-pressed="false"><span class="role-portrait" data-bee="scout"></span><span class="role-name">Scout</span><span class="role-caption">Roam & discover</span><span class="selected-dot">✓</span></button>
+      <button class="role" data-role="fighter" aria-pressed="false"><span class="role-portrait" data-bee="fighter"></span><span class="role-name">Fighter</span><span class="role-caption">Protect & care</span><span class="selected-dot">✓</span></button>
+    </div>
+    <p id="role-description">Gather sweet nectar and bring a little sunshine home.</p>
+    <button id="start" class="primary" disabled>Preparing your meadow… <span aria-hidden="true">↗</span></button>
+    <p class="home-note">Saves as you play.</p>
+  </section>
+  <div id="postcard" aria-hidden="true"><span class="postcard-sun">✳</span><p>Greetings from<br><strong>Honeybell Hollow</strong></p><span>EST. THIS BEAUTIFUL MORNING</span></div>
+  <footer id="home-footer"><span>A SMALL WORLD FULL OF WONDER</span><button id="home-rankings">The hive’s finest ↗</button><span id="save-status" role="status">Opening your hive…</span></footer>
+  <section id="hud" hidden aria-label="Flight information">
+    <div class="bee-card"><span id="hud-portrait" data-bee="worker"></span><div><span class="eyebrow" id="hud-role">WORKER BEE</span><strong id="hud-name">Busy little wings</strong><span id="hearts" aria-label="Health"></span></div></div>
+    <div class="day-pill"><span>✳</span><div><strong id="day">Day 1</strong><small id="colony-label">5 happy bees</small></div><i></i><span class="honey-icon">⬡</span><strong id="honey">0</strong></div>
+    <aside class="quest"><p class="eyebrow">NEXT UP</p><h2 id="quest-title">Sweet beginnings</h2><p id="quest-detail"></p><div class="quest-track"><span id="quest-fill"></span></div><div class="quest-bottom"><span id="quest-progress"></span><span id="quest-reward"></span></div><p id="quest-tip"></p><button id="requests" class="requests-button" title="Hive requests and colony (Q)">✿ Hive requests · 0/3</button><button id="life-status" class="life-status">Outings, friends & little surprises</button></aside>
+    <div class="weather-strip"><button id="weather-label" title="Forecast and expeditions (J)"></button><button id="return-home" title="Fly home">⌂ Fly home</button></div>
+    <div id="location" class="location"><span>✦</span><div><small>YOU'RE EXPLORING</small><strong id="location-name">Honeybell Meadow</strong></div></div>
+    <button id="shelter" class="shelter-button" hidden>♧ Nearest shelter <span>↗</span></button>
+    <button id="destination" class="destination"><span>⌂</span><span id="destination-label">Home, sweet hive</span><small id="destination-distance"></small></button>
+    <button id="open-atlas" class="minimap" title="Open world atlas (M)" aria-label="Open world atlas"><canvas id="map" width="192" height="192" aria-label="Nearby destinations, shelters and your position"></canvas><span>OPEN ATLAS ↗</span></button>
+    <div class="bottom-dock"><div class="cargo"><span id="cargo-icon">✿</span><div><small id="cargo-label">NECTAR BASKET</small><strong id="cargo">0 / 8</strong></div></div><div class="energy"><small>WING ENERGY</small><div><span id="energy-fill"></span></div></div><button id="training" class="dock-button" title="Skills and abilities (K)"><span id="level-badge">1</span><small id="skill-label">Skills</small><i class="xp-dock-track"><b id="xp-fill"></b></i></button><button id="adventures" class="dock-button" title="Journal (B)"><span>✧</span><small>Journal</small><i id="journal-badge" hidden aria-hidden="true"></i></button><button id="pause" class="dock-button" title="Pause (Esc)"><span>Ⅱ</span><small>Pause</small></button></div>
+    <div class="control-hint"><span><kbd>W A S D</kbd> fly</span><span><kbd>SHIFT</kbd> dash</span><span>or click the meadow</span></div>
+    <span id="xp-gain" role="status" aria-live="polite"></span><button id="ability" class="ability-button" hidden><span id="ability-icon"></span><strong id="ability-name"></strong><small id="ability-status"></small><small id="ability-short"></small></button>
+    <button id="snack" class="snack-button" hidden></button><div id="action-wrap"><div id="gather-rhythm" hidden><small id="rhythm-caption"></small><div class="rhythm-track"><i></i><b id="rhythm-needle"></b></div></div><span id="action-hint"></span><button id="action"><kbd>E</kbd><span id="action-label">Gather nectar</span></button></div>
+    <div id="joystick" aria-label="Touch flight joystick"><span id="joystick-knob"></span></div><button id="dash" aria-label="Hold to dash">↟<small>DASH</small></button>
+  </section>
+  <div id="danger" role="status" hidden></div><div id="celebration" role="status" hidden><span aria-hidden="true">✿</span><strong id="celebration-title"></strong><p id="celebration-copy"></p><button id="celebration-continue" disabled>Keep exploring <span aria-hidden="true">↗</span></button></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="panel" aria-labelledby="panel-title"><div class="panel-head"><span class="eyebrow">HONEYBELL HOLLOW</span><button id="close-panel" class="icon-button" aria-label="Close menu">×</button></div><div id="panel-content"></div><div class="panel-footer"><span>Meadow paused</span><span class="controller-legend">A choose · B back</span></div></dialog>
+  <div id="fatal" hidden><h1>A little help with your wings</h1><p>This meadow needs WebGL. Enable hardware acceleration in your browser, then reload.</p></div>
+</main>
+<script type="module" src="./app.js"></script>
+</body></html>

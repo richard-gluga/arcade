@@ -1,0 +1,190 @@
+{
+  "provider": "Phonicademy, operated by Pixeliro; Denelson83 for o.wav (see file-specific licence)",
+  "attribution": "Phonics sounds: Phonicademy (phonicademy.com)",
+  "licenseUrl": "https://phonicademy.com/audio-license",
+  "licenseVersion": "Free Personal & Commercial License v2.0, 2026-10-30",
+  "retrieved": "2026-11-05",
+  "rights": "Phonicademy files: bundling inside a game and modifications permitted, attribution required; no standalone redistribution or AI/ML use. o.wav: CC BY-SA 3.0, credited and licensed separately below.",
+  "files": [
+    {
+      "file": "a.mp3",
+      "phoneme": "a",
+      "sourcePage": "https://phonicademy.com/phonemes/a",
+      "bytes": 18016,
+      "sha256": "5fd82ac047065140dd29bd77dcc94ccaf7e1f80659b93cbccd739c0d845e0d32"
+    },
+    {
+      "file": "b.mp3",
+      "phoneme": "b",
+      "sourcePage": "https://phonicademy.com/phonemes/b",
+      "bytes": 22251,
+      "sha256": "a79ca89c251716829f87f1a0258b0425b869fcd73ca1968d101b1ad9b57856d9"
+    },
+    {
+      "file": "c.mp3",
+      "phoneme": "k",
+      "sourcePage": "https://phonicademy.com/phonemes/c",
+      "bytes": 27267,
+      "sha256": "7651cbb039214c19218d6eb9a28e395ceb6bebb3cf64ccb2714e6a28da1bf7ee"
+    },
+    {
+      "file": "d.mp3",
+      "phoneme": "d",
+      "sourcePage": "https://phonicademy.com/phonemes/d",
+      "bytes": 20998,
+      "sha256": "a92c0998b9178fbda65017dc8618e219645675f53953a2048453467d67fb058f"
+    },
+    {
+      "file": "e.mp3",
+      "phoneme": "e",
+      "sourcePage": "https://phonicademy.com/phonemes/e",
+      "bytes": 17180,
+      "sha256": "1b10faae7857e0b7d04e2411697161ba06f53f7b7d0fd36702cf7975055f7014"
+    },
+    {
+      "file": "f.mp3",
+      "phoneme": "f",
+      "sourcePage": "https://phonicademy.com/phonemes/f",
+      "bytes": 16818,
+      "sha256": "34234270e25baa650925579ecd95c1bf1436672b8c45a7cabe44b459008f32c7"
+    },
+    {
+      "file": "g.mp3",
+      "phoneme": "g",
+      "sourcePage": "https://phonicademy.com/phonemes/g",
+      "bytes": 21415,
+      "sha256": "dad4e40b8d8408ae5fa0d2a203e20e5fb55dd7d64fceefe304ac0d8c054a51be"
+    },
+    {
+      "file": "h.mp3",
+      "phoneme": "h",
+      "sourcePage": "https://phonicademy.com/phonemes/h",
+      "bytes": 33536,
+      "sha256": "c0e6cf19d7c6c1f23c378525c5459f0195142e15cbe77dd9f4304b04033dba90"
+    },
+    {
+      "file": "i.mp3",
+      "phoneme": "i",
+      "sourcePage": "https://phonicademy.com/phonemes/i",
+      "bytes": 17180,
+      "sha256": "a3b340988d58b36e2a2fc50bcc77898ef5522bc207c93bbbbcbc0f683be432e4"
+    },
+    {
+      "file": "j.mp3",
+      "phoneme": "j",
+      "sourcePage": "https://phonicademy.com/phonemes/j",
+      "bytes": 26431,
+      "sha256": "4d4c29a83a81c9c171459756530e3dd2bcee49e0d9102b30da541548260506e4"
+    },
+    {
+      "file": "l.mp3",
+      "phoneme": "l",
+      "sourcePage": "https://phonicademy.com/phonemes/l",
+      "bytes": 10911,
+      "sha256": "ded2c42da754336ef30ea27020b4f3bb316d23edf76736bbbce2318ae554dd5f"
+    },
+    {
+      "file": "m.mp3",
+      "phoneme": "m",
+      "sourcePage": "https://phonicademy.com/phonemes/m",
+      "bytes": 17180,
+      "sha256": "a8cd12dd485dc0f343564618a6ffd1d29074612dbe7eed1e494c37eee6df1571"
+    },
+    {
+      "file": "n.mp3",
+      "phoneme": "n",
+      "sourcePage": "https://phonicademy.com/phonemes/n",
+      "bytes": 17180,
+      "sha256": "5e0fbe31c95c6ece22078f09e22d5a41f4a23f2e962b11135bb178f998bb3419"
+    },
+    {
+      "file": "o.wav",
+      "phoneme": "ɒ",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Open_back_rounded_vowel.ogg",
+      "bytes": 65646,
+      "sha256": "c40aa43e8dbe42df4bcd38d629c8849439e976143f80ff596c66ff47f1bce0ca",
+      "provider": "Denelson83",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "licenseVersion": "CC BY-SA 3.0",
+      "changes": "Converted Ogg Vorbis to mono PCM WAV; peak level adjusted to 0.8. Adapted file remains CC BY-SA 3.0.",
+      "sourceSha256": "98e84f27a4dc6a46d5e83a6666e1f7220864c5cf97d4264d3e994f5a7abcea16"
+    },
+    {
+      "file": "p.mp3",
+      "phoneme": "p",
+      "sourcePage": "https://phonicademy.com/phonemes/p",
+      "bytes": 23505,
+      "sha256": "2c3191cf0401d16fabb6cd96ad3626788633cc8e77294afa08674fa19721d9f1"
+    },
+    {
+      "file": "qu.mp3",
+      "phoneme": "qu",
+      "sourcePage": "https://phonicademy.com/phonemes/qu",
+      "bytes": 24341,
+      "sha256": "446ac1f8f5fc31a5e37ece37ed53189a02266317b4bbcd226300bdc2ddc4f0c5"
+    },
+    {
+      "file": "r.mp3",
+      "phoneme": "r",
+      "sourcePage": "https://phonicademy.com/phonemes/r",
+      "bytes": 17180,
+      "sha256": "fce0dcd721fd926d4dd9be4a856e999a17b6824c670871f5a37d0ff98b2d8410"
+    },
+    {
+      "file": "s.mp3",
+      "phoneme": "s",
+      "sourcePage": "https://phonicademy.com/phonemes/s",
+      "bytes": 19326,
+      "sha256": "53559d2f32152f80b21eeeadf0339c36773553a587d49814065ebaf47ce63324"
+    },
+    {
+      "file": "t.mp3",
+      "phoneme": "t",
+      "sourcePage": "https://phonicademy.com/phonemes/t",
+      "bytes": 27267,
+      "sha256": "abbf1c1126b8486ea38558a2579df211067528793d6b1797ca57753f7d0801a6"
+    },
+    {
+      "file": "u.mp3",
+      "phoneme": "u",
+      "sourcePage": "https://phonicademy.com/phonemes/u",
+      "bytes": 17180,
+      "sha256": "ddd822c3d5742617fe7b377ae99a6391878e4a7600a620572aeea60601dd5486"
+    },
+    {
+      "file": "v.mp3",
+      "phoneme": "v",
+      "sourcePage": "https://phonicademy.com/phonemes/v",
+      "bytes": 22251,
+      "sha256": "2ce5146c5f40e426f33939bf0350446ca1b1fa1b159234539a367d1231d39c7f"
+    },
+    {
+      "file": "w.mp3",
+      "phoneme": "w",
+      "sourcePage": "https://phonicademy.com/phonemes/w",
+      "bytes": 23087,
+      "sha256": "6a4b14d21d62826ad0b0118424a23d24e42973a18d3d196f4861dcb09cc3b096"
+    },
+    {
+      "file": "x.mp3",
+      "phoneme": "x",
+      "sourcePage": "https://phonicademy.com/phonemes/x",
+      "bytes": 20524,
+      "sha256": "ac6c57fc3cb08d87af5b510c32ab3261d6ec201d50420ebaca4d5d26fec3ce6a"
+    },
+    {
+      "file": "y.mp3",
+      "phoneme": "y",
+      "sourcePage": "https://phonicademy.com/phonemes/y",
+      "bytes": 22613,
+      "sha256": "ef0bfe90b959d928fe0e6bffdf446bc6cec72c250854ed67682f55f29f6160bc"
+    },
+    {
+      "file": "z.mp3",
+      "phoneme": "z",
+      "sourcePage": "https://phonicademy.com/phonemes/z",
+      "bytes": 20162,
+      "sha256": "66b3e39f55cd53dbe46cc779543a0f3c7df2b3f9af302d26d97dd355920e08dd"
+    }
+  ]
+}

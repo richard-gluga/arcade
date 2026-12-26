@@ -1,0 +1,8 @@
+Number Nest uses original English prompts rendered offline with Kokoro-82M v1.0
+by hexgrad, using a blend of af_heart and af_bella at 0.90 speed.
+https://huggingface.co/hexgrad/Kokoro-82M
+Apache 2.0 license in Kokoro-Apache-2.0.txt
+ONNX conversion and authoring library by thewh1teagle
+https://github.com/thewh1teagle/kokoro-onnx
+
+Only the rendered audio is included in the game.

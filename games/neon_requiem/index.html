@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101d23">
+  <meta name="description" content="A city powered by magic. A heart that refuses to go quiet. Explore five districts across a complete six-chapter RPG, with two endings and a playable epilogue.">
+  <title>Neon Requiem · A cyberpunk fantasy</title>
+  <link rel="icon" href="./assets/emblem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="preload" href="./assets/market.webp" as="image">
+</head>
+<body>
+  <main id="game" aria-label="Neon Requiem">
+    <canvas id="scene" tabindex="0" aria-label="Game world. Move with WASD or arrow keys, or click the ground. Press E to interact."></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <header class="topbar">
+      
+      <div class="top-actions"><button id="sound-button" class="icon-button" aria-label="Mute sound" title="Sound">♫</button><button id="help-button" class="icon-button" aria-label="Controls and combat guide" title="Guide">?</button><button id="pause-button" class="icon-button" aria-label="Open pause menu" title="Menu · Esc">☰</button></div>
+    </header>
+    <section id="title-screen" class="title-screen" aria-label="Start your adventure">
+      <div class="title-copy"><div class="eyebrow"><span class="gold-line"></span> A CYBERPUNK FANTASY</div><h1>NEON<br><span>REQUIEM</span></h1><p class="title-tagline">Even a broken city has a heartbeat.</p><div class="chapter-line"><span>06</span><div><small>A COMPLETE CAMPAIGN</small><p>The city is yours to remember.</p></div></div><button id="start-button" class="primary" disabled><span id="start-label">Opening the city…</span><span>↗</span></button><p class="title-note">Explore. Connect. Defy the silence.</p></div>
+      <div class="title-bottom"><span>AN ORIGINAL TURN-BASED RPG</span><span>HEADPHONES RECOMMENDED <span class="tiny-diamond">◇</span></span></div>
+    </section>
+    <section id="explore-hud" hidden aria-label="Exploration status">
+      <div class="location"><div id="location-sub" class="eyebrow"></div><h2 id="location-name"></h2><p><span id="area-dot" class="status-dot"></span><span id="area-state">Sanctuary · No encounters</span><span class="weather"> / LIGHT RAIN</span></p></div>
+      <button id="objective" class="objective"><span class="eyebrow"><span class="tiny-diamond">◇</span> A BORROWED HEARTBEAT</span><strong id="objective-title">Find the spell engineer</strong><span id="objective-copy">Speak to Lyra in the plaza.</span></button>
+      <div id="world-markers" aria-label="Nearby people and places"></div>
+      <div id="party-hud" class="party-hud"></div>
+      <div class="explore-footer"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <i>·</i> Click to walk</span><span><kbd>E</kbd> interact <i>·</i> <kbd>J</kbd> journal <i>·</i> <kbd>Esc</kbd> menu</span></div>
+      <div class="minimap"><div class="map-heading"><span id="map-label">DISTRICT MAP</span><span> N ↑</span></div><canvas id="map" width="210" height="126" aria-label="Area minimap"></canvas><div id="map-footer">◇ Points of interest</div></div>
+      <button id="interact-button" class="interact-prompt" hidden><kbd>E</kbd><span id="interact-label"></span></button>
+      <div id="touch-controls"><div class="dpad"><button data-dir="up" aria-label="Move up">↑</button><button data-dir="left" aria-label="Move left">←</button><button data-dir="down" aria-label="Move down">↓</button><button data-dir="right" aria-label="Move right">→</button></div><button id="touch-interact" aria-label="Interact">E</button></div>
+    </section>
+    <section id="battle-hud" hidden aria-label="Turn-based battle">
+      <div class="battle-heading"><span class="eyebrow" id="battle-label">HOSTILE SIGNAL DETECTED</span><h2 id="battle-title">Aether corrupted</h2><span class="round-badge" id="round-label">ROUND 01</span></div>
+      <div id="turn-order" class="turn-order" aria-label="Turn order"></div>
+      <div id="enemy-targets"></div>
+      <div id="battle-message" class="battle-message" role="status" aria-live="polite"></div>
+      <div class="battle-console"><div class="battle-party" id="battle-party"></div><div class="command-panel"><div class="command-heading"><span id="command-title">KAI’S TURN</span><span id="command-hint">Choose an action</span></div><div id="commands" class="commands"></div><div class="command-bottom"><span id="action-description">Strike an enemy with your aether blade.</span><button id="target-cancel" hidden>← Back</button></div></div></div>
+      <div class="battle-tip">Strike a weakness to build <span>Resonance</span>. Guard before a charged attack.</div>
+    </section>
+    <section id="dialogue" class="dialogue" hidden aria-label="Conversation"><canvas id="dialogue-portrait" width="250" height="300" aria-hidden="true"></canvas><div class="dialogue-copy"><div class="dialogue-heading"><h3 id="speaker-name"></h3><span id="speaker-role"></span><button id="dialogue-close" class="icon-button" aria-label="Close conversation">×</button></div><p id="dialogue-text" aria-live="polite"></p><div id="dialogue-choices"></div></div></section>
+    <div id="transition" class="transition" hidden><div class="transition-rule"></div><span id="transition-label"></span><div class="transition-rule"></div></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="load-error" class="load-error" hidden>Some artwork could not load. <button id="reload-button">Reload the game</button></div>
+  </main>
+  <dialog id="menu-dialog" aria-labelledby="menu-title"><div class="dialog-top"><span class="eyebrow">TAKE A BREATH</span><button data-close="menu-dialog" class="icon-button" aria-label="Close menu">×</button></div><h2 id="menu-title">Between the rain.</h2><p class="muted">Your adventure will be here.</p><div class="menu-buttons"><button id="resume-button" class="primary">Return to the city <span>↗</span></button><button id="journal-button">Journal & party <span>◇</span></button><button id="account-button">Account & cloud saves <span>↗</span></button><button id="leaderboard-button">Resonance records <span>↗</span></button><button id="title-button">Return to title <span>↩</span></button></div><div class="settings-row"><label><input id="motion-option" type="checkbox"> Reduce motion</label><button id="privacy-button">Privacy</button></div><p id="save-status" class="save-status" role="status">Opening local progress…</p></dialog>
+  <dialog id="journal-dialog" class="wide-dialog" aria-labelledby="journal-title"><div class="dialog-top"><span class="eyebrow">FIELD NOTES / CHAPTER 01</span><button data-close="journal-dialog" class="icon-button" aria-label="Close journal">×</button></div><h2 id="journal-title">The signal below.</h2><p id="journal-intro" class="muted"></p><button id="journal-waypoint">Approach the next objective</button><ol id="quest-steps" class="quest-steps"></ol><section class="journal-notes"><h3>Clues</h3><ul id="journal-clues"></ul><h3>Choices</h3><ul id="journal-choices"></ul><h3>What happened</h3><ul id="journal-recaps"></ul></section><details class="world-routes"><summary>City routes</summary><ul id="journal-routes"></ul></details><div id="journal-party" class="journal-party"></div><div id="inventory" class="inventory"></div><section class="party-progression"><h3>Equipment</h3><p class="muted">Change gear between encounters. Each piece has a tradeoff; changing it never refills HP or MP.</p><div id="equipment"></div><details><summary>Milestone abilities</summary><ul id="party-skills"></ul></details></section><p class="journal-tip">Speak to Mira or visit a glowing memory conduit to recover. Med capsules can revive a fallen ally in battle.</p></dialog>
+  <dialog id="help-dialog" class="wide-dialog" aria-labelledby="help-title"><div class="dialog-top"><span class="eyebrow">A LITTLE GUIDANCE</span><button data-close="help-dialog" class="icon-button" aria-label="Close guide">×</button></div><h2 id="help-title">Find your rhythm.</h2><div class="guide-grid"><div><h3>Walk the city</h3><p><kbd>WASD</kbd> or <kbd>Arrow keys</kbd> to move.<br>Click or tap the ground to walk there.<br><kbd>E</kbd> / <kbd>Space</kbd> to interact.<br>Click a name to approach and speak.<br><kbd>J</kbd> journal · <kbd>Esc</kbd> pause.</p></div><div><h3>Choose your moment</h3><p>Your party acts, then the enemies act. Time waits for your command. Choose an action, then its target. Buttons also support <kbd>1</kbd>–<kbd>9</kbd>.</p></div><div><h3>Magic meets machine</h3><p><b>Arc bolt</b> breaks drones. <b>Cinder</b> melts armored foes. Weakness hits build Resonance faster. At 100%, unleash a powerful party finisher.</p></div><div><h3>Live to fight again</h3><p><b>Guard</b> reduces damage and restores MP. <b>Mend</b> heals; med capsules can revive. Read each guardian’s announced target. Guard the marked hero or both heroes for a party attack; Interrupt can cancel a charge.</p></div></div><p class="journal-tip">Progress saves between battles. Closing during combat returns you to the encounter’s starting checkpoint. Defeat brings you back to Mira without losing earned records.</p><button data-close="help-dialog" class="primary">I’m ready <span>↗</span></button></dialog>
+  <dialog id="result-dialog" aria-labelledby="result-title"><div class="result-symbol" id="result-symbol">✦</div><span class="eyebrow" id="result-eyebrow">SIGNAL RESTORED</span><h2 id="result-title">A little more light.</h2><p id="result-copy" class="muted"></p><div id="result-rewards" class="result-rewards"></div><p id="result-note" class="journal-tip"></p><button id="result-continue" class="primary">Continue <span>↗</span></button></dialog>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

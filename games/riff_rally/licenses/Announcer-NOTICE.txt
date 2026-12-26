@@ -1,0 +1,17 @@
+Riff Rally announcer
+===================
+
+49 original English race-commentary lines, synthesized offline with Kokoro-82M
+v1.0 (hexgrad). Voice blend: 75% am_michael, 25% am_fenrir; speed 1.04.
+The voice is synthetic, not a recording or imitation of the original game's
+announcer. No original Rock & Roll Racing speech or music samples are used.
+
+Model and voice packs: https://huggingface.co/hexgrad/Kokoro-82M
+License: Apache 2.0 (see Kokoro-Apache-2.0.txt).
+ONNX conversion and authoring tool: https://github.com/thewh1teagle/kokoro-onnx
+kokoro-onnx authoring library: MIT, copyright 2024 thewh1teagle.
+
+Only the rendered MP3 is distributed with the game. The model, Python runtime,
+inference libraries and FFmpeg authoring tools are not part of the browser build.
+The original dialogue, broadcast EQ, compression, normalization and sprite
+assembly are in scripts/render-announcer.py and src/announcer-lines.json.

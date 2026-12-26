@@ -1,0 +1,24 @@
+import {group,round,box,cylinder,orb,mat,label,flowerbed,bench,character,animateCharacter} from './models.js';
+import {SPOTS} from './data.js';
+import {streetParty,activeFinale} from './ambition.js';
+const brass=()=>mat('#d9b568',.3,.55);
+function trophy(parent,x,y,z){const g=group(parent,x,y,z);round(g,0,2,0,12,4,10,'#284c49');cylinder(g,0,9,0,2,12,brass());orb(g,0,17,0,9,7,7,brass());for(const x of [-10,10])orb(g,x,18,0,3,4,2,brass());return g;}
+function module(parent,id){const g=group(parent);if(id===0||id===6){round(g,0,3,0,24,6,19,id===6?'#bd9146':'#385854');round(g,0,8,0,21,3,17,'#263b39');for(let j=0;j<5;j++)box(g,-8+j*4,10,0,1,1,15,'#d5b169');round(g,0,13,-6,19,3,3,'#8b6b43');}
+ else if(id===1||id===3){round(g,0,2,0,29,4,22,'#bfd0b9');cylinder(g,0,5,0,10,2,'#fff0c9');orb(g,0,8,0,7,3,6,id===1?'#bc643d':'#698741');if(id===3){for(const x of [-13,13])cylinder(g,x,17,-7,1,27,brass());round(g,0,30,-7,30,4,10,brass());}}
+ else if(id===2){cylinder(g,0,4,0,10,6,'#c58b54');cylinder(g,0,8,0,9,1,'#314844');round(g,17,5,0,17,3,4,'#b99569');}
+ else if(id===4){round(g,0,3,0,19,6,18,'#e2c47c');cylinder(g,0,16,0,8,23,'#b8d6c4');cylinder(g,0,13,0,7,14,'#e7c873');cylinder(g,0,28,0,9,3,'#48756c');round(g,0,12,10,4,3,6,'#b1bda3');}
+ else if(id===5){round(g,0,10,0,27,20,21,'#76a797');round(g,0,22,0,28,4,22,'#f2d99c');round(g,0,15,12,9,6,2,'#f4e7c5');}
+ else if(id===7){cylinder(g,0,2,0,11,3,'#2c4d47');orb(g,0,8,0,9,7,9,brass());cylinder(g,0,16,0,2,4,brass());}
+ else {for(const x of [-16,16])cylinder(g,x,17,0,1,34,brass());round(g,0,34,0,38,3,24,'#e4c77d');for(let j=0;j<4;j++)round(g,-14+j*9,32,13,8,7,2,j%2?'#345e52':'#e4c77d');}return g;}
+// Build every possible decoration before the world creates its instanced batches.
+export function prepareAmbition(w){w.communities=SPOTS.map((p,i)=>{const root=group(w.dynamic,p.x-225,0,p.y),welcome=group(root),market=group(root),party=group(root);flowerbed(welcome,-106,7,27,37,i);flowerbed(welcome,104,7,27,37,i+20);bench(welcome,0,20);round(welcome,0,1,14,145,2,54,'#b8bea2');
+ round(market,0,19,-9,83,37,28,'#456e5e');round(market,0,39,-9,89,5,34,'#d1b483');for(const x of [-42,42])cylinder(market,x,60,-9,2,47,'#775a3e');round(market,0,85,-9,98,5,45,'#eacb8d');for(let j=0;j<8;j++)round(market,-43+j*12,80,15,11,10,2,j%2?'#427564':'#eacb8d');for(let j=0;j<5;j++){round(market,-33+j*16,44,-9,14,7,22,'#9d7546');for(let k=0;k<3;k++)orb(market,-36+j*16+k*3,49,-8,3,3,4,['#ca5d43','#dfb85e','#69914e'][j%3]);}label(market,'NEIGHBOURHOOD MARKET',0,26,7,73,12,{bg:'#2c584c'});
+ for(const x of [-118,118])cylinder(party,x,62,-65,2,124,'#82633f');label(party,'MADE HERE. SHARED HERE.',0,113,-64,223,22,{bg:'#315c50',fg:'#f6da96'});for(let j=0;j<9;j++){const light=orb(party,-104+j*26,91-Math.sin(j/8*Math.PI)*8,-63,3,4,3,'#f8d98b');light.userData.lantern=true;}party.userData.guests=[i%16,(i+5)%16].map((id,j)=>{const a=character(party,id);a.position.set(j?78:-78,0,35);a.scale.setScalar(.85);return a;});root.userData.stages=[welcome,market,party];root.visible=false;return root;});
+ for(const cart of [w.pushcart,w.truck]){cart.userData.modules=Array.from({length:9},(_,i)=>module(cart,i));cart.userData.cups=Array.from({length:3},(_,i)=>trophy(cart,cart===w.truck?45+i*20:-36+i*22,cart===w.truck?73:82,-24));}
+ const p=SPOTS[14],g=group(w.dynamic,p.x+238,0,p.y-115);for(const x of [-90,90]){cylinder(g,x,75,0,2,150,'#876f48');label(g,'GRAND PRIX',x,126,1,55,25,{bg:'#234d48'});}trophy(g,0,0,0).scale.setScalar(2);w.prixStage=g;
+}
+export function animateAmbition(w,s,t){const a=s.ambition;if(!a)return;w.communities.forEach((root,i)=>{const level=a.districts[i].level;root.visible=level>0&&w.inView(root.position.x,root.position.z,180);root.userData.stages.forEach((g,j)=>g.visible=level>j);if(!root.visible)return;const guests=root.userData.stages[2].userData.guests;guests.forEach((p,j)=>{p.visible=streetParty(s,i);if(!p.visible)return;animateCharacter(p,t+j,false,true);p.userData.armR.rotation.z=-.5-Math.sin(t*3+j)*.25;p.position.y=Math.abs(Math.sin(t*2+j))*2;});});
+ for(const cart of [w.pushcart,w.truck]){cart.userData.modules.forEach((g,i)=>{const slot=a.rig.slots.indexOf(i);g.visible=slot>=0;if(g.visible)g.position.set(-29+slot*31,cart===w.truck?44:39,cart===w.truck?35:5);});cart.userData.cups.forEach((g,i)=>g.visible=a.cup.wins[i]>0);}
+ w.prixStage.visible=!!activeFinale(s)&&w.inView(SPOTS[14].x,SPOTS[14].y,250);
+}
+export function inspectAmbition(w){const cart=w.truck.visible?w.truck:w.pushcart;return {districts:w.communities.filter(g=>g.visible).map(g=>({x:g.position.x,stages:g.userData.stages.filter(s=>s.visible).length,party:g.userData.stages[2].visible&&g.userData.stages[2].userData.guests.some(p=>p.visible)})),modules:cart.userData.modules.flatMap((g,i)=>g.visible?[i]:[]),trophies:cart.userData.cups.filter(g=>g.visible).length,finale:w.prixStage.visible};}

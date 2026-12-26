@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f7f3e7">
+  <meta name="description" content="Five friendly animals, twinkling stars and a picnic to find. Collect stars for bonus points in a gentle, ever-changing maze adventure for all ages.">
+  <title>Little Maze Meadow</title><link rel="icon" href="./assets/fox.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="game">
+    <header class="topbar">
+      <button id="home" class="brand" aria-label="Little Maze Meadow, open title screen"><img src="./assets/fox.svg" alt=""><span>Little Maze<br><strong>Meadow</strong></span></button>
+      <div class="top-caption"></div>
+      <div class="top-tools"><button id="settings" class="icon-button" aria-label="Sound and play settings" title="Settings">⚙</button><button id="mute" class="icon-button" aria-label="Mute sound" title="Mute sound">♫</button><button id="fullscreen" class="icon-button" aria-label="Enter fullscreen" title="Fullscreen">⛶</button></div>
+    </header>
+    <section id="welcome" aria-labelledby="welcome-title">
+      <div class="welcome-art"><canvas id="welcome-scene" width="1280" height="1180" role="img" aria-label="Pip the fox explores a leafy meadow."></canvas><span class="art-note">Follow your curiosity.</span></div>
+      <div class="welcome-copy">
+        <span class="eyebrow">A LITTLE ADVENTURE. EVERY TIME.</span>
+        <h1 id="welcome-title">Little Maze<br> <em>Meadow</em></h1>
+        <p><span id="friend-intro">Help Pip the fox find the picnic.</span><br> Follow the paths. Find the picnic. Play again!</p>
+        <fieldset id="characters"><legend>Choose your meadow friend</legend><div id="character-options"></div></fieldset>
+        <fieldset id="difficulty"><legend>Choose your starting trail</legend>
+          <button data-mode="tiny" class="difficulty selected" aria-pressed="true"><span class="difficulty-dots">●<i>●●●</i></span><strong>Tiny paws</strong><small>Little ones · 4 × 4</small></button>
+          <button data-mode="stroll" class="difficulty" aria-pressed="false"><span class="difficulty-dots">●●<i>●●</i></span><strong>Meadow stroll</strong><small>Easy · 6 × 5</small></button>
+          <button data-mode="tricky" class="difficulty" aria-pressed="false"><span class="difficulty-dots">●●●<i>●</i></span><strong>Trail finder</strong><small>Medium · 9 × 7</small></button>
+          <button data-mode="expert" class="difficulty" aria-pressed="false"><span class="difficulty-dots">●●●●</span><strong>Maze master</strong><small>Hard · timed chase</small></button>
+          <button data-mode="night" class="difficulty" aria-pressed="false"><span class="difficulty-dots">✧ ●●●●●</span><strong>Midnight maze</strong><small>Extra hard · torch &amp; shadows</small></button>
+        </fieldset>
+        <div class="start-actions"><button id="start" class="primary" disabled>Opening the meadow…</button><button id="continue" class="primary" hidden>Continue your trail →</button></div>
+        <div class="welcome-foot"><span id="difficulty-note">✿ Untimed trails. Explore at your pace.</span><button id="welcome-help" class="text-button">How to play ↗</button></div>
+      </div>
+    </section>
+    <section id="play" hidden aria-label="Maze adventure">
+      <div class="play-head"><div class="play-heading"><span id="theme-name" class="eyebrow">DAISY MEADOW</span><h2>Find the picnic <span aria-hidden="true">↝</span></h2></div><div class="adventure-hud"><div id="star-tracker" class="star-tracker"><span class="hud-star" aria-hidden="true">★</span><div><strong id="star-count">0 / 3</strong><span id="star-pips" aria-hidden="true"></span><small id="star-note">All stars: +100 bonus</small></div></div><div class="points-tracker"><strong id="points-count">0</strong><small>total points</small></div></div><button id="album" class="album-button" aria-label="Open sticker book"><span aria-hidden="true">✿</span><strong id="sticker-count">0</strong></button><div class="level-pill"><span id="mode-name">Tiny paws</span><strong id="level-label">Maze 1</strong></div></div>
+      <div id="challenge-hud" class="challenge-hud" hidden><span aria-hidden="true">◷</span><strong id="challenge-label"></strong><span class="challenge-track" aria-hidden="true"><span id="challenge-meter"></span></span><small id="challenge-tip">Reach the picnic before you’re tagged</small></div>
+      <div class="play-body"><div class="board-wrap"><canvas id="board" tabindex="0" aria-label="Maze. Use arrow keys or W A S D to guide your friend to the picnic. H gives a hint."></canvas><div id="board-message" role="status" aria-live="polite">Take Pip to the picnic basket.</div></div>
+        <aside class="trail-dock"><div class="pip-card"><canvas id="friend-portrait" width="240" height="220" data-character-art="fox" role="img" aria-label="Pip the fox"></canvas><div><span class="eyebrow">YOUR LITTLE EXPLORER</span><h3 id="friend-heading">Come along, Pip!</h3><p id="encouragement">There’s a lovely picnic<br>somewhere in the meadow.</p></div></div>
+          <div class="trail-note"><span class="flower-icon">✿</span><div><strong>One step at a time</strong><p>Tap along a path, drag your friend,<br>or use the arrow keys.</p></div></div>
+          <div class="dpad" aria-label="Direction controls"><button data-dir="0" aria-label="Move up">↑</button><button data-dir="3" aria-label="Move left">←</button><span aria-hidden="true">✿</span><button data-dir="1" aria-label="Move right">→</button><button data-dir="2" aria-label="Move down">↓</button></div>
+          <button id="hint" class="hint-button"><span aria-hidden="true">🦋</span><span class="sr-only">A little hint</span></button>
+          <div class="dock-bottom"><span id="picnic-count">0 picnics found</span><button id="pause" class="secondary">Ⅱ <span>Pause</span></button></div>
+        </aside>
+      </div>
+    </section>
+    <section id="celebration" hidden aria-label="Picnic celebration"><button id="celebration-pause" class="icon-button" aria-label="Pause celebration">Ⅱ</button><div id="celebration-content"></div><button id="celebration-next" aria-label="Next maze now"><span aria-hidden="true">▶</span><span class="sr-only">Next maze</span></button><div class="next-paws" aria-hidden="true"><i></i><i></i><i></i></div></section>
+    <div id="pickup-reward" hidden aria-hidden="true"></div>
+    <footer><span id="save-status">Opening your trail…</span></footer>
+  </main>
+  <div id="account-menu"></div>
+  <dialog id="modal" aria-labelledby="modal-title"><div class="modal-top"><span class="eyebrow" id="modal-kicker">A MOMENT IN THE MEADOW</span><button id="modal-close" class="icon-button" aria-label="Close menu">×</button></div><div id="modal-content"></div></dialog>
+  <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body></html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050811">
+  <meta name="description" content="Three falling-block worlds, three missions, and an original soundtrack for each. Finish a level or stay to chase a higher score.">
+  <title>Neon Stack</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23050811'/%3E%3Cpath d='M11 5h10v10H11zM1 17h10v10H1zM12 17h10v10H12zM23 17h8v10h-8z' fill='%2385fbc8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css?v=abilities-1">
+  <script type="module" src="./app.js?v=abilities-1"></script>
+  <link rel="stylesheet" href="arcade-menu.css">
+</head>
+<body>
+  <canvas id="depth-scene" aria-hidden="true"></canvas>
+  <canvas id="ambient" aria-hidden="true"></canvas>
+  <header class="chrome"><span class="wordmark">NEON<span>STACK</span></span><div class="chrome-actions"><button id="pause-button" class="icon-button" aria-label="Pause game" title="Pause (P)">Ⅱ</button><button id="fullscreen" class="icon-button" aria-label="Toggle fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button><button id="settings-button" class="icon-button" aria-label="Open game menu" title="Game menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="#080d18"/><circle cx="15" cy="17" r="2.5" fill="#080d18"/></svg></button></div></header>
+  <main aria-label="Neon Stack game">
+    <aside id="journey-panel" class="journey-panel" aria-label="Current level mission">
+      <ol id="journey-steps" class="journey-steps" aria-label="Journey route"></ol>
+      <p id="world-eyebrow" class="world-eyebrow">01 · FIND YOUR FLOW</p><h2 id="world-name">Midnight Circuit</h2><p id="world-description"></p>
+      <div id="mission-goals"></div><p id="mission-hint" class="mission-hint"></p><button id="next-level-inline" class="primary-button" hidden>Next level →</button>
+    </aside>
+    <div class="arena">
+      <div class="minimal-hud"><span id="score" aria-label="Score">000000</span><span class="run-progress" id="run-progress">LV 01</span><div class="boost-slot"><div id="boost-hud" class="boost-hud" role="img" aria-label="Score multiplier" hidden><div><strong id="boost-label"></strong><span id="boost-timer"></span></div><div class="boost-track"><div id="boost-meter"></div></div></div></div></div>
+      <aside class="piece-rail hold-rail" aria-label="Held piece"><span class="rail-label">HOLD</span><canvas id="hold" width="120" height="80" aria-label="Held piece: none"></canvas></aside>
+      <section class="play-column" aria-label="Playfield">
+        <div class="board-frame" id="board-frame"><canvas id="board" width="600" height="1200" tabindex="0" role="img" aria-label="Block Stack playfield, 10 columns and 20 rows"></canvas><canvas id="effects" width="600" height="1200" aria-hidden="true"></canvas>
+          <div id="score-rewards" class="score-rewards" aria-hidden="true"></div>
+          <div id="overlay" class="game-overlay"><div class="overlay-content"><h1 id="overlay-title">Neon Stack</h1><p id="overlay-description">Find your flow.</p><button id="advance-button" class="primary-button" hidden>Next level →</button><button id="play-button" class="primary-button">Start journey</button><span class="start-hint" id="start-hint">or press <kbd>ENTER</kbd></span></div></div>
+        </div>
+      </section>
+      <aside class="piece-rail next-rail" aria-label="Upcoming pieces"><span class="rail-label">NEXT</span><canvas id="next" width="120" height="246" aria-label="Next pieces"></canvas></aside>
+      <div class="flow-hud"><div class="flow-track" role="progressbar" aria-label="Flow intensity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="flow-fill"></div></div><div class="flow-caption"><span id="flow-stage">DRIFT</span><span id="streak"></span></div></div>
+      <div class="ability-hud" aria-label="Abilities: each recharges after three placed pieces">
+        <button id="undo-button" data-action="undo" title="Undo the last placed piece. Recharges after 3 placements." disabled><span><kbd>Z</kbd> Undo</span><strong id="undo-status">Place a piece</strong></button>
+        <div id="slow-indicator" title="Down: bullet time when ready, one row while recharging."><span><kbd>↓</kbd> Bullet time</span><strong id="slow-status">Ready</strong></div>
+      </div>
+      <div class="touch-controls" aria-label="Touch game controls"><button data-action="hold" aria-label="Hold piece">HOLD</button><button data-action="rotate" aria-label="Rotate counterclockwise">↶</button><button data-action="rotateCW" aria-label="Rotate clockwise">↷</button><button data-action="drop" class="touch-drop" aria-label="Hard drop">DROP</button><button data-action="left" aria-label="Move left">←</button><button data-action="down" aria-label="Bullet-time drop" title="Enter bullet time, then tap to advance one row">↓</button><button data-action="right" aria-label="Move right">→</button></div>
+    </div>
+    <div class="first-run-hint" id="first-run-hint"><span>← → move</span><span>↑ rotate</span><span>↓ bullet time</span><span>SPACE drop</span><span>Z undo</span></div>
+  </main>
+  <dialog id="settings-dialog"><div class="dialog-heading"><h2>Your space.</h2><button class="icon-button" id="close-settings" aria-label="Close game menu">×</button></div>
+    <section class="world-selection" aria-labelledby="world-picker-title"><h3 id="world-picker-title">Choose a world</h3><p>All worlds unlocked. Start anywhere with a fresh board and score.</p><div id="world-options" class="world-options"></div></section>
+    <fieldset class="mode-options"><legend>Game mode</legend><button class="mode-button active journey-option" data-mode="journey" aria-pressed="true">Journey<span>3 open worlds · Mission targets · Start anywhere</span></button><button class="mode-button" data-mode="marathon" aria-pressed="false">Marathon<span>Endless</span></button><button class="mode-button" data-mode="sprint" aria-pressed="false">Sprint<span>40 lines</span></button><button class="mode-button" data-mode="ultra" aria-pressed="false">Ultra<span>2 minutes</span></button></fieldset>
+    <div class="run-stats"><div><span>Best score</span><strong id="best">000000</strong></div><div><span>Speed</span><strong id="level">01</strong></div><div><span>Lines</span><strong id="lines">00</strong></div><div><span>Time</span><strong id="time">00:00</strong></div></div>
+    <div class="setting-row"><label for="music-button">Music</label><button id="music-button" class="toggle-button" aria-pressed="true">On</button></div>
+    <div class="setting-row"><label for="sound-button">Sound effects</label><button id="sound-button" class="toggle-button" aria-pressed="true">On</button></div>
+    <div class="setting-row"><label for="volume">Volume</label><input id="volume" type="range" min="0" max="100" value="55"></div>
+    <div class="setting-row"><label for="effects-button">Lighting & particles</label><button id="effects-button" class="toggle-button" aria-pressed="true">On</button></div>
+    <p class="track-caption" id="track-caption">Midnight Circuit · Original evolving synth soundtrack</p>
+    <div class="menu-actions"><button id="help-button" class="secondary-button">Controls</button><button id="restart-button" class="secondary-button">Restart game</button></div><button id="resume-button" class="primary-button full-width">Back to game</button>
+  </dialog>
+  <dialog id="help-dialog"><div class="dialog-heading"><h2>Stay in the flow.</h2><button class="icon-button" id="close-help" aria-label="Close instructions">×</button></div><p>All three Journey worlds are unlocked from the start. Pick one in the game menu or select its number above the mission panel. Choosing a world starts a fresh run and keeps your best scores. Journey has three missions: Midnight Circuit asks for 3,000 points and 10 lines; Aurora Drift asks for 7,000 points and four multi-row clears; Solar Bloom asks for 12,000 points and two four-row clears. Targets count only the current level. Clear both to choose Next level or Keep playing; you can also start any other world from the menu at any time. Advancing carries your total score to a fresh board and resets the boost. You can still advance after topping out in bonus play. Retry keeps the score banked in earlier levels.</p><p>Fill horizontal lines to clear them. Keep your stack below the top. Chain clears to build light, particles, and layers of music.</p><dl class="control-list"><div><dt>Move</dt><dd><kbd>←</kbd> <kbd>→</kbd></dd></div><div><dt>Rotate right / left</dt><dd><kbd>↑</kbd> <kbd>X</kbd> / <kbd>A</kbd></dd></div><div><dt>Bullet-time drop</dt><dd><kbd>↓</kbd></dd></div><div><dt>Undo last turn</dt><dd><kbd>Z</kbd></dd></div><div><dt>Instant drop</dt><dd><kbd>SPACE</kbd></dd></div><div><dt>Hold</dt><dd><kbd>C</kbd> / <kbd>SHIFT</kbd></dd></div><div><dt>Pause / resume</dt><dd><kbd>P</kbd> / <kbd>ESC</kbd></dd></div></dl><p>Press Down to drop to three rows above your landing spot, then enter bullet time. Release Down and use Move or Rotate to fine-tune the piece as it falls slowly. Tap Down again to advance one row at a time. You have extra time to slide it after it lands. Space / DROP locks it instantly. Bullet time recharges over three placed pieces, counting the piece it was used on. During cooldown, Down moves one row at normal speed.</p><p>Press Z or tap Undo below the board to take back the last placed piece, including its clears, score and hold choice. Undo then needs three more placed pieces to recharge. Both countdowns appear below the board and survive a reload. Undo preserves the run timer and your personal best, and is available after a top-out but not after finishing a challenge.</p><p class="secondary-copy">Clear 1–4 lines for 100 / 300 / 500 / 800 points × your level. Consecutive clears and back-to-back four-line clears earn bonuses. Double clears earn 2× for 10 seconds, triples earn 3× for 20 seconds, and four lines unleash NEON SURGE: 4× for 30 seconds. The boost applies to subsequent line clears (including combo bonuses), not drop points. Equal or higher clears refresh the timer; smaller clears keep the stronger boost. Pausing freezes the timer, and saved runs keep it. Marathon speeds up every 10 lines; Sprint ends at 40; Ultra lasts 2 minutes.</p><button class="primary-button full-width" id="help-done">Back to game</button></dialog>
+  <dialog id="confirm-dialog"><h2 id="confirm-title">Start fresh?</h2><p>Your current run will end.</p><div class="menu-actions"><button id="confirm-cancel" class="secondary-button">Keep playing</button><button id="confirm-accept" class="primary-button">Start fresh</button></div></dialog>
+  <div class="sr-only" id="announcer" role="status" aria-live="polite"></div>
+</body>
+</html>

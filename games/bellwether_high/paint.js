@@ -1,0 +1,15 @@
+// Resolution-independent drawing primitives shared by the illustrated world.
+export const TAU=Math.PI*2;
+export function rect(c,x,y,w,h,fill,r=0,stroke=null,lw=1){c.beginPath();if(r)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke();}}
+export function ellipse(c,x,y,rx,ry,fill,stroke=null,lw=1){c.beginPath();c.ellipse(x,y,Math.max(.01,rx),Math.max(.01,ry),0,0,TAU);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke();}}
+export function path(c,d,fill,stroke=null,lw=1){const p=new Path2D(d);if(fill){c.fillStyle=fill;c.fill(p);}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.lineJoin='round';c.lineCap='round';c.stroke(p);}}
+export function line(c,points,color,width=1){c.beginPath();c.moveTo(...points[0]);for(const p of points.slice(1))c.lineTo(...p);c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.stroke();}
+export function text(c,t,x,y,size=9,color='#3c5852',align='center',weight=600){c.font=`${weight} ${size}px DM, sans-serif`;c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;c.fillText(t,x,y);}
+export function gradient(c,x,y,w,h,a,b){const g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,a);g.addColorStop(1,b);return g;}
+export function mix(hex,other,amount){const parse=h=>parseInt(h.length===4?h.slice(1).split('').map(c=>c+c).join(''):h.slice(1),16),a=parse(hex),b=parse(other);return '#'+[16,8,0].map(n=>Math.round((a>>n&255)*(1-amount)+(b>>n&255)*amount).toString(16).padStart(2,'0')).join('');}
+export const rng=seed=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+export function shadow(c,x,y,rx,ry,alpha=.16){const g=c.createRadialGradient(x,y,0,x,y,rx);g.addColorStop(0,`rgba(35,59,49,${alpha})`);g.addColorStop(1,'rgba(35,59,49,0)');c.save();c.translate(x,y);c.scale(1,ry/rx);ellipse(c,0,0,rx,rx,g);c.restore();}
+export function leaf(c,x,y,size,color,angle=0){c.save();c.translate(x,y);c.rotate(angle);path(c,`M0 0 Q${-size} ${-size*.7} 0 ${-size*2} Q${size} ${-size*.7} 0 0`,color);line(c,[[0,-1],[0,-size*1.6]],'#fff5d81e',.5);c.restore();}
+export function flower(c,x,y,color='#f3d99e',scale=1){c.save();c.translate(x,y);c.scale(scale,scale);line(c,[[0,3],[0,-3]],'#517d61',.8);leaf(c,0,1,2,'#709575',1);for(let i=0;i<5;i++){const a=i*TAU/5;ellipse(c,Math.cos(a)*2.1,Math.sin(a)*2.1-5,1.8,2,color);}ellipse(c,0,-5,1.3,1.3,'#b58c4e');c.restore();}
+export function pot(c,x,y,size=1,color='#c58e70'){c.save();c.translate(x,y);c.scale(size,size);shadow(c,3,5,14,5);path(c,'M-8 -6 L8 -6 L6 7 Q0 10 -6 7 Z',gradient(c,-8,-6,16,12,mix(color,'#fff0d9',.2),color),'#866953',.6);ellipse(c,0,-6,8,3,mix(color,'#fff0d9',.25));ellipse(c,0,-6,6,2,'#75604b');for(let i=0;i<7;i++)leaf(c,0,-6,4.5,['#648e70','#8caf7e','#477960'][i%3],(i-3)*.4);c.restore();}
+export function surface(w,h,scale=2){const a=document.createElement('canvas');a.width=Math.ceil(w*scale);a.height=Math.ceil(h*scale);const c=a.getContext('2d');c.scale(scale,scale);return {canvas:a,c};}

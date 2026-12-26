@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080f16">
+  <title>The Last Encore · A Blackthorn Manor Mystery</title>
+  <link rel="icon" href="./assets/crest.svg">
+  <link rel="preload" as="image" href="./assets/music.webp">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<main id="game">
+  <div id="pan"><div id="scene">
+    <img id="painting" src="./assets/music.webp" alt="" draggable="false">
+    <div id="fire"></div><canvas id="dust" aria-hidden="true"></canvas>
+    <div id="spots" role="group" aria-label="Examine the room"></div>
+  </div></div>
+  <div id="shade"></div>
+  <header>
+    <button class="brand" data-act="brief" title="Case briefing">
+      <img src="./assets/crest.svg" alt="">
+      <span>The Last Encore<small>Blackthorn Manor &nbsp;·&nbsp; 1934</small></span>
+    </button>
+    <div class="where">
+      <button class="round" data-act="prev" data-icon="left" aria-label="Previous room"></button>
+      <button id="location" data-act="map" title="Explore locations"><span id="room">The Music Room</span><span id="pips" aria-hidden="true"></span></button>
+      <button class="round" data-act="next" data-icon="right" aria-label="Next room"></button>
+    </div>
+    <div class="tools">
+      <button id="hint" class="round" data-act="hint" data-icon="hint" title="Get a hint" aria-label="Get a hint"></button>
+      <button id="mute" class="round" data-act="mute" aria-label="Mute audio"></button>
+      <button id="menu" class="round" data-act="menu" data-icon="menu" aria-label="Game menu" title="Game menu"></button>
+      <div id="account"></div>
+    </div>
+  </header>
+  <div id="edges">
+    <button data-act="panLeft" aria-label="Look left" data-icon="left"></button>
+    <button data-act="panRight" aria-label="Look right" data-icon="right"></button>
+  </div>
+  <footer>
+    <div class="trim"></div>
+    <button id="task" data-act="brief">
+      <span class="lens" data-icon="clue"></span>
+      <span><small>Current objective</small><span id="objective" aria-live="polite">Examine the body</span></span>
+    </button>
+    <nav aria-label="Investigation">
+      <button data-act="map"><span data-icon="map"></span>Map</button>
+      <button data-act="book"><span data-icon="book"><b id="count">0</b></span>Casebook</button>
+      <button data-act="suspects"><span data-icon="people"></span>Suspects</button>
+    </nav>
+    <button class="red" id="accuse" data-act="accuse"><span data-icon="gavel"></span><span id="accuseLabel">Accuse</span></button>
+  </footer>
+</main>
+<dialog aria-labelledby="heading" id="panel">
+  <button class="round" id="close" data-act="close" data-icon="close" aria-label="Close"></button>
+  <div id="sheet"></div>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080c16">
+  <meta name="description" content="Choose from six unique fighters. Earn credits. Engineer your fighter. An original roguelite arcade shooter with permanent upgrades, randomized refits, and eight escalating incursions. Play with a keyboard, mouse, or touch.">
+  <title>NEON STRIKE — Take the sky back.</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23080c16'/%3E%3Cpath d='M24 5 39 37 24 30 9 37Z' fill='%2368eadb'/%3E%3Cpath d='M21 34h6l-3 10Z' fill='%23ff674b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="hangar.css">
+  <link rel="stylesheet" href="scoring.css">
+  <script src="audio.js" defer></script>
+  <script src="environment.js" defer></script>
+  <script src="weather.js" defer></script>
+  <script src="fighters.js" defer></script>
+  <script src="fighter-art.js" defer></script>
+  <script src="progression.js" defer></script>
+  <script src="drones.js" defer></script>
+  <script src="scoring.js" defer></script>
+  <script src="foundry.js" defer></script>
+  <script src="renderer.js" defer></script>
+  <script src="balance.js" defer></script>
+  <script src="hangar.js" defer></script>
+  <script src="bullet-time.js" defer></script>
+  <script src="cloud-save.js" defer></script>
+  <script src="game.js" defer></script>
+  <link rel="stylesheet" href="arcade-menu.css">
+</head>
+<body>
+  <div class="shell" id="hangar">
+    <header class="masthead">
+      <a class="brand" href="./" aria-label="Neon Strike home"><span class="brand-mark">↟</span> NEON<span>STRIKE</span><span class="edition">ARCADE / 01</span></a>
+      <div class="header-actions"><span class="high-record">PERSONAL BEST <b id="best-score">000000</b></span><button class="icon-button sound-toggle" aria-label="Mute audio" title="Toggle audio (M)">♫<span>SOUND ON</span></button><button class="icon-button" id="help-button" aria-label="How to play">?<span>HOW TO PLAY</span></button></div>
+    </header>
+
+    <main>
+      <section class="flight-deck" aria-labelledby="game-title">
+        <div class="deck-art" aria-hidden="true"></div>
+        <div class="deck-grid" aria-hidden="true"></div>
+        <div class="deck-top"><span><i class="live-dot"></i> FLIGHT DECK <span class="muted">// READY FOR LAUNCH</span></span><span class="coordinates">35°42′N &nbsp; 139°46′E</span></div>
+        <canvas id="hero-aircraft" width="900" height="600" aria-hidden="true"></canvas>
+        <div class="deck-content">
+          <div class="title-block"><p class="eyebrow">THE COAST IS UNDER SIEGE.</p><h1 id="game-title">NEON<br><span>STRIKE<span class="title-dot">.</span></span></h1><p class="tagline">Fly. Salvage. Evolve.<br>Build the fighter that breaks the siege.</p><div class="mission-chip"><span class="tiny-cross">✛</span><span>OPERATION 01 <b>KESTREL COAST</b></span><span class="chip-arrow">↗</span></div></div>
+          <div class="art-caption"><span class="caption-line"></span><span>AIRFRAME SELECTED<br><b id="hero-ship-name">VX–01 / KESTREL</b><small id="hero-weapon-note">FAN SHOT · WEAPON LEVEL 1</small></span></div>
+          <div class="mission-badge"><span>↟</span><div>LIVE WEAPON PREVIEW<br><b id="hero-role">FAST ATTACK / WIDE SPREAD</b></div></div>
+        </div>
+        <div class="deck-bottom"><span><i class="live-dot"></i> ALL SYSTEMS ONLINE</span><span>INSERT COURAGE. <b>NO COINS REQUIRED.</b></span></div>
+      </section>
+
+      <section class="ship-selection" aria-labelledby="choose-heading">
+        <div class="section-label"><h2 id="choose-heading"><span>01 /</span> SELECT YOUR FIGHTER</h2><span>DIFFERENT SHIPS. DIFFERENT WAYS TO WIN.</span></div>
+        <div class="ship-cards" id="fighter-cards" role="group" aria-label="Select a ship"></div>
+      </section>
+
+      <section class="workshop-strip" aria-label="Permanent ship progression">
+        <div class="workshop-mark" aria-hidden="true">◈</div>
+        <div class="workshop-intro"><span class="eyebrow">AEGIS ENGINEERING</span><h2>A stronger ship. A deeper run.</h2><p>Earn credits. Upgrade your fighter. Bring a drone wingmate.</p></div>
+        <div class="wallet"><span>AVAILABLE CREDITS</span><strong><i aria-hidden="true">¤</i> <b id="hangar-credits">0</b></strong></div>
+        <button id="workshop-button" class="workshop-cta">OPEN WORKSHOP <span>↗</span></button>
+      </section>
+      <section class="route-preview" aria-label="Mission briefing"><img id="route-art" src="assets/battlefield.webp" alt="" width="180" height="120"><div><span>MISSION BRIEFING / SELECT AN INCURSION BELOW</span><h2 id="route-name">KESTREL COAST</h2><p id="route-description"></p><small id="route-boss"></small><p id="route-record" class="route-record"></p><small class="record-note">Personal records on this device · fighter / difficulty / incursion · upgrades allowed</small></div></section>
+      <div class="campaign-row"><label for="incursion">INCURSION <select id="incursion" aria-label="Incursion"></select></label><p id="campaign-hint">Clear the carrier to unlock a tougher coast.</p><span id="hangar-build">STOCK FIGHTER</span></div>
+      <section class="pilot-save-bar" aria-label="Personal progress"><button id="cloud-status-button" class="save-indicator" aria-haspopup="dialog"><span class="save-light" aria-hidden="true"></span><span id="cloud-status">Opening saves…</span><span aria-hidden="true">↗</span></button><button id="new-game-button" class="new-game-button">RESTART / NEW GAME <span>↻</span></button></section>
+      <section class="launch-bar"><div class="flight-tip"><span class="tip-icon">✧</span><div><strong>KEEP MOVING. KEEP FIRING.</strong><p>Hold Z / J or left mouse to fire. On mobile, hold FIRE.</p></div></div><div class="launch-actions"><label class="mode-picker"><span>DIFFICULTY</span><select id="difficulty" aria-label="Difficulty"><option value="normal">ARCADE</option><option value="easy">ROOKIE</option><option value="hard">ACE</option></select></label><button class="launch-button" id="launch-button">LAUNCH MISSION <span>↗</span></button></div></section>
+    </main>
+    <footer class="footer"><span>BUILT ONE FLIGHT AT A TIME.</span><span><kbd>W A S D</kbd> / <kbd>↑ ↓ ← →</kbd> MOVE <i></i> <kbd>Z / J</kbd> FIRE <i></i> <kbd>SPACE</kbd> NOVA BOMB <i></i> <span class="touch-hint">DRAG TO FLY · HOLD FIRE</span></span><span class="footer-right">FLY. FIGHT. REPEAT. &nbsp; ↗</span></footer>
+  </div>
+
+  <section id="game-screen" hidden aria-label="Neon Strike game">
+    <aside class="game-sidebar left-sidebar"><a class="brand" href="./">NEON<span>STRIKE</span></a><p class="eyebrow" id="operation-number">OPERATION 01</p><h2 id="operation-name">KESTREL COAST</h2><p id="operation-note">The coast is counting on you.</p><div class="side-divider"></div><span class="sidebar-label">FLIGHT SYSTEM</span><h3 id="active-ship">KESTREL</h3><span class="sidebar-label" id="active-weapon">FAN SHOT</span><div class="upgrade-track" id="upgrade-track"></div><p id="upgrade-desc">Collect P cores to upgrade.</p><div class="side-controls"><p><kbd>WASD</kbd> / <kbd>ARROWS</kbd> Move</p><p><kbd>Z / J</kbd> Hold to fire</p><p><kbd>SHIFT</kbd> Hold for bullet time</p><p><kbd>SPACE</kbd> Nova bomb</p><p><kbd>ESC</kbd> Pause</p><p>Or move your mouse to fly.</p></div></aside>
+    <div id="playfield" tabindex="0" aria-label="Battlefield. Use arrow keys or WASD to move. Hold Z or J, left mouse, or the FIRE button to shoot. Hold Shift for bullet time. Space for nova bomb. Escape to pause.">
+      <canvas id="game-canvas" width="600" height="880" aria-label="Scrolling aerial combat game"></canvas>
+      <div class="game-hud"><div class="score-block"><span>SCORE <b id="combo-label"></b></span><strong id="score">000000</strong><div id="chain-hud" class="chain-hud"><div id="chain-meter" role="progressbar" aria-label="Kill chain time" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="chain-fill"></i></div><div class="chain-counts"><span id="chain-count">0 CHAIN</span><span id="graze-count">0 GRAZES</span></div></div><small class="run-wallet">¤ <b id="run-credits">0</b> EARNED <span id="run-depth">I–01</span></small><small id="refit-status" class="refit-status">REFITS 0 / 3</small></div><div class="hud-right"><div class="hud-hull"><span>HULL</span><div id="health"></div><small id="shield-status" class="shield-status">SHIELD OFFLINE</small></div><button id="pause-button" class="hud-button" aria-label="Pause game">Ⅱ</button></div></div>
+      <div class="boss-hud" id="boss-hud" hidden><div><span>WARNING</span> <strong id="boss-name">IRON SERAPH</strong> <b id="boss-percent">100%</b></div><div class="boss-track"><div id="boss-health"></div></div><small id="boss-parts" hidden></small></div>
+      <div id="encounter-intel" class="encounter-intel" hidden><strong id="encounter-title"></strong><span id="encounter-hint"></span></div>
+      <div class="stage-banner" id="stage-banner"><span id="stage-kicker">OPERATION 01</span><strong id="stage-title">KESTREL COAST</strong><small id="stage-subtitle">TAKE THE SKY BACK.</small></div>
+      <div class="pickup-toast" id="pickup-toast" aria-live="polite"></div>
+      <div class="game-bottom-hud"><div><span id="stage-name">01 / BREAKWATER</span><div class="stage-progress"><i id="stage-progress"></i></div><small id="weather-status" class="weather-status" role="status" aria-live="polite">CLEAR</small></div><div class="combat-actions"><button id="fire-button" aria-label="Fire weapons. Hold Z or J, left mouse, or this button." aria-pressed="false"><span>FIRE</span><small>HOLD</small></button><button id="time-button" aria-label="Bullet time. Tap to toggle, or hold Shift." aria-pressed="false"><span class="time-label">◷ BULLET TIME</span><span id="time-meter" role="progressbar" aria-label="Bullet time energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="time-fill"></i></span><small id="time-status">READY</small></button><button id="bomb-button" aria-label="Use nova bomb"><span class="bomb-symbol">✧</span><span>NOVA <b id="bomb-count">2</b></span></button></div></div>
+      <div class="game-overlay" id="pause-overlay" hidden><div class="overlay-panel"><p class="eyebrow">CATCH YOUR BREATH.</p><h2>ON HOLD<span>.</span></h2><p>The sky can wait. Your field build:</p><div id="run-build" class="run-build" aria-label="Installed field refits"></div><button class="launch-button" id="resume-button">RESUME FLIGHT <span>↗</span></button><button class="secondary-button" id="restart-button">RESTART FLIGHT · KEEP CREDITS</button><button class="text-button" id="pause-new-game">RESTART / NEW GAME · KEEP TOP SCORES</button><button class="text-button" id="quit-button">RETURN TO FLIGHT DECK</button><button class="text-button sound-toggle">SOUND ON</button></div></div>
+      <div class="game-overlay debrief-overlay" id="results-overlay" hidden><div class="overlay-panel debrief-panel">
+        <div class="debrief-heading"><div><p class="eyebrow" id="result-kicker">FLIGHT REPORT</p><h2 id="result-title">MISSION<br>COMPLETE<span>.</span></h2></div><div class="rank" id="result-rank">A</div></div>
+        <p id="rank-reason" class="rank-reason"></p>
+        <div class="debrief-score"><span>FINAL SCORE</span><strong id="result-score">000000</strong><b id="route-comparison"></b><small id="record-scope"></small></div>
+        <div id="result-medals" class="flight-medals" aria-label="Flight medals"></div>
+        <div class="result-stats"><div><span>HOSTILES DOWN</span><strong id="result-kills">0</strong></div><div><span>BEST CHAIN</span><strong id="result-chain">0</strong></div><div><span>CLOSE CALLS</span><strong id="result-grazes">0</strong></div><div><span>HULL / SHIELD HITS</span><strong id="result-hits">0 / 0</strong></div><div><span>FLIGHT TIME</span><strong id="result-time">0:00</strong></div></div>
+        <details class="score-details"><summary>WHERE YOUR POINTS CAME FROM <span>+</span></summary><div id="score-ledger"></div><p>Grazes pay 25 × your multiplier and restore 0.7 seconds of an active chain. Points never convert into credits.</p></details>
+        <div class="earnings-report"><span>CREDITS SECURED</span><strong id="result-credits">+0</strong><small id="result-bank">Bank: 0</small></div>
+        <p id="result-message"></p><p id="result-build" class="result-build"></p><p id="new-record" hidden>NEW ALL-TIME PERSONAL BEST</p>
+        <div class="debrief-actions"><button class="launch-button" id="result-workshop">UPGRADE YOUR SHIP <span>↗</span></button><button class="secondary-button" id="retry-button">FLY AGAIN <span>↗</span></button><button class="text-button" id="result-new-game">RESTART / NEW GAME</button><button class="text-button" id="hangar-button">CHANGE FIGHTER</button></div>
+      </div></div>
+    </div>
+    <aside class="game-sidebar right-sidebar"><div class="signal"><i class="live-dot"></i> LIVE COMBAT FEED</div><div class="radar" aria-hidden="true"><div></div><i></i><b></b></div><span class="sidebar-label">MISSION STATUS</span><h3 id="sector-name">BREAKWATER</h3><p id="mission-status">Clear the enemy squadrons.</p><div class="weather-intel"><span class="sidebar-label">WEATHER RADAR</span><h3 id="weather-name">Clear skies</h3><p id="weather-hint">Weather fronts approach after the opening waves.</p></div><div class="side-divider"></div><span class="sidebar-label">SUPPLY INTEL</span><div class="pickup-guide"><span class="pickup-key power">P</span><div>Weapon core<small>Level up your firepower</small></div></div><div class="pickup-guide"><span class="pickup-key heal">+</span><div>Hull repair<small>Stay in the fight</small></div></div><div class="pickup-guide"><span class="pickup-key nova">B</span><div>Nova charge<small>Clear bullets. Hit everything.</small></div></div><p class="side-note">Link 8 takedowns per multiplier tier, up to ×5. Graze fresh bullets to sustain your chain and earn 25 × your multiplier. Hull hits break the chain.</p><button class="text-button sound-toggle">♫ SOUND ON</button></aside>
+  </section>
+
+  <dialog id="help-dialog"><button class="dialog-close icon-button" id="close-help" aria-label="Close instructions">×</button><p class="eyebrow">PILOT BRIEFING</p><h2>YOUR SKY.<br>YOUR RULES<span>.</span></h2><p>Liberate Kestrel Coast, then breach Frostline Foundry and dismantle Borealis. Hold your fire control to shoot; release it to stop.</p><div class="help-grid"><div><strong>FLY</strong><p>WASD, arrow keys, or mouse.<br>On mobile, touch and drag.</p></div><div><strong>FIRE</strong><p>Hold Z / J or the left mouse button.<br>On mobile, hold FIRE with one finger and drag to fly with another. Release to stop. Drones operate independently.</p></div><div><strong>NOVA BOMB</strong><p>Space or X. On mobile, tap NOVA.<br>Clears bullets, disperses weather hazards, and hits every enemy.</p></div><div><strong>POWER UP</strong><p>Hunt cargo ships for scarce P cores. Titan rockets gain travel range with each weapon level.<br>+ repairs one hull. B restores one nova.</p></div><div><strong>BULLET TIME</strong><p>Hold Shift, or tap BULLET TIME to toggle. Combat slows to 18% speed, the view turns grayscale, and the camera zooms in. You keep responsive steering. Four seconds of energy; twelve seconds to recharge in regular time. Esc / P pauses.</p></div></div><p class="help-tip">SCORE CHASING // Takedowns refill a 4.5-second chain. Each graze adds 0.7 seconds, up to that limit. Every 8 linked kills raises the multiplier, up to ×5. An untouched clear earns S rank and 5,000 extra points; shield impacts count. Points never buy upgrades.</p><p class="help-tip"><strong>FROSTLINE FOUNDRY</strong><br>Clear incursion 1 to unlock the frozen route. Fly through the gaps in descending laser shutters, or destroy their relays while the rings are open. Bullet time helps you line up a precision break. Against Borealis, destroy both cyan shield reactors to expose the amber core. Destroying weapon pods removes their attacks. Nova bombs disperse shutters and siege lasers.</p><p class="help-tip"><strong>WEATHER WATCH</strong><br>Snow gusts push you sideways and slightly slow steering. Leave lightning and meteor warning circles before the countdown ends. Cyclones pull you toward their damaging core. Strikes can hit enemies too. Bullet time slows every hazard; nova bombs disperse hazards and give four seconds of clear air.</p><p class="help-tip">Earn credits from kills and keep them after defeat. Spend them in the workshop for permanent, ship-specific upgrades. Choose one free field refit at each of three checkpoints; these last for one flight. Clear an incursion to unlock the next. Enemy fire intensifies as you advance. First flight? Try Rookie. Ace earns higher bounties. Guest progress saves in this browser. Verified arcade accounts can sync workshop progress and personal scores. Restart / New Game clears your campaign but keeps your top scores.</p><button class="launch-button" id="help-done">READY TO FLY <span>↗</span></button></dialog>
+
+  <dialog id="workshop-dialog" class="engineering-dialog" aria-labelledby="workshop-title">
+    <div class="engineering-header"><div><p class="eyebrow">AEGIS // PERMANENT ENGINEERING</p><h2 id="workshop-title">THE <span>ENGINEERING BAY.</span></h2><p>Engineer your fighter. Build your drone fleet. Every purchase stays with you.</p></div><button class="dialog-close icon-button" id="close-workshop" aria-label="Close workshop">×</button></div>
+    <div class="engineering-overview"><div class="workshop-ships" id="workshop-fighters" role="group" aria-label="Choose fighter to engineer"></div><div class="wallet"><span>SHARED CREDIT BANK</span><strong><i aria-hidden="true">¤</i> <b id="shop-credits">0</b></strong></div></div>
+    <div class="engineering-body"><aside class="bay-preview"><span class="eyebrow">AIRFRAME ON STAND</span><h3 id="bay-ship-name">KESTREL</h3><span id="bay-weapon-name" class="bay-weapon-name">FAN SHOT</span><canvas id="bay-aircraft" width="600" height="400" aria-hidden="true"></canvas><div class="bay-module"><small>MODULE PREVIEW</small><strong id="bay-module-name">Hot-core reactor</strong><p id="bay-module-effect">Inspect a module to see its effect.</p></div><div id="engineering-stats" class="engineering-stats"></div></aside><section class="bay-inventory" aria-label="Available modules">
+    <div class="engineering-nav" role="group" aria-label="Upgrade category"><button data-category="weapons" aria-pressed="true">WEAPONS <span>04</span></button><button data-category="defense" aria-pressed="false">DEFENSE <span>04</span></button><button data-category="systems" aria-pressed="false">SYSTEMS <span>04</span></button><button data-category="drones" aria-pressed="false">DRONES <span>04</span></button></div>
+    <div id="drone-loadout" class="drone-loadout" tabindex="-1" hidden></div>
+    <div id="upgrade-shop" class="upgrade-shop"></div>
+    </section></div>
+    <div class="engineering-footer"><p id="shop-message" role="status" aria-live="polite">Earn your first upgrade in combat. Credits survive defeat.</p><button class="workshop-cta" id="shop-done">BACK TO FLIGHT DECK ↗</button></div><p class="save-status" id="save-status">Saved on this device. No real-money purchases.</p>
+  </dialog>
+  <dialog id="refit-dialog" class="refit-dialog" aria-labelledby="refit-title">
+    <p class="eyebrow" id="refit-kicker">FIELD REFIT // 01 OF 03</p><h2 id="refit-title">FIELD <span>MODIFICATION.</span></h2><p class="refit-intro">Combat is paused. Choose one free upgrade for this flight.</p>
+    <div class="refit-flight"><canvas id="refit-aircraft" width="240" height="160" aria-hidden="true"></canvas><div><span>UPLINK SECURED / COMBAT PAUSED</span><strong id="refit-ship-name">KESTREL</strong><small id="refit-flight-status"></small></div><b>3 OPTIONS<br>1 INSTALL</b></div>
+    <div id="refit-current" class="refit-current"></div><div id="refit-options" class="refit-options"></div>
+    <p class="refit-note">Permanent workshop upgrades stay. Field refits reset next flight. <span>Choose with 1 / 2 / 3 or tap a card.</span></p>
+  </dialog>
+  <dialog id="new-game-dialog" class="pilot-dialog" aria-labelledby="new-game-title"><button id="close-new-game" class="dialog-close icon-button" aria-label="Close new game">×</button><p class="eyebrow">FRESH AIRFRAME / SAME PILOT</p><h2 id="new-game-title">A NEW<br>CAMPAIGN<span>.</span></h2><p>Start from incursion 1 with zero credits, stock fighters, no drones and no discovered refits. Your current flight ends.</p><div class="record-vault"><span>PERSONAL RECORDS PROTECTED</span><strong id="new-game-best">000000</strong><small>Your top score and every ship / route record stay with you.</small></div><p id="new-game-scope" class="save-status"></p><div class="pilot-dialog-actions"><button id="confirm-new-game" class="launch-button">START NEW CAMPAIGN <span>↗</span></button><button id="cancel-new-game" class="secondary-button">KEEP MY CAMPAIGN</button></div><p id="new-game-notice" role="status"></p></dialog>
+  <dialog id="cloud-dialog" class="pilot-dialog" aria-labelledby="cloud-title"><button id="close-cloud" class="dialog-close icon-button" aria-label="Close saves">×</button><p class="eyebrow">PILOT ARCHIVE / PERSONAL PROGRESS</p><h2 id="cloud-title">YOUR<br>SAVE<span>.</span></h2><p id="cloud-detail" role="status"></p><div id="cloud-choices" class="cloud-choices" hidden><article><span id="device-save-title">THIS DEVICE</span><p id="device-save-summary"></p><button id="keep-device-save" class="secondary-button">KEEP DEVICE CAMPAIGN</button></article><article><span id="remote-save-title">CLOUD SAVE</span><p id="remote-save-summary"></p><button id="use-cloud-save" class="secondary-button">USE CLOUD CAMPAIGN</button></article><p id="cloud-choice-note" class="save-status"></p></div><p id="cloud-privacy">Guests save on this device. Sign in through Account to sync workshop progress, drones, unlocks and personal scores. Flights begin in the hangar.</p><div class="pilot-dialog-actions"><button id="sync-now" class="secondary-button">SYNC NOW</button><button id="export-save" class="text-button">EXPORT MY SAVE</button></div><p id="cloud-notice" role="status"></p></dialog>
+</body>
+</html>

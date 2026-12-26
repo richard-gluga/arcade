@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 480 270" shape-rendering="crispEdges">
+<title>Windows 3.1 Simulator</title>
+<defs>
+<pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0h1v1H0z" fill="#54f4da"/></pattern>
+<pattern id="back" width="8" height="8" patternUnits="userSpaceOnUse"><path fill="#4840ab" d="M0 0h8v8H0z"/><path fill="#ffda78" d="M0 0h2v2H0zM4 4h2v2H4z"/></pattern>
+<g id="frame">
+<path fill="#063656" d="M6 6h236v160H6z"/>
+<path fill="#c5c5ce" stroke="#151437" d="M0 0h236v160H0z"/>
+<path fill="#fff" d="M1 1h234v2H3v156H1z"/>
+<path fill="#737583" d="M233 3h2v156H3v-2h230z"/>
+<path fill="#111484" stroke="#131341" d="M5 5h226v18H5z"/>
+<path fill="silver" stroke="#131341" d="M5 5h19v18H5zM194 5h19v18h-19zM213 5h18v18h-18z"/>
+<path fill="white" stroke="black" d="M9 12h11v3H9z"/>
+<path fill="#181629" d="M198 11h11l-5 6zM217 17h11l-6-6z"/>
+</g>
+<g id="ace"><path fill="#fffcdf" stroke="#181638" d="M0 0h37v54H0z"/><path fill="#d62346" d="M6 5h3v2H6zM4 7h2v7H4zM9 7h2v7H9zM6 10h3v2H6zM10 23h3v-3h5v3h3v-3h5v3h3v7h-3v3h-3v3h-3v3h-2v-3h-3v-3h-3v-3h-2z"/></g>
+<g id="star"><path fill="#fff9a6" d="M-1-8h2v5h2v2h5v2H3v2H1v5h-2V3h-2V1h-5v-2h5v-2h2z"/></g>
+</defs>
+<rect width="480" height="270" fill="#008586"/>
+<path d="M0 0h480v270H0z" fill="url(#dots)" opacity=".45"/>
+<g transform="translate(42 33)">
+<use href="#frame"/>
+<path fill="#fff" stroke="#191636" d="M5 23h226v132H5z"/>
+<text x="113" y="19" fill="white" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Paintbrush</text>
+<path fill="#5bd5fe" d="M7 25h222v126H7z"/>
+<path fill="#ffe957" d="M57 43h18v4h6v5h5v18h-5v6h-6v4H57v-4h-7v-6h-4V52h4v-5h7z"/>
+<path fill="white" d="M11 69h10v-6h9v-5h13v6h7v5h13v6H11zM87 48h8v-4h8v-6h16v5h8v6h12v6H87z"/>
+<path fill="#4452b8" d="M6 116L80 64l49 45 45-14 57 44v15H6z"/>
+<path fill="#fffffa" d="M56 81L80 64l24 22-20-6-4 5-7-7z"/>
+<path fill="#117363" d="M6 99l62-14 95 27 67-5v47H6z"/>
+<path fill="#70de43" d="M6 121l93-23 131 43v13H6z"/>
+</g>
+<g transform="translate(196 70)">
+<use href="#frame"/>
+<text x="110" y="19" fill="white" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Solitaire</text>
+<path fill="#07554b" stroke="#14122a" d="M5 23h226v132H5z"/>
+<path fill="url(#back)" stroke="white" stroke-width="2" d="M16 34h37v54H16z"/>
+<use href="#ace" x="63" y="34"/>
+<path stroke="#74b593" fill="none" d="M128 34h37v54h-37zM175 34h37v54h-37z"/>
+<use href="#ace" x="16" y="96"/><use href="#ace" x="63" y="96"/>
+<path fill="url(#back)" stroke="white" stroke-width="2" d="M110 96h37v54h-37z"/>
+</g>
+<path fill="#10132e" d="M318 121v55l13-11 10 20 13-6-10-20h17z"/>
+<path fill="#fff" d="M322 130v37l10-9 11 21 5-2-10-22h13z"/>
+<use href="#star" x="178" y="19"/><use href="#star" x="399" y="41"/><use href="#star" x="23" y="137"/><use href="#star" x="451" y="104"/>
+</svg>

@@ -1,0 +1,77 @@
+{
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "notes": "Excerpts from the Freesound high quality MP3 previews, downmixed to mono, resampled, faded and level adjusted. Pig by egomassive was adapted from a recording by felix.blume.",
+  "files": [
+    {
+      "file": "cat.wav",
+      "author": "tuberatanka",
+      "source": "https://freesound.org/people/tuberatanka/sounds/110011/",
+      "excerptSeconds": [
+        0,
+        1.53
+      ],
+      "sha256": "160f7f2eb35fde54c2193633937e20d0143ee471260813726bbe42e0176d67bb"
+    },
+    {
+      "file": "dog.wav",
+      "author": "felix.blume",
+      "source": "https://freesound.org/people/felix.blume/sounds/832435/",
+      "excerptSeconds": [
+        0.49,
+        1.98
+      ],
+      "sha256": "1597f5a7593b8e3460b539d49fffe8916793b7898c6d3649abf06f8c437adf9c"
+    },
+    {
+      "file": "duck.wav",
+      "author": "WavJunction.com",
+      "source": "https://freesound.org/people/WavJunction.com/sounds/456770/",
+      "excerptSeconds": [
+        9.67,
+        11.92
+      ],
+      "sha256": "8854bade8956064f0814302f44d1fc174aa2483780b536cbfa7421f35ee209b8"
+    },
+    {
+      "file": "frog.wav",
+      "author": "SpliceSound",
+      "source": "https://freesound.org/people/SpliceSound/sounds/188195/",
+      "excerptSeconds": [
+        6.66,
+        8.13
+      ],
+      "sha256": "d16a8cdce7db2be0cc34bb3c0536acb39ad79961a0526ad4fa54709c3ec65258"
+    },
+    {
+      "file": "horse.wav",
+      "author": "Kubuzz",
+      "source": "https://freesound.org/people/Kubuzz/sounds/347036/",
+      "excerptSeconds": [
+        1.03,
+        3.91
+      ],
+      "sha256": "0b62f2848eec612f25865f73f9097673ad0c615621a195b753bb06ca4ace4665"
+    },
+    {
+      "file": "pig.wav",
+      "author": "egomassive",
+      "source": "https://freesound.org/people/egomassive/sounds/536746/",
+      "excerptSeconds": [
+        0,
+        1.37
+      ],
+      "sha256": "c65ae3db7309c55d86e8c8a00b3e2e3970cdffa19969c0e8a96892877ccc566f"
+    },
+    {
+      "file": "goat.wav",
+      "author": "saha213131",
+      "source": "https://freesound.org/people/saha213131/sounds/683259/",
+      "excerptSeconds": [
+        0,
+        1.04
+      ],
+      "sha256": "f45c76dc1be177bb48c509581879db9b5bfcc506e4f6653081113728e02864d1"
+    }
+  ]
+}

@@ -1,0 +1,684 @@
+/* Radio briefing. The landscape uses the same models as the playable terrain. */
+dialog.briefing {
+  width: min(850px, 94vw);
+  border-color: #a6c8ff42;
+  border-radius: 24px;
+  background: #091223;
+  box-shadow: 0 26px 100px #020719a1;
+}
+dialog.briefing::backdrop {
+  background: #030816a3;
+  backdrop-filter: blur(5px);
+}
+.transmission {
+  position: relative;
+  isolation: isolate;
+  overflow: auto;
+}
+.dispatch {
+  width: 55%;
+  padding: clamp(24px, 4vw, 46px);
+  padding-right: 4px;
+  position: relative;
+}
+.callsign,
+.guide-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--mint) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 12px;
+  font-weight: 700;
+}
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+}
+.wave i {
+  background: var(--mint);
+  height: 6px;
+  width: 2px;
+  border-radius: 1px;
+}
+.wave i:nth-child(2) {
+  height: 14px;
+}
+.wave i:nth-child(3) {
+  height: 21px;
+}
+.wave i:nth-child(4) {
+  height: 10px;
+}
+.dispatch h2 {
+  font: 900 clamp(32px, 5vw, 56px)/1.08 Orbit;
+  letter-spacing: -0.045em;
+  margin: 22px 0;
+}
+.dispatch em {
+  color: var(--accent);
+  font-style: normal;
+}
+.dispatch p {
+  font-size: 16px;
+  line-height: 1.5;
+  color: #d3e1ef;
+  margin-top: 12px;
+  max-width: 370px;
+}
+.choices {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 25px;
+}
+.choices button {
+  padding: 14px 8px;
+  font-weight: 700;
+  color: #cdd9e9;
+  border-radius: 11px;
+}
+.choices button.primary {
+  color: #211607;
+  padding-inline: 19px;
+}
+.choices button span {
+  margin-left: 8px;
+  font-size: 18px;
+}
+.landing-art,
+.sky,
+.horizon,
+.landing-art::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.landing-art {
+  overflow: hidden;
+  z-index: -1;
+  background: radial-gradient(ellipse at 78% 63%, #173f71, #09152a 50%, #040919);
+}
+.sky {
+  background-image:
+    radial-gradient(circle at 20px 40px, #9abeee 0.8px, transparent 1.6px),
+    radial-gradient(circle at 36px 22px, #dae9ff 0.7px, transparent 1px),
+    radial-gradient(circle at 77px 51px, #a9b8ca 1px, transparent 1.5px);
+  background-size:
+    119px 103px,
+    71px 93px,
+    171px 127px;
+}
+.landing-art img {
+  position: absolute;
+  display: block;
+}
+.globe {
+  width: 21%;
+  right: 5%;
+  top: 5%;
+  filter: drop-shadow(0 0 25px #2b85de44);
+}
+.horizon {
+  inset: 48% -27% -65% 7%;
+  background:
+    linear-gradient(#a8bce92e, #111f4a92 43%),
+    url(art/mare.webp) 51% 48%/120% auto;
+  transform: rotate(-11deg);
+  border-radius: 50% 50% 0 0;
+  box-shadow:
+    0 -1px 4px #cef7ff75,
+    0 -9px 70px #6cbbff41;
+}
+.lander {
+  width: 67%;
+  left: 34%;
+  top: 52%;
+  transform: translateY(-50%);
+}
+.scout {
+  width: 45%;
+  right: -3%;
+  top: 74%;
+  transform: translateY(-50%);
+}
+.landing-art::after {
+  content: '';
+  background: linear-gradient(90deg, #0d1829 12%, #0d1829f7 35%, #0d1829c7 47%, transparent 65%);
+}
+.guide-options {
+  margin: 0 0 14px;
+}
+.blueprint,
+.earned {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+  border-radius: 14px;
+  background: linear-gradient(105deg, #28445a, #162335);
+  border: 1px solid #b1d8fc24;
+  padding: 12px;
+}
+.blueprint h3 {
+  font-size: 20px;
+}
+.blueprint p {
+  margin-bottom: 0;
+}
+.blueprint .photo {
+  flex: none;
+  width: 35%;
+  height: 120px;
+  background: center 43%/243px no-repeat;
+}
+.earned img {
+  width: 90px;
+  height: 80px;
+  object-fit: cover;
+  transform: scale(1.45);
+}
+.earned b,
+.earned span {
+  display: block;
+}
+.earned span {
+  color: var(--mint);
+  margin-top: 5px;
+}
+.guide-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--mint);
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 8px;
+  min-height: 30px;
+}
+.arrival {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--mint);
+  font-weight: bold;
+  font-size: 13px;
+  margin-top: 5px;
+}
+.arrival svg {
+  width: 14px;
+}
+.guide-link svg {
+  width: 15px;
+}
+#coach {
+  position: absolute;
+  top: calc(var(--top) + var(--edge));
+  left: max(var(--edge), env(safe-area-inset-left));
+  width: 300px;
+  padding: 12px 16px;
+  border-color: #b3deff45;
+  background: linear-gradient(125deg, #1b2b40fc, #0b1322f7);
+}
+.guide-head,
+.guide-head button,
+.step-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.guide-head {
+  justify-content: space-between;
+}
+.guide-head button {
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--mint);
+  min-height: 32px;
+}
+.guide-head button:last-child {
+  font-size: 12px;
+  color: #c1d1e4;
+  font-weight: 500;
+}
+.guide-head button:hover {
+  color: white;
+  text-decoration: underline;
+}
+.guide-head .icon {
+  width: 17px;
+}
+.progress {
+  display: flex;
+  gap: 4px;
+  margin: 5px 0 12px;
+}
+.progress i {
+  background: #99b3df39;
+  height: 3px;
+  border-radius: 3px;
+  flex: 1;
+}
+.progress .finished {
+  background: var(--mint);
+}
+.progress .current {
+  background: var(--accent);
+}
+.tip b {
+  font-size: 19px;
+  letter-spacing: -0.025em;
+}
+.tip p {
+  color: #c7d7e9;
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 4px 0 6px;
+}
+.step-link {
+  color: var(--accent);
+  font-weight: 700;
+  min-height: 34px;
+  font-size: 14px;
+}
+.step-link svg {
+  width: 16px;
+}
+#waypoint {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: #0a1d32;
+  color: #c8f4ff;
+  box-shadow:
+    0 0 0 3px #67d9ff2b,
+    0 3px 9px #0008;
+  border: 1px solid #83e2ff;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 8px 13px;
+}
+#waypoint::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%) rotate(45deg);
+  border: solid #83e2ff;
+  border-width: 0 1px 1px 0;
+  background: #0a1d32;
+}
+#waypoint:hover {
+  color: white;
+}
+.guided :is(#dock .action, #drive, .tempo button).recommended {
+  box-shadow:
+    0 0 0 2px #ffe0ac,
+    0 0 20px #ff98295c;
+  color: #241d13;
+  background: linear-gradient(#ffc478, #ff9c4c);
+}
+.guided #dock .action.primary:not(.recommended) {
+  background: none;
+  box-shadow: none;
+  border-color: transparent;
+  color: #eef2fb;
+}
+.guided #objectives,
+.guided:not([data-stage='flight']) #dock [data-a='launch'],
+body:is([data-stage='lab'], [data-stage='ice'], [data-stage='survey'], [data-stage='industry']) #frontier,
+body:is([data-stage='lab'], [data-stage='ice'], [data-stage='survey'])
+  :is(#fieldActions, #dock [data-a='research'], #dock [data-a='colony']),
+body:is([data-stage='lab'], [data-stage='ice']) :is(#supply, #dock [data-a='cargo'], .stat:has(#stat-gas)),
+body[data-stage='lab'] :is(#drive, .stat:has(#stat-ice), .stat:has(#stat-science)) {
+  display: none;
+}
+body:is([data-stage='lab'], [data-stage='ice'], [data-stage='survey']) #dock:not(:has(.mode)) .action {
+  width: 136px;
+  height: 64px;
+  flex-direction: row;
+  gap: 10px;
+}
+body:is([data-stage='lab'], [data-stage='ice']) #stats {
+  max-width: 660px;
+}
+.guided #alert:not(:empty) {
+  top: auto;
+  bottom: calc(var(--bottom) + 108px);
+  max-width: min(390px, 60vw);
+}
+.guided #toast {
+  bottom: calc(var(--bottom) + 108px);
+}
+.guided #alert:not(:empty) ~ #toast {
+  bottom: calc(var(--bottom) + 168px);
+}
+.guided.driving #fieldActions {
+  left: auto;
+  right: var(--edge);
+  top: calc(var(--top) + var(--edge) + 54px);
+}
+@media (max-width: 950px) {
+  #coach {
+    width: 267px;
+    padding: 8px 12px;
+  }
+  .tip b {
+    font-size: 16px;
+  }
+  .tip p {
+    font-size: 13px;
+  }
+  .guide-head button,
+  .guide-head button:last-child {
+    font-size: 11px;
+  }
+  .dispatch p {
+    font-size: 14px;
+  }
+  .choices button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait), (max-width: 650px) and (min-height: 500px) {
+  .dispatch {
+    width: 100%;
+    padding: 18px 22px 22px;
+  }
+  .landing-art {
+    position: relative;
+    height: clamp(126px, 27dvh, 230px);
+  }
+  .landing-art::after {
+    background: linear-gradient(transparent 66%, #091223);
+  }
+  .globe {
+    width: auto;
+    height: 49%;
+    right: 7%;
+    top: 4%;
+  }
+  .lander {
+    left: 3%;
+    top: 54%;
+    width: auto;
+    height: 146%;
+  }
+  .scout {
+    height: 105%;
+    width: auto;
+    right: 0;
+    top: 72%;
+  }
+  .horizon {
+    inset: 42% -40% -64% -30%;
+  }
+  .dispatch h2 {
+    margin: 10px 0 12px;
+    font-size: clamp(26px, 7vw, 38px);
+  }
+  .dispatch h2 br {
+    display: none;
+  }
+
+  .dispatch p {
+    max-width: none;
+    margin-top: 9px;
+  }
+  .choices {
+    margin-top: 16px;
+    gap: 6px;
+  }
+  .choices button.primary {
+    padding: 11px 12px;
+  }
+  .choices button span {
+    margin-left: 3px;
+  }
+  .guide-link {
+    font-size: 11px;
+    margin-top: 3px;
+  }
+  #coach {
+    width: auto;
+    right: var(--edge);
+    padding: 6px 12px 9px;
+    max-width: 460px;
+  }
+
+  .guide-head button,
+  .guide-head button:last-child {
+    font-size: 12px;
+  }
+  .progress {
+    margin: 2px 0 6px;
+  }
+
+  .tip p {
+    margin-bottom: 0;
+    font-size: 12px;
+    line-height: 1.32;
+  }
+
+  .tip b {
+    font-size: 15px;
+  }
+  #coach .step-link {
+    margin-top: 1px;
+    min-height: 27px;
+    font-size: 13px;
+  }
+  .guided #supply,
+  .guided.driving #fieldActions {
+    display: none;
+  }
+  body.guided #frontier {
+    top: auto;
+    bottom: calc(var(--bottom) + 92px);
+    right: auto;
+    left: var(--edge);
+  }
+  .guided:is([data-stage='town'], [data-stage='flight']) #radar {
+    bottom: calc(var(--bottom) + 138px);
+  }
+  .guided #alert:not(:empty),
+  .guided #toast {
+    bottom: calc(var(--bottom) + 148px);
+    max-width: 90vw;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .guided #toast,
+  .guided.driving #toast,
+  .guided.placing #toast {
+    bottom: calc(var(--bottom) + 135px);
+  }
+  body:is([data-stage='lab'], [data-stage='ice']) .stat small {
+    display: block;
+    font-size: 9px;
+    margin: 0;
+    text-align: center;
+  }
+  .guided .stat {
+    gap: 0;
+    padding: 0 2px;
+  }
+  .guided .stat .icon {
+    width: 16px;
+    height: 16px;
+  }
+  .guided #stats {
+    padding-top: 3px;
+  }
+  .guided #alert:not(:empty) ~ #toast {
+    bottom: calc(var(--bottom) + 195px);
+  }
+  body:is([data-stage='lab'], [data-stage='ice'], [data-stage='survey']) #dock:not(:has(.mode)) {
+    width: auto;
+  }
+  .blueprint .photo {
+    background-size: 167px;
+    height: 92px;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .dispatch {
+    width: 63%;
+    padding: 17px 12px 17px 24px;
+  }
+  .dispatch h2 {
+    font-size: clamp(24px, 4.8vw, 36px);
+    margin: 8px 0;
+  }
+  .dispatch h2 br {
+    display: none;
+  }
+  .dispatch p {
+    font-size: 13px;
+    line-height: 1.33;
+    margin-top: 9px;
+  }
+  .choices {
+    margin-top: 12px;
+    gap: 7px;
+  }
+  .choices button.primary {
+    padding: 9px 12px;
+  }
+  .landing-art::after {
+    background: linear-gradient(90deg, #0d1829 30%, #0d1829da 55%, transparent 77%);
+  }
+  .globe {
+    width: 15%;
+  }
+  .lander {
+    left: 50%;
+    width: 54%;
+  }
+  .scout {
+    top: 79%;
+    width: 34%;
+    right: 2%;
+  }
+  #coach {
+    width: clamp(209px, 31vw, 260px);
+    padding: 5px 9px;
+  }
+  .guide-head button,
+  .guide-head button:last-child {
+    font-size: 10px;
+    min-height: 25px;
+  }
+  .guide-head svg {
+    display: none;
+  }
+  .tip b {
+    font-size: 14px;
+  }
+  .tip p {
+    font-size: 11px;
+    line-height: 1.28;
+    margin: 2px 0 0;
+  }
+  .progress {
+    margin: 1px 0 5px;
+  }
+  #coach .step-link {
+    min-height: 25px;
+    font-size: 12px;
+  }
+  .guided #alert:not(:empty),
+  .guided #toast {
+    bottom: calc(var(--bottom) + 67px);
+    max-width: 46vw;
+    padding: 6px;
+    font-size: 11px;
+  }
+  .guided #alert:not(:empty) ~ #toast {
+    bottom: calc(var(--bottom) + 99px);
+  }
+  body:is([data-stage='lab'], [data-stage='ice'], [data-stage='survey']) #dock:not(:has(.mode)) .action {
+    height: 46px;
+    width: 96px;
+  }
+  .guided.driving #fieldActions {
+    display: none;
+  }
+}
+@media (max-height: 380px) and (orientation: landscape) {
+  .guided #radar {
+    display: none;
+  }
+}
+@media (orientation: portrait) and (max-height: 670px) {
+  body.guided:is(.driving, .placing) #zoom {
+    top: auto;
+    bottom: calc(var(--bottom) + 83px);
+  }
+  .guided #coach {
+    padding-block: 4px;
+  }
+  .guided .guide-head button {
+    min-height: 26px;
+  }
+  .guided .tip p {
+    font-size: 11.5px;
+  }
+  .guided .guide-head button:last-child {
+    font-size: 11px;
+  }
+}
+@media (max-height: 380px) and (orientation: landscape) {
+  .debrief .earned {
+    padding: 4px;
+    margin-bottom: 6px;
+  }
+  .debrief .earned img {
+    width: 55px;
+    height: 42px;
+  }
+  .debrief h3,
+  .debrief p {
+    font-size: 12px;
+    line-height: 1.25;
+    margin: 3px 0;
+  }
+  .debrief button.primary {
+    padding: 9px;
+  }
+}
+dialog.briefing .transmission {
+  max-height: calc(92dvh - 2px);
+}
+@media (max-width: 365px), (orientation: portrait) and (max-height: 630px) {
+  .dispatch {
+    padding: 10px 14px 16px;
+  }
+  .dispatch h2 {
+    font-size: clamp(22px, 7.1vw, 30px);
+    margin: 6px 0 8px;
+  }
+  .dispatch p {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .choices {
+    margin-top: 13px;
+  }
+  .choices button {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .choices button span {
+    display: none;
+  }
+  .choices button.primary {
+    padding: 12px 10px;
+  }
+}
