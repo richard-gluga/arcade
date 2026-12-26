@@ -6,7 +6,9 @@
   "description": "Race across the Sunward Isles on rocket skates as courier Pip to recover a stolen beacon sunstone and uncover the mystery of Two Flashes Home. Includes 30 Story acts across ten islands, ten star flights, two hidden worlds, multi-route level design, and original world scores.",
   "version": "3.1.0",
   "license": "MIT",
-  "authors": ["@richard-gluga"],
+  "authors": [
+    "@richard-gluga"
+  ],
   "tier": "verified",
   "engine": {
     "type": "godot",
@@ -14,40 +16,64 @@
     "entry": "project.godot",
     "renderer": "mobile"
   },
-  "platforms": ["android", "linux-x86_64"],
+  "platforms": [
+    "android",
+    "linux-x86_64"
+  ],
   "devices": [
     {
       "profile": "rg477v",
       "status": "supported",
       "fps_target": 60,
-      "aspect_ratios": ["4:3", "16:9"],
+      "aspect_ratios": [
+        "4:3",
+        "16:9"
+      ],
       "notes": "Signed arm64-v8a APK verified and desktop 1280x960 + 1920x1080 full-quality scenes reviewed; physical RG477V run pending."
     },
     {
       "profile": "android-arm64",
       "status": "supported",
       "fps_target": 60,
-      "aspect_ratios": ["4:3", "16:9"]
+      "aspect_ratios": [
+        "4:3",
+        "16:9"
+      ]
     },
     {
       "profile": "linux-desktop",
       "status": "verified",
       "fps_target": 60,
-      "aspect_ratios": ["4:3", "16:9"],
+      "aspect_ratios": [
+        "4:3",
+        "16:9"
+      ],
       "notes": "Automated physics, route balance, and console checks verified on Linux."
     }
   ],
   "controls": {
     "primary": "gamepad",
-    "supported": ["gamepad", "keyboard"],
+    "supported": [
+      "gamepad",
+      "keyboard"
+    ],
     "players": {
       "min": 1,
       "max": 1,
-      "modes": ["solo"]
+      "modes": [
+        "solo"
+      ]
     }
   },
-  "categories": ["platformer", "action", "adventure"],
+  "categories": [
+    "platformer",
+    "action",
+    "adventure"
+  ],
   "tags": [
+    "anbernic-rg477v",
+    "android",
+    "linux",
     "2d",
     "fast-paced",
     "illustrated",
@@ -65,8 +91,21 @@
     "network": false
   },
   "ai_disclosure": {
-    "tools": ["Gemini", "Antigravity", "ImageGen"],
-    "scope": ["code", "shaders", "2d-art", "music", "sfx", "level-design", "writing", "testing"],
+    "tools": [
+      "Gemini",
+      "Antigravity",
+      "ImageGen"
+    ],
+    "scope": [
+      "code",
+      "shaders",
+      "2d-art",
+      "music",
+      "sfx",
+      "level-design",
+      "writing",
+      "testing"
+    ],
     "prompts_doc": "ART.md",
     "notes": "Panoramic island paintings, character movement physics, multi-tier routes, and soundtrack generated and tuned with AI tools."
   },

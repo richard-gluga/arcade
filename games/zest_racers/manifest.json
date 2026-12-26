@@ -6,7 +6,9 @@
   "description": "A vibrant cartoon kart racing festival for one or two local players. Customize drivers, karts, and colors in the garage, master drift boosts and hidden track shortcuts across the solo World Tour, battle in arena mode, or team up in two-player split-screen.",
   "version": "3.0.1",
   "license": "MIT",
-  "authors": ["@richard-gluga"],
+  "authors": [
+    "@richard-gluga"
+  ],
   "tier": "verified",
   "engine": {
     "type": "godot",
@@ -14,40 +16,65 @@
     "entry": "project.godot",
     "renderer": "mobile"
   },
-  "platforms": ["android", "linux-x86_64"],
+  "platforms": [
+    "android",
+    "linux-x86_64"
+  ],
   "devices": [
     {
       "profile": "rg477v",
       "status": "supported",
       "fps_target": 60,
-      "aspect_ratios": ["4:3", "16:9"],
+      "aspect_ratios": [
+        "4:3",
+        "16:9"
+      ],
       "notes": "Signed arm64-v8a APK verified and 1280x960 + 1920x1080 Full/Debug tiers and split-screen views reviewed on desktop; physical RG477V run pending."
     },
     {
       "profile": "android-arm64",
       "status": "supported",
       "fps_target": 60,
-      "aspect_ratios": ["4:3", "16:9"]
+      "aspect_ratios": [
+        "4:3",
+        "16:9"
+      ]
     },
     {
       "profile": "linux-desktop",
       "status": "verified",
       "fps_target": 60,
-      "aspect_ratios": ["4:3", "16:9"],
+      "aspect_ratios": [
+        "4:3",
+        "16:9"
+      ],
       "notes": "Automated championship, shortcut clearance, balance, and split-screen tests verified."
     }
   ],
   "controls": {
     "primary": "gamepad",
-    "supported": ["gamepad", "keyboard"],
+    "supported": [
+      "gamepad",
+      "keyboard"
+    ],
     "players": {
       "min": 1,
       "max": 2,
-      "modes": ["solo", "split-screen"]
+      "modes": [
+        "solo",
+        "split-screen"
+      ]
     }
   },
-  "categories": ["racing", "arcade", "sports"],
+  "categories": [
+    "racing",
+    "arcade",
+    "sports"
+  ],
   "tags": [
+    "anbernic-rg477v",
+    "android",
+    "linux",
     "3d",
     "kart",
     "split-screen",
@@ -66,8 +93,21 @@
     "network": false
   },
   "ai_disclosure": {
-    "tools": ["Gemini", "Antigravity", "ImageGen"],
-    "scope": ["code", "shaders", "2d-art", "3d-models", "music", "sfx", "level-design", "testing"],
+    "tools": [
+      "Gemini",
+      "Antigravity",
+      "ImageGen"
+    ],
+    "scope": [
+      "code",
+      "shaders",
+      "2d-art",
+      "3d-models",
+      "music",
+      "sfx",
+      "level-design",
+      "testing"
+    ],
     "notes": "Procedural 3D karts and island circuits, track postcards, festival audio, AI rubber-band balance tuning, and split-screen HUD generated with AI tools."
   },
   "media": {
