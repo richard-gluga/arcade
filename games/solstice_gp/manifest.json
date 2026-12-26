@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "id": "solstice_gp",
+  "title": "Solstice GP",
+  "tagline": "80s-retro 3D drift arcade racer with 8 custom cars, 3D tuning shop, and 12 circuits.",
+  "description": "High-refresh 80s-retro 3D drift arcade racing featuring a live 3D Auto Dealership with 8 unique sculpted machines, per-car Stage 1-4 visual and mechanical upgrades, 12 distinct circuit biomes, a 20-event 5-League Career Hall, Time Trial ghosts, and polyphonic bandlimited engine + synthwave audio.",
+  "version": "1.4.0",
+  "license": "MIT",
+  "authors": ["@richard-gluga"],
+  "tier": "verified",
+  "engine": {
+    "type": "godot",
+    "version": "4.8",
+    "entry": "project.godot",
+    "renderer": "mobile"
+  },
+  "platforms": ["android", "linux-x86_64"],
+  "devices": [
+    {
+      "profile": "rg477v",
+      "status": "supported",
+      "fps_target": 60,
+      "aspect_ratios": ["4:3", "16:9"],
+      "notes": "120 Hz physics simulation (0.114 ms/tick) and 1280x960 + 1920x1080 Ultra/Turbo/Playtest tiers verified on desktop; physical RG477V run pending."
+    },
+    {
+      "profile": "android-arm64",
+      "status": "supported",
+      "fps_target": 60,
+      "aspect_ratios": ["4:3", "16:9"]
+    },
+    {
+      "profile": "linux-desktop",
+      "status": "verified",
+      "fps_target": 60,
+      "aspect_ratios": ["4:3", "16:9"],
+      "notes": "499/499 deterministic headless checks passed and locked 60 FPS on OpenGL virgl."
+    }
+  ],
+  "controls": {
+    "primary": "gamepad",
+    "supported": ["gamepad", "keyboard"],
+    "players": {
+      "min": 1,
+      "max": 1,
+      "modes": ["solo"]
+    }
+  },
+  "categories": ["racing", "arcade", "sports"],
+  "tags": [
+    "3d",
+    "drift",
+    "synthwave",
+    "retro",
+    "car-tuning",
+    "career",
+    "time-trial",
+    "offline"
+  ],
+  "monetization": {
+    "price_usd": 0,
+    "ads": false,
+    "iap": false,
+    "dlc": false
+  },
+  "permissions": {
+    "network": false
+  },
+  "ai_disclosure": {
+    "tools": ["Gemini", "Antigravity"],
+    "scope": ["code", "shaders", "3d-models", "music", "sfx", "level-design", "testing"],
+    "notes": "Procedural 3D car hulls, bodykits, 12 circuit environments, custom PBR shaders, PolyBLEP engine audio, and 499-assertion QA harness generated with AI coding agents."
+  },
+  "media": {
+    "icon": "art/icon.svg",
+    "cover": "store/cover.webp",
+    "screenshots": [
+      "store/screen_1.webp",
+      "store/screen_2.webp"
+    ]
+  },
+  "testing": {
+    "run_command": "./games/solstice_gp/run.sh",
+    "check_command": "./games/solstice_gp/run.sh --headless --script tests/play.gd"
+  }
+}

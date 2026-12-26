@@ -1,0 +1,409 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-ai-arcade.github.io/schemas/game-manifest.schema.json",
+  "title": "Open AI Arcade Game Manifest",
+  "description": "Per-game metadata, hardware compatibility, AI provenance, and zero-monetization pledge stored at games/<id>/manifest.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "title",
+    "tagline",
+    "description",
+    "version",
+    "license",
+    "authors",
+    "tier",
+    "engine",
+    "platforms",
+    "devices",
+    "controls",
+    "categories",
+    "tags",
+    "monetization",
+    "permissions",
+    "ai_disclosure",
+    "media",
+    "testing"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Manifest schema version."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$",
+      "minLength": 2,
+      "maxLength": 48,
+      "description": "Lowercase snake_case slug matching the folder name games/<id>/."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "Human-readable display title shown on the storefront and launcher."
+    },
+    "tagline": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 140,
+      "description": "One-sentence pitch displayed on browse cards."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 2500,
+      "description": "Detailed game overview displayed on the game detail page."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-zA-Z0-9.-]+)?$",
+      "description": "Semantic version string (e.g. 1.0.0 or 0.3.0-beta.1)."
+    },
+    "license": {
+      "type": "string",
+      "enum": [
+        "MIT",
+        "Apache-2.0",
+        "GPL-3.0-only",
+        "GPL-3.0-or-later",
+        "BSD-3-Clause",
+        "MPL-2.0",
+        "CC0-1.0",
+        "Unlicense"
+      ],
+      "description": "SPDX open-source license identifier for the game's source code."
+    },
+    "authors": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      },
+      "description": "GitHub handles (e.g. @username) or contributor names."
+    },
+    "tier": {
+      "type": "string",
+      "enum": ["sandbox", "verified"],
+      "description": "'sandbox' for open community submissions passing automated safety/boot gates; 'verified' for curated games tested for framerate, controls, and readability."
+    },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "version", "entry"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["godot", "web-static"],
+          "description": "Runtime/build pipeline used by CI ('godot' for Godot 4 projects, 'web-static' for pure HTML5/JS/Canvas/WebGL games)."
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Engine or web standard version (e.g. '4.8' or 'es2022')."
+        },
+        "entry": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_./-]+\\.(godot|html)$",
+          "description": "Relative entrypoint inside games/<id>/ (e.g. 'project.godot' or 'index.html')."
+        },
+        "renderer": {
+          "type": "string",
+          "enum": [
+            "mobile",
+            "gl_compatibility",
+            "forward_plus",
+            "canvas2d",
+            "webgl2",
+            "webgpu"
+          ],
+          "description": "Primary shipping renderer."
+        }
+      }
+    },
+    "platforms": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "web",
+          "android",
+          "linux-x86_64",
+          "linux-arm64",
+          "windows-x86_64",
+          "macos"
+        ]
+      },
+      "description": "Distribution platforms enabled for CI builds and storefront filters."
+    },
+    "devices": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["profile", "status"],
+        "properties": {
+          "profile": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "Device profile ID matching schemas/devices/<profile>.json (e.g. 'rg477v', 'android-arm64', 'web-desktop', 'web-mobile', 'linux-desktop')."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["verified", "supported", "experimental"],
+            "description": "'verified' only when tested on the actual target environment/hardware; 'supported' when designed & desktop-verified for the profile; 'experimental' for early support."
+          },
+          "fps_target": {
+            "type": "integer",
+            "enum": [30, 60, 90, 120],
+            "description": "Sustained gameplay frame-rate target in Hz."
+          },
+          "aspect_ratios": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": ["4:3", "16:9", "16:10", "3:2", "1:1", "9:16", "responsive"]
+            }
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 280,
+            "description": "Brief verification status or quality-tier note."
+          }
+        }
+      },
+      "description": "Target hardware/browser profiles and their verification status."
+    },
+    "controls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary", "supported", "players"],
+      "properties": {
+        "primary": {
+          "type": "string",
+          "enum": ["gamepad", "keyboard", "mouse", "touch"]
+        },
+        "supported": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["gamepad", "keyboard", "mouse", "touch", "gyro"]
+          }
+        },
+        "players": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["min", "max", "modes"],
+          "properties": {
+            "min": { "type": "integer", "minimum": 1, "maximum": 16 },
+            "max": { "type": "integer", "minimum": 1, "maximum": 16 },
+            "modes": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "solo",
+                  "split-screen",
+                  "shared-screen",
+                  "pass-and-play",
+                  "online-multiplayer"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "action",
+          "adventure",
+          "arcade",
+          "platformer",
+          "puzzle",
+          "racing",
+          "rhythm",
+          "rpg",
+          "shooter",
+          "simulation",
+          "sports",
+          "stealth",
+          "strategy"
+        ]
+      },
+      "description": "1 to 3 primary store genres."
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$",
+        "minLength": 2,
+        "maxLength": 32
+      },
+      "description": "Lowercase searchable tags (e.g. '2.5d', '3d', 'drift', 'synthwave', 'offline', 'split-screen')."
+    },
+    "monetization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["price_usd", "ads", "iap", "dlc"],
+      "properties": {
+        "price_usd": { "type": "number", "const": 0 },
+        "ads": { "type": "boolean", "const": false },
+        "iap": { "type": "boolean", "const": false },
+        "dlc": { "type": "boolean", "const": false }
+      },
+      "description": "Storefront constitutional invariant: every hosted game is 100% free with zero ads, zero IAP, and zero paid DLC."
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["network"],
+      "properties": {
+        "network": {
+          "type": "boolean",
+          "description": "Must be false for offline games (enforced by static scanner and browser CSP connect-src 'none')."
+        },
+        "network_reason": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 280,
+          "description": "Required justification if network is true (e.g. open-source multiplayer relay; never analytics or ads)."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "network": { "const": true } },
+            "required": ["network"]
+          },
+          "then": {
+            "required": ["network_reason"]
+          }
+        }
+      ]
+    },
+    "ai_disclosure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tools", "scope", "notes"],
+      "properties": {
+        "tools": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "description": "AI models, coding agents, or asset generators used (e.g. 'Gemini', 'Claude', 'Codex', 'Antigravity', 'ImageGen')."
+        },
+        "scope": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "code",
+              "shaders",
+              "2d-art",
+              "3d-models",
+              "music",
+              "sfx",
+              "level-design",
+              "writing",
+              "testing"
+            ]
+          },
+          "description": "Parts of the game created or assisted by AI."
+        },
+        "prompts_doc": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_./-]+\\.md$",
+          "description": "Optional relative path to prompt/art documentation (e.g. 'art/ARTWORK.md')."
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500,
+          "description": "Transparent summary of how AI was used to generate and iterate on the game."
+        }
+      }
+    },
+    "media": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["icon", "cover", "screenshots"],
+      "properties": {
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_./-]+\\.(svg|png|webp)$",
+          "description": "Relative path to square launcher/card icon inside games/<id>/."
+        },
+        "cover": {
+          "type": "string",
+          "pattern": "^store/[a-zA-Z0-9_-]+\\.(webp|png|jpg)$",
+          "description": "Relative path to primary store card cover image under games/<id>/store/."
+        },
+        "screenshots": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^store/[a-zA-Z0-9_-]+\\.(webp|png|jpg)$"
+          },
+          "description": "1 to 8 representative in-game screenshots (at least one showing active gameplay with the HUD visible)."
+        }
+      }
+    },
+    "testing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_command", "check_command"],
+      "properties": {
+        "run_command": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Command from repo root to launch the game interactively."
+        },
+        "check_command": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Automated headless smoke/regression command run by CI on every PR."
+        }
+      }
+    }
+  }
+}

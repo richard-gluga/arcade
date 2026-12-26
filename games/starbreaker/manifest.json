@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "id": "starbreaker",
+  "title": "STARBREAKER: Vanguard",
+  "tagline": "Cinematic 2.5D vertical arcade shooter across ten planetary sectors.",
+  "description": "Pilot three distinct fighters armed with four upgradable weapon systems and mid-sortie tactical refit modules across ten sectors—from cloud-piercing orbital elevators to bioluminescent trenches and dreadnought graveyards. Built with adaptive 3D resolution scaling and native-sharp combat cues.",
+  "version": "1.1.0",
+  "license": "MIT",
+  "authors": ["@richard-gluga"],
+  "tier": "verified",
+  "engine": {
+    "type": "godot",
+    "version": "4.8",
+    "entry": "project.godot",
+    "renderer": "mobile"
+  },
+  "platforms": ["android", "linux-x86_64"],
+  "devices": [
+    {
+      "profile": "rg477v",
+      "status": "supported",
+      "fps_target": 30,
+      "aspect_ratios": ["4:3", "16:9"],
+      "notes": "30 FPS floor adaptive scaling (100% down to 60% 3D buffer) verified across all 10 sectors on desktop Vulkan Mobile; physical RG477V run pending."
+    },
+    {
+      "profile": "android-arm64",
+      "status": "supported",
+      "fps_target": 30,
+      "aspect_ratios": ["4:3", "16:9"]
+    },
+    {
+      "profile": "linux-desktop",
+      "status": "verified",
+      "fps_target": 60,
+      "aspect_ratios": ["4:3", "16:9"],
+      "notes": "Automated flight, progression, and visual capture checks verified at 1280x960 and 1920x1080."
+    }
+  ],
+  "controls": {
+    "primary": "gamepad",
+    "supported": ["gamepad", "keyboard"],
+    "players": {
+      "min": 1,
+      "max": 1,
+      "modes": ["solo"]
+    }
+  },
+  "categories": ["shooter", "arcade", "action"],
+  "tags": [
+    "2.5d",
+    "shmup",
+    "bullet-hell",
+    "sci-fi",
+    "roguelite-upgrades",
+    "boss-rush",
+    "offline"
+  ],
+  "monetization": {
+    "price_usd": 0,
+    "ads": false,
+    "iap": false,
+    "dlc": false
+  },
+  "permissions": {
+    "network": false
+  },
+  "ai_disclosure": {
+    "tools": ["Gemini", "Antigravity", "ImageGen"],
+    "scope": ["code", "shaders", "2d-art", "3d-models", "music", "sfx", "testing"],
+    "prompts_doc": "art/ARTWORK.md",
+    "notes": "Sector backdrop paintings created with ImageGen (prompts in art/ARTWORK.md); procedural 3D fighters, bosses, shaders, and adaptive frame-budget controller built with AI agents."
+  },
+  "media": {
+    "icon": "icon.svg",
+    "cover": "store/cover.webp",
+    "screenshots": [
+      "store/screen_1.webp",
+      "store/screen_2.webp"
+    ]
+  },
+  "testing": {
+    "run_command": "./games/starbreaker/run.sh",
+    "check_command": "./games/starbreaker/tests/check.sh"
+  }
+}

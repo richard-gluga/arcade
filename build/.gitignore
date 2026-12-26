@@ -1,0 +1,4 @@
+dist/*.apk
+dist/*.aab
+dist/*.idsig
+dist/*.sha256

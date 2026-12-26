@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-ai-arcade.github.io/schemas/catalog.schema.json",
+  "title": "Open AI Arcade Compiled Storefront Catalog",
+  "description": "CI-generated storefront index combining all validated game manifests, device profiles, and signed release download metadata.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "generated_at", "commit_sha", "devices", "games"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "commit_sha": { "type": "string", "minLength": 7, "maxLength": 40 },
+    "repo_url": { "type": "string", "format": "uri" },
+    "devices": {
+      "type": "array",
+      "items": { "$ref": "device-profile.schema.json" }
+    },
+    "games": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["manifest", "source_path", "downloads"],
+        "properties": {
+          "manifest": { "$ref": "game-manifest.schema.json" },
+          "source_path": {
+            "type": "string",
+            "pattern": "^games/[a-z0-9_]+$"
+          },
+          "web_play_url": {
+            "type": "string",
+            "description": "Sandboxed instant-play URL if 'web' is in manifest.platforms."
+          },
+          "discussions_term": {
+            "type": "string",
+            "description": "GitHub Discussions / Giscus mapping key for reviews and comments."
+          },
+          "feature_issue_url": {
+            "type": "string",
+            "description": "Pre-filled GitHub Issue link for player feature suggestions."
+          },
+          "downloads": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["platform", "url", "sha256", "size_bytes"],
+              "properties": {
+                "platform": { "type": "string" },
+                "device_profile": { "type": "string" },
+                "url": { "type": "string" },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

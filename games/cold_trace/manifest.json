@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "id": "cold_trace",
+  "title": "Cold Trace",
+  "tagline": "Isometric tactical stealth across 36 winter missions in five harbor districts.",
+  "description": "Play as Kit Vale, a courier officially lost at sea, following radio leads from the Blue Freight docks to an offshore ice prison. Features 36 isometric stealth assignments across five districts, patrol sightline cones, lures, relays, checkpoints, and crisp 4:3 handheld framing.",
+  "version": "2.0.0",
+  "license": "MIT",
+  "authors": ["@richard-gluga"],
+  "tier": "verified",
+  "engine": {
+    "type": "godot",
+    "version": "4.8",
+    "entry": "project.godot",
+    "renderer": "mobile"
+  },
+  "platforms": ["android", "linux-x86_64"],
+  "devices": [
+    {
+      "profile": "rg477v",
+      "status": "supported",
+      "fps_target": 60,
+      "aspect_ratios": ["4:3", "16:9"],
+      "notes": "Signed arm64-v8a APK verified and desktop Ultra/Debug tiers reviewed at 1280x960 and 1920x1080; physical RG477V run pending."
+    },
+    {
+      "profile": "android-arm64",
+      "status": "supported",
+      "fps_target": 60,
+      "aspect_ratios": ["4:3", "16:9"]
+    },
+    {
+      "profile": "linux-desktop",
+      "status": "verified",
+      "fps_target": 60,
+      "aspect_ratios": ["4:3", "16:9"],
+      "notes": "Headless 36-mission route checks and OpenGL/Vulkan visual reviews verified."
+    }
+  ],
+  "controls": {
+    "primary": "gamepad",
+    "supported": ["gamepad", "keyboard"],
+    "players": {
+      "min": 1,
+      "max": 1,
+      "modes": ["solo"]
+    }
+  },
+  "categories": ["stealth", "strategy", "adventure"],
+  "tags": [
+    "isometric",
+    "tactical",
+    "stealth",
+    "campaign",
+    "offline",
+    "handheld-first"
+  ],
+  "monetization": {
+    "price_usd": 0,
+    "ads": false,
+    "iap": false,
+    "dlc": false
+  },
+  "permissions": {
+    "network": false
+  },
+  "ai_disclosure": {
+    "tools": ["Gemini", "Antigravity"],
+    "scope": ["code", "shaders", "sfx", "music", "level-design", "writing", "testing"],
+    "notes": "Mission layouts, isometric shaders, guard AI, audio synthesis, and automated route verification built with AI assistance."
+  },
+  "media": {
+    "icon": "icon.svg",
+    "cover": "store/cover.webp",
+    "screenshots": [
+      "store/screen_1.webp",
+      "store/screen_2.webp"
+    ]
+  },
+  "testing": {
+    "run_command": "./games/cold_trace/run.sh",
+    "check_command": "./games/cold_trace/tests/check.sh"
+  }
+}

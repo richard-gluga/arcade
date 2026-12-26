@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="240" viewBox="0 0 480 80">
+<!-- Six 80-unit emblems, shared by the crates and the HUD. -->
+<g stroke="#fffbdf" stroke-width="3.5" stroke-linejoin="round">
+<path fill="#ffac0a" d="M40 5L69 15L66 41Q63 59 40 74Q17 59 14 41L11 15Z"/>
+<path fill="#ff6b0e" stroke="none" d="M40 9L65 18L62 41Q58 57 40 69Z"/>
+<path fill="#fffbd5" stroke="none" d="M40 13L47 31L61 37L47 43L40 60L33 43L19 37L33 31Z"/>
+<g transform="translate(80)">
+<path fill="#00e9fa" d="M8 9L45 40L8 71L20 40Z"/>
+<path fill="#1d9efc" d="M37 8L75 40L37 72L48 40Z"/>
+<path fill="#92ffff" stroke="none" d="M13 16L41 40H22ZM42 15L70 40H50Z"/>
+</g>
+<g transform="translate(160)">
+<path fill="#fa2f77" d="M11 12H30V43A10 10 0 0 0 50 43V12H69V43A29 29 0 1 1 11 43Z"/>
+<path fill="#f5feff" stroke="none" d="M11 12H30V27H11ZM50 12H69V27H50Z"/>
+<path fill="#ffef43" stroke="none" d="M40 5H49L42 18H48L35 37L38 23H32Z"/>
+</g>
+<g transform="translate(240)">
+<path fill="#a85cff" d="M37 5H65L46 30H70L17 75L32 44H10Z"/>
+<path fill="#edb2ff" stroke="none" d="M38 8H59L36 36L14 41Z"/>
+<path fill="#fffce9" stroke="none" d="M43 33H63L26 65Z"/>
+</g>
+<g transform="translate(320)">
+<path fill="#1ca6ff" d="M4 58C27 56 21 14 51 15Q69 15 75 34C61 24 48 31 48 43Q49 58 75 55Q67 68 52 67Q42 67 36 61Q19 73 4 58Z"/>
+<path fill="#59ffee" stroke="none" d="M9 58C32 51 23 11 63 21C33 21 29 61 9 58Z"/>
+<path fill="#ffffff" stroke="none" d="M11 30Q7 26 9 19Q19 19 21 35ZM24 15Q18 10 24 4Q32 6 29 22Z"/>
+</g>
+<g transform="translate(400)">
+<path fill="#46ee9b" d="M6 14L70 7L60 26L28 35L55 32L46 49L24 52L41 55L28 71L14 64Z"/>
+<path fill="#d8ff5e" stroke="none" d="M9 17L65 10L58 18L12 27ZM12 38L51 35L47 41L14 46ZM15 54L35 57L18 61Z"/>
+</g>
+</g>
+</svg>

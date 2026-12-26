@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "new-device-id",
+  "name": "Human-Readable Device Name",
+  "category": "handheld-android",
+  "platform": "android",
+  "summary": "Short one-sentence description of the hardware, screen, controls, and runtime.",
+  "hardware": {
+    "os": "Android 14",
+    "soc": "SoC Name",
+    "gpu": "GPU Name",
+    "ram_gb": [8],
+    "architecture": "arm64-v8a"
+  },
+  "display": {
+    "native_resolution": "1920x1080",
+    "aspect_ratio": "16:9",
+    "refresh_rates_hz": [60],
+    "screen_inches": 5.5,
+    "touch": true
+  },
+  "controls": {
+    "primary": "gamepad",
+    "dpad": true,
+    "face_buttons": "abxy-switchable",
+    "analog_sticks": "dual-hall-effect",
+    "triggers": "l1-r1-digital-l2-r2-analog",
+    "gyro": true,
+    "haptics": true,
+    "keyboard_mouse": false
+  },
+  "build": {
+    "artifact_format": "apk",
+    "command_template": "./build/build_apk.sh {id} --release",
+    "godot_renderer": "mobile",
+    "texture_compression": "etc2_astc",
+    "feature_tags": ["mobile"]
+  },
+  "skill": "skills/device-profiles"
+}

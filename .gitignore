@@ -1,0 +1,51 @@
+# Godot 4 generated caches, imported VRAM binaries & local editor credentials
+.godot/
+**/.godot/
+**/export_credentials.cfg
+*.translation
+
+# Compiled packages, web bundles & build artifacts (CI builds from source only)
+build/dist/
+site/dist/
+site/games/
+site/catalog.json
+*.apk
+*.aab
+*.idsig
+*.pck
+*.wasm
+
+# Signing keys, certificates & local secrets (NEVER commit!)
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+
+# Local test captures, movies & logs
+*.avi
+*.mp4
+*.log
+captures/
+tmp/
+
+# Local workspace overrides
+/platform/
+
+# Python / Node / Tooling caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+
+# OS & editor metadata
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo

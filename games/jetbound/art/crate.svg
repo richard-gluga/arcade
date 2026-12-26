@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="336" height="306" viewBox="0 0 112 102">
+<!-- The window is transparent. Its illuminated bezel takes the skill colour. -->
+<path fill="#152041" stroke="#152041" stroke-width="6" stroke-linejoin="round" d="M5 21L21 5H91L107 21V80L92 97H20L5 80Z"/>
+<path fill="#8da9c8" d="M6 19L21 5H91L106 19V79L91 94H21L6 79Z"/>
+<path fill="#fffbe2" d="M6 19L21 5H91L106 19V44L6 69Z"/>
+<path fill="#355485" d="M7 75L24 88H88L106 71V80L92 95H20L6 80Z"/>
+<path fill="#122042" d="M11 22L25 10H87L101 22V75L87 88H25L11 75Z"/>
+<path fill="#35658c" d="M17 25L28 15H84L95 25V72L84 82H28L17 72Z"/>
+<path fill="#0d2145" d="M17 28L28 18H84L95 28V72L84 82H28L17 72Z"/>
+<g fill="#172042"><path d="M27 4H85L78 14H34ZM24 94H88L81 84H31ZM3 32H12V66H3ZM100 32H109V66H100Z"/></g>
+<path fill="#ffe04a" d="M35 7H77L74 11H38ZM32 91H80L77 87H35Z"/>
+<path fill="#d4eef8" d="M10 21L22 10L18 17ZM102 75L90 87L94 79Z"/>
+<path fill="#fffbe7" d="M6 68L19 80L12 78ZM104 25L91 12L99 16Z"/>
+</svg>

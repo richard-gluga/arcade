@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two Flashes Home • Jetbound campaign guide</title>
+<style>
+:root {--navy:#102345;--teal:#00686c;--gold:#ffcc2d;--mint:#41ffe1;--paper:#fffef9;--line:#cfdcdb}
+* {box-sizing:border-box}
+html {scroll-padding-top:80px}
+body {margin:0; background:#e2eeef; font:16px/1.5 system-ui,sans-serif; color:#263957}
+a,button {color:inherit; text-decoration:none; font:inherit; font-weight:750}
+a:hover,button:hover {text-decoration:underline}
+a:focus-visible,button:focus-visible {outline:3px solid #ee7542; outline-offset:2px}
+nav {position:sticky; top:0; background:var(--navy); color:white; z-index:2; border-bottom:3px solid var(--mint)}
+.bar,nav div {display:flex; align-items:center; gap:10px}
+.bar {max-width:1130px; padding:13px 26px; margin:auto; justify-content:space-between; font-size:14px}
+.bar img {display:block; width:155px}
+.bar div {gap:2px}
+.bar a {padding:6px 9px; white-space:nowrap}
+.bar a[aria-current] {background:var(--mint); color:var(--navy); border-radius:3px}
+.bar button {background:var(--gold); color:var(--navy); padding:7px 18px; border:0; border-radius:3px; cursor:pointer}
+.sheet {max-width:1080px; margin:24px auto; background:var(--paper); padding:44px 54px; box-shadow:0 3px 12px #163b5212}
+h1,h2,h3,strong {color:var(--navy)}
+h1,h2,h3,p,ol,ul,blockquote {margin:0}
+h1,h2,h3,.tile-label,.kicker {line-height:1.08; font-weight:900}
+h1 {font-size:clamp(38px,4.6vw,64px); font-style:italic; letter-spacing:-.045em; text-wrap:balance; margin:12px 0}
+.kicker {text-transform:uppercase; font-size:13px; letter-spacing:.13em; color:var(--teal)}
+.kicker:before {content:''; display:inline-block; vertical-align:.05em; height:.66em; width:3.3em; margin-right:.85em; transform:skew(-18deg);
+ background:linear-gradient(to right,#e99b11 17%,transparent 17% 27%,#e99b11 27% 44%,transparent 44% 54%,var(--teal) 54%)}
+#map {background:var(--navy); color:#d9f2ff}
+#map h1,#map strong {color:white}
+#map .kicker {color:var(--mint)}
+#map .kicker:before {filter:brightness(165%)}
+#map>p {max-width:84ch}
+.grid {display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:26px 0}
+.tile {display:block; position:relative; overflow:hidden; isolation:isolate}
+.art {display:block; width:100%; aspect-ratio:1.5; background-image:url("@@places@@"); background-size:302% 302%; background-position:var(--x) var(--y)}
+.tile-label {position:absolute; inset:auto 0 0; padding:48px 10px 12px; color:white; font-size:clamp(15px,1.75vw,21px);
+ background:linear-gradient(transparent,#031429e8 87%); letter-spacing:-.035em; text-shadow:0 1px 2px #071836}
+.tile-label i {color:var(--gold); margin-right:.52em}
+.tile:hover .tile-label {color:var(--gold)}
+#map .note {color:#b9d5e5; font-size:14px; border-top:1px solid #4b617c; margin-top:20px; padding-top:18px}
+header {display:grid; grid-template-columns:1.35fr 1fr; gap:26px; align-items:center; border-bottom:2px solid var(--navy); padding-bottom:28px}
+header p {font-size:20px; color:#495f75; max-width:32ch; text-wrap:pretty}
+header .art {box-shadow:6px 6px 0 var(--gold)}
+.columns {display:grid; grid-template-columns:1fr 1fr; gap:44px}
+h2,h3 {font-size:21px; margin:25px 0 9px; letter-spacing:-.025em; text-wrap:balance}
+h3 {font-size:18px}
+ol,ul {padding-left:1.18em}
+li {margin-bottom:.52em}
+li::marker {color:var(--teal); font-weight:bold}
+.timeline ul {list-style:none; padding:0}
+.timeline li strong {color:var(--teal); white-space:nowrap; font-variant-numeric:tabular-nums}
+.act h2 {border-left:6px solid var(--gold); padding-left:9px}
+.boss h2 {color:#992b29}
+.proof,blockquote {padding:17px 20px; background:#e1f5f2; margin-top:22px}
+.proof h2 {margin-top:0; color:var(--teal)}
+.ending {border-top:1px solid var(--line); margin-top:20px}
+.ending h2 {font-style:italic; margin-top:15px}
+footer {display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; color:var(--teal); font-size:14px; margin-top:28px; padding-top:20px; border-top:1px solid var(--line)}
+.notes h1 {font-size:42px}
+.notes section {margin:24px 0; border-top:1px solid var(--line)}
+.notes p+p {margin-top:12px}
+.notes li {margin-bottom:10px}
+code {font: .95em monospace; color:#006568}
+@media screen and (max-width:900px) {
+ .bar {gap:4px; font-size:13px; padding:8px}
+ .bar img {width:100px}
+ .bar a {padding:6px}
+ .bar div {overflow:auto}
+ .sheet {padding:30px; margin:16px auto}
+ .columns {gap:30px}
+ .grid {gap:6px}
+ .tile-label {font-size:15px}
+}
+@media screen and (max-width:700px) {
+ html {scroll-padding-top:94px}
+ .bar {flex-wrap:wrap; padding:6px 16px}
+ .bar div {order:3; width:100%; justify-content:space-between; gap:0}
+ .bar div a {font-size:12px; padding:5px 3px}
+ .bar button {padding:4px 12px}
+ nav .brand {padding:3px 0}
+ .sheet {padding:26px 20px; margin:10px auto}
+ h1,.notes h1 {font-size:37px}
+ header,.columns {display:block}
+ header .art {margin-top:20px}
+ .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tile-label {padding:25px 7px 7px; font-size:14px; text-wrap:balance}
+ .kicker {font-size:11px}
+ .tile:last-child {grid-column:1/-1}
+ header p {font-size:17px}
+}
+@page {size:A4; margin:0}
+@media print {
+ * {-webkit-print-color-adjust:exact; print-color-adjust:exact}
+ body {background:white; font-size:10.2pt; line-height:1.39}
+ nav,footer {display:none}
+ .sheet {box-shadow:none; background:white; margin:0; padding:12mm 13mm 10mm; width:210mm; break-after:page}
+ .sheet:last-child {break-after:auto}
+ #map {height:297mm; padding-top:17mm}
+ #map h1 {font-size:43pt}
+ #map>p {font-size:12pt; line-height:1.45}
+ #map .note {font-size:10pt}
+ .grid {margin:9mm 0; gap:3mm}
+ .tile-label {font-size:12pt; padding:12mm 2mm 3mm}
+ header {grid-template-columns:1.48fr 1fr; padding-bottom:6mm}
+ header p {font-size:13pt}
+ .columns {gap:9mm}
+ h1 {font-size:33pt}
+ h2 {font-size:14pt; margin:5.2mm 0 2mm}
+ h3 {font-size:12pt}
+ .proof,blockquote {padding:4mm; margin-top:5mm}
+ .ending {margin-top:4mm}
+ .notes {font-size:10.3pt; line-height:1.36}
+ .notes h1 {font-size:28pt}
+ .notes section {margin:4mm 0}
+ .notes li {margin-bottom:7px}
+ .notes h2,.notes h3 {margin-top:4mm}
+ #review {font-size:9.9pt}
+ #level-10 {line-height:1.34}
+ #level-10 h2 {margin-top:4mm}
+}
+</style>
+<nav><div class="bar">
+  <a class="brand" href="#map"><img src="@@logo@@" alt="Jetbound"></a>
+  <div><a href="#map">Overview</a>@@nav@@<a href="#production">Build notes</a></div>
+  <button onclick="window.print()">Print book</button>
+</div></nav>
+<main>
+<article class="sheet" id="map">
+  @@title@@@@pitch@@
+  <div class="grid">@@tiles@@</div>
+  @@deck@@
+  <div class="note">Nine environment studies · 18 new acts · 18 local enemies · 9 bosses<br>Original concept art made with ImageGen. The original briefs describe the design. See the final pages for build and test results.</div>
+</article>
+@@pages@@
+<article class="sheet notes" id="production">
+  <div class="kicker">Production &nbsp; / &nbsp; 1 of 2</div>
+  <h1>One journey, ten levels</h1>
+  @@story@@
+  <section><h2>Campaign structure</h2>@@start@@</section>
+  <footer><a href="#map">↑ All levels</a><a href="#review">Build and review ↓</a></footer>
+</article>
+<article class="sheet notes" id="review">
+  <div class="kicker">Production &nbsp; / &nbsp; 2 of 2</div>
+  <h1>Build one level at a time</h1>
+  @@routine@@
+  <section><h2>Quality checks</h2>@@checks@@</section>
+  <section><h2>Desktop results</h2>@@first@@</section>
+  <footer><a href="#map">↑ All levels</a><a href="#level-02">Windbreak Orchard →</a></footer>
+</article>
+</main>
+<script>
+const list = Array.from(document.querySelectorAll('.sheet'))
+const links = document.querySelectorAll('nav div div a')
+function selectChapter() {
+ const chapter = list.filter(page => page.getBoundingClientRect().top <= innerHeight*.35).pop() || list[0]
+ const id = chapter.id === 'review' ? 'production' : chapter.id
+ for (const link of links) {
+   if (link.hash === '#' + id) link.setAttribute('aria-current','location')
+   else link.removeAttribute('aria-current')
+ }
+}
+addEventListener('scroll',selectChapter,{passive:true})
+selectChapter()
+</script>
+</html>

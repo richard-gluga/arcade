@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "rg477v",
+  "name": "Anbernic RG477V",
+  "category": "handheld-android",
+  "platform": "android",
+  "summary": "Vertical 4:3 120 Hz Android 14 retro/arcade handheld with Dimensity 8300, Mali-G615 MC6, Hall-effect sticks, digital L2/R2 microswitches, and 1080p USB-C DisplayPort output.",
+  "hardware": {
+    "os": "Android 14",
+    "soc": "MediaTek Dimensity 8300 (4 nm)",
+    "cpu": "1x Cortex-A715 @ 3.35 GHz, 3x A715 @ 3.20 GHz, 4x A510 @ 2.20 GHz",
+    "gpu": "Arm Mali-G615 MC6",
+    "ram_gb": [8, 12],
+    "architecture": "arm64-v8a",
+    "battery_mah": 5500
+  },
+  "display": {
+    "native_resolution": "1280x960",
+    "aspect_ratio": "4:3",
+    "external_output": "1920x1080 (16:9 USB-C DisplayPort)",
+    "refresh_rates_hz": [60, 120],
+    "screen_inches": 4.7,
+    "touch": true
+  },
+  "controls": {
+    "primary": "gamepad",
+    "dpad": true,
+    "face_buttons": "abxy-switchable",
+    "analog_sticks": "dual-hall-effect",
+    "triggers": "l1-r1-l2-r2-digital",
+    "gyro": true,
+    "haptics": true,
+    "keyboard_mouse": false
+  },
+  "build": {
+    "artifact_format": "apk",
+    "command_template": "./build/build_apk.sh {id} --release",
+    "godot_renderer": "mobile",
+    "texture_compression": "etc2_astc",
+    "feature_tags": ["rg477v"]
+  },
+  "skill": "skills/device-rg477v"
+}

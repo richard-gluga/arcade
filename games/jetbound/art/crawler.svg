@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="196" viewBox="0 0 144 98">
+<defs><linearGradient id="carapace" x2=".25" y2="1"><stop stop-color="#ff92ee"/><stop offset=".4" stop-color="#df2e9d"/><stop offset="1" stop-color="#5723a3"/></linearGradient></defs>
+<g stroke="#1d153e" stroke-width="6" stroke-linejoin="round">
+<path fill="#422566" d="M26 56L103 43L125 73L97 87H37L26 76L8 76L20 64Z"/>
+<path fill="url(#carapace)" d="M14 49L34 46C37-1 101-4 116 39L136 58L107 64L98 77L84 56L24 62Z"/>
+<path fill="#ffd632" d="M27 48L11 14L49 41M87 51L123 12L117 47Z"/>
+<path fill="#ffc5ef" stroke="none" d="M42 35Q52 13 80 16L57 26L55 35Z"/>
+<path stroke="#ffffff" stroke-width="3" fill="#ff3351" d="M33 65L71 62Q53 87 33 65Z"/>
+<circle fill="#8e76db" cx="105" cy="55" r="10"/>
+<path stroke="#ffeb4a" stroke-width="4" d="M42 68L56 68"/>
+</g></svg>

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "android-arm64",
+  "name": "Android (64-bit Phones, Tablets & Handhelds)",
+  "category": "mobile-android",
+  "platform": "android",
+  "summary": "64-bit arm64-v8a Android devices including modern smartphones, tablets, and landscape widescreen Android gaming handhelds (Retroid, Odin, Razer Edge).",
+  "hardware": {
+    "os": "Android 11+",
+    "architecture": "arm64-v8a"
+  },
+  "display": {
+    "native_resolution": "responsive",
+    "aspect_ratio": "responsive",
+    "refresh_rates_hz": [60, 90, 120],
+    "touch": true
+  },
+  "controls": {
+    "primary": "touch",
+    "dpad": false,
+    "face_buttons": "abxy-switchable",
+    "analog_sticks": "dual-standard",
+    "triggers": "l1-r1-digital-l2-r2-analog",
+    "gyro": true,
+    "haptics": true,
+    "keyboard_mouse": false
+  },
+  "build": {
+    "artifact_format": "apk",
+    "command_template": "./build/build_apk.sh {id} --release",
+    "godot_renderer": "mobile",
+    "texture_compression": "etc2_astc",
+    "feature_tags": ["mobile"]
+  },
+  "skill": "skills/device-profiles"
+}

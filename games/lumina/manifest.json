@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "id": "lumina",
+  "title": "LUMINA: Prism Flow",
+  "tagline": "Synesthetic music-driven falling-prism puzzle game across ten electronic realms.",
+  "description": "A music-driven falling-prism puzzle game where every line clear layers live-synthesized stems and concert laser arrangements across ten realms—from aquatic trance and koto chillstep to acid techno. Build consecutive clear streaks, charge Overdrive time-dilation, and play across Tournament, Marathon, Overdrive Blitz, and Zen modes.",
+  "version": "1.2.0",
+  "license": "MIT",
+  "authors": ["@richard-gluga"],
+  "tier": "verified",
+  "engine": {
+    "type": "godot",
+    "version": "4.8",
+    "entry": "project.godot",
+    "renderer": "mobile"
+  },
+  "platforms": ["android", "linux-x86_64"],
+  "devices": [
+    {
+      "profile": "rg477v",
+      "status": "supported",
+      "fps_target": 60,
+      "aspect_ratios": ["4:3", "16:9"],
+      "notes": "1280x960 and 1920x1080 Full/Balanced/Light/Minimum tiers verified on desktop Vulkan Mobile & OpenGL; physical RG477V run pending."
+    },
+    {
+      "profile": "android-arm64",
+      "status": "supported",
+      "fps_target": 60,
+      "aspect_ratios": ["4:3", "16:9"]
+    },
+    {
+      "profile": "linux-desktop",
+      "status": "verified",
+      "fps_target": 60,
+      "aspect_ratios": ["4:3", "16:9"],
+      "notes": "60.0 FPS sustained on OpenGL virgl with zero audio skips across 18-voice procedural synth worker."
+    }
+  ],
+  "controls": {
+    "primary": "gamepad",
+    "supported": ["gamepad", "keyboard", "gyro"],
+    "players": {
+      "min": 1,
+      "max": 1,
+      "modes": ["solo"]
+    }
+  },
+  "categories": ["puzzle", "rhythm", "arcade"],
+  "tags": [
+    "2.5d",
+    "falling-blocks",
+    "synesthesia",
+    "procedural-audio",
+    "trance",
+    "offline",
+    "reduced-motion"
+  ],
+  "monetization": {
+    "price_usd": 0,
+    "ads": false,
+    "iap": false,
+    "dlc": false
+  },
+  "permissions": {
+    "network": false
+  },
+  "ai_disclosure": {
+    "tools": ["Gemini", "Antigravity", "ImageGen"],
+    "scope": ["code", "shaders", "2d-art", "music", "sfx", "testing"],
+    "prompts_doc": "art/ARTWORK.md",
+    "notes": "Realm paintings created with ImageGen (prompts documented in art/ARTWORK.md); beveled prism shaders, concert light geometry, and real-time 18-voice synth engine built with AI coding agents."
+  },
+  "media": {
+    "icon": "icon.svg",
+    "cover": "store/cover.webp",
+    "screenshots": [
+      "store/screen_1.webp",
+      "store/screen_2.webp"
+    ]
+  },
+  "testing": {
+    "run_command": "./games/lumina/run.sh",
+    "check_command": "./games/lumina/tests/check.sh"
+  }
+}

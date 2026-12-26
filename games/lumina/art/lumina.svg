@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="268" viewBox="0 0 650 134">
+<defs>
+<linearGradient id="pearl" x1="0" y1="0" x2=".12" y2="1"><stop stop-color="#e2ffff"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#95e1ef"/></linearGradient>
+</defs>
+<g fill="url(#pearl)" stroke="#cff9ff" stroke-width="0.6">
+<path d="M12 26L28 18 28 108H77L71 114H12Z"/>
+<path d="M104 25L120 18V76C120 119 179 118 179 76V23H186V77C186 129 104 131 104 77Z"/>
+<path d="M218 114V22H230L269 92 305 22H318V114H302V41L264 116H261L225 50V114Z"/>
+<path d="M358 25L373 18V108L358 116Z"/>
+<path d="M412 114V22H423L490 94V22H497V115H488L419 42V114Z"/>
+<path d="M527 114L575 18H580L631 114H612L572 38L534 114Z"/>
+</g>
+<g fill="#ffe3a6">
+<path d="M574 62C576 79 580 83 600 85C580 87 576 91 574 108C572 91 568 87 548 85C568 83 572 79 574 62"/>
+<path d="M365 1L370 8 365 15 360 8Z"/>
+</g></svg>

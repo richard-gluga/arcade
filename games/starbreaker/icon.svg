@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#142858"/>
+      <stop offset="65%" stop-color="#080d22"/>
+      <stop offset="100%" stop-color="#03050d"/>
+    </radialGradient>
+    <linearGradient id="hull" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f4fbff"/>
+      <stop offset="45%" stop-color="#6ae8ff"/>
+      <stop offset="100%" stop-color="#1c70c8"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="35%" stop-color="#ffca3a"/>
+      <stop offset="100%" stop-color="#ff2e7e" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="44" fill="url(#bg)"/>
+  <circle cx="128" cy="126" r="92" fill="none" stroke="#29e7ff" stroke-width="3" stroke-opacity="0.35"/>
+  <polygon points="128,18 140,86 218,154 166,162 146,136 142,188 128,176 114,188 110,136 90,162 38,154 116,86" fill="url(#hull)" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="128,58 136,104 128,132 120,104" fill="#ff3b9a"/>
+  <polygon points="116,186 128,244 140,186" fill="url(#flame)"/>
+  <polygon points="94,166 102,216 110,166" fill="url(#flame)" opacity="0.8"/>
+  <polygon points="146,166 154,216 162,166" fill="url(#flame)" opacity="0.8"/>
+</svg>

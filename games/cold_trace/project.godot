@@ -1,0 +1,30 @@
+config_version=5
+
+[application]
+config/name="Cold Trace"
+config/version="2.0"
+config/description="36 isometric stealth missions, five districts and a race to save the North Quay witnesses."
+run/main_scene="res://mission.tscn"
+config/features=PackedStringArray("4.8", "Mobile")
+config/icon="res://icon.svg"
+
+[audio]
+driver/output_latency=15
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=960
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=0
+window/vsync/vsync_mode=1
+
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=2
+; Avoid mismatched prepass depth on virgl with the stippled cargo material.
+driver/depth_prepass/enable.linux=false
+lights_and_shadows/directional_shadow/size=2048
+environment/defaults/default_clear_color=Color(0.038, 0.096, 0.15, 1)

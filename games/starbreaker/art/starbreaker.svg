@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 615 80" width="1230" height="160">
+ <defs>
+  <linearGradient id="alloy" x2="0" y2="1">
+   <stop stop-color="#c1d8f3"/><stop offset=".05" stop-color="#fff"/><stop offset=".45" stop-color="#fbfdff"/><stop offset=".53" stop-color="#9cb7d3"/><stop offset=".76" stop-color="#daedff"/><stop offset="1" stop-color="#f5fdff"/>
+  </linearGradient>
+  <path id="a" fill-rule="evenodd" d="M0 64 16 0H42L54 64H38L36 52H19L16 64ZM21 39H34L29 13H27Z"/>
+  <path id="e" d="M0 0H48L42 13H16V25H41L36 38H16V51H48L42 64H0Z"/>
+  <path id="r" fill-rule="evenodd" d="M0 0H42L50 8V32L40 41L52 64H33L23 43H16V64H0ZM16 13V30H31L34 27V16L31 13Z"/>
+  <g id="word" transform="translate(21 4) skewX(-14)">
+    <path d="M0 64V51H32L35 48V41L32 38H9L0 29V10L10 0H51L45 13H19L16 16V22L19 25H42L51 34V54L41 64Z"/>
+    <path d="M56 0H107L104 14H88V64H71V14H50Z"/>
+    <use xlink:href="#a" x="96"/>
+    <use xlink:href="#r" x="154"/>
+    <path fill-rule="evenodd" transform="translate(210)" d="M0 0H41L50 9V25L43 32L51 39V55L42 64H0ZM16 13V26H31L34 23V16L31 13ZM16 38V51H32L35 48V41L32 38Z"/>
+    <use xlink:href="#r" x="267"/>
+    <use xlink:href="#e" x="323"/>
+    <use xlink:href="#a" x="371"/>
+    <path transform="translate(429)" d="M0 0H16V26H20L36 0H55L34 31L55 64H35L20 38H16V64H0Z"/>
+    <use xlink:href="#e" x="486"/>
+    <use xlink:href="#r" x="538"/>
+  </g>
+ </defs>
+ <use xlink:href="#word" y="5" fill="#105389" stroke="#051120" stroke-width="4" stroke-linejoin="round"/>
+ <use xlink:href="#word" fill="url(#alloy)" stroke="#f8ffff" stroke-width=".7"/>
+</svg>

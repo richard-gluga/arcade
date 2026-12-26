@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "web-mobile",
+  "name": "Instant Web (Mobile Browser)",
+  "category": "web-browser",
+  "platform": "web",
+  "summary": "Zero-install instant browser play on mobile phones and tablets with responsive touch or virtual gamepad controls inside a strict CSP sandbox.",
+  "display": {
+    "native_resolution": "responsive",
+    "aspect_ratio": "responsive",
+    "refresh_rates_hz": [60, 120],
+    "touch": true
+  },
+  "controls": {
+    "primary": "touch",
+    "dpad": false,
+    "face_buttons": "none",
+    "analog_sticks": "none",
+    "triggers": "none",
+    "gyro": false,
+    "haptics": false,
+    "keyboard_mouse": false
+  },
+  "build": {
+    "artifact_format": "web-bundle",
+    "godot_renderer": "gl_compatibility",
+    "texture_compression": "webp",
+    "feature_tags": ["web"]
+  },
+  "skill": "skills/build-web-game"
+}

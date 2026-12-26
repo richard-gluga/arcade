@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="456" height="456" viewBox="0 0 304 304">
+<defs><radialGradient id="nut" cx=".24" cy=".24" r=".8"><stop stop-color="#f7b151"/><stop offset=".5" stop-color="#ba5939"/><stop offset="1" stop-color="#59334c"/></radialGradient></defs>
+<g stroke="#252146" stroke-width="6"><path fill="url(#nut)" d="M37 105 Q8 245 149 295 Q280 255 261 105Z"/><path fill="#154962" d="M33 125Q60 32 142 36V7h24l-2 25Q258 35 278 131 Q127 100 33 125Z"/>
+<path fill="#1c977a" d="M21 132Q48 44 119 46 Q90 86 95 118 M80 116Q95 37 177 43 Q154 93 173 120 M143 118Q174 22 207 62L249 124 M211 120Q232 21 291 143Z"/>
+<path stroke="#88ee9e" fill="none" d="M43 105Q61 76 83 63M108 89L125 65M178 88l12-19"/>
+<path fill="#563549" d="M33 236Q152 255 276 227L265 247Q131 272 32 251Z"/>
+<path fill="#ffc447" d="M108 237V190A43 43 0 0 1 194 190V237Z"/>
+<path stroke="#984935" d="M153 153V235M109 196H192"/>
+<circle cx="75" cy="170" r="16" fill="#fff095"/><circle cx="226" cy="170" r="16" fill="#fff095"/>
+<path stroke="#feb66c" d="M46 208v32m30-27v30m137-32v30m31-33v27m-216-26l68 4m110 0l65-10"/>
+</g>
+</svg>

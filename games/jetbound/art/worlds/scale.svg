@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="450" viewBox="-96 -92 160 150">
+<defs>
+ <linearGradient id="lacquer" x2="0" y2="1"><stop stop-color="#ff8488"/><stop offset=".47" stop-color="#e72663"/><stop offset=".9" stop-color="#b01548"/></linearGradient>
+ <linearGradient id="flame" x2="0" y2="1"><stop stop-color="#fff1a0"/><stop offset=".5" stop-color="#ffcd16"/><stop offset="1" stop-color="#fc6720"/></linearGradient>
+</defs>
+<g stroke="#131936" stroke-linecap="round" stroke-linejoin="round">
+ <path fill="url(#flame)" stroke-width="5" d="M-42-29L-85-83Q-80-16-68-2L-29 24Z"/>
+ <path fill="#fff3be" stroke="none" d="M-64-38L-79-70L-59-46Z"/>
+ <path fill="url(#lacquer)" stroke-width="6" d="M-50-12L-32-41L1-55L44-32L51 13L4 47L-49 23Z"/>
+ <path fill="none" stroke="#ff989a" stroke-width="4" d="M-39-15Q-16-55 34-28"/>
+ <path fill="#ff782d" stroke-width="4" d="M-48 2L-29-31L-11 2L-29 23Z M10 2L29-31L47 2L29 23Z"/>
+ <path fill="url(#flame)" stroke-width="4" d="M-19 2L0-31L18 2L0 23Z"/>
+ <path fill="none" stroke="#fff9db" stroke-width="4" d="M-35-2L-29-16M-6-2L0-16M23-2L29-16"/>
+ <path fill="none" stroke="#5affec" stroke-width="7" d="M-45-10Q1 41 46-13"/>
+</g>
+</svg>

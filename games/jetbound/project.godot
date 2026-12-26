@@ -1,0 +1,32 @@
+config_version=5
+
+[application]
+config/name="Jetbound"
+config/version="3.1.0"
+config/description="Jetbound • Two Flashes Home. Explore twelve worlds and bring the harbor light home."
+config/features=PackedStringArray("4.8", "Mobile")
+run/main_scene="res://main.tscn"
+config/icon="res://art/icon.svg"
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.067, 0.133, 0.271, 1)
+config/auto_accept_quit=false
+config/quit_on_go_back=false
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=960
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=0
+window/vsync/vsync_mode=1
+
+[physics]
+common/physics_ticks_per_second=120
+common/max_physics_steps_per_frame=16
+
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_2d=0
+environment/defaults/default_clear_color=Color(0.05, 0.12, 0.24, 1)

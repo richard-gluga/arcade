@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" shape-rendering="crispEdges">
+  <rect width="128" height="128" rx="16" fill="#14182e"/>
+  <rect x="8" y="8" width="112" height="52" fill="#ff7a3d"/>
+  <rect x="8" y="36" width="112" height="24" fill="#ffb84d"/>
+  <circle cx="88" cy="36" r="18" fill="#fff0a8"/>
+  <rect x="8" y="60" width="112" height="60" fill="#232942"/>
+  <polygon points="8,120 48,60 80,60 120,120" fill="#323b59"/>
+  <polygon points="8,120 42,60 48,60 18,120" fill="#e83b3b"/>
+  <polygon points="120,120 86,60 80,60 110,120" fill="#f5f0e1"/>
+  <rect x="62" y="66" width="4" height="12" fill="#ffd24a"/>
+  <rect x="61" y="88" width="6" height="18" fill="#ffd24a"/>
+  <rect x="34" y="78" width="60" height="18" fill="#f5f0e1"/>
+  <rect x="42" y="70" width="44" height="10" fill="#1d2b53"/>
+  <rect x="34" y="84" width="60" height="6" fill="#e83b3b"/>
+  <rect x="38" y="86" width="12" height="4" fill="#ffec27"/>
+  <rect x="78" y="86" width="12" height="4" fill="#ffec27"/>
+  <rect x="30" y="92" width="12" height="10" fill="#0d101c"/>
+  <rect x="86" y="92" width="12" height="10" fill="#0d101c"/>
+</svg>

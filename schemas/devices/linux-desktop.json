@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "linux-desktop",
+  "name": "Linux Desktop (Playtest & Native)",
+  "category": "desktop",
+  "platform": "linux-x86_64",
+  "summary": "Desktop Linux x86_64 target used for rapid local keyboard/controller playtesting via ./games/<id>/run.sh and automated headless CI verification.",
+  "hardware": {
+    "os": "Linux x86_64",
+    "architecture": "x86_64"
+  },
+  "display": {
+    "native_resolution": "1280x960",
+    "aspect_ratio": "responsive",
+    "refresh_rates_hz": [60, 120],
+    "touch": false
+  },
+  "controls": {
+    "primary": "keyboard",
+    "dpad": true,
+    "face_buttons": "abxy-xbox",
+    "analog_sticks": "dual-standard",
+    "triggers": "l1-r1-digital-l2-r2-analog",
+    "gyro": false,
+    "haptics": true,
+    "keyboard_mouse": true
+  },
+  "build": {
+    "artifact_format": "source-run",
+    "command_template": "./games/{id}/run.sh",
+    "godot_renderer": "gl_compatibility",
+    "texture_compression": "s3tc_bptc",
+    "feature_tags": ["pc"]
+  },
+  "skill": "skills/build-godot-game"
+}

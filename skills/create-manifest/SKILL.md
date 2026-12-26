@@ -1,0 +1,54 @@
+---
+name: create-manifest
+description: >-
+  Authors, updates, and validates per-game manifest.json files and store/*.webp
+  screenshots against schemas/game-manifest.schema.json. Activate when creating
+  a manifest for a new game, updating version/tags/device support, capturing
+  storefront screenshots, or building catalog.json.
+---
+
+# Creating & Validating Game Manifests (`games/<id>/manifest.json`)
+
+Every game in `games/<id>/` requires a `manifest.json` conforming to [schemas/game-manifest.schema.json](../../schemas/game-manifest.schema.json) plus compact WebP storefront media under `games/<id>/store/`.
+
+## 1. Start From the Template
+
+Copy [manifest.template.json](./resources/manifest.template.json) to `games/<id>/manifest.json` and customize each section:
+
+1. **Identity & Versioning:**
+   - `id`: Lowercase `snake_case` matching the folder `games/<id>/` (`^[a-z0-9]+(_[a-z0-9]+)*$`).
+   - `title`, `tagline` (`10–140` chars for browse cards), `description` (`20–2500` chars), `version` (SemVer `X.Y.Z`), `license` (SPDX ID, e.g. `"MIT"`), and `authors` (`["@github-handle"]`).
+   - `tier`: Set `"sandbox"` for new community submissions; maintainers promote to `"verified"` once playability, controls, and framerate are reviewed.
+2. **Engine, Platforms & Device Profiles:**
+   - `engine`: `{ "type": "godot", "version": "4.8", "entry": "project.godot", "renderer": "mobile" }` or `{ "type": "web-static", "version": "es2022", "entry": "index.html", "renderer": "canvas2d" }`.
+   - `platforms`: Subset of `["web", "android", "linux-x86_64", "linux-arm64", "windows-x86_64", "macos"]`.
+   - `devices`: Reference valid IDs in `schemas/devices/*.json` (`rg477v`, `android-arm64`, `web-desktop`, `web-mobile`, `linux-desktop`). Use `"status": "supported"` when desktop-verified and `"verified"` only when tested on that exact target environment.
+3. **Controls, Categories & Tags:**
+   - `categories`: 1–3 primary genres (`action`, `adventure`, `arcade`, `platformer`, `puzzle`, `racing`, `rhythm`, `rpg`, `shooter`, `simulation`, `sports`, `stealth`, `strategy`).
+   - `tags`: 1–12 lowercase tags (`^[a-z0-9]+([.-][a-z0-9]+)*$`, e.g. `2.5d`, `3d`, `drift`, `split-screen`, `synthwave`, `offline`).
+4. **Constitutional Invariants & AI Disclosure:**
+   - `monetization`: Must always be `{ "price_usd": 0, "ads": false, "iap": false, "dlc": false }`.
+   - `permissions`: Set `{ "network": false }` for offline games (enforced by static scanner and browser CSP).
+   - `ai_disclosure`: Honestly list all `tools` (`["Gemini", "Claude", "Antigravity", "ImageGen"]`), `scope` (`code`, `shaders`, `2d-art`, `3d-models`, `music`, `sfx`, `level-design`, `writing`, `testing`), optional `prompts_doc`, and `notes`.
+
+## 2. Generate Compact `store/*.webp` Media
+
+Capture real `1280 × 960` (or native aspect) frames—including **at least one active gameplay frame with the HUD visible**—and encode them to WebP (`~60–200 KB` each) using `cwebp`:
+
+```bash
+mkdir -p games/<id>/store
+cwebp -quiet -q 82 /tmp/<id>-captures/title.png -o games/<id>/store/cover.webp
+cwebp -quiet -q 82 /tmp/<id>-captures/gameplay-hud.png -o games/<id>/store/screen_1.webp
+cwebp -quiet -q 82 /tmp/<id>-captures/action.png -o games/<id>/store/screen_2.webp
+```
+
+*(For Godot projects with an `export_presets.cfg`, add `store/*,manifest.json` to `exclude_filter` so storefront screenshots aren't packed inside mobile APKs.)*
+
+## 3. Validate Manifest & Catalog Build
+
+Run both validators from the repository root and confirm `0` errors:
+
+```bash
+python3 ./build/validate_repo.py <id>
+python3 ./build/build_catalog.py
+```
