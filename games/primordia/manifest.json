@@ -2,8 +2,8 @@
   "schema_version": 1,
   "id": "primordia",
   "title": "Primordia",
-  "tagline": "Strategy \u00b7 Adventure \u00b7 3D evolution \u2014 5 eras \u00b7 6-mode 3D creator \u00b7 48-star galaxy.",
-  "description": "Sculpt and evolve your own 3D species across five eras\u2014microscopic Cell, continental Creature, musical Tribal village, Spice-powered Civilization, and a 48-star Space cluster. Terraform barren worlds to T3 paradise and breach the Galactic Core.",
+  "tagline": "Strategy · Adventure · 3D evolution — 5 eras · 6-mode 3D creator · 48-star galaxy",
+  "description": "Sculpt and evolve your own 3D species across five eras—microscopic Cell, continental Creature, musical Tribal village, Spice-powered Civilization, and a 48-star Space cluster. Terraform barren worlds to T3 paradise and breach the Galactic Core.",
   "version": "1.0.0",
   "license": "MIT",
   "authors": [

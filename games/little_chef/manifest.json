@@ -2,8 +2,8 @@
   "schema_version": 1,
   "id": "little_chef",
   "title": "Little Chef, Big City",
-  "tagline": "Chef career \u00b7 Cooking & town strategy \u2014 32 districts \u00b7 Living venues \u00b7 Zoom & rotate.",
-  "description": "Little Chef, Big City \u2014 zero-install open-source browser game on Open Slop Arcade.",
+  "tagline": "Chef career · Cooking & town strategy — 32 districts · Living venues · Zoom & rotate",
+  "description": "Explore 80 animated city blocks, from stadiums and concert halls to train stations, beaches and an aquarium. Find your pitch across 32 districts, master busy services and grow a cart into your own restaurant.",
   "version": "1.0.0",
   "license": "MIT",
   "authors": [

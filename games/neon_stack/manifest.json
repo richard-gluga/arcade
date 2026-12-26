@@ -2,8 +2,8 @@
   "schema_version": 1,
   "id": "neon_stack",
   "title": "Neon Stack",
-  "tagline": "Falling blocks \u00b7 Rhythm & flow \u2014 3 worlds \u00b7 Classic modes.",
-  "description": "Neon Stack \u2014 zero-install open-source browser game on Open Slop Arcade.",
+  "tagline": "Falling blocks · Rhythm & flow — 3 worlds · Classic modes",
+  "description": "Find your flow. Clear missions and chase high scores through neon tunnels, polar lights and a sunlit orbit.",
   "version": "1.0.0",
   "license": "MIT",
   "authors": [

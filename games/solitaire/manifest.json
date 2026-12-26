@@ -2,8 +2,8 @@
   "schema_version": 1,
   "id": "solitaire",
   "title": "Classic Solitaire",
-  "tagline": "Tabletop \u00b7 Classic Klondike \u2014 Draw 1 & 3 \u00b7 Vegas \u00b7 12 decks \u00b7 Bouncing finale.",
-  "description": "The timeless Windows desktop card table recreated down to the emerald felt, crisp 71:96 court cards, 12 nostalgic card backs, Draw 1, Draw 3, Vegas scoring, outline dragging, and the iconic bouncing card trail victory cascade.",
+  "tagline": "Tabletop · Classic Klondike — Draw 1 & 3 · Vegas · 12 decks · Bouncing finale",
+  "description": "The timeless classic 1990s desktop card table recreated down to the emerald felt, crisp 71:96 court cards, 12 nostalgic card backs, Draw 1, Draw 3, Vegas scoring, outline dragging, and the iconic bouncing card trail victory cascade.",
   "version": "1.0.0",
   "license": "MIT",
   "authors": [

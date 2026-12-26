@@ -2,8 +2,8 @@
   "schema_version": 1,
   "id": "neon_requiem",
   "title": "Neon Requiem",
-  "tagline": "Turn-based RPG \u00b7 Cyberpunk fantasy \u2014 6 chapters \u00b7 2 endings \u00b7 Playable epilogue.",
-  "description": "Neon Requiem \u2014 zero-install open-source browser game on Open Slop Arcade.",
+  "tagline": "Turn-based RPG · Cyberpunk fantasy — 6 chapters · 2 endings · Playable epilogue",
+  "description": "A city is losing its memories. Follow Kai and Lyra through painted districts, tactical battles and personal stories, then choose how Vesper remembers.",
   "version": "1.0.0",
   "license": "MIT",
   "authors": [

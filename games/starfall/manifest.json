@@ -2,8 +2,8 @@
   "schema_version": 1,
   "id": "starfall",
   "title": "Starfall: Void Raiders",
-  "tagline": "Starfall: Void Raiders \u2014 zero-install open-source browser game on Open Slop Arcade.",
-  "description": "Starfall: Void Raiders \u2014 zero-install open-source browser game on Open Slop Arcade.",
+  "tagline": "Space combat · Roguelite — 12-wave expedition · Endless mode",
+  "description": "Shatter asteroid fields, stack ship upgrades and face colossal bosses. Twelve waves of cosmic chaos, or an endless run.",
   "version": "1.0.0",
   "license": "MIT",
   "authors": [

@@ -2,8 +2,8 @@
   "schema_version": 1,
   "id": "riff_rally",
   "title": "Riff Rally",
-  "tagline": "Arcade racing \u00b7 Vehicular combat \u2014 5 planets \u00b7 15 circuits.",
-  "description": "Riff Rally \u2014 zero-install open-source browser game on Open Slop Arcade.",
+  "tagline": "Arcade racing · Vehicular combat — 5 planets · 15 circuits",
+  "description": "Loud guitars. Loaded weapons. Unfriendly planets. Race, wreck your rivals, and build a machine that rocks.",
   "version": "1.0.0",
   "license": "MIT",
   "authors": [

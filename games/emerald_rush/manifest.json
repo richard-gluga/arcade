@@ -2,8 +2,8 @@
   "schema_version": 1,
   "id": "emerald_rush",
   "title": "Emerald Rush",
-  "tagline": "Emerald Rush \u2014 zero-install open-source browser game on Open Slop Arcade.",
-  "description": "Emerald Rush \u2014 zero-install open-source browser game on Open Slop Arcade.",
+  "tagline": "Platformer · Sonic-inspired — 6 stages · Keyboard, touch & gamepad",
+  "description": "Chase golden rings through six painted worlds, giant loops and branching routes. There’s a new boss around every bend.",
   "version": "1.0.0",
   "license": "MIT",
   "authors": [

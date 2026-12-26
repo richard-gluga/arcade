@@ -2,8 +2,8 @@
   "schema_version": 1,
   "id": "aether_bastion",
   "title": "Aether Bastion",
-  "tagline": "Tower defense \u00b7 Magic & technology \u2014 9 worlds \u00b7 24 discoveries.",
-  "description": "Aether Bastion \u2014 zero-install open-source browser game on Open Slop Arcade.",
+  "tagline": "Tower defense · Magic & technology — 9 worlds · 24 discoveries",
+  "description": "Magic or machine. Shape your research, raise powerful towers, and hold a floating frontier against the creatures of the rift.",
   "version": "1.0.0",
   "license": "MIT",
   "authors": [

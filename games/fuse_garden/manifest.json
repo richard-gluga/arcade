@@ -2,8 +2,8 @@
   "schema_version": 1,
   "id": "fuse_garden",
   "title": "Fuse Garden",
-  "tagline": "Bomb maze \u00b7 Local co-op & versus \u2014 7 worlds \u00b7 21 stages \u00b7 1\u20132 players.",
-  "description": "Fuse Garden \u2014 zero-install open-source browser game on Open Slop Arcade.",
+  "tagline": "Bomb maze · Local co-op & versus — 7 worlds · 21 stages · 1–2 players",
+  "description": "Little heroes. Big explosions. Explore seven painted worlds, outwit mighty guardians and bring a friend along for the adventure.",
   "version": "1.0.0",
   "license": "MIT",
   "authors": [

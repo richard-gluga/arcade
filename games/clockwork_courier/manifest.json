@@ -2,8 +2,8 @@
   "schema_version": 1,
   "id": "clockwork_courier",
   "title": "Clockwork Courier",
-  "tagline": "Railway puzzle \u00b7 Growing networks \u2014 Daily routes \u00b7 Full railway saves.",
-  "description": "Clockwork Courier \u2014 zero-install open-source browser game on Open Slop Arcade.",
+  "tagline": "Railway puzzle · Growing networks — Daily routes · Full railway saves",
+  "description": "Draw tracks between sleepy towns, route tiny delivery trains and keep a growing valley moving. Bridge the river, add an engine, or build a clever bypass.",
   "version": "1.0.0",
   "license": "MIT",
   "authors": [

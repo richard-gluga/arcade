@@ -2,8 +2,8 @@
   "schema_version": 1,
   "id": "neon_strike",
   "title": "Neon Strike",
-  "tagline": "Neon Strike \u2014 zero-install open-source browser game on Open Slop Arcade.",
-  "description": "Neon Strike \u2014 zero-install open-source browser game on Open Slop Arcade.",
+  "tagline": "Vertical shooter · Roguelite — 6 fighters · Keyboard & touch",
+  "description": "Take the sky back. Engineer six unique fighters, combine wild upgrades and push deeper into an escalating coastal invasion.",
   "version": "1.0.0",
   "license": "MIT",
   "authors": [
