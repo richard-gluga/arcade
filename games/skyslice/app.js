@@ -96,7 +96,7 @@ try {
 const buzz = (ms) => {
   if (vibration && foreground()) navigator.vibrate?.(ms);
 };
-const foreground = () => !document.hidden && document.hasFocus();
+const foreground = () => !document.hidden;
 const active = () => !!state.run && run.phase === 'live' && foreground() && !modal && !external;
 const playable = () => !external && !modal && run.phase === 'live' && foreground() && account.available();
 const best = () => (run.mode === 'daily' ? todayScore(state.best.today, run.day) : state.best[fieldOf(run)]);
@@ -849,6 +849,8 @@ canvas.oncontextmenu = (e) => e.preventDefault();
 canvas.onpointerdown = (e) => {
   if (!e.isPrimary || external || modal) return;
   e.preventDefault();
+  window.focus();
+  canvas.focus({ preventScroll: true });
   point = locate(e);
   aiming = true;
   if (e.button === 2) return rotate(!vertical);
