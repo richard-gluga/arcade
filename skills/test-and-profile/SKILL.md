@@ -31,7 +31,7 @@ Every game in `games/<id>/` must ship an automated headless check (`manifest.tes
    trap 'rm -rf -- "$XDG_DATA_HOME"' EXIT
    ```
 2. Run `./run.sh --headless --import` first and fail immediately if stderr/stdout contains `SCRIPT ERROR` or `^ERROR:`.
-3. Seed RNGs deterministically, run headless gameplay scenarios (`--headless --audio-driver Dummy --script res://tests/check.gd`), assert invariants (physics, UI bounds, atomic save/load, pause/resume), and print a clear pass marker.
+3. Seed RNGs deterministically, run headless gameplay scenarios (`--headless --audio-driver Dummy --script res://tests/check.gd` for Godot, or `node --check` + `node --test` for `web-static`), assert invariants (physics, UI bounds, save `validate`/`merge` round-trips and monotonic personal-best records, pause/resume), and print a clear pass marker.
 
 ## 3. Capturing Accurate Multi-Tier Visual Reviews
 

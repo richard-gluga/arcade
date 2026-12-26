@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "id": "my_web_game",
+  "title": "My Web Game",
+  "tagline": "Short one-sentence arcade pitch for storefront cards.",
+  "description": "Full description of gameplay mechanics, modes, and controls—100% free with zero ads or microtransactions.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "authors": ["@your-github-handle"],
+  "tier": "sandbox",
+  "engine": {
+    "type": "web-static",
+    "version": "es2022",
+    "entry": "index.html",
+    "renderer": "canvas2d"
+  },
+  "platforms": ["web"],
+  "devices": [
+    {
+      "profile": "web-desktop",
+      "status": "verified",
+      "fps_target": 60,
+      "aspect_ratios": ["4:3", "16:9", "responsive"]
+    },
+    {
+      "profile": "web-mobile",
+      "status": "supported",
+      "fps_target": 60,
+      "aspect_ratios": ["responsive"]
+    }
+  ],
+  "controls": {
+    "primary": "keyboard",
+    "supported": ["keyboard", "mouse", "touch", "gamepad"],
+    "players": {
+      "min": 1,
+      "max": 1,
+      "modes": ["solo"]
+    }
+  },
+  "categories": ["arcade", "action"],
+  "tags": ["2d", "fast-paced", "offline"],
+  "monetization": {
+    "price_usd": 0,
+    "ads": false,
+    "iap": false,
+    "dlc": false
+  },
+  "permissions": {
+    "network": false
+  },
+  "ai_disclosure": {
+    "tools": ["Gemini", "Antigravity"],
+    "scope": ["code", "2d-art", "sfx", "testing"],
+    "notes": "Gameplay code, procedural artwork, audio, and unit tests generated with AI tools."
+  },
+  "media": {
+    "icon": "icon.svg",
+    "cover": "store/cover.webp",
+    "screenshots": [
+      "store/screen_1.webp",
+      "store/screen_2.webp"
+    ]
+  },
+  "testing": {
+    "run_command": "python3 -m http.server 8000",
+    "check_command": "./games/my_web_game/tests/check.sh"
+  },
+  "cloud": {
+    "saves": {
+      "slots": ["progress"],
+      "max_bytes": 32768
+    },
+    "leaderboards": [
+      {
+        "id": "high_score",
+        "label": "High Score",
+        "field": "highScore",
+        "max_value": 9999999,
+        "unit": "points",
+        "primary": true
+      }
+    ],
+    "events": {
+      "run_type": "game",
+      "modes": ["arcade", "endless"],
+      "actions": ["level_clear", "upgrade", "boss_defeat"]
+    }
+  }
+}

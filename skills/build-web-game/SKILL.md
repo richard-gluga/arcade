@@ -36,11 +36,27 @@ Every web game must boot instantaneously with **zero external CDN links, zero an
    - If `"web-mobile"` is listed in `manifest.devices`, provide touch or responsive on-screen controls and avoid hover-only interactions.
 2. **Responsive Aspect Framing:**
    - Letterbox or dynamically expand around a clean reference canvas (e.g. `1280 × 960` or `1280 × 720`), scaling cleanly via `devicePixelRatio` and handling `window.resize` + `visibilitychange` (auto-pausing audio and gameplay when the browser tab loses visibility!).
-3. **Audio Unlock & Local Saves:**
+3. **Audio Unlock & Local-First Saves:**
    - Resume `AudioContext` on the first user keydown, gamepad button press, or pointer tap.
-   - Namespace `localStorage` keys with `arcade.<id>.*` wrapped in `try/catch` so strict privacy browsers without storage access still run the game without throwing uncaught exceptions.
+   - Persist progress via the shared public SDK [`../../sdk/arcade-sdk.js`](../../sdk/arcade-sdk.js) (or `arcade.<id>.*` keys wrapped in `try/catch`) so strict privacy browsers without storage access still run the game without throwing uncaught exceptions.
+   - Serve from the **repository root** during local playtesting (`python3 -m http.server 8000` -> `http://127.0.0.1:8000/games/<id>/`) so relative imports to `../../sdk/arcade-sdk.js` resolve identically locally and on the storefront sandbox.
 
-## 3. Verification Steps
+## 3. Cloud Saves, Top-100 Leaderboards & Bounded Event Tracking (`sdk/arcade-sdk.js`)
 
-1. Include an automated headless check in `games/<id>/tests/check.sh` (e.g. Node/Playwright syntax & boot check for `web-static`, or headless Godot check for `godot`).
-2. Run `python3 ./build/validate_repo.py <id>` to verify zero external `<script src="https://...">`, `fetch()`, `WebSocket`, or banned binary blobs exist.
+Public web games run inside a zero-network, cookie-less sandbox (`connect-src 'none'`) and **must never** call `fetch()`, `WebSocket`, `window.parent`, or embed external analytics scripts. Instead, import [`../../sdk/arcade-sdk.js`](../../sdk/arcade-sdk.js) (see [sdk/README.md](../../sdk/README.md) and [main.js.template](./resources/main.js.template)):
+
+1. **Cloud Saves (`createGameSaves`):**
+   - Provide a deterministic `validate(state)` predicate (plain JSON object, bounded arrays/numbers, `version` integer) and a conflict-safe `merge(cloudState, localState)` function that retains the higher personal records via `Math.max`.
+   - Call `await saves.open(initialState)` at startup and `await saves.stage(state)` on meaningful checkpoints (level clear, upgrade, game over, pause)—**never** call `saves.stage()` every animation frame.
+   - Guests save automatically in `localStorage` (`arcade.<id>.<slot>`); signed-in verified players get automatic multi-device Cloud Save sync mediated by the storefront host without exposing tokens or user IDs to game code.
+2. **Top-100 Leaderboards (`createGameScores`):**
+   - Pass `{ saves, isPlaying, sample: () => ({ highScore: state.records.highScore }) }` where keys match `manifest.json` -> `cloud.leaderboards[].field` (non-negative safe integers bounded by `max_value`).
+   - Personal bests are monotonic—resetting a save slot clears campaign progress while preserving earned leaderboard records.
+3. **Closed-Enum Gameplay Events (`createGameAnalytics`):**
+   - Call `analytics.loaded()` once initial boot finishes, `analytics.start(mode)` when a run starts, `analytics.end(outcome, score)` (`'won' | 'lost' | 'completed' | 'quit'`) when a run ends, and `analytics.track('game_action', { action, value })` for key milestones.
+   - Only exact lowercase enum slugs declared in `manifest.json` -> `cloud.events` (`modes` and `actions`) and safe integers are accepted; free-form text, URLs, emails, and nested objects are dropped automatically.
+
+## 4. Verification Steps
+
+1. Include an automated headless check in `games/<id>/tests/check.sh` (running `node --check` on every `.js` module, asserting zero `https://` script/network calls, and running `node --test` unit tests covering gameplay rules + `validate`/`merge` save laws).
+2. Run `python3 ./build/validate_repo.py <id>` to verify manifest schema, `cloud` bounds, and asset hygiene pass with `0` errors.

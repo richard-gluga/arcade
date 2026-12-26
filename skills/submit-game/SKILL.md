@@ -15,8 +15,8 @@ Every game hosted on the Open AI Arcade storefront is compiled directly from pub
 
 Before opening a Pull Request, confirm your game obeys all six rules:
 
-1. **100% Free, Zero Dark Patterns:** No ads, no in-app purchases, no paid DLC, no paywalls, no dark-pattern timers, and no analytics/telemetry trackers.
-2. **Source-Only Commits:** Never commit `.apk`, `.aab`, `.so`, `.dll`, `.exe`, `.wasm`, `.pck`, `.keystore`, `.godot/` cache folders, or obfuscated/minified JS blobs. CI compiles all playable builds from source.
+1. **100% Free, Zero Dark Patterns:** No ads, no in-app purchases, no paid DLC, no paywalls, no dark-pattern timers, and no third-party analytics/telemetry SDKs inside game code. Browser games that want optional Cloud Saves, Top-100 Leaderboards, and anonymous closed-enum gameplay event support must use the offline-first public [`../../sdk/arcade-sdk.js`](../../sdk/arcade-sdk.js) library and declare bounded `"cloud"` capabilities in `manifest.json` (never `fetch()`, `WebSocket`, or `window.parent`).
+2. **Source-Only Commits (`games/<id>/` Scope Only):** External Pull Requests may only add or modify files inside `games/<id>/` (plus `THIRD_PARTY_NOTICES.md` if needed)—never modify `sdk/`, `schemas/`, `skills/`, or `build/`. Never commit `.apk`, `.aab`, `.so`, `.dll`, `.exe`, `.wasm`, `.pck`, `.keystore`, `.godot/` cache folders, or obfuscated/minified JS blobs. CI compiles all playable builds from source.
 3. **Offline by Default:** `permissions.network` must be `false` unless explicitly building an open-source multiplayer feature (which requires human maintainer review). External `<script src="https://...">` or CDN links are blocked.
 4. **Original IP & Trademark Cleanliness:** Never use trademarked game titles, franchise names, or ripped commercial sprites, 3D models, or music.
 5. **License Hygiene:** Any bundled open-source font (`.ttf`/`.otf`) or CC-BY/OFL asset must include its `*LICENSE*` or `*OFL*` text file inside the same asset folder and be noted in `README.md` or `THIRD_PARTY_NOTICES.md`.

@@ -1,0 +1,67 @@
+import {
+  createGameSaves,
+  createGameScores,
+  createGameAnalytics,
+} from '../../sdk/arcade-sdk.js';
+
+const GAME_ID = 'my_game_slug';
+const MAX_SCORE = 9999999;
+
+export function validState(s) {
+  return (
+    Boolean(s) &&
+    typeof s === 'object' &&
+    !Array.isArray(s) &&
+    s.version === 1 &&
+    Number.isSafeInteger(s.level) &&
+    s.level >= 1 &&
+    s.level <= 999 &&
+    Boolean(s.records) &&
+    Number.isSafeInteger(s.records.highScore) &&
+    s.records.highScore >= 0 &&
+    s.records.highScore <= MAX_SCORE
+  );
+}
+
+export function mergeSaves(cloud, local) {
+  const chosen = (cloud.level ?? 1) >= (local.level ?? 1) ? cloud : local;
+  return {
+    ...chosen,
+    version: 1,
+    records: {
+      highScore: Math.max(cloud.records?.highScore ?? 0, local.records?.highScore ?? 0),
+    },
+  };
+}
+
+let state = { version: 1, level: 1, records: { highScore: 0 } };
+let playing = false;
+
+const analytics = createGameAnalytics({
+  gameId: GAME_ID,
+  mode: () => 'arcade',
+  isPlaying: () => playing,
+});
+
+const saves = createGameSaves({
+  gameId: GAME_ID,
+  slotId: 'progress',
+  schemaVersion: 1,
+  validate: validState,
+  merge: mergeSaves,
+  onIdentity({ loading, snapshot }) {
+    if (!loading && snapshot) state = snapshot;
+  },
+  onApply(snapshot) {
+    if (snapshot) state = snapshot;
+  },
+});
+
+createGameScores({
+  saves,
+  isPlaying: () => playing,
+  sample: () => ({ highScore: state.records.highScore }),
+});
+
+await saves.open(state);
+analytics.loaded();

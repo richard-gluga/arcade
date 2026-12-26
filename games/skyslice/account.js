@@ -1,4 +1,5 @@
 import { validState, mergeRecords, recordsFromState } from './contract.js';
+import { createGameAnalytics } from '../../sdk/arcade-sdk.js';
 
 const SAVE_KEY = 'arcade.skyslice.save.v4';
 const LEGACY_KEY = 'skyslice:offline-guest:v1';
@@ -14,6 +15,11 @@ const LEGACY_KEY = 'skyslice:offline-guest:v1';
 export function connect({ state, restore, status, onServicesChange }) {
   let ready = false;
   const bestSent = {};
+  const analytics = createGameAnalytics({
+    gameId: 'skyslice',
+    mode: () => state()?.mode || 'ascent',
+    isPlaying: () => Boolean(ready && state()?.run?.phase === 'live'),
+  });
 
   function readStored() {
     try {
@@ -114,6 +120,7 @@ export function connect({ state, restore, status, onServicesChange }) {
       new CustomEvent('arcade:slot-ready', { detail: { slotId: 'progress', schemaVersion: 1 } })
     );
 
+    analytics.loaded();
     onServicesChange?.();
   }
 
@@ -122,10 +129,20 @@ export function connect({ state, restore, status, onServicesChange }) {
     available: () => ready,
     save,
     checkpoint: emitScoreCheckpoint,
-    start: () => {},
-    end: () => emitScoreCheckpoint(),
-    quitDaily: () => emitScoreCheckpoint(),
-    feature: () => {},
+    start: () => {
+      analytics.start(state()?.mode || 'ascent');
+    },
+    end: (outcome = 'completed') => {
+      emitScoreCheckpoint();
+      analytics.end(outcome, state()?.run?.score);
+    },
+    quitDaily: () => {
+      emitScoreCheckpoint();
+      analytics.end('quit', state()?.run?.score);
+    },
+    feature: (feat) => {
+      if (typeof feat === 'string') analytics.track('feature_used', { feature: feat });
+    },
     privacy: () => {},
     boards: () => {},
     get saves() {

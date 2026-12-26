@@ -63,9 +63,9 @@ Apply these wins upfront—they speed up both mobile GPUs (Mali-G615) and deskto
 - **Fixed MSAA sample count:** Never toggle MSAA sample counts mid-action (triggers Vulkan pipeline recompilation hitches); warm up core gameplay materials on the first loading/title frame.
 - **Bundled fonts + licenses:** Bundle `.ttf`/`.otf` fonts explicitly alongside their `OFL.txt` or `LICENSE.txt` files in the same directory; animate popup text scale via transforms so glyph atlases aren't re-rasterized every frame.
 
-## 4. Mandatory Atomic Saves & Lifecycle Hooks
+## 4. Mandatory Atomic Saves, Schema Hygiene & Lifecycle Hooks
 
-1. **Atomic writes (`user://`):** Write saves and mid-run checkpoints to `<file>.tmp`, call `flush()`, and atomically rename via `DirAccess.rename_absolute` so sudden power loss never corrupts player progress.
+1. **Atomic, schema-versioned writes (`user://`):** Write clean JSON saves (`{ "version": 1, "records": { "highScore": 0 }, ... }`) to `user://save.json.tmp`, call `flush()`, and atomically rename via `DirAccess.rename_absolute` so sudden power loss never corrupts player progress. Keep all-time `records` monotonic (`max(old, new)`) and never call `JavaScriptBridge`, Android JNI, or network telemetry APIs from GDScript.
 2. **Sleep, Focus & Back handling:** Call `get_tree().set_auto_accept_quit(false)` and handle `_notification(what)`:
    - `NOTIFICATION_APPLICATION_PAUSED`: Immediately auto-save **and** pause active gameplay.
    - `NOTIFICATION_APPLICATION_FOCUS_OUT`: Immediately auto-save.

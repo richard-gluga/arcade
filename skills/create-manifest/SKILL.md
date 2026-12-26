@@ -13,7 +13,7 @@ Every game in `games/<id>/` requires a `manifest.json` conforming to [schemas/ga
 
 ## 1. Start From the Template
 
-Copy [manifest.template.json](./resources/manifest.template.json) to `games/<id>/manifest.json` and customize each section:
+Copy [manifest.template.json](./resources/manifest.template.json) (for Godot/handheld builds) or [manifest.web.template.json](./resources/manifest.web.template.json) (for instant-play browser games using `sdk/arcade-sdk.js`) to `games/<id>/manifest.json` and customize each section:
 
 1. **Identity & Versioning:**
    - `id`: Lowercase `snake_case` matching the folder `games/<id>/` (`^[a-z0-9]+(_[a-z0-9]+)*$`).
@@ -30,6 +30,32 @@ Copy [manifest.template.json](./resources/manifest.template.json) to `games/<id>
    - `monetization`: Must always be `{ "price_usd": 0, "ads": false, "iap": false, "dlc": false }`.
    - `permissions`: Set `{ "network": false }` for offline games (enforced by static scanner and browser CSP).
    - `ai_disclosure`: Honestly list all `tools` (`["Gemini", "Claude", "Antigravity", "ImageGen"]`), `scope` (`code`, `shaders`, `2d-art`, `3d-models`, `music`, `sfx`, `level-design`, `writing`, `testing`), optional `prompts_doc`, and `notes`.
+5. **Optional Host-Mediated Cloud Saves, Leaderboards & Events (`cloud`):**
+   - Browser games (`"web"` in `platforms`) using [`../../sdk/arcade-sdk.js`](../../sdk/arcade-sdk.js) can declare an optional `"cloud"` block so the storefront provisions server-validated Cloud Saves, Top-100 Leaderboards, and closed-enum gameplay event schemas automatically without exposing credentials or network access to the game:
+     ```json
+     "cloud": {
+       "saves": {
+         "slots": ["progress"],
+         "max_bytes": 32768
+       },
+       "leaderboards": [
+         {
+           "id": "high_score",
+           "label": "High Score",
+           "field": "highScore",
+           "max_value": 9999999,
+           "unit": "points",
+           "primary": true
+         }
+       ],
+       "events": {
+         "run_type": "game",
+         "modes": ["arcade", "endless"],
+         "actions": ["level_clear", "upgrade", "boss_defeat"]
+       }
+     }
+     ```
+   - **Enforced Safety Caps:** `saves.slots` allows `1–4` lowercase slot names (`"progress"` is required whenever `leaderboards` is declared) and `max_bytes <= 65536` (`64 KiB`); `leaderboards` allows `1–8` integer boards (`max_value <= 1000000000`, at most one `"primary": true`, automatically namespaced under the game's ID); `events` allows `1–12` `modes` and `0–24` `actions` (closed lowercase enums only).
 
 ## 2. Generate Compact `store/*.webp` Screenshots & `store/trailer.mp4`
 

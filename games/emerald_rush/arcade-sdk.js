@@ -1,14 +1,30 @@
 /**
- * Open Slop Arcade — Zero-Telemetry Offline-First Save & Score SDK.
+ * Open Slop Arcade — Public Offline-First Game SDK (`/sdk/arcade-sdk.js`).
  *
- * Runs 100% offline inside a strict browser sandbox (`connect-src 'none'`),
- * persisting progress locally (`arcade.<slug>.*`) and emitting bounded
- * CustomEvents (`arcade:slot-ready`, `arcade:save`, `arcade:reset-save`,
- * `arcade:score`) on `window` so an optional host frame can sync saves and
- * personal-best scores without coupling game code to any network SDK.
+ * SPDX-License-Identifier: MIT
+ *
+ * Safe, zero-dependency browser game helper for public `games/<id>/` titles:
+ *   - Runs 100% offline inside a strict `connect-src 'none'` iframe sandbox or
+ *     local static dev server (`python3 -m http.server 8000`).
+ *   - Persists guest progress locally in `localStorage` (`arcade.<id>.<slot>`)
+ *     with automatic in-memory fallback when browser storage is restricted.
+ *   - Emits strictly schema-bounded `CustomEvent`s on `window` (`arcade:slot-ready`,
+ *     `arcade:save`, `arcade:reset-save`, `arcade:score`, `arcade:event`) so an
+ *     optional storefront host can sync Cloud Saves, Top-100 Leaderboards, and
+ *     opt-out-capable anonymous gameplay events without ever exposing tokens,
+ *     user IDs, emails, or network access to game scripts.
+ *
+ * Security Note for Contributors:
+ *   Never perform direct network requests or cross-frame DOM access inside
+ *   `games/<id>/`. The storefront host ignores caller-supplied `gameId`s, pins
+ *   all messages to the active game's manifest slug, rate-limits traffic, and
+ *   validates every save slot, score field, and event enum on the server.
  */
 
 const MAX_SAVE_CHARS = 1048576;
+const SLUG_RE = /^[a-z0-9]+(?:[_-][a-z0-9]+)*$/;
+const EVENT_NAME_RE = /^[a-z][a-z0-9_]{1,39}$/;
+const ENUM_VALUE_RE = /^[a-z0-9]+(?:[_-][a-z0-9]+)*$/;
 
 const emptyRow = () => ({
   generation: 0,
@@ -33,16 +49,184 @@ function stableJson(value) {
   );
 }
 
-export function createGameAnalytics() {
-  return {
-    ready: Promise.resolve(null),
-    loaded() {},
-    track: () => false,
-    start: () => false,
-    end: () => false,
-    setMode() {},
-    showSettings() {},
+function sanitizeEventParams(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const entries = Object.entries(raw);
+  if (entries.length > 6) return null;
+  const clean = {};
+  for (const [k, v] of entries) {
+    if (!/^[a-z][a-z0-9_]{0,23}$/.test(k)) return null;
+    if (k === '__proto__' || k === 'constructor' || k === 'prototype') return null;
+    if (typeof v === 'string') {
+      if (v.length < 1 || v.length > 32 || !ENUM_VALUE_RE.test(v)) return null;
+      clean[k] = v;
+    } else if (typeof v === 'number') {
+      if (!Number.isSafeInteger(v) || v < 0 || v > 1e12) return null;
+      clean[k] = v;
+    } else {
+      // Reject booleans, nested objects, arrays, functions, or free-form prose/PII
+      return null;
+    }
+  }
+  return clean;
+}
+
+/**
+ * Bounded, zero-PII gameplay event tracker.
+ *
+ * Only closed-enum identifiers (`^[a-z0-9_-]{1,32}$`) and non-negative safe integers
+ * declared in `manifest.json` (`cloud.events`) are forwarded by the storefront host,
+ * and only when the player has not turned off Usage Analytics in Privacy settings.
+ */
+export function createGameAnalytics({
+  gameId = 'game',
+  isPlaying = () => false,
+  mode = () => undefined,
+} = {}) {
+  const bootAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  let hasLoaded = false;
+  let activeMode = undefined;
+  let runActive = false;
+  let disposed = false;
+  let pendingPlayMs = 0;
+  let lastTickAt = bootAt;
+  let wasPlaying = false;
+
+  // Client-side token bucket (max 24 custom events/min, burst 10)
+  let tokens = 10;
+  let lastTokenAt = Date.now();
+
+  function takeToken() {
+    const now = Date.now();
+    tokens = Math.min(10, tokens + ((now - lastTokenAt) * 24) / 60000);
+    lastTokenAt = now;
+    if (tokens < 1) return false;
+    tokens -= 1;
+    return true;
+  }
+
+  function currentMode() {
+    try {
+      const m = typeof mode === 'function' ? mode() : mode;
+      if (typeof m === 'string' && m.length <= 32 && ENUM_VALUE_RE.test(m)) return m;
+    } catch {
+      /* ignore */
+    }
+    return activeMode;
+  }
+
+  function checkActive() {
+    try {
+      return (
+        !disposed &&
+        !globalThis.document?.hidden &&
+        (typeof globalThis.document?.hasFocus !== 'function' || globalThis.document.hasFocus()) &&
+        Boolean(isPlaying())
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  function emitHostEvent(kind, payload = {}) {
+    if (disposed || typeof globalThis.dispatchEvent !== 'function') return false;
+    globalThis.dispatchEvent(
+      new CustomEvent('arcade:event', {
+        detail: { gameId, kind, ...payload },
+      })
+    );
+    return true;
+  }
+
+  function flushPlayTime(reason = 'periodic') {
+    const ms = Math.min(60000, Math.floor(pendingPlayMs));
+    pendingPlayMs = 0;
+    if (ms >= 1000) {
+      emitHostEvent('play_time', { activeTimeMs: ms, reason });
+    }
+  }
+
+  const tickTimer =
+    typeof globalThis.window !== 'undefined' && typeof setInterval === 'function'
+      ? setInterval(() => {
+          const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+          const active = checkActive();
+          const elapsed = Math.max(0, now - lastTickAt);
+          if (wasPlaying && active && elapsed <= 2500) {
+            pendingPlayMs += elapsed;
+          }
+          lastTickAt = now;
+          wasPlaying = active;
+          if (!active && pendingPlayMs >= 1000) {
+            flushPlayTime('pause');
+          } else if (pendingPlayMs >= 30000) {
+            flushPlayTime('periodic');
+          }
+        }, 1000)
+      : null;
+
+  const onVisibility = () => {
+    if (globalThis.document?.hidden) {
+      flushPlayTime('hidden');
+      wasPlaying = false;
+    }
   };
+  globalThis.document?.addEventListener?.('visibilitychange', onVisibility);
+
+  const client = {
+    loaded() {
+      if (hasLoaded || disposed) return;
+      hasLoaded = true;
+      const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      const loadTimeMs = Math.max(0, Math.min(600000, Math.round(now - bootAt)));
+      emitHostEvent('loaded', { loadTimeMs });
+    },
+    setMode(nextMode) {
+      if (typeof nextMode === 'string' && nextMode.length <= 32 && ENUM_VALUE_RE.test(nextMode)) {
+        activeMode = nextMode;
+      }
+    },
+    start(nextMode) {
+      const m =
+        typeof nextMode === 'string' && nextMode.length <= 32 && ENUM_VALUE_RE.test(nextMode)
+          ? nextMode
+          : currentMode() || 'standard';
+      activeMode = m;
+      runActive = true;
+      if (!takeToken()) return false;
+      return emitHostEvent('run_start', { mode: m });
+    },
+    end(outcome = 'completed', score) {
+      if (!runActive && activeMode === undefined) return false;
+      if (!['won', 'lost', 'completed', 'quit'].includes(outcome)) return false;
+      flushPlayTime('end');
+      runActive = false;
+      const m = currentMode() || 'standard';
+      const cleanScore =
+        Number.isSafeInteger(score) && score >= 0 && score <= 1e12 ? score : undefined;
+      if (!takeToken()) return false;
+      return emitHostEvent('run_end', {
+        mode: m,
+        outcome,
+        ...(cleanScore !== undefined ? { score: cleanScore } : {}),
+      });
+    },
+    track(eventName, params = {}) {
+      if (typeof eventName !== 'string' || !EVENT_NAME_RE.test(eventName)) return false;
+      const cleanParams = sanitizeEventParams(params);
+      if (!cleanParams || !takeToken()) return false;
+      return emitHostEvent('track', { event: eventName, params: cleanParams });
+    },
+    showSettings() {},
+    destroy() {
+      disposed = true;
+      if (tickTimer) clearInterval(tickTimer);
+      globalThis.document?.removeEventListener?.('visibilitychange', onVisibility);
+    },
+  };
+
+  client.ready = Promise.resolve(client);
+  return client;
 }
 
 export class LocalStore {
@@ -107,10 +291,13 @@ export class SaveClient {
     onIdentity = () => {},
     onApply = () => {},
   } = {}) {
-    this.gameId = gameId || 'game';
-    this.slug = String(this.gameId).replace(/-/g, '_');
-    this.slotId = slotId;
-    this.schemaVersion = schemaVersion;
+    const cleanGameId = typeof gameId === 'string' && SLUG_RE.test(gameId) ? gameId : 'game';
+    const cleanSlotId =
+      typeof slotId === 'string' && /^[a-z][a-z0-9_-]{0,23}$/.test(slotId) ? slotId : 'progress';
+    this.gameId = cleanGameId;
+    this.slug = cleanGameId.replace(/-/g, '_');
+    this.slotId = cleanSlotId;
+    this.schemaVersion = Number.isSafeInteger(schemaVersion) && schemaVersion >= 1 ? schemaVersion : 1;
     this.validate = validate;
     this.merge = merge;
     this.onStatus = onStatus;
@@ -285,10 +472,11 @@ export class SaveClient {
     const nextSnap = cloneData(snapshot);
     const work = async () => {
       if (this.disposed) return false;
+      const unchanged = this.row.snapshot && stableJson(nextSnap) === stableJson(this.row.snapshot);
       this.row.snapshot = nextSnap;
       this.row.generation += 1;
       this.guest = cloneData(this.row);
-      this.writeLocalSnapshot(nextSnap, { emit: true });
+      this.writeLocalSnapshot(nextSnap, { emit: !unchanged });
       this.emitStatus(this.durable ? 'local' : 'session-only');
       return true;
     };
@@ -364,10 +552,13 @@ export class ScoreClient {
     try {
       const records = this.sample();
       if (!records || typeof records !== 'object' || Array.isArray(records)) return false;
+      const entries = Object.entries(records);
+      if (entries.length > 16) return false;
       let improved = false;
       const clean = {};
-      for (const [k, v] of Object.entries(records)) {
-        if (Number.isSafeInteger(v) && v >= 0) {
+      for (const [k, v] of entries) {
+        if (!/^[a-zA-Z][a-zA-Z0-9_]{0,31}$/.test(k)) continue;
+        if (Number.isSafeInteger(v) && v >= 0 && v <= 1e12) {
           const prev = this.best[k] ?? 0;
           const next = Math.max(prev, v);
           clean[k] = next;

@@ -201,6 +201,31 @@ def main() -> int:
         if prompts_doc and not (gdir / prompts_doc).is_file():
             errors.append(f"{rel_manifest}: ai_disclosure.prompts_doc '{prompts_doc}' not found in games/{gdir.name}/")
 
+        cloud = manifest.get("cloud")
+        if isinstance(cloud, dict):
+            boards = cloud.get("leaderboards") or []
+            slots = (cloud.get("saves") or {}).get("slots") or []
+            if boards and "progress" not in slots:
+                errors.append(
+                    f"{rel_manifest}: cloud.saves.slots must include 'progress' when cloud.leaderboards is declared"
+                )
+            seen_board_ids: set[str] = set()
+            seen_board_fields: set[str] = set()
+            primary_count = 0
+            for b in boards:
+                bid = b.get("id", "")
+                bfield = b.get("field", "")
+                if bid in seen_board_ids:
+                    errors.append(f"{rel_manifest}: duplicate cloud.leaderboards id '{bid}'")
+                seen_board_ids.add(bid)
+                if bfield in seen_board_fields:
+                    errors.append(f"{rel_manifest}: duplicate cloud.leaderboards field '{bfield}'")
+                seen_board_fields.add(bfield)
+                if b.get("primary") is True:
+                    primary_count += 1
+            if primary_count > 1:
+                errors.append(f"{rel_manifest}: cloud.leaderboards may mark at most 1 board 'primary': true")
+
         check_font_licenses(gdir, errors)
         check_source_hygiene(gdir, errors)
         validated_games += 1
