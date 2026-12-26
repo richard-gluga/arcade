@@ -25,9 +25,12 @@ site/catalog.json
 .env
 .env.*
 
-# Local test captures, movies & logs
+# Local test captures, movies & logs (standardized store trailers are tracked)
 *.avi
 *.mp4
+!games/*/store/trailer.mp4
+!games/*/store/trailer.webm
+games/*/store/*.import
 *.log
 captures/
 tmp/

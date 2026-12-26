@@ -31,16 +31,21 @@ Copy [manifest.template.json](./resources/manifest.template.json) to `games/<id>
    - `permissions`: Set `{ "network": false }` for offline games (enforced by static scanner and browser CSP).
    - `ai_disclosure`: Honestly list all `tools` (`["Gemini", "Claude", "Antigravity", "ImageGen"]`), `scope` (`code`, `shaders`, `2d-art`, `3d-models`, `music`, `sfx`, `level-design`, `writing`, `testing`), optional `prompts_doc`, and `notes`.
 
-## 2. Generate Compact `store/*.webp` Media
+## 2. Generate Compact `store/*.webp` Screenshots & `store/trailer.mp4`
 
-Capture real `1280 × 960` (or native aspect) frames—including **at least one active gameplay frame with the HUD visible**—and encode them to WebP (`~60–200 KB` each) using `cwebp`:
+Add an empty `games/<id>/store/.gdignore` file so Godot does not import storefront web media into `.godot/` VRAM caches.
 
-```bash
-mkdir -p games/<id>/store
-cwebp -quiet -q 82 /tmp/<id>-captures/title.png -o games/<id>/store/cover.webp
-cwebp -quiet -q 82 /tmp/<id>-captures/gameplay-hud.png -o games/<id>/store/screen_1.webp
-cwebp -quiet -q 82 /tmp/<id>-captures/action.png -o games/<id>/store/screen_2.webp
-```
+1. **Screenshots (`cover.webp` + 2–8 `screen_*.webp`):** Capture real `1280 × 960` (or native aspect) frames—including **at least one active gameplay frame with the HUD visible**—and encode them to WebP (`~60–200 KB` each) using `cwebp`:
+   ```bash
+   mkdir -p games/<id>/store && touch games/<id>/store/.gdignore
+   cwebp -quiet -q 82 /tmp/<id>-captures/title.png -o games/<id>/store/cover.webp
+   cwebp -quiet -q 82 /tmp/<id>-captures/gameplay-hud.png -o games/<id>/store/screen_1.webp
+   cwebp -quiet -q 82 /tmp/<id>-captures/action.png -o games/<id>/store/screen_2.webp
+   cwebp -quiet -q 82 /tmp/<id>-captures/feature.png -o games/<id>/store/screen_3.webp
+   ```
+2. **Standardized Gameplay Trailer (`store/trailer.mp4`, required for non-browser games):**
+   - **Any game without `"web"` in `platforms` MUST provide `media.trailer` (`store/trailer.mp4` or `store/trailer.webm`, `<= 8 MiB`)** so the storefront can showcase live motion and audio when instant browser play isn't available.
+   - Record a `10–18 second` `30 FPS` clip (e.g. via Godot `--write-movie /tmp/raw.avi --fixed-fps 30`) and transcode to fast-start H.264 + AAC MP4 (`960×720` `4:3` or `1280×720` `16:9`, `~1.0–1.5 Mbps`).
 
 *(For Godot projects with an `export_presets.cfg`, add `store/*,manifest.json` to `exclude_filter` so storefront screenshots aren't packed inside mobile APKs.)*
 

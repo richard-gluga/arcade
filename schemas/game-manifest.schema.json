@@ -375,14 +375,19 @@
         },
         "screenshots": {
           "type": "array",
-          "minItems": 1,
+          "minItems": 2,
           "maxItems": 8,
           "uniqueItems": true,
           "items": {
             "type": "string",
             "pattern": "^store/[a-zA-Z0-9_-]+\\.(webp|png|jpg)$"
           },
-          "description": "1 to 8 representative in-game screenshots (at least one showing active gameplay with the HUD visible)."
+          "description": "2 to 8 representative in-game screenshots (at least one showing active gameplay with the HUD visible)."
+        },
+        "trailer": {
+          "type": "string",
+          "pattern": "^store/[a-zA-Z0-9_-]+\\.(mp4|webm)$",
+          "description": "Relative path to web-optimized gameplay trailer video under games/<id>/store/ (mandatory whenever 'web' is not in platforms)."
         }
       }
     },
@@ -405,5 +410,26 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "platforms": {
+            "not": {
+              "contains": { "const": "web" }
+            }
+          }
+        },
+        "required": ["platforms"]
+      },
+      "then": {
+        "properties": {
+          "media": {
+            "required": ["trailer"]
+          }
+        }
+      }
+    }
+  ]
 }

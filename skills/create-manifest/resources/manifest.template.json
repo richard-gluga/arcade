@@ -60,8 +60,10 @@
     "cover": "store/cover.webp",
     "screenshots": [
       "store/screen_1.webp",
-      "store/screen_2.webp"
-    ]
+      "store/screen_2.webp",
+      "store/screen_3.webp"
+    ],
+    "trailer": "store/trailer.mp4"
   },
   "testing": {
     "run_command": "./games/my_game_slug/run.sh",

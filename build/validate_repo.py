@@ -181,10 +181,17 @@ def main() -> int:
             errors.append(f"{rel_manifest}: engine.entry '{entry_rel}' not found in games/{gdir.name}/")
 
         media = manifest.get("media", {})
-        for field in ("icon", "cover"):
+        for field in ("icon", "cover", "trailer"):
             val = media.get(field)
-            if val and not (gdir / val).is_file():
-                errors.append(f"{rel_manifest}: media.{field} '{val}' not found in games/{gdir.name}/")
+            if val:
+                fpath = gdir / val
+                if not fpath.is_file():
+                    errors.append(f"{rel_manifest}: media.{field} '{val}' not found in games/{gdir.name}/")
+                elif field == "trailer" and fpath.stat().st_size > 8 * 1024 * 1024:
+                    errors.append(
+                        f"{rel_manifest}: media.trailer '{val}' exceeds 8 MiB storefront limit "
+                        f"({fpath.stat().st_size / (1024 * 1024):.2f} MiB)"
+                    )
 
         for shot in media.get("screenshots", []):
             if not (gdir / shot).is_file():
