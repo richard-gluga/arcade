@@ -2,9 +2,10 @@
   "schema_version": 1,
   "id": "crownfall",
   "title": "Crownfall",
-  "tagline": "Strategy · Tower defense — 7 lands · 4 heroes",
+  "tagline": "Strategy \u00b7 Tower defense \u2014 7 lands \u00b7 4 heroes",
   "description": "Design a 3D castle, dig a moat and line the walls with archers. Research frost magic and cannon upgrades before the Ash King arrives.",
   "version": "1.0.0",
+  "created_at": "2026-12-21T09:20:42Z",
   "license": "MIT",
   "authors": [
     "@richard-gluga"

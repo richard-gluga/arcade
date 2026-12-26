@@ -2,9 +2,10 @@
   "schema_version": 1,
   "id": "clockwork_courier",
   "title": "Clockwork Courier",
-  "tagline": "Railway puzzle · Growing networks — Daily routes · Full railway saves",
+  "tagline": "Railway puzzle \u00b7 Growing networks \u2014 Daily routes \u00b7 Full railway saves",
   "description": "Draw tracks between sleepy towns, route tiny delivery trains and keep a growing valley moving. Bridge the river, add an engine, or build a clever bypass.",
   "version": "1.0.0",
+  "created_at": "2026-10-21T01:07:12Z",
   "license": "MIT",
   "authors": [
     "@richard-gluga"

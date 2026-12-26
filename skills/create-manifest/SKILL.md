@@ -17,7 +17,7 @@ Copy [manifest.template.json](./resources/manifest.template.json) (for Godot/han
 
 1. **Identity & Versioning:**
    - `id`: Lowercase `snake_case` matching the folder `games/<id>/` (`^[a-z0-9]+(_[a-z0-9]+)*$`).
-   - `title`, `tagline` (`10–140` chars for browse cards), `description` (`20–2500` chars), `version` (SemVer `X.Y.Z`), `license` (SPDX ID, e.g. `"MIT"`), and `authors` (`["@github-handle"]`).
+   - `title`, `tagline` (`10–140` chars for browse cards), `description` (`20–2500` chars), `version` (SemVer `X.Y.Z`), optional `created_at` (ISO-8601 UTC `"YYYY-MM-DDTHH:MM:SSZ"` initial creation timestamp used to sort the arcade newest-first; defaults automatically to the game's first Git commit date if omitted), `license` (SPDX ID, e.g. `"MIT"`), and `authors` (`["@github-handle"]`).
    - `tier`: Set `"sandbox"` for new community submissions; maintainers promote to `"verified"` once playability, controls, and framerate are reviewed.
 2. **Engine, Platforms & Device Profiles:**
    - `engine`: `{ "type": "godot", "version": "4.8", "entry": "project.godot", "renderer": "mobile" }` or `{ "type": "web-static", "version": "es2022", "entry": "index.html", "renderer": "canvas2d" }`.

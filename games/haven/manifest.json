@@ -2,9 +2,10 @@
   "schema_version": 1,
   "id": "haven",
   "title": "Haven",
-  "tagline": "Creative · House design — 9 locations · 2,368 pieces",
+  "tagline": "Creative \u00b7 House design \u2014 9 locations \u00b7 2,368 pieces",
   "description": "Build a dream home in 3D, furnish every room and plant a garden. Take your time and change anything, with no budget or deadlines.",
   "version": "1.0.0",
+  "created_at": "2026-12-20T22:50:33Z",
   "license": "MIT",
   "authors": [
     "@richard-gluga"

@@ -2,9 +2,10 @@
   "schema_version": 1,
   "id": "wildwood",
   "title": "Wildwood",
-  "tagline": "Open world · Building · Crafting — Creative & Survival · 5 world saves",
+  "tagline": "Open world \u00b7 Building \u00b7 Crafting \u2014 Creative & Survival \u00b7 5 world saves",
   "description": "Build a world of your own. Befriend wildlife, uncover hidden ruins and collect ancient artefacts across a landscape of shifting skies and secret treasures.",
   "version": "1.0.0",
+  "created_at": "2026-10-20T22:44:25Z",
   "license": "MIT",
   "authors": [
     "@richard-gluga"

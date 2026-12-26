@@ -2,9 +2,10 @@
   "schema_version": 1,
   "id": "circuit_serpent",
   "title": "Circuit Serpent",
-  "tagline": "Neon survival · Snake × lightcycles — Daily mixes · Ghost riders",
+  "tagline": "Neon survival \u00b7 Snake \u00d7 lightcycles \u2014 Daily mixes \u00b7 Ghost riders",
   "description": "Leave a trail. Make a little chaos. Shed your tail into a ghost that hunts your rivals and take on a fresh daily mixtape.",
   "version": "1.0.0",
+  "created_at": "2026-10-18T20:46:06Z",
   "license": "MIT",
   "authors": [
     "@richard-gluga"

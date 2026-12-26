@@ -2,9 +2,10 @@
   "schema_version": 1,
   "id": "voidwake",
   "title": "Voidwake",
-  "tagline": "Space exploration · Ship management — 53 technologies · Ten research branches",
+  "tagline": "Space exploration \u00b7 Ship management \u2014 53 technologies \u00b7 Ten research branches",
   "description": "Command a living expedition. Manage systems, repair damage, face alien encounters and uncover hidden research beyond the charted stars.",
   "version": "1.0.0",
+  "created_at": "2026-10-21T08:18:35Z",
   "license": "MIT",
   "authors": [
     "@richard-gluga"

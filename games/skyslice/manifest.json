@@ -2,9 +2,10 @@
   "schema_version": 1,
   "id": "skyslice",
   "title": "SkySlice",
-  "tagline": "Action · Arcade puzzle — 6 modes · Infinite play",
+  "tagline": "Action \u00b7 Arcade puzzle \u2014 6 modes \u00b7 Infinite play",
   "description": "Trap Titans across four worlds, take on the daily challenge or play Infinite with one more ball each stage.",
   "version": "1.0.0",
+  "created_at": "2026-12-21T23:48:43Z",
   "license": "MIT",
   "authors": [
     "@richard-gluga"

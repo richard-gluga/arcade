@@ -2,9 +2,10 @@
   "schema_version": 1,
   "id": "riff_rally",
   "title": "Riff Rally",
-  "tagline": "Arcade racing · Vehicular combat — 5 planets · 15 circuits",
+  "tagline": "Arcade racing \u00b7 Vehicular combat \u2014 5 planets \u00b7 15 circuits",
   "description": "Loud guitars. Loaded weapons. Unfriendly planets. Race, wreck your rivals, and build a machine that rocks.",
   "version": "1.0.0",
+  "created_at": "2026-10-01T00:57:48Z",
   "license": "MIT",
   "authors": [
     "@richard-gluga"

@@ -52,6 +52,24 @@ def sha256_of(path: Path) -> str:
     return h.hexdigest()
 
 
+def resolve_created_at(slug: str, manifest: dict) -> str:
+    explicit = manifest.get("created_at")
+    if isinstance(explicit, str) and explicit.strip():
+        return explicit.strip()
+    try:
+        lines = subprocess.check_output(
+            ["git", "-C", str(ROOT), "log", "--reverse", "--format=%aI", "--", f"games/{slug}"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).splitlines()
+        if lines:
+            dt = datetime.fromisoformat(lines[0].strip()).astimezone(timezone.utc)
+            return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+    except Exception:
+        pass
+    return "1970-01-01T00:00:00Z"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build storefront catalog.json from schemas and game manifests.")
     parser.add_argument(
@@ -112,6 +130,12 @@ def main() -> int:
         if "web" in manifest.get("platforms", []):
             entry["web_play_url"] = f"/play/{slug}/index.html"
         games_entries.append(entry)
+
+    # Order games newest-first (oldest at the bottom) by initial creation timestamp
+    games_entries.sort(
+        key=lambda e: (resolve_created_at(e["manifest"]["id"], e["manifest"]), e["manifest"]["id"]),
+        reverse=True,
+    )
 
     catalog = {
         "schema_version": 1,

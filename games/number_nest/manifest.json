@@ -2,9 +2,10 @@
   "schema_version": 1,
   "id": "number_nest",
   "title": "Number Nest",
-  "tagline": "Count, add & subtract — How many chicks? Win stars and hatch a friend!",
+  "tagline": "Count, add & subtract \u2014 How many chicks? Win stars and hatch a friend!",
   "description": "How many chicks? Win stars and hatch a friend!",
   "version": "1.0.0",
+  "created_at": "2026-12-22T06:38:59Z",
   "license": "MIT",
   "authors": [
     "@richard-gluga"
