@@ -1,3 +1,4 @@
+import { rewind } from './rewind.js';
 // An isolated stage owns one interaction, its animation clock and input listeners.
 import * as audio from './audio.js';
 import { PUZZLE_DEFS, CHASES, toolFor, TOOLS } from './puzzles.js';
@@ -7,6 +8,7 @@ import { scope, rubbing, forgery, bells, books } from './encounters.js';
 import { rose, wheel, vault } from './instruments.js';
 import { train } from './train.js';
 import { chase } from './chase.js';
+import { cafe } from './cafe.js';
 import { market } from './market.js';
 import { rooftops } from './roof.js';
 import { maze } from './maze.js';
@@ -22,6 +24,12 @@ export function createStage(actions) {
     controls = $('controls');
   const checkpoints = new Map();
   let frame, current, paused, last, abort;
+  let slow = 0,
+    badgeTime = 0;
+  const stunt = $('stunt');
+  const steady = () =>
+    document.documentElement.classList.contains('steady') ||
+    matchMedia('(prefers-reduced-motion: reduce)').matches;
   function pause() {
     if (root.hidden) return;
     paused = true;
@@ -41,10 +49,15 @@ export function createStage(actions) {
   function reset() {
     cancelAnimationFrame(frame);
     abort?.abort();
+    slow = badgeTime = 0;
+    stunt.hidden = true;
+    field.getAnimations().forEach((a) => a.cancel());
     current = null;
     audio.setPursuit(false);
     root.hidden = true;
     $('shell').inert = false;
+    delete field.dataset.beat;
+    delete field.dataset.pose;
     field.replaceChildren();
     controls.replaceChildren();
     audio.updateMix(false, false);
@@ -55,7 +68,12 @@ export function createStage(actions) {
   }
   function animate(t) {
     frame = requestAnimationFrame(animate);
-    if (!paused && !document.hidden) current?.tick?.(Math.max(0, Math.min(0.07, (t - last) / 1000)));
+    if (!paused && !document.hidden) {
+      const dt = Math.max(0, Math.min(0.07, (t - last) / 1000));
+      slow = Math.max(0, slow - dt);
+      if (badgeTime > 0 && (badgeTime -= dt) <= 0) stunt.hidden = true;
+      current?.tick?.(dt * (slow > 0 ? 0.34 : 1));
+    }
     last = t;
   }
   function hint() {
@@ -105,9 +123,50 @@ export function createStage(actions) {
     $('tally').textContent = '';
     field.style.setProperty('--scene', `url(./assets/${def.loc}.webp)`);
     field.className = def.kind;
-    audio.setPursuit(['chase', 'train'].includes(def.kind));
+    audio.setPursuit(['cafe', 'chase', 'train'].includes(def.kind));
     const signal = abort.signal;
+    const reduced = steady();
+    let chain = 0,
+      points = 0;
+    function impact(sound = 'thud') {
+      audio.impact(sound);
+      if (reduced) return;
+      field.animate(
+        [
+          { transform: 'scale(1.028) translate(-.7%,.4%)' },
+          { transform: 'scale(1.016) translate(.55%,-.35%)' },
+          { transform: 'none' },
+        ],
+        { duration: 198, easing: 'ease-out' },
+      );
+    }
     const ctx = {
+      reduced,
+      impact,
+      miss() {
+        chain = 0;
+        impact();
+      },
+      perfect(label, dramatic = true) {
+        chain = Math.min(chain + 1, 5);
+        const gain = Math.min(1200 - points, 25 * chain);
+        points += gain;
+        stunt.textContent = label;
+        const badge = document.createElement('strong');
+        badge.textContent = '×' + chain + (gain ? '  +' + gain : '');
+        stunt.append(badge);
+        stunt.hidden = false;
+        badgeTime = 0.93;
+        if (dramatic && !reduced) {
+          slow = 0.4;
+          field.animate(
+            [{ transform: 'none' }, { transform: 'scale(1.057)', offset: 0.28 }, { transform: 'none' }],
+            { duration: 570, easing: 'ease-out' },
+          );
+        }
+        audio.impact('rush');
+        audio.sfx('spot');
+      },
       intel: actions.intel(),
       field,
       controls,
@@ -120,12 +179,21 @@ export function createStage(actions) {
       on: (el, event, handler) => el.addEventListener(event, handler, { signal }),
       done: () => {
         if (!signal.aborted) {
+          if (points) actions.award(def.course || def.kind, points);
           leave();
           done();
         }
       },
     };
     current = setup(ctx);
+    if (!reduced)
+      field.animate(
+        [
+          { opacity: 0.72, transform: 'scale(1.025)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 240, easing: 'ease-out' },
+      );
     $('stageHint').hidden = !current?.hint;
     resume();
 
@@ -143,10 +211,14 @@ export function createStage(actions) {
       else actions.finish(id);
     }
     function follow() {
+      if (def.kind === 'forgery') {
+        checkpoint.film = true;
+        return mount({ loc: def.loc, title: 'The stolen key', kind: 'rewind' }, rewind, complete);
+      }
       if (!pursuit) return complete();
       checkpoint.pursuit = true;
       mount(
-        { loc: def.loc, title: CHASES[pursuit].title, kind: 'chase' },
+        { loc: def.loc, title: CHASES[pursuit].title, kind: 'chase', course: pursuit },
         (ctx) =>
           pursuit === 'market'
             ? market(ctx)
@@ -156,7 +228,7 @@ export function createStage(actions) {
         complete,
       );
     }
-    if (checkpoint.pursuit) return follow();
+    if (checkpoint.pursuit || checkpoint.film) return follow();
     mount(
       def,
       (ctx) => {
@@ -184,9 +256,12 @@ export function createStage(actions) {
   }
   return {
     mount,
+    intro() {
+      mount({ loc: 'eiffel', title: 'Café Étoile', kind: 'cafe' }, cafe, () => open('eiffel-dial'));
+    },
     race(kind, done) {
       mount(
-        { loc: CHASES[kind].scene, title: CHASES[kind].title, kind: 'chase' },
+        { loc: CHASES[kind].scene, title: CHASES[kind].title, kind: 'chase', course: kind },
         (ctx) => chase(ctx, kind, {}),
         done,
       );

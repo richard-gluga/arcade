@@ -1,13 +1,19 @@
 // Continuous steering on a perspective course. A retry keeps the haul.
 import { sfx } from './audio.js';
+import { box, oval as ellipse, text as lettering } from './actors.js';
 import { CHASES } from './puzzles.js';
 
-export function chase({ field, controls, on, say, tally, done, intel }, kind, checkpoint) {
+export function chase(
+  { field, controls, on, say, tally, done, intel, perfect, miss, impact, reduced },
+  kind,
+  checkpoint,
+) {
   const water = kind === 'river';
   const canvas = document.createElement('canvas');
   field.append(canvas);
   const g = canvas.getContext('2d');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const debris = [];
+  let scatter = 0;
   const gold = '#ffd66d',
     ink = '#0c182a';
   let width = 0,
@@ -32,7 +38,29 @@ export function chase({ field, controls, on, say, tally, done, intel }, kind, ch
   controls.innerHTML =
     '<button class="icon-btn" data-shift="-1" aria-label="Move left">←</button><button class="icon-btn" data-shift="1" aria-label="Move right">→</button>';
   controls.innerHTML += '<button class="icon-btn" data-jump aria-label="Jump">↑</button>';
+  const jumpButton = controls.querySelector('[data-jump]');
+  let falling = 0,
+    splash = 0,
+    dropX = 0,
+    dropY = 0,
+    radius = 0,
+    dropOffered = false;
+  function recover(caught) {
+    if (caught) {
+      haul++;
+      checkpoint.haul = haul;
+      perfect(falling < 0.42 ? 'Last second!' : 'Evidence saved');
+      say('Photo saved · +1 letter');
+    } else {
+      splash = 0.48;
+      say('Lost it in the Seine. Keep moving!');
+    }
+    falling = 0;
+    jumpButton.textContent = '↑';
+    jumpButton.setAttribute('aria-label', 'Jump');
+  }
   function jump() {
+    if (falling) return recover(true);
     if (!air && !retry && !won) {
       air = 0.8;
       steer(lane);
@@ -51,6 +79,7 @@ export function chase({ field, controls, on, say, tally, done, intel }, kind, ch
     if (e.target.dataset.shift) steer(lane + Number(e.target.dataset.shift));
   });
   on(canvas, 'pointerdown', (e) => {
+    if (falling && Math.hypot(e.offsetX - dropX, e.offsetY - dropY) < radius * 1.45) return recover(true);
     canvas.setPointerCapture(e.pointerId);
     steer(1 + (e.offsetX - width / 2) / (Math.min(width * 0.5, height * 1.3) * 0.6));
   });
@@ -173,6 +202,19 @@ export function chase({ field, controls, on, say, tally, done, intel }, kind, ch
     }
     line('#fff5d7', 5, -11, -31, 11, -11);
     line('#fff5d7', 5, 11, -31, -11, -11);
+  }
+  function seating() {
+    for (const side of [-1, 1]) {
+      const x = side * 44;
+      line('#542933', 6, x - 10, 1, x + 12, -29, x + 14, -55, x - 14, -55, x - 12, -29, x + 10, 1);
+      line('#eb974b', 6, x - 14, -31, x + 16, -31);
+    }
+    line(ink, 9, 0, 0, 0, -41);
+    polygon('#b93232', -42, -49, 42, -49, 49, -26, -48, -26);
+    oval(0, -49, 42, 8, '#fff0d3');
+    for (let i = -2; i <= 2; i++) line('#ffbf6e', 5, i * 16, -42, i * 17, -26);
+    oval(9, -57, 7, 8, '#8fe1f2');
+    oval(-12, -58, 7, 8, '#f1b638');
   }
   function pickup() {
     oval(0, -29, 30, 30, ink);
@@ -300,10 +342,25 @@ export function chase({ field, controls, on, say, tally, done, intel }, kind, ch
             center + side * half(d) * (1.13 + 0.09 * (n % 3)),
             py(d),
             size * (0.85 + (n % 3) * 0.12),
-            () => bystander(n),
+            () => {
+              if (scatter) g.translate(side * 68 * scatter, -Math.sin(scatter * Math.PI) * 32);
+              bystander(n);
+            },
           );
         }
       }
+    }
+    for (const f of debris) {
+      place(
+        px(f.x, 0.86) + f.age * f.vx * unit,
+        py(0.86) + unit * (f.age * f.age * 480 - f.vy * f.age),
+        unit,
+        () => {
+          g.rotate(f.age * f.spin);
+          g.fillStyle = f.color;
+          g.fillRect(-f.size, -6, 2 * f.size, 10);
+        },
+      );
     }
     place(px(1 + Math.sin(phase * 1.35) * 0.85, 0.035), py(0.035), unit * 0.61, () => vehicle(true));
 
@@ -319,7 +376,8 @@ export function chase({ field, controls, on, say, tally, done, intel }, kind, ch
           line('#71ffe1', 6, -25, 4, 0, -10, 25, 4);
         });
       if (!row.taken) place(px(row.reward, d), py(d), scale, pickup);
-      place(px(hazard(row, seconds), d), py(d), scale, barrier);
+      if (!row.broken)
+        place(px(hazard(row, seconds), d), py(d), scale, !water && i % 3 === 2 ? seating : barrier);
     }
     place(px(position, 0.86), py(0.86) - unit * 80 * Math.sin((air * Math.PI) / 0.8), unit, () => {
       g.rotate(velocity * 0.035);
@@ -330,6 +388,35 @@ export function chase({ field, controls, on, say, tally, done, intel }, kind, ch
       g.strokeStyle = 'rgba(255,70,53,' + shade + ')';
       g.lineWidth = 28 * shade;
       g.strokeRect(0, 0, width, height);
+    }
+    if (falling || splash) {
+      const f = 1 - Math.max(0, falling) / 2;
+      dropX = width * (0.58 + 0.23 * f);
+      dropY = height * (0.18 + 0.53 * f * f);
+      radius = Math.max(28, Math.min(60, height * 0.083, width * 0.11));
+      const y = height * 0.71;
+      ellipse(g, '#235874', width * 0.82, y + 12, width * 0.17, 23);
+      ellipse(g, '#66d3ea', width * 0.82, y + 10, width * 0.13, 5);
+      if (falling) {
+        place(dropX, dropY, radius / 52, () => {
+          g.rotate(reduced ? 0 : 0.25 * Math.sin(f * 8));
+          ellipse(g, '#79ffee', 0, 0, 53);
+          ellipse(g, ink, 0, 0, 49);
+          box(g, '#fff2d1', -29, -36, 58, 72, 1);
+          box(g, '#ae502f', -24, -31, 48, 47);
+          lettering(g, '♛', 0, -7, 35, gold);
+          lettering(g, 'SEINE', 0, 26, 11, ink);
+        });
+      } else if (!reduced) {
+        for (let j = -4; j <= 4; j++)
+          ellipse(
+            g,
+            '#c0f5ff',
+            dropX + j * 52 * (0.5 - splash),
+            y - 500 * splash * (0.5 - splash) * (1 + (j % 3) * 0.25),
+            4,
+          );
+      }
     }
     const progress = Math.min(1, seconds / length);
     g.fillStyle = '#10192d';
@@ -345,7 +432,16 @@ export function chase({ field, controls, on, say, tally, done, intel }, kind, ch
     const previous = seconds;
     air = Math.max(0, air - dt);
     boost = Math.max(0, boost - dt);
-    seconds += dt * pace * (boost ? 1.45 : 1);
+    if (!water && !dropOffered && seconds > 7.3) {
+      dropOffered = true;
+      falling = 2;
+      jumpButton.textContent = '✋';
+      jumpButton.setAttribute('aria-label', 'Catch photo');
+      say('The photo! Tap it or press ↑ before it hits the Seine.');
+    }
+    splash = Math.max(0, splash - dt);
+    if (falling && (falling -= dt) <= 0) recover(false);
+    seconds += dt * pace * (falling ? 0.33 : boost ? 1.45 : 1);
     const dtStep = dt / 4;
     for (let n = 0; n < 4; n++) {
       // A broadside current makes the boat slide through turns.
@@ -364,12 +460,36 @@ export function chase({ field, controls, on, say, tally, done, intel }, kind, ch
         }
         haul++;
         row.taken = true;
-        sfx('spot');
+        if (Math.abs(position - row.reward) < 0.27) perfect(row.ramp ? 'Ramp launch' : 'Bullseye', row.ramp);
+        else sfx('spot');
+      } else if (!water && i % 3 === 2 && Math.abs(position - hazard(row, seconds)) < 0.53 && !air) {
+        row.broken = true;
+        scatter = reduced ? 0 : 1;
+        if (!reduced)
+          for (let j = 0; j < 18; j++)
+            debris.push({
+              age: 0,
+              x: position,
+              vx: 480 * (Math.random() - 0.5),
+              vy: 130 + Math.random() * 300,
+              spin: 10 * Math.random() - 5,
+              size: j % 3 ? 7 : 25,
+              color: ['#f6af54', '#f85130', '#fdf2c9'][j % 3],
+            });
+        impact('clatter');
+        boost = 1.2;
+        perfect('Terrace shortcut');
+        say('Through the café! Boost!');
       } else if (Math.abs(position - hazard(row, seconds)) < 0.49 && !air && !intel?.relaxed) {
+        miss();
         haul = Math.max(0, haul - 1);
         shake = 0.5;
         sfx('trivia_miss');
-      }
+      } else if (
+        (air || Math.abs(position - hazard(row, seconds)) >= 0.49) &&
+        Math.abs(position - hazard(row, seconds)) < 0.66
+      )
+        perfect(air ? 'Cleared it!' : 'Near miss');
       checkpoint.haul = haul;
     }
     if (seconds >= length) {
@@ -378,7 +498,7 @@ export function chase({ field, controls, on, say, tally, done, intel }, kind, ch
         sfx('puzzle_solve');
         say('The Fox slips away. His letters reveal the next lead.');
       } else {
-        retry = 1.65;
+        retry = 0.38;
         say('Try again at a slower pace. Keep your finds!');
       }
     }
@@ -392,11 +512,16 @@ export function chase({ field, controls, on, say, tally, done, intel }, kind, ch
           retry = 0;
           seconds = 0;
           pace = Math.max(0.6, pace * 0.83);
-          rows.forEach((r) => (r.taken = false));
+          rows.forEach((r) => {
+            r.taken = false;
+            r.broken = false;
+          });
           say(CHASES[kind].prompt);
         }
       } else if (start) advance(dt);
       if (!reduced || start) phase += dt * pace;
+      scatter = Math.max(0, scatter - dt);
+      for (let i = debris.length - 1; i >= 0; i--) if ((debris[i].age += dt) > 1.05) debris.splice(i, 1);
       shake = Math.max(0, shake - dt);
       tally((boost ? 'Boost · ' : 'Mail ') + haul + (haul >= 3 ? ' ✓' : ' / 3'));
       draw();

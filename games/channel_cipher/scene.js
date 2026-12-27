@@ -19,7 +19,12 @@ export function createSceneView({
   notify,
 }) {
   const ctx = fxCanvas.getContext('2d');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = {
+    get matches() {
+      return motion.matches || document.documentElement.classList.contains('steady');
+    },
+  };
   const motes = Array.from({ length: 44 }, (_, i) => ({
     x: (i * 0.6180339) % 1,
     y: (i * 0.381966 + 0.13) % 1,

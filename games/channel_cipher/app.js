@@ -1,3 +1,4 @@
+import { passage } from './passage.js';
 import { connectPad } from './input.js';
 import { createStage } from './stage.js';
 // Main game controller for The Channel Cipher.
@@ -5,7 +6,8 @@ import { createStage } from './stage.js';
 
 import { newCase, validSave as validState } from './case.js';
 import { createTrail } from './trail.js';
-import { emptyState, computeScore, recordsFromState, LOCATIONS } from './contract.js';
+import { computeScore, recordsFromState, bankStunts } from './case.js';
+import { emptyState, LOCATIONS } from './contract.js';
 import { DESTINATIONS, DEST_BY_ID, REGIONS, CIPHER_STAMPS } from './data-world.js';
 import { SPOTS, SPOTS_BY_LOC } from './data-spots.js';
 import {
@@ -56,10 +58,22 @@ try {
 try {
   explorer = localStorage.getItem('arcade.channel_cipher.explorer') === '1';
 } catch {}
+try {
+  document.documentElement.classList.toggle(
+    'steady',
+    localStorage.getItem('arcade.channel_cipher.steady') === '1' ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+} catch {}
 let travelEpoch = 0;
 let shortcut = null;
 const stage = createStage({
   intel: () => state.intel,
+  award(id, n) {
+    bankStunts(state, id, n);
+    persist();
+    renderHud();
+  },
   finish: completePuzzle,
   escape: finishGame,
   collect: collectSpot,
@@ -135,6 +149,7 @@ export const account = connect({
   restore: (snap, opts = {}) => {
     const next = validState(snap) ? structuredClone(snap) : emptyState();
     travelEpoch++;
+    $('passage')?.click();
     traveling = false;
     $('shell').inert = false;
     stage.reset();
@@ -213,7 +228,18 @@ function renderHud() {
   $('hudEnergy').textContent = `${state.energy}%`;
   $('hudEnergyFill').style.width = `${state.energy}%`;
   $('hudStamps').textContent = `${state.stamps.length}/6`;
-  $('hudScore').textContent = computeScore(state).toLocaleString();
+  const score = computeScore(state).toLocaleString();
+  const counter = $('hudScore');
+  if (
+    counter.textContent !== score &&
+    !document.documentElement.classList.contains('steady') &&
+    !matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    counter.animate([{ color: '#90ffd7', transform: 'scale(1.18)' }, { transform: 'scale(1)' }], {
+      duration: 600,
+    });
+  }
+  counter.textContent = score;
 
   const toggleBtn = $('toggleViewBtn');
   toggleBtn.innerHTML = viewMode === 'map' ? `${icon('eye')} Scene` : `${icon('map')} Map`;
@@ -343,7 +369,10 @@ function startJourney(fresh = false) {
   audio.setRegion(state.region);
   viewMode = 'scene';
   renderAll();
-  if (fresh) sceneView.focusSpot(2);
+  if (fresh) {
+    sceneView.focusSpot(2);
+    stage.intro();
+  }
 }
 
 function openPuzzle(id) {
@@ -423,7 +452,7 @@ function finishGame() {
   openDialog('finale');
 }
 
-function visit(id, free = false) {
+function visit(id, free = false, follow = false) {
   if (!DEST_BY_ID[id] || traveling) return;
   closeDialog(false);
   if (id === state.loc) {
@@ -433,12 +462,12 @@ function visit(id, free = false) {
   }
   mapRegion = DEST_BY_ID[id].region;
   selectedMapLoc = id;
+  if (!explorer || free) return void departTo(id, 0, true, follow);
   viewMode = 'map';
   renderAll();
-  if (!explorer || free) void departTo(id, 0, true);
 }
 
-async function departTo(targetId, routeIndex, express = false) {
+async function departTo(targetId, routeIndex, express = false, follow = false) {
   if (traveling) return;
   $('dispatch').hidden = true;
   const routes = getRoutes(state.loc, targetId, state);
@@ -464,7 +493,8 @@ async function departTo(targetId, routeIndex, express = false) {
   if (!express) showToast(`Boarding ${route.title} to ${dest.short} (${route.durationMin} min)…`);
 
   // Animate path on the interactive map if within the same region map
-  await mapView.animateTrip(prevLoc, targetId, route.color);
+  if (express) await passage(dest, prevRegion);
+  else await mapView.animateTrip(prevLoc, targetId, route.color);
 
   if (epoch !== travelEpoch) return;
   $('shell').inert = false;
@@ -498,6 +528,10 @@ async function departTo(targetId, routeIndex, express = false) {
   viewMode = 'scene';
   renderAll();
   if (targetId === 'eurostar' && !state.stamps.includes(2)) return openPuzzle('eurostar-signal');
+  if (follow) {
+    const lead = nextMysteryLead(state);
+    if (lead.loc === targetId && (lead.action || lead.puzzle)) return playLead(lead);
+  }
   const puzzle = SPOTS_BY_LOC[targetId].find((sp) => sp.puzzle && !state.puzzles.includes(sp.puzzle));
   if (puzzle) sceneView.focusSpot(puzzle.id);
   // An occasional courier drops a cash envelope. Missed pickups never block the route.
@@ -795,13 +829,15 @@ $('hudMenuBtn').addEventListener('click', (e) => {
 
 $('dockTaskBtn').addEventListener('click', () => {
   audio.unlock();
-  const lead = nextMysteryLead(state);
+  playLead(nextMysteryLead(state));
+});
+function playLead(lead) {
   if (lead.finale) return openPuzzle('vault');
-  if (lead.loc !== state.loc) return visit(lead.loc);
+  if (lead.loc !== state.loc) return visit(lead.loc, false, true);
   if (lead.puzzle) return openPuzzle(lead.puzzle);
   if (lead.action) return trail.action(lead.action);
   openDialog('passport');
-});
+}
 
 $('shortcut').addEventListener('click', () => visit(shortcut, true));
 $('panLeftBtn').addEventListener('click', () => {
@@ -851,6 +887,12 @@ $('modalSheet').addEventListener('input', (e) => {
   if (key === 'effects') audio.sfx('puzzle_tick');
 });
 $('modalSheet').addEventListener('change', (e) => {
+  if (e.target.id === 'motionCheck') {
+    document.documentElement.classList.toggle('steady', e.target.checked);
+    try {
+      localStorage.setItem('arcade.channel_cipher.steady', e.target.checked ? '1' : '0');
+    } catch {}
+  }
   if (e.target.id === 'relaxedCheck') {
     relaxed = e.target.checked;
     if (state.intel) {

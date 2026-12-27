@@ -5,7 +5,8 @@ import { DESTINATIONS, DEST_BY_ID, REGIONS, CIPHER_STAMPS, MYSTERY_ACTS } from '
 import { SPOTS_BY_LOC } from './data-spots.js';
 import { getRoutes, formatMoney, formatDuration, canAfford, regionCurrency } from './transit.js';
 import { PUZZLE_DEFS, TOOLS, toolFor } from './puzzles.js';
-import { computeScore, LOCATIONS } from './contract.js';
+import { computeScore, stuntTotal } from './case.js';
+import { LOCATIONS } from './contract.js';
 import { icon } from './icons.js';
 import { pursuitLead, conclusion } from './case.js';
 import { prefs } from './audio.js';
@@ -307,6 +308,7 @@ export function renderVictory(s) {
       <span class="eyebrow">The Folio of Two Crowns · Recovered</span>
       <h2 id="dialogTitle" tabindex="-1">${title}</h2>
       <p class="lead-copy">${story}</p>
+      ${stuntTotal(s) ? '<p>Stunt bonus included · +' + stuntTotal(s) + '</p>' : ''}
       <div class="passport-stats">
         <div><small>Explorer Score</small><strong>${computeScore(s).toLocaleString()}</strong></div>
         <div><small>Stops Visited</small><strong>${s.visited.length}/${LOCATIONS.length}</strong></div>
@@ -325,11 +327,12 @@ export function renderHelpDialog() {
     <span class="eyebrow">Field guide</span>
     <h2 id="dialogTitle" tabindex="-1">On the Fox’s trail</h2>
     <div class="help-list">
+      <p>Catch the flying photo and jump the café table. Use the back arrow to skip. At the Louvre, move the time slider or use ← → to scrub, ↑ to change view and Enter to catch a lie.</p>
       <p>Follow the gold lead for the next challenge. Sweep the painting with the lens to find four details at each stop. Tap a detail to investigate or see which gadget it needs.</p>
       <p>Unlock the UV torch on the Paris chase or your first seal. The first four seals also bring a camera, receiver, wheel and hook. Revisit earlier stops to open hidden routes.</p>
       <p>Board connects four finds. Visit the safehouse to trade two diamonds for an upgrade. Follow the Fox signal to intercept or set a trap to recover your torch.</p><p>Notes holds your finds and optional trivia. Turn on Explorer in Settings to pick routes, manage fares and rest overnight.</p>
       <p>Gamepad · Move with the D-pad or left stick, press south to act, east to leave, and the shoulders to focus. In a scene, north follows the lead and west opens the map.</p>
-      <p>Swipe to pan. Use arrows or WASD to move, Enter or Space to act, numbers for tools, Tab to focus, H for help and Escape to pause. M opens the map, C the casebook and P the passport.</p>
+      <p>Swipe to pan. Use arrows or WASD to move, Enter or Space to act, numbers for tools, Tab to focus, H for help and Escape to pause. M opens the map, C the board and P the passport.</p>
     </div>`;
 }
 
@@ -341,6 +344,9 @@ export function renderSettingsDialog(
     <span class="eyebrow">The Channel Cipher</span>
     <h2 id="dialogTitle" tabindex="-1">${isPaused ? 'Paused · Game Menu' : 'Settings &amp; Audio'}</h2>
     <div class="mix-panel">
+      <label class="mix-row check"><span>Reduced motion · steady camera and normal speed</span>
+        <input type="checkbox" id="motionCheck" ${document.documentElement.classList.contains('steady') ? 'checked' : ''} ${matchMedia('(prefers-reduced-motion: reduce)').matches ? 'disabled' : ''}>
+      </label>
       <label class="mix-row check"><span>Relaxed · no pursuit clock or theft</span>
         <input type="checkbox" id="relaxedCheck" ${relaxed ? 'checked' : ''}>
       </label>

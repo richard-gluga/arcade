@@ -20,6 +20,12 @@ try {
   const press = (k) => page.keyboard.press(k);
   const state = () => page.evaluate(async () => (await import('./app.js')).state);
   await tap('#playBtn');
+  await page.locator('#playfield.cafe[data-beat=photo]').waitFor();
+  await tap('#controls button');
+  await page.locator('#playfield.cafe[data-beat=vault]').waitFor();
+  await press('ArrowUp');
+  await page.locator('#playfield.scope').waitFor();
+  await tap('#leave');
   await tap('#toggleViewBtn');
   await tap('[data-loc=cite]');
   assert.equal((await state()).eurCents, emptyState().eurCents);
@@ -52,6 +58,32 @@ try {
   await page.locator('.rack').waitFor();
   await tap('#leave');
 
+  // The Louvre robbery can be rewound without replaying the painting on return.
+  await tap('#toggleViewBtn');
+  await tap('[data-region=paris]');
+  await tap('[data-loc=louvre]');
+  await tap('#spot-18');
+  for (let i = 0; i < 3; i++) await page.locator('.canvas span').nth(i).tap({ force: true });
+  await page.locator('#film').waitFor();
+  await tap('#leave');
+  await tap('#spot-18');
+  const film = page.locator('#film');
+  const rail = await film.boundingBox();
+  await page.touchscreen.tap(rail.x + rail.width / 2, rail.y + rail.height / 2);
+  await tap('#controls button');
+  assert.match(await page.locator('#instruction').innerText(), /statue/);
+  await tap('[data-cam]');
+  await tap('#controls button');
+  await page.locator('[data-beat=rope]').waitFor();
+  await tap('#controls button');
+  await page.locator('[data-beat=frame]').waitFor();
+  await tap('#controls button');
+  await page.locator('#stage').waitFor({ state: 'hidden' });
+  assert.ok((await state()).stamps.includes(1));
+  const earned = (await state()).intel.stunts;
+  await page.reload();
+  await tap('#resumeBtn');
+  assert.deepEqual((await state()).intel.stunts, earned);
   // Load an existing six-stamp version-one save. The optional prologue must not gate the end.
   const legacy = {
     ...emptyState(),

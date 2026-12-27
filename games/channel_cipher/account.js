@@ -2,7 +2,8 @@
 
 import { createGameAnalytics } from './arcade-sdk.js';
 import { validSave as validState, mergeSaves as mergeRecords } from './case.js';
-import { recordsFromState, computeScore, LOCATIONS } from './contract.js';
+import { recordsFromState, computeScore } from './case.js';
+import { LOCATIONS } from './contract.js';
 import { DEST_BY_ID } from './data-world.js';
 
 const GAME_ID = 'channel-cipher';
