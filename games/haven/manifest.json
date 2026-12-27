@@ -15,7 +15,7 @@
     "type": "web-static",
     "version": "es2022",
     "entry": "index.html",
-    "renderer": "canvas2d"
+    "renderer": "webgl2"
   },
   "platforms": [
     "web"
@@ -47,8 +47,7 @@
     "supported": [
       "mouse",
       "keyboard",
-      "touch",
-      "gamepad"
+      "touch"
     ],
     "players": {
       "min": 1,
@@ -59,11 +58,13 @@
     }
   },
   "categories": [
-    "strategy",
-    "arcade"
+    "simulation"
   ],
   "tags": [
-    "2d",
+    "3d",
+    "cozy",
+    "home-design",
+    "sandbox",
     "instant-play",
     "offline"
   ],

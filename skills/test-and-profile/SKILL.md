@@ -23,7 +23,9 @@ Every game in `games/<id>/` must ship an automated headless check (`manifest.tes
 
 **Never** claim physical device FPS based on desktop `virgl` or `llvmpipe` numbers.
 
-## 2. Writing Deterministic Headless Tests (`games/<id>/tests/check.sh`)
+## 2. Writing Deterministic Headless Tests
+
+The shell examples below are local commands. Community PRs should include game-native test cases and reproduction steps. Keep custom shell wrappers local and leave existing host scripts unchanged.
 
 1. Isolate player saves in a temporary directory so tests never pollute local profiles:
    ```bash

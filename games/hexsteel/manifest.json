@@ -47,8 +47,7 @@
     "supported": [
       "mouse",
       "keyboard",
-      "touch",
-      "gamepad"
+      "touch"
     ],
     "players": {
       "min": 1,
@@ -59,11 +58,12 @@
     }
   },
   "categories": [
-    "strategy",
-    "arcade"
+    "strategy"
   ],
   "tags": [
     "2d",
+    "turn-based",
+    "tactics",
     "instant-play",
     "offline"
   ],

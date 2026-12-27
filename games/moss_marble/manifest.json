@@ -47,25 +47,27 @@
     "supported": [
       "mouse",
       "keyboard",
-      "touch",
-      "gamepad"
+      "touch"
     ],
     "players": {
       "min": 1,
-      "max": 1,
+      "max": 2,
       "modes": [
-        "solo"
+        "solo",
+        "pass-and-play"
       ]
     }
   },
   "categories": [
     "strategy",
-    "puzzle",
-    "arcade"
+    "puzzle"
   ],
   "tags": [
     "3d",
     "board-game",
+    "chess",
+    "local-multiplayer",
+    "versus",
     "instant-play",
     "offline"
   ],

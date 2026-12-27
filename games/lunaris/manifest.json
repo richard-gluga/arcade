@@ -47,8 +47,7 @@
     "supported": [
       "mouse",
       "keyboard",
-      "touch",
-      "gamepad"
+      "touch"
     ],
     "players": {
       "min": 1,
@@ -60,11 +59,12 @@
   },
   "categories": [
     "strategy",
-    "adventure",
-    "arcade"
+    "simulation",
+    "adventure"
   ],
   "tags": [
     "2d",
+    "colony-builder",
     "instant-play",
     "offline"
   ],

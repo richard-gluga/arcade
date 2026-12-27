@@ -47,8 +47,7 @@
     "supported": [
       "mouse",
       "keyboard",
-      "touch",
-      "gamepad"
+      "touch"
     ],
     "players": {
       "min": 1,
@@ -59,12 +58,13 @@
     }
   },
   "categories": [
-    "strategy",
     "puzzle",
-    "arcade"
+    "strategy"
   ],
   "tags": [
     "2d",
+    "trains",
+    "cozy",
     "instant-play",
     "offline"
   ],

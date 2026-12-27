@@ -59,11 +59,12 @@
     }
   },
   "categories": [
-    "arcade",
-    "action"
+    "adventure",
+    "simulation"
   ],
   "tags": [
     "2d",
+    "delivery",
     "instant-play",
     "offline"
   ],

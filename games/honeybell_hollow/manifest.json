@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "id": "honeybell_hollow",
+  "store_theme": "meadow",
   "title": "Honeybell Hollow",
   "tagline": "Cozy \u00b7 Exploration \u00b7 Bee life \u2014 Three bee classes \u00b7 Quests \u00b7 Day & night",
   "description": "Choose a worker, scout or fighter and help your hive flourish. Explore 20 wildflower destinations and 30 landmarks, dodge frogs, wasps and birds, and celebrate every colony milestone with a happy bee dance.",
@@ -60,10 +61,12 @@
   },
   "categories": [
     "adventure",
-    "arcade"
+    "simulation"
   ],
   "tags": [
     "3d",
+    "cozy",
+    "exploration",
     "instant-play",
     "offline"
   ],

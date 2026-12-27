@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "id": "last_encore",
+  "store_theme": "theatre",
   "title": "The Last Encore",
   "tagline": "Adventure \u00b7 Murder mystery \u2014 6 chapters \u00b7 13 scenes \u00b7 55 clues",
   "description": "Four guests heard Sir Victor play after he died. Follow the trail from Blackthorn Manor to a midnight train and a shuttered theatre.",
@@ -47,8 +48,7 @@
     "supported": [
       "mouse",
       "keyboard",
-      "touch",
-      "gamepad"
+      "touch"
     ],
     "players": {
       "min": 1,
@@ -60,12 +60,12 @@
   },
   "categories": [
     "adventure",
-    "strategy",
-    "arcade"
+    "puzzle"
   ],
   "tags": [
     "2d",
     "mystery",
+    "detective",
     "instant-play",
     "offline"
   ],

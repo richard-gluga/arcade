@@ -36,6 +36,8 @@ Every web game must boot instantaneously with **zero external CDN links, zero an
    - If `"web-mobile"` is listed in `manifest.devices`, provide touch or responsive on-screen controls and avoid hover-only interactions.
 2. **Responsive Aspect Framing:**
    - Letterbox or dynamically expand around a clean reference canvas (e.g. `1280 × 960` or `1280 × 720`), scaling cleanly via `devicePixelRatio` and handling `window.resize` + `visibilitychange` (auto-pausing audio and gameplay when the browser tab loses visibility!).
+   - **Shared arcade toolbar.** The host reserves its own row above the game. Use the entire frame for play. Never subtract a second toolbar height, overlap the parent, or pad a particular HUD corner for the site. Read the game container’s actual width and height on every resize. Respect device safe areas in standalone mode.
+   - Test the top corners, centre counters, pause, settings and back controls in a live round. Include a short landscape viewport and a portrait phone. For example, preview a 390 × 844 phone with a 390 × 800 play area and a 720 × 360 phone with 720 × 326 available. The row can wrap or change height. Let Tab and Shift+Tab leave the game, keep focus visible and preserve the game’s own Escape action.
 3. **Audio Unlock & Local-First Saves:**
    - Resume `AudioContext` on the first user keydown, gamepad button press, or pointer tap.
    - Persist progress via the shared public SDK [`../../sdk/arcade-sdk.js`](../../sdk/arcade-sdk.js) (or `arcade.<id>.*` keys wrapped in `try/catch`) so strict privacy browsers without storage access still run the game without throwing uncaught exceptions.
@@ -58,5 +60,5 @@ Public web games run inside a zero-network, cookie-less sandbox (`connect-src 'n
 
 ## 4. Verification Steps
 
-1. Include an automated headless check in `games/<id>/tests/check.sh` (running `node --check` on every `.js` module, asserting zero `https://` script/network calls, and running `node --test` unit tests covering gameplay rules + `validate`/`merge` save laws).
+1. Run `node --check` on each module, check offline behavior and include `node --test` cases in the game. In community submissions, keep any custom shell runner local and leave existing host scripts unchanged.
 2. Run `python3 ./build/validate_repo.py <id>` to verify manifest schema, `cloud` bounds, and asset hygiene pass with `0` errors.

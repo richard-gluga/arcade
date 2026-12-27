@@ -47,8 +47,7 @@
     "supported": [
       "mouse",
       "keyboard",
-      "touch",
-      "gamepad"
+      "touch"
     ],
     "players": {
       "min": 1,
@@ -59,11 +58,13 @@
     }
   },
   "categories": [
-    "strategy",
-    "arcade"
+    "simulation",
+    "puzzle"
   ],
   "tags": [
     "3d",
+    "building",
+    "physics",
     "instant-play",
     "offline"
   ],

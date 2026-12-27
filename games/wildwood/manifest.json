@@ -47,8 +47,7 @@
     "supported": [
       "mouse",
       "keyboard",
-      "touch",
-      "gamepad"
+      "touch"
     ],
     "players": {
       "min": 1,
@@ -60,10 +59,12 @@
   },
   "categories": [
     "adventure",
-    "arcade"
+    "simulation"
   ],
   "tags": [
     "3d",
+    "crafting",
+    "sandbox",
     "instant-play",
     "offline"
   ],

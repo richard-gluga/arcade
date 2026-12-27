@@ -25,6 +25,10 @@ Copy [manifest.template.json](./resources/manifest.template.json) (for Godot/han
    - `devices`: Reference valid IDs in `schemas/devices/*.json` (`rg477v`, `android-arm64`, `web-desktop`, `web-mobile`, `linux-desktop`). Use `"status": "supported"` when desktop-verified and `"verified"` only when tested on that exact target environment.
 3. **Controls, Categories & Tags:**
    - `categories`: 1–3 primary genres (`action`, `adventure`, `arcade`, `platformer`, `puzzle`, `racing`, `rhythm`, `rpg`, `shooter`, `simulation`, `sports`, `stealth`, `strategy`).
+   - Choose genres by the player's main decisions. A card game belongs in puzzle or strategy, a pool game in sports, and a racer in racing. Use action for real-time action gameplay. Add specific tags for discovery, such as `cozy`, `card-game`, `chess` or `falling-blocks`.
+   - Only advertise controls the game itself handles. Arcade navigation with a D-pad does not imply in-game controller support. Check the game loop and bindings before listing `gamepad`, then exercise them during playtesting.
+   - Verify `controls.players` against the playable modes. A local game for one or two players has `min: 1`, `max: 2`, `solo` and the applicable `shared-screen`, `split-screen` or `pass-and-play` mode. Tag it `local-multiplayer` and add `co-op` or `versus` only if supported. Playing against a computer is solo. Check discovery with a real second player when possible.
+   - Keep source build targets separate from advertised downloads. Use Android and the intended handheld profiles to describe APKs.
    - `tags`: 1–12 lowercase tags (`^[a-z0-9]+([.-][a-z0-9]+)*$`, e.g. `2.5d`, `3d`, `drift`, `split-screen`, `synthwave`, `offline`).
 4. **Constitutional Invariants & AI Disclosure:**
    - `monetization`: Must always be `{ "price_usd": 0, "ads": false, "iap": false, "dlc": false }`.
@@ -87,3 +91,7 @@ Run both validators from the repository root and confirm `0` errors:
 python3 ./build/validate_repo.py <id>
 python3 ./build/build_catalog.py
 ```
+
+## Optional arcade presentation
+
+Choose a `store_theme` only when it complements the cover. Use `twilight` for geometric action, `orbit` for space, `meadow` for warm natural scenes, `theatre` for staged mysteries or `terminal` for retro computing. The arcade owns the palette, focus indicators and controls. Keep markup, styles, scripts and external media out of presentation metadata. Supply a readable cover and a first screenshot of real play with the HUD visible. Keep the main subject visible in a narrow crop.

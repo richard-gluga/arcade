@@ -15,7 +15,7 @@
     "type": "web-static",
     "version": "es2022",
     "entry": "index.html",
-    "renderer": "webgl2"
+    "renderer": "canvas2d"
   },
   "platforms": [
     "web"
@@ -47,8 +47,7 @@
     "supported": [
       "mouse",
       "keyboard",
-      "touch",
-      "gamepad"
+      "touch"
     ],
     "players": {
       "min": 1,
@@ -59,12 +58,12 @@
     }
   },
   "categories": [
-    "strategy",
-    "adventure",
-    "arcade"
+    "simulation",
+    "adventure"
   ],
   "tags": [
-    "3d",
+    "2d",
+    "life-sim",
     "instant-play",
     "offline"
   ],

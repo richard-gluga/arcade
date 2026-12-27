@@ -337,7 +337,8 @@ void connect({get:()=>state,restore,overlay,active:isPlaying,feature}).then(()=>
 });
 function observePrivacy(host) {
   // The shared privacy control lives in the game menu, including before the first clue.
-  const privacy=host.shadowRoot.querySelector('section');
+  const privacy=host?.shadowRoot?.querySelector('section');
+  if (!privacy) return;
   const observer = new MutationObserver(()=>{ $('game').inert = !privacy.hidden; overlay(!privacy.hidden); });
   observer.observe(privacy,{attributes:true,attributeFilter:['hidden']});
 }
