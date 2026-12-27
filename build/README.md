@@ -1,8 +1,13 @@
-# Anbernic RG477V Build & Deploy Pipeline
+# Build, Validation & RG477V Deploy Tools (`build/`)
 
-`build_apk.sh` compiles any game in `games/<game_name>/` into a signed, installable **`arm64-v8a` Android `.apk`** configured for the **Anbernic RG477V** (`1280 × 960` @ `120 Hz` 4:3 LTPS + `1080p 16:9` USB-C DisplayPort output, MediaTek Dimensity 8300 / ARM Mali-G615 MC6, Android 14)—even before you have physical hardware attached.
+This directory contains public developer tools for validating manifests, recording standardized gameplay trailers, compiling signed Android/RG477V APKs, and building a local catalog preview:
 
-See `../dev_notes/ANBERNIC_RG477V.md` for full hardware specifications, controller button mappings, and GPU/CPU optimization guidelines.
+- **[validate_repo.py](validate_repo.py)** — Validates all JSON Schemas (`schemas/*.schema.json`), device profiles (`schemas/devices/*.json`), `games/<id>/manifest.json` files (including `cloud` save/leaderboard/event bounds), media paths, bundled font licenses, and source-only hygiene.
+- **[build_apk.sh](build_apk.sh)** — Compiles any Godot 4.8+ game in `games/<game_name>/` into a signed, installable **`arm64-v8a` Android `.apk`** configured for the **Anbernic RG477V** (`1280 × 960` @ `120 Hz` 4:3 LTPS + `1080p 16:9` USB-C DisplayPort output, MediaTek Dimensity 8300 / ARM Mali-G615 MC6, Android 14).
+- **[record_trailer.sh](record_trailer.sh)** — Watchdog gameplay trailer recorder (`./build/record_trailer.sh <id> --seconds 12 --size 960x720`) that captures active gameplay frames and encodes fast-start H.264 + AAC to `games/<id>/store/trailer.mp4` (required for all non-browser games).
+- **[build_catalog.py](build_catalog.py)** — Compiles validated device profiles and game manifests (sorted newest-first by `created_at`) into `build/dist/catalog.json` and verifies it against [`schemas/catalog.schema.json`](../schemas/catalog.schema.json).
+
+See `../dev_notes/ANBERNIC_RG477V.md` for full hardware specifications, controller button mappings, and GPU/CPU optimization guidelines, or browse pre-built signed releases and scan QR sideload codes directly at **[opensloparcade.com/#handhelds](https://opensloparcade.com/#handhelds)**.
 
 ---
 

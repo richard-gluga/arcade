@@ -9,7 +9,7 @@ description: >-
 
 # Submitting or Remixing a Game (PR Runbook)
 
-Every game hosted on the Open AI Arcade storefront is compiled directly from public source code in `games/<id>/` so any player can audit its safety, learn from its prompts/code, or remix it with new features.
+Every game hosted on the **Open Slop Arcade** storefront ([opensloparcade.com](https://opensloparcade.com)) is compiled directly from public source code in `games/<id>/` so any player can audit its safety, rate and review it, learn from its prompts/code, or remix it with new features.
 
 ## 1. Storefront Safety & Openness Rules
 

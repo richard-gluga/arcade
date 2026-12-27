@@ -5,6 +5,7 @@
   "tagline": "Short one-sentence arcade pitch for storefront cards.",
   "description": "Full description of gameplay mechanics, modes, and controls—100% free with zero ads or microtransactions.",
   "version": "1.0.0",
+  "created_at": "2026-12-27T00:00:00Z",
   "license": "MIT",
   "authors": ["@your-github-handle"],
   "tier": "sandbox",

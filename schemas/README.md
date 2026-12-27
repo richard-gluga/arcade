@@ -6,9 +6,9 @@ All metadata in this repository is validated against JSON Schema (Draft 2020-12)
 
 | Schema | Validates | Purpose |
 | :--- | :--- | :--- |
-| [game-manifest.schema.json](game-manifest.schema.json) | `games/<id>/manifest.json` | Game title, descriptions, version, engine, supported platforms/devices, controls, genre categories, tags, zero-monetization invariants (`price_usd: 0`, `ads: false`, `iap: false`, `dlc: false`), network permissions, AI disclosure, screenshots, and CI test commands. |
+| [game-manifest.schema.json](game-manifest.schema.json) | `games/<id>/manifest.json` | Game title, descriptions, version, optional `created_at` (used to order the catalog newest-first), engine, supported platforms/devices, controls, genre categories, tags, zero-monetization invariants (`price_usd: 0`, `ads: false`, `iap: false`, `dlc: false`), network permissions, AI disclosure, `store/*.webp` + `trailer.mp4` media, CI test commands, and optional bounded `cloud` (`saves`, `leaderboards`, `events`) declarations for [`sdk/arcade-sdk.js`](../sdk/README.md). |
 | [device-profile.schema.json](device-profile.schema.json) | `schemas/devices/<profile>.json` | Hardware specs, native/external resolutions, refresh rates, physical control quirks (e.g. digital vs. analog triggers), build templates, and the linked `skills/` folder for each target device. |
-| [catalog.schema.json](catalog.schema.json) | `site/catalog.json` *(CI artifact)* | Merged storefront catalog combining validated manifests, device profiles, instant-play sandbox URLs, GitHub Discussions review keys, and signed release binary URLs + SHA-256 hashes. |
+| [catalog.schema.json](catalog.schema.json) | `build/dist/catalog.json` *(CI artifact)* | Merged storefront catalog combining validated manifests (ordered newest-first), device profiles, instant-play sandbox URLs, and signed release binary URLs + SHA-256 hashes. |
 
 ## Registered Device Profiles (`schemas/devices/`)
 

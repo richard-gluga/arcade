@@ -1,6 +1,6 @@
 # Shared AI Skills Catalog (`skills/`)
 
-This directory contains modular, version-controlled AI skills (`SKILL.md` + `references/` and `resources/`) that teach AI coding agents and human contributors how to design, optimize, test, package, and submit games for the Open AI Arcade.
+This directory contains modular, version-controlled AI skills (`SKILL.md` + `references/` and `resources/`) that teach AI coding agents and human contributors how to design, optimize, test, package, and submit games for **Open Slop Arcade** ([opensloparcade.com](https://opensloparcade.com)).
 
 - **Antigravity:** Automatically discovered via [.agents/skills.json](../.agents/skills.json).
 - **Other AI Agents (Claude Code, Codex, Cursor, Gemini CLI):** Point your agent at the relevant `skills/<name>/SKILL.md` before starting a task, or follow the routing rules in [AGENTS.md](../AGENTS.md).
