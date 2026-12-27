@@ -1,5 +1,12 @@
 // Save extension for the pursuit. Keep the original passport and scoring rules intact.
-import { validState, mergeRecords, LOCATION_REGION } from './contract.js';
+import {
+  validState,
+  mergeRecords,
+  LOCATION_REGION,
+  computeScore as baseScore,
+  recordsFromState as baseRecords,
+  LIMITS,
+} from './contract.js';
 import { DEST_BY_ID } from './data-world.js';
 export const suspects = ['Finch', 'Rook', 'Viper'];
 export const drops = ['tower', 'borough', 'city'];
@@ -42,6 +49,15 @@ export function validSave(s) {
   const c = s.intel;
   if (!c || typeof c !== 'object' || Array.isArray(c)) return false;
   const template = newCase(0);
+  if (Object.hasOwn(c, 'stunts')) {
+    if (
+      !Array.isArray(c.stunts) ||
+      c.stunts.length !== courses.length ||
+      !c.stunts.every((n) => Number.isSafeInteger(n) && n >= 0 && n <= 1200)
+    )
+      return false;
+    template.stunts = [];
+  }
   if (
     Object.keys(c).length !== Object.keys(template).length ||
     Object.keys(template).some((k) => typeof c[k] !== typeof template[k])
@@ -165,4 +181,24 @@ export function advanceFox(s) {
     return c.stolen ? 'UV torch stolen · Catch the Fox or set a trap' : 'The Fox spotted you · Move!';
   }
   return 'Fox sighted · ' + DEST_BY_ID[c.fox].short;
+}
+
+// Keep the best combo score per course so repeated attempts cannot farm points.
+export const courses = ['cafe', 'market', 'bike', 'river', 'roof', 'escape', 'rewind'];
+export function stuntTotal(s) {
+  return (s?.intel?.stunts ?? []).reduce((a, b) => a + b, 0);
+}
+export function computeScore(s) {
+  return Math.min(LIMITS.score, baseScore(s) + stuntTotal(s));
+}
+export function recordsFromState(s) {
+  const best = baseRecords(s);
+  if (s?.phase !== 'new') best.score = Math.max(best.score, computeScore(s));
+  return best;
+}
+export function bankStunts(s, id, n) {
+  const i = courses.indexOf(id);
+  if (!s?.intel || s.phase !== 'active' || i < 0 || n <= 0) return;
+  const scores = (s.intel.stunts ??= courses.map(() => 0));
+  scores[i] = Math.max(scores[i], Math.min(n, 1200));
 }

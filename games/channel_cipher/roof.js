@@ -1,169 +1,376 @@
-import { board, label, repeat } from './instruments.js';
-import { figure } from './encounters.js';
+import {
+  actor,
+  painter,
+  box,
+  stroke,
+  oval,
+  path,
+  glow,
+  text,
+  clamp,
+  smooth,
+  mix,
+  ink,
+  mint,
+  gold,
+  burst,
+  fragments,
+} from './actors.js';
 import { sfx } from './audio.js';
 
-export function rooftops({ field, controls, on, say, tally, done, intel }, train, checkpoint) {
-  // Heights are relative to the roof the runner is on. A caught ledge pauses the scroll.
+const ground = 352,
+  runner = 189;
+export function swingPoint(time) {
+  const angle = -0.65 * Math.cos(Math.PI * clamp(time / 1.28));
+  return { x: 245 * Math.sin(angle), y: 245 * Math.cos(angle) };
+}
+function building(g, x, y, width, train) {
+  g.save();
+  g.translate(x, y);
+  box(g, '#0b192b', 0, 0, width, 880, 10);
+  box(g, train ? '#aebbc4' : '#864834', 3, 4, width - 6, 800, 7);
+  box(g, train ? '#294664' : '#432f32', 3, 37, width - 6, 85);
+  box(g, train ? '#e1a73a' : '#59323b', 3, 27, width - 6, 7);
+  box(g, train ? '#fefbea' : '#e19a61', 3, 2, width - 6, 5);
+  for (let j = 0; j < width - 78; j += 94) {
+    const left = 14 + j;
+    if (x + left < -700 || x + left > 1400) continue;
+    box(g, ink, left, 46, 62, 67, 8);
+    box(g, train ? '#7bacbe' : '#f9c07c', left + 4, 51, 54, 56, 4);
+    if (train) {
+      path(g, '#d0f7ff4a', left + 5, 52, left + 33, 52, left + 12, 106, left + 4, 106);
+    } else {
+      box(g, '#453341', left + 28, 50, 5, 58);
+      box(g, '#453341', left + 3, 70, 55, 5);
+      box(g, '#cc7b4f', left - 4, 111, 70, 8);
+      for (let i = 0; i < 5; i++) box(g, i % 2 ? '#47546b' : '#364153', left - 12 + i * 19, 9, 18, 18, 3);
+    }
+  }
+  g.restore();
+}
+function express(g, x, y) {
+  g.save();
+  g.translate(x, y);
+  for (let i = 0; i < 4; i++) {
+    const p = i * 352;
+    box(g, '#203044', p, 0, 351, 130, 18);
+    box(g, '#c7d9e5', p + 3, 3, 345, 117, 16);
+    box(g, '#17527b', p + 4, 30, 345, 54);
+    box(g, '#e8ac49', p + 5, 90, 341, 10);
+    for (let j = 0; j < 6; j++) box(g, j % 3 ? '#182f47' : '#eeb575', p + 11 + 56 * j, 37, 44, 37, 5);
+  }
+  path(g, '#d3e1ea', 9, 3, -36, 12, -124, 91, -113, 116, 7, 119);
+  path(g, '#182b42', 2, 24, -43, 25, -94, 75, 3, 75);
+  oval(g, gold, -96, 92, 12, 6);
+  glow(g, -96, 92, 61);
+  g.restore();
+}
+export function rooftops(
+  { field, controls, on, say, tally, done, intel, perfect, miss, reduced },
+  train,
+  checkpoint,
+) {
   const obstacles = train
-    ? ['duck', 'leap', 'duck', 'duck', 'leap', 'duck']
-    : ['leap', 'climb', 'crumble', 'climb', 'leap', 'crumble'];
+    ? ['duck', 'leap', 'express', 'duck', 'leap', 'express']
+    : ['leap', 'climb', 'crumble', 'hook', 'climb', 'crumble'];
   if (train) field.style.setProperty('--scene', 'url(./assets/city.webp)');
-  const svg = board(
-    field,
-    700,
-    370,
-    `
- <defs><pattern id="slate" width="29" height="18" patternUnits="userSpaceOnUse"><path d="M0 0H29V18H0Z" fill="#384053" stroke="#0f192e"/></pattern>
- <linearGradient id="steel" x2=".1" y2="1"><stop stop-color="#d9ebef"/><stop offset="1" stop-color="#758192"/></linearGradient></defs>
- <g id="town">${repeat(16, (i) => `<g transform="translate(${i * 64} ${100 + ((i * 27) % 70)})"><rect width="64" height="240" fill="${i % 2 ? '#23344a' : '#182538'}"/><path d="M-2 0L32 -44L65 0" fill="#122135"/>${repeat(3, (j) => `<rect x="${9 + j * 18}" y="13" width="8" height="19" fill="#edbb70"/>`)}</g>`)}</g>
- <g id="roof"></g>
- <g id="runner"><g id="legs" stroke="#161826" stroke-width="11" stroke-linecap="round"><path/><path/></g>
- <g transform="translate(0 -49) scale(.56)">${figure('#8bf7ff').replace('#0c1422', '#e9ac4f')}</g></g>
- <g id="cue"><rect x="-84" y="-21" width="168" height="42" rx="20" fill="#0a1729" stroke="#fdd788" stroke-width="2"/>${label(0, 0, '', 23)}</g>`,
-  );
-  const el = (id) => svg.querySelector('#' + id);
-  const move = (id, x, y, scale = 1) =>
-    el(id).setAttribute('transform', `translate(${x} ${y}) scale(1 ${scale})`);
-  const feet = svg.querySelectorAll('#legs path');
-  const relaxed = intel?.relaxed,
-    drone = intel?.kit & 4;
+  const { canvas, g, frame } = painter(field),
+    debris = [];
   let step = checkpoint.roof || 0,
-    dist = 395,
+    dist = 490,
     air = 0,
     duck = 0,
-    hang = false,
-    ready = false,
-    finish = 0,
-    fail = 0,
+    elapsed = 0,
+    road = 0,
+    mode = 'start',
+    age = 0,
     falls = 0,
-    pace = 0;
-  const current = () => obstacles[step];
-  function roof(x, y, w) {
-    return `<rect x="${x}" y="${y}" width="${w}" height="230" rx="9" fill="${train ? 'url(#steel)' : 'url(#slate)'}" stroke="#0b1326" stroke-width="4"/>
- <rect x="${x}" y="${y + 8}" width="${w}" height="8" fill="${train ? '#e7b544' : '#995335'}"/>
- ${repeat(Math.floor(w / 80), (i) => `<rect x="${x + 15 + i * 80}" y="${y + 32}" width="47" height="53" rx="7" fill="#112137" stroke="#655956" stroke-width="4"/><rect x="${x + 20 + i * 80}" y="${y + 37}" width="37" height="28" fill="#ffcf82"/>`)}`;
+    grabbed = false,
+    tiles = false,
+    hook = false,
+    pointAt = 0,
+    perfected = false;
+  const obstacle = () => obstacles[step];
+  const low = () => ['duck', 'express'].includes(obstacle());
+  const cue = document.createElement('div');
+  cue.id = 'cue';
+  field.append(cue);
+  controls.innerHTML = `<button class="btn-primary" data-move="up">↑ Jump</button>${train ? '<button class="btn-secondary" data-move="down">↓ Duck</button>' : ''}`;
+  const up = controls.firstElementChild;
+  function set(next) {
+    mode = next;
+    age = 0;
+    const label =
+      mode === 'start' ? 'Run' : mode === 'hang' ? 'Climb' : obstacle() === 'hook' ? 'Hook' : 'Jump';
+    up.textContent = '↑ ' + label;
+    field.dataset.pose = next;
   }
-  function build() {
-    const low = current() === 'duck',
-      rise = current() === 'climb',
-      breaks = current() === 'crumble';
-    el('roof').innerHTML =
-      roof(-700, 260, 700) +
-      roof(low ? 0 : 72, rise ? 171 : 260, 950) +
-      (low
-        ? `<rect x="0" y="0" width="54" height="221" fill="#38394b" stroke="#111624" stroke-width="5"/>${repeat(6, (i) => `<path d="M0 ${i * 32 + 14}l54 -12v16L0 ${i * 32 + 30}Z" fill="#e3a62e"/>`)}`
-        : breaks
-          ? '<g id="slab"><rect x="-68" y="260" width="140" height="114" fill="#7b3c2f"/><path d="M-27 260l28 29 -22 19 57 50M36 260l-15 21 17 13" stroke="#2a192b" stroke-width="6" fill="none"/></g>'
-          : '');
+  function restart() {
+    dist = falls ? 311 : 490;
+    air = duck = pointAt = 0;
+    grabbed = tiles = hook = perfected = false;
+    debris.length = 0;
+    set('run');
     tally(step + 1 + ' / 6');
+    say(
+      train
+        ? 'Jump gaps. Duck under stripes.'
+        : obstacle() === 'hook'
+          ? 'Fire your hook at the brass ring.'
+          : 'Jump gaps. Pull up on high ledges.',
+    );
   }
-  controls.innerHTML = `<button class="btn-primary" data-move="up">↑ ${train ? 'Jump' : 'Jump / climb'}</button>${train ? '<button class="btn-secondary" data-move="down">↓ Duck</button>' : ''}`;
   function pass() {
-    if (++step === obstacles.length) {
-      say(train ? 'Clear of the tunnel!' : 'Over the last parapet!');
-      sfx('puzzle_solve');
-      finish = 0.55;
+    if (perfected)
+      perfect(
+        obstacle() === 'hook'
+          ? 'Street swing'
+          : low()
+            ? 'Close shave'
+            : obstacle() === 'crumble'
+              ? 'Last tile'
+              : 'Perfect vault',
+        obstacle() !== 'leap',
+      );
+    else sfx('spot');
+    if (step + 1 === obstacles.length) {
+      set('finish');
+      say(train ? 'Clear of the tunnel!' : 'Across the skyline!');
       return;
     }
-    checkpoint.roof = step;
-    say(train ? 'Duck under stripes. Jump the gaps.' : 'Jump the gaps. Pull up on high ledges.');
-    dist = 390;
-    air = duck = 0;
-    hang = false;
+    checkpoint.roof = ++step;
     falls = 0;
-    build();
-    sfx('spot');
+    restart();
+  }
+  function trip() {
+    if (mode !== 'run') return;
+    set('fall');
+    falls++;
+    miss();
+    say('Slip! Tap to retry.');
   }
   function act(down = false) {
-    if (finish || fail) return;
-    if (!ready) {
-      ready = true;
-      say(train ? 'Duck under stripes. Jump the gaps.' : 'Leap gaps. Grab high ledges and climb.');
+    if (mode === 'start' || mode === 'fall') {
+      restart();
       return;
     }
-    if (hang) {
-      if (!down) pass();
+    if (mode === 'hang' && !down) {
+      set('pull');
+      sfx('walk');
       return;
     }
-    if (down) {
-      duck = 0.78;
+    if (mode !== 'run') return;
+    if (obstacle() === 'hook' && !down) {
+      if (dist <= 153) {
+        hook = true;
+        pointAt = dist;
+        sfx('puzzle_tick');
+      } else say('Wait for the mint ring.');
+    } else if (down) {
+      duck = 0.84;
       air = 0;
+      pointAt = dist;
     } else if (!air) {
-      air = 0.87;
+      air = 0.92;
       duck = 0;
+      pointAt = dist;
+      sfx('walk');
     }
   }
   on(controls, 'click', (e) => act(e.target.dataset.move === 'down'));
-  on(svg, 'pointerdown', (e) =>
-    act(train && e.clientY > field.getBoundingClientRect().top + field.clientHeight * 0.65),
-  );
+  let pointerY;
+  on(canvas, 'pointerdown', (e) => {
+    pointerY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  on(canvas, 'pointerup', (e) => {
+    if (pointerY === undefined) return;
+    const dy = e.clientY - pointerY;
+    act(train && (dy > 22 || (Math.abs(dy) < 22 && low())));
+    pointerY = undefined;
+  });
+  on(canvas, 'pointercancel', () => {
+    pointerY = undefined;
+  });
+  restart();
+  set('start');
   say('Tap or press Enter to run.');
-  build();
+  function update(dt) {
+    age += dt;
+    elapsed += dt;
+    if (mode === 'finish') {
+      if (age > 0.69) done();
+      return;
+    }
+    if (mode === 'fall') {
+      if (age > 0.58) restart();
+      return;
+    }
+    if (mode === 'pull') {
+      if (age > 0.52) pass();
+      return;
+    }
+    if (mode === 'swing') {
+      dist = -115 - swingPoint(age).x;
+      if (age >= 1.28) pass();
+      return;
+    }
+    if (mode !== 'run') return;
+    const assist = intel?.relaxed || intel?.kit & 4 || falls >= 2;
+    const type = obstacle();
+    if (assist && dist < 72 && dist > 45 && !(low() ? duck : type === 'hook' ? hook : air)) return;
+    const delta = dt * Math.max(201, (train ? 297 : 269) - falls * 23);
+    dist -= delta;
+    road += delta;
+    duck = Math.max(0, duck - dt);
+    air = Math.max(0, air - dt);
+    if (type === 'hook' && hook && dist <= 33) {
+      perfected = pointAt > 4 && pointAt <= 116;
+      set('swing');
+      sfx('stamp');
+      return;
+    }
+    if (type === 'crumble' && dist <= 75 && !tiles) {
+      tiles = true;
+      if (!reduced) burst(debris, runner + 45, ground, ['#7c4139', '#f59054', '#a75344'], 16, 0.44);
+      sfx('clatter');
+    }
+    if (dist <= 0 && !grabbed) {
+      const valid = low() ? duck > 0.12 : type === 'hook' ? hook : air > 0.13;
+      if (!valid) {
+        if (assist) {
+          dist = 0;
+          return;
+        }
+        return trip();
+      }
+      grabbed = true;
+      perfected = pointAt > 0 && pointAt < 100;
+      if (type === 'express') sfx('eurostar');
+    }
+    if (dist < -86) {
+      if (type === 'climb') {
+        set('hang');
+        say('Tap to pull yourself up.');
+      } else pass();
+    }
+  }
+  function draw(dt) {
+    frame(820, 495);
+    const type = obstacle(),
+      edge = runner + dist;
+    const gap = low() ? 0 : type === 'hook' ? 230 : 86;
+    const rise = type === 'climb' ? 99 : 0;
+    const zoom = mode === 'pull' ? smooth(age / 0.52) : 0;
+    g.save();
+    g.translate(0, rise * zoom);
+    if (train && (type === 'express' || mode === 'start')) express(g, runner + dist * 2.35, 221);
+    else if (!train) {
+      for (let j = -3; j < 12; j++) {
+        const x = j * 137 - (reduced ? 0 : (road * 0.24) % 137);
+        const y = ground - 62 - (j % 3) * 27;
+        box(g, '#0d192ce3', x, y, 136, 240);
+        path(g, '#1b2338', x - 5, y, x + 64, y - 55, x + 144, y);
+        for (let k = 0; k < 4; k++) box(g, k === 1 ? '#82604c' : '#d89758', x + 12 + k * 29, y + 21, 14, 23);
+      }
+    }
+    building(g, edge - 1550, ground, 1550, train);
+    building(g, edge + gap, ground - rise, 1580, train);
+    if (type === 'crumble')
+      for (let i = 0; i < 8; i++) {
+        const fall = clamp((80 - dist - i * 12) / 155);
+        g.save();
+        g.translate(edge - 49 + i * 18, ground + 10 + 280 * fall ** 2);
+        g.rotate(fall * (i % 2 ? 2 : -3));
+        box(g, '#6a332c', -9, -10, 18, 37);
+        box(g, '#ed874b', -9, -10, 17, 5);
+        g.restore();
+      }
+    if (low()) {
+      box(g, ink, edge, -500, 68, 760);
+      for (let j = -3; j < 8; j++)
+        path(
+          g,
+          '#f5b044',
+          edge + 2,
+          j * 33,
+          edge + 66,
+          j * 33 - 22,
+          edge + 66,
+          j * 33 - 6,
+          edge + 2,
+          j * 33 + 16,
+        );
+      box(g, '#ac3831', edge - 4, 254, 76, 10, 4);
+    }
+    if (type === 'hook') {
+      const x = edge + 115;
+      stroke(g, '#51372b', 7, x, -510, x, 34);
+      oval(g, gold, x, 45, 17);
+      oval(g, ink, x, 45, 10);
+      if (dist < 145 && mode === 'run') {
+        glow(g, x, 45, 55);
+        oval(g, mint, x, 45, 7);
+      }
+      if (hook) stroke(g, mint, 3, x, 45, runner + 8, mode === 'swing' ? 45 + swingPoint(age).y : 226);
+    }
+    if (mode === 'start' || (mode === 'run' && dist > 180)) {
+      const away = mode === 'start' ? 0 : clamp(1 - dist / 490);
+      actor(g, 764 + away * 250, ground - rise, {
+        fox: true,
+        look: away < 0.22,
+        size: 0.73,
+        run: mode === 'start' ? 0 : 0.75,
+        phase: elapsed * 14,
+      });
+    }
+    const jump = air ? 4 * (air / 0.92) * (1 - air / 0.92) : 0;
+    const reach = mode === 'hang' || mode === 'pull';
+    const st = mode === 'fall' ? Math.sin(clamp(age / 0.57) * Math.PI) : 0;
+    const y =
+      mode === 'swing'
+        ? 45 + swingPoint(age).y + 111
+        : ground - (reach ? 32 + 67 * zoom : jump * 137) + (!low() ? st * 126 : 0);
+    const x = runner + (mode === 'finish' ? age * 413 : 0) + (reach ? zoom * 48 - 21 : 0);
+    actor(g, x, y, {
+      phase: elapsed * 14,
+      run: mode === 'run' || mode === 'finish' ? 1 : 0,
+      leap: jump,
+      duck: duck ? 1 : 0,
+      stumble: st,
+      hang: reach ? 1 - zoom : mode === 'swing' ? 1 : 0,
+      size: 0.9,
+    });
+    fragments(g, debris, dt, 800);
+    g.restore();
+    const ready = (mode === 'run' && !grabbed && dist <= 114 && dist >= 0) || mode === 'hang';
+    const label =
+      mode === 'start'
+        ? 'Start'
+        : mode === 'hang'
+          ? '↑ Climb'
+          : mode === 'fall'
+            ? 'Retry'
+            : mode !== 'run'
+              ? ''
+              : type === 'hook'
+                ? '↑ Hook'
+                : low()
+                  ? '↓ Duck'
+                  : '↑ Jump';
+    if (cue.textContent !== label) cue.textContent = label;
+    cue.classList.toggle('ready', ready);
+    cue.hidden = !label;
+  }
   return {
     key(k, d) {
       if (d === 1 || d === 3 || k === ' ' || k === 'enter') act(d === 3);
       else return false;
     },
     tick(dt) {
-      if (finish) {
-        if ((finish -= dt) <= 0) done();
-        return;
-      }
-      if (fail) {
-        if ((fail -= dt) <= 0) {
-          fail = air = duck = 0;
-          dist = 310;
-          ready = false;
-          say('Tap to retry this roof.');
-        }
-        return;
-      }
-      const low = current() === 'duck',
-        rise = current() === 'climb';
-      const velocity = Math.max(165, (train ? 271 : 244) - falls * 28);
-      const assist = relaxed || drone || falls >= 2;
-      const waiting = assist && dist <= 65 && !(low ? duck : air);
-      if (ready && !hang && !waiting) {
-        dist -= dt * velocity;
-        pace += dt * 13;
-      }
-      duck = Math.max(0, duck - dt);
-      air = Math.max(0, air - dt);
-      const height = air ? Math.sin((air * Math.PI) / 0.87) * 103 : 0;
-      move('town', -((pace * 3) % 256), 0);
-      move('roof', 150 + dist, 0);
-      if (el('slab')) move('slab', 0, Math.max(0, 80 - dist) ** 2 * 0.025);
-      move('runner', 150, hang ? 226 : 260 - height, duck ? 0.45 : 1);
-      feet.forEach((f, i) => {
-        const x = (i ? 1 : -1) * (air ? 17 : Math.sin(pace) * 13);
-        f.setAttribute('d', `M0 -31L${x} -14L${x - 5} -5`);
-      });
-      move('cue', Math.min(608, Math.max(180, 177 + dist)), 70);
-      el('cue').querySelector('text').textContent = !ready
-        ? 'Start'
-        : hang
-          ? '↑ Climb'
-          : low
-            ? '↓ Duck'
-            : '↑ Jump';
-      el('cue')
-        .querySelector('rect')
-        .setAttribute('stroke', dist < 112 ? '#50ffd3' : '#eaba62');
-      if (!ready || hang) return;
-      if (dist < 0 && dist > -56 && (low ? !duck : height < 10) && !assist) {
-        fail = 0.45;
-        falls++;
-        say('Missed!');
-        sfx('trivia_miss');
-        return;
-      }
-      if (dist <= -56) {
-        if (rise) {
-          hang = true;
-          say('Caught the ledge! Tap ↑ to pull up.');
-        } else pass();
-      }
+      update(dt);
+      if (canvas.isConnected) draw(dt);
     },
-    hint: () => 'Use the arrow on the sign as its rim turns mint.',
+    hint: () => 'Act when the sign turns mint. Swipe up to jump or hook and down to duck.',
   };
 }

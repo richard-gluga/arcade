@@ -120,3 +120,51 @@ test('Cases route through the quay, the board and one London branch before the v
   }
   assert.equal(endings.size, 4);
 });
+
+import { robbery, proofVisible } from '../rewind.js';
+import { swingPoint } from '../roof.js';
+import { bankStunts, stuntTotal, computeScore, recordsFromState as caseRecords } from '../case.js';
+
+test('Scrubbing the handoff is reversible and the statue blocks the front camera', () => {
+  const frames = Array.from({ length: 91 }, (_, i) => robbery(i / 10));
+  for (let i = 90; i >= 0; i--) assert.deepEqual(robbery(i / 10), frames[i]);
+  assert.ok(robbery(4).key < 0 && robbery(5.35).key > 0);
+  assert.ok(robbery(4.675).height > robbery(4).height);
+  assert.equal(proofVisible(4.6, false), false);
+  assert.equal(proofVisible(3.8, true), false);
+  assert.equal(proofVisible(4.6, true), true);
+  assert.equal(proofVisible(5.6, true), false);
+});
+test('The hook clears the street with a fixed rope length and a symmetric arc', () => {
+  for (let i = 0; i <= 128; i++) {
+    const p = swingPoint(i / 100);
+    assert.ok(Math.abs(Math.hypot(p.x, p.y) - 245) < 1e-8);
+  }
+  assert.ok(swingPoint(1.28).x - swingPoint(0).x > 230);
+  assert.equal(swingPoint(0).y, swingPoint(1.28).y);
+  assert.ok(swingPoint(0.64).y > swingPoint(0).y);
+});
+test('Old cases accept stunt points. Replaying a course keeps only its highest bonus', () => {
+  const s = fresh(),
+    before = computeScore(s);
+  bankStunts(s, 'cafe', 75);
+  bankStunts(s, 'cafe', 25);
+  bankStunts(s, 'market', 25);
+  bankStunts(s, 'unknown', 60);
+  assert.equal(stuntTotal(s), 100);
+  s.best = caseRecords(s);
+  assert.equal(s.best.score, before + 100);
+  assert.ok(validSave(s));
+  assert.deepEqual(mergeSaves(s, fresh()), s);
+  bankStunts(s, 'market', 1800);
+  assert.equal(stuntTotal(s), 1275);
+  for (const invalid of [
+    null,
+    [],
+    [...s.intel.stunts, 1],
+    s.intel.stunts.map(() => 1201),
+    s.intel.stunts.map(() => -1),
+  ]) {
+    assert.equal(validSave({ ...s, intel: { ...s.intel, stunts: invalid } }), false);
+  }
+});

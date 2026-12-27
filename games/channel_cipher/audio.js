@@ -255,6 +255,7 @@ const FOLEY = {
 
 let lastCueAt = 0;
 export function sfx(name) {
+  if (name === 'clatter') return impact(name);
   if (!ctx || stopped || prefs.mute || prefs.effects <= 0) return;
   const now = performance.now();
   if (name === 'puzzle_tick' && now - lastCueAt < 45) return;
@@ -268,7 +269,35 @@ export function sfx(name) {
 // Each playable abbey bell has an inharmonic partial and a short brass attack.
 export function bell(i) {
   const note = [55, 60, 64, 69][i];
-  playTone(effects, note, 0, 1.85, .31, 'sine', .004);
-  playTone(effects, note + 12.2, 0, 1.35, .14, 'sine', .008);
-  playTone(effects, note + 19.7, 0, .36, .072, 'triangle', .003);
+  playTone(effects, note, 0, 1.85, 0.31, 'sine', 0.004);
+  playTone(effects, note + 12.2, 0, 1.35, 0.14, 'sine', 0.008);
+  playTone(effects, note + 19.7, 0, 0.36, 0.072, 'triangle', 0.003);
+}
+
+// Short, filtered noise transients share the effects bus and its gesture/mute controls.
+export function impact(name) {
+  if (!ctx || stopped || prefs.mute || prefs.effects <= 0) return;
+  const sweep = name === 'rush',
+    sharp = name === 'glass' || name === 'clatter';
+  const seconds = sweep ? 0.43 : sharp ? 0.32 : 0.19;
+  const noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * seconds), ctx.sampleRate);
+  const samples = noise.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) {
+    const t = i / samples.length;
+    samples[i] = (Math.random() * 2 - 1) * (sweep ? Math.sin(t * Math.PI) ** 2 : (1 - t) ** 3);
+  }
+  const source = ctx.createBufferSource(),
+    filter = ctx.createBiquadFilter(),
+    gain = ctx.createGain();
+  source.buffer = noise;
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(sweep ? 1800 : sharp ? 6600 : 440, ctx.currentTime);
+  filter.frequency.exponentialRampToValueAtTime(sharp ? 2400 : 85, ctx.currentTime + seconds);
+  gain.gain.value = sharp ? 0.39 : 0.64;
+  source.connect(filter).connect(gain).connect(effects);
+  source.start();
+  if (sharp)
+    for (let i = 0; i < 6; i++)
+      playTone(effects, 81 + Math.random() * 22, i * 0.029, 0.14, 0.042, 'sine', 0.002);
+  else playTone(effects, 38, 0, 0.19, 0.22, 'sine', 0.003);
 }
