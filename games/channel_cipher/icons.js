@@ -1,6 +1,13 @@
 // Crisp inline SVG icon helpers for HUD, map modes, hotspots, and dialogs.
 
 const PATHS = {
+  lens: '<circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6M7 9q0-2 3-2"/>',
+  uv: '<path d="M3 4h9l-1 6-2 2v9H6v-9l-2-2zM15 3l4-2m-4 5h7m-7 3 4 2"/>',
+  camera: '<path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/>',
+  ear: '<path d="M4 12a8 8 0 1 1 16 0M4 12h4v8H4zM16 12h4v8h-4zM12 10v6"/>',
+  wheel: '<circle cx="12" cy="12" r="9"/><path d="m9 9 8-2-2 8-8 2zM9 9l6 6"/>',
+  hook: '<path d="M12 3v13q0 5-5 5t-4-8l3 3M9 3h6M15 10l4-5 3 5m-3-5v14"/>',
+
   map: '<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20V6.5Zm6-2.5v13.5m6-11v13.5"/>',
   eye: '<path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.8"/>',
   book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16.5H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M8 7h8M8 11h6"/>',

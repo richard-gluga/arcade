@@ -1,19 +1,120 @@
+import { traffic } from './streets.js';
 // Panoramic point-and-click scene viewport with touch/drag/arrow panning,
 // destination-specific ambient canvas particles, and exact hotspot positioning.
 
 import { DEST_BY_ID } from './data-world.js';
 import { SPOTS_BY_LOC } from './data-spots.js';
+import { TOOLS, availableTools, toolFor, marks } from './puzzles.js';
 import { icon } from './icons.js';
 
-export function createSceneView({ panEl, sceneEl, imgEl, fxCanvas, spotsEl, edgesEl, onSpot }) {
+export function createSceneView({
+  panEl,
+  sceneEl,
+  imgEl,
+  fxCanvas,
+  spotsEl,
+  edgesEl,
+  onSpot,
+  onCue,
+  notify,
+}) {
   const ctx = fxCanvas.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const motes = Array.from({ length: 44 }, (_, i) => ({
     x: (i * 0.6180339) % 1,
-    y: ((i * 0.381966) + 0.13) % 1,
+    y: (i * 0.381966 + 0.13) % 1,
     r: 0.5 + (i % 5) * 0.35,
     s: 0.4 + (i % 7) * 0.18,
   }));
+
+  const kit = document.getElementById('fieldKit');
+  const lens = document.getElementById('scanner');
+  const glass = lens.getContext('2d');
+  lens.width = lens.height = 260;
+  let tool = 0,
+    stateRef,
+    lastPing = 0,
+    nearby = null;
+  const tools = ['lens', 'uv', 'camera', 'ear', 'wheel', 'hook'];
+  function equip(index) {
+    if (index === 1 && stateRef.intel?.stolen) return notify('UV stolen · Intercept the Fox or set a trap');
+    if (index >= availableTools(stateRef)) return notify('Locked · Find more seals');
+    tool = index;
+    clearScan();
+    kit.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === tool));
+    kit.querySelector('strong').textContent = TOOLS[tool][0];
+    sceneEl.dataset.tool = tools[tool];
+  }
+
+  function clearScan() {
+    lens.hidden = true;
+    nearby?.classList.remove('near');
+    nearby = null;
+  }
+
+  function scan(e) {
+    const box = sceneEl.getBoundingClientRect();
+    const x = e.clientX - box.left,
+      y = e.clientY - box.top;
+    let distance = Infinity,
+      target = null;
+    for (const b of spotsEl.children) {
+      const d = Math.hypot(b.offsetLeft - x, b.offsetTop - y);
+      if (d < distance) {
+        distance = d;
+        target = b;
+      }
+    }
+    nearby?.classList.remove('near');
+    nearby = distance < 76 ? target : null;
+    nearby?.classList.add('near');
+    if (!imgEl.naturalWidth) return;
+    const scale = Math.max(width / imgEl.naturalWidth, height / imgEl.naturalHeight);
+    const z = tool === 0 ? 2 : 1;
+    lens.hidden = false;
+    const radius = lens.clientWidth / 2 || 64;
+    lens.style.left = x + 'px';
+    lens.style.top = y + 'px';
+    const factor = (130 * z) / radius;
+    glass.setTransform(factor, 0, 0, factor, 130 - x * factor, 130 - y * factor);
+    glass.fillStyle = '#121d30';
+    glass.fillRect(x - 140, y - 140, 280, 280);
+    const w = imgEl.naturalWidth * scale,
+      h = imgEl.naturalHeight * scale;
+    glass.drawImage(imgEl, (width - w) / 2, (height - h) / 2, w, h);
+    glass.resetTransform();
+    if (tool === 1) {
+      glass.fillStyle = '#662bab88';
+      glass.fillRect(0, 0, 260, 260);
+      if (nearby && nearby.dataset.tool === '1') {
+        glass.fillStyle = '#cbffec';
+        glass.font = 'bold 66px Georgia';
+        glass.fillText(marks[Number(nearby.dataset.spot) % 6], 100, 176);
+      }
+    }
+    if (tool === 3) {
+      const signals = Array.from(spotsEl.children).filter((b) => Number(b.dataset.tool) === 3);
+      const d = Math.min(...signals.map((b) => Math.hypot(b.offsetLeft - x, b.offsetTop - y)));
+      const signal = Math.max(0, 1 - d / 350);
+      if (signal && performance.now() - lastPing > 520 - 420 * signal) {
+        onCue('puzzle_tick');
+        lastPing = performance.now();
+      }
+      glass.fillStyle = '#7effcf';
+      for (let i = 0; i < 14 * signal; i++) glass.fillRect(50 + i * 12, 193 - i * 4, 8, 8 + i * 4);
+    }
+  }
+
+  kit.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const idx = Number(btn.dataset.index);
+    equip(idx);
+    if (idx === tool) notify(TOOLS[idx][1]);
+  });
+  sceneEl.addEventListener('pointermove', scan);
+  sceneEl.addEventListener('pointerdown', scan);
+  sceneEl.addEventListener('pointerleave', clearScan);
 
   let width = 0;
   let height = 0;
@@ -35,7 +136,12 @@ export function createSceneView({ panEl, sceneEl, imgEl, fxCanvas, spotsEl, edge
     const w = panEl.clientWidth;
     const h = panEl.clientHeight;
     if (!w || !h) return;
-    const frac = center || !width || width === viewWidth ? 0.5 : (panEl.scrollLeft + viewWidth / 2) / width;
+    const guided = spotsEl.querySelector('.guided');
+    const frac = guided
+      ? parseFloat(guided.style.left) / 100
+      : center || !width || width === viewWidth
+        ? 0.5
+        : (panEl.scrollLeft + viewWidth / 2) / width;
     viewWidth = w;
     // Keep 16:9 composition spacious and edge-to-edge; allow smooth horizontal pan on narrow portrait phones
     width = Math.max(w, Math.round(h * 1.62));
@@ -46,6 +152,15 @@ export function createSceneView({ panEl, sceneEl, imgEl, fxCanvas, spotsEl, edge
     fxCanvas.width = width;
     fxCanvas.height = height;
     panEl.scrollLeft = Math.max(0, frac * width - w / 2);
+    // Protect low targets from the field kit in short, wide viewports.
+    const pad = h < 320 ? 34 : 25;
+    for (const b of spotsEl.children) {
+      const spot = SPOTS_BY_LOC[currentLoc].find((sp) => sp.id === +b.dataset.spot);
+      const target = (height * spot.y) / 100 + sceneEl.offsetTop;
+      const max = h - (h < 320 && spot.x > 42 ? 24 : kit.offsetHeight + pad);
+      b.style.top = Math.min(max, Math.max(26, target)) - sceneEl.offsetTop + 'px';
+      b.classList.toggle('low-tip', target < 68);
+    }
     updateEdges();
   }
 
@@ -54,6 +169,7 @@ export function createSceneView({ panEl, sceneEl, imgEl, fxCanvas, spotsEl, edge
     if (
       t - lastPaint < 36 ||
       document.hidden ||
+      panEl.closest('[inert]') ||
       reduced.matches ||
       panEl.closest('[hidden]') ||
       !width ||
@@ -63,6 +179,7 @@ export function createSceneView({ panEl, sceneEl, imgEl, fxCanvas, spotsEl, edge
     }
     lastPaint = t;
     ctx.clearRect(0, 0, width, height);
+    traffic(ctx, stateRef, width, height, t / 1000);
 
     if (currentAtmo === 'fireworks') {
       // Soft sparkling fireworks blooms above Disneyland castle
@@ -72,7 +189,7 @@ export function createSceneView({ panEl, sceneEl, imgEl, fxCanvas, spotsEl, edge
         [0.44, 0.18, '#f472b6', 0.66],
       ];
       for (const [bx, by, col, phase] of bursts) {
-        const life = ((t * 0.00032 + phase) % 1);
+        const life = (t * 0.00032 + phase) % 1;
         const rad = life * Math.min(width, height) * 0.13;
         ctx.fillStyle = col;
         ctx.globalAlpha = Math.sin(life * Math.PI) * 0.72;
@@ -173,6 +290,23 @@ export function createSceneView({ panEl, sceneEl, imgEl, fxCanvas, spotsEl, edge
 
   return {
     render(state) {
+      clearScan();
+      stateRef = state;
+      const count = availableTools(state);
+      const size = count + (state.intel?.stolen ? 'stolen' : '');
+      if (kit.dataset.size !== String(size)) {
+        kit.dataset.size = size;
+        kit.innerHTML =
+          '<strong></strong>' +
+          tools
+            .map((name, i) => {
+              const locked = i >= count || (i === 1 && !!state.intel?.stolen);
+              const label = TOOLS[i][0] + ' · ' + (!locked ? TOOLS[i][1] : 'Locked');
+              return `<button data-index="${i}" title="${label}" aria-label="${label}" aria-disabled="${locked}">${icon(!locked ? name : 'lock')}</button>`;
+            })
+            .join('');
+        equip(0);
+      }
       const dest = DEST_BY_ID[state.loc];
       if (!dest) return;
       const changed = currentLoc !== dest.id;
@@ -193,7 +327,25 @@ export function createSceneView({ panEl, sceneEl, imgEl, fxCanvas, spotsEl, edge
           btn.style.left = `${spot.x}%`;
           btn.style.top = `${spot.y}%`;
           btn.innerHTML = `<span class="spot-glint" style="animation-delay:-${(idx * 0.55).toFixed(2)}s"></span><span class="spot-tip">${spot.title}</span>`;
-          btn.addEventListener('click', () => onSpot(spot));
+          const need = toolFor(spot);
+          btn.dataset.tool = need;
+          btn.addEventListener('click', () => {
+            clearScan();
+            if (!stateRef.spots.includes(spot.id) && need !== tool && !spot.puzzle) {
+              if (need >= availableTools(stateRef))
+                return notify(TOOLS[need][0] + ' needed · Return with more seals');
+              if (need === 1 && stateRef.intel?.stolen) return equip(need);
+              equip(need);
+              btn.classList.add('guided');
+              setTimeout(() => btn.classList.remove('guided'), 2500);
+              notify(TOOLS[need][0] + ' ready · Tap again');
+              return;
+            }
+            if (need === 2 && !reduced.matches) {
+              sceneEl.animate([{ filter: 'brightness(2)' }, { filter: 'none' }], { duration: 440 });
+            }
+            onSpot(spot);
+          });
           spotsEl.append(btn);
         });
         fit(true);
@@ -208,15 +360,14 @@ export function createSceneView({ panEl, sceneEl, imgEl, fxCanvas, spotsEl, edge
         const puzzleUnsolved = spot.puzzle && !state.puzzles.includes(spot.puzzle);
         btn.classList.toggle('found', found && !puzzleUnsolved);
         btn.classList.toggle('has-puzzle', !!puzzleUnsolved);
-        btn.firstElementChild.innerHTML = icon(
-          puzzleUnsolved ? 'puzzle' : found ? 'done' : 'spark',
-        );
+        btn.firstElementChild.innerHTML = icon(found && !puzzleUnsolved ? 'done' : tools[toolFor(spot)]);
         btn.setAttribute(
           'aria-label',
           `${spot.title}${puzzleUnsolved ? ' (Interactive puzzle)' : found ? ' (Examined)' : ''}`,
         );
       }
     },
+    equip,
     pan(dir) {
       panEl.scrollBy({
         left: dir * panEl.clientWidth * 0.65,

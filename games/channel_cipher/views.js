@@ -4,9 +4,10 @@
 import { DESTINATIONS, DEST_BY_ID, REGIONS, CIPHER_STAMPS, MYSTERY_ACTS } from './data-world.js';
 import { SPOTS_BY_LOC } from './data-spots.js';
 import { getRoutes, formatMoney, formatDuration, canAfford, regionCurrency } from './transit.js';
-import { PUZZLE_DEFS, FINALE_STEPS } from './puzzles.js';
+import { PUZZLE_DEFS, TOOLS, toolFor } from './puzzles.js';
 import { computeScore, LOCATIONS } from './contract.js';
 import { icon } from './icons.js';
+import { pursuitLead, conclusion } from './case.js';
 import { prefs } from './audio.js';
 
 const esc = (s) =>
@@ -35,24 +36,27 @@ export function nextMysteryLead(s) {
       body: 'You have explored every single stop across Paris, the Eurostar, London, and Oxford and solved The Channel Cipher!',
     };
   }
-  const nextStamp = CIPHER_STAMPS.find((st) => !s.stamps.includes(st.id));
-  if (nextStamp) {
-    const dest = DEST_BY_ID[nextStamp.loc];
+  const mission = pursuitLead(s);
+  if (mission) return mission;
+  const next = CIPHER_STAMPS.find((st) => !s.stamps.includes(st.id));
+  const pursuit = s.loc === 'eiffel' && !s.puzzles.includes('eiffel-dial') && !s.stamps.length;
+  const puzzle = pursuit ? 'eiffel-dial' : next?.puzzle;
+  if (!puzzle)
     return {
-      loc: nextStamp.loc,
-      puzzle: nextStamp.puzzle,
-      title: `Seek ${nextStamp.title} at ${dest.short}`,
-      body:
-        s.loc === nextStamp.loc
-          ? `You are at ${dest.name}! Click the glowing puzzle hotspot in the scene to unlock ${nextStamp.title}.`
-          : `Open the Map and travel via public transport to ${dest.name} (${REGIONS[dest.region].name}) to uncover ${nextStamp.title}.`,
+      loc: 'bodleian',
+      finale: true,
+      title: 'Open the Meridian Vault',
+      body: 'Fit your six seals into the vault door.',
     };
-  }
+  const def = PUZZLE_DEFS[puzzle];
+  const here = s.loc === def.loc;
   return {
-    loc: 'bodleian',
-    finale: true,
-    title: 'All 6 Cipher Stamps Ready — Solve the Mystery!',
-    body: 'You have gathered all six Cipher Stamps from Paris, the Channel Tunnel, London, and Oxford! Open your Casebook or click Solve Mystery to unlock the Meridian Vault.',
+    loc: def.loc,
+    puzzle,
+    title: here ? def.lead : 'Go to ' + DEST_BY_ID[def.loc].short,
+    body: here
+      ? 'Use the lens or follow the gold lead.'
+      : def.lead + ' at ' + DEST_BY_ID[def.loc].short + '.',
   };
 }
 
@@ -131,20 +135,14 @@ export function renderJourneyPlanner(s, targetId) {
 
 export function renderSpotDialog(s, spot, fresh) {
   const dest = DEST_BY_ID[spot.locId];
-  const hasPuzzle = !!spot.puzzle;
-  const puzzleSolved = hasPuzzle && s.puzzles.includes(spot.puzzle);
   return `
     <span class="eyebrow">${esc(dest.short)} · ${esc(spot.tag)}${fresh ? ' · +35 pts' : ''}</span>
     <h2 id="dialogTitle" tabindex="-1">${esc(spot.title)}</h2>
+    ${toolFor(spot) === 2 ? `<div class="photo" role="img" aria-label="${esc(spot.title)}" style="background-image:url(./assets/${spot.locId}.webp);background-position:${spot.x}% ${spot.y}%"></div>` : ''}
     <p class="lead-copy">${esc(spot.body)}</p>
     ${spot.clue ? `<div class="clue-box">${icon('book')}<div><strong>Casebook Note</strong><p>${esc(spot.clue)}</p></div></div>` : ''}
     <div class="dialog-actions">
-      ${
-        hasPuzzle
-          ? `<button type="button" class="btn-primary" data-act="open-puzzle:${spot.puzzle}">${icon('puzzle')} ${puzzleSolved ? 'Review Solved Puzzle' : 'Inspect Lock / Puzzle'}</button>`
-          : ''
-      }
-      <button type="button" class="${hasPuzzle ? 'btn-secondary' : 'btn-primary'}" data-act="close-dialog">Continue Exploring</button>
+      <button type="button" class="btn-primary" data-act="close-dialog">Back to scene</button>
     </div>
   `;
 }
@@ -197,12 +195,12 @@ export function renderGuideDialog(s, destId, feedback = '') {
     </div>
 
     <div class="spot-checklist">
-      <h4>Scene Hotspots (${spots.filter((sp) => s.spots.includes(sp.id)).length}/4)</h4>
+      <h4>Field notes (${spots.filter((sp) => s.spots.includes(sp.id)).length}/4)</h4>
       <div class="spot-pills">
         ${spots
           .map((sp) => {
             const seen = s.spots.includes(sp.id);
-            return `<button type="button" class="spot-pill ${seen ? 'done' : ''}" data-act="focus-spot:${sp.id}">${seen ? '✓' : '✦'} ${esc(sp.title)}</button>`;
+            return `<button type="button" class="spot-pill ${seen ? 'done' : ''}" data-act="${seen ? 'read-spot' : 'focus-spot'}:${sp.id}">${seen ? '✓' : TOOLS[toolFor(sp)][0] + ' ·'} ${esc(sp.title)}</button>`;
           })
           .join('')}
       </div>
@@ -211,153 +209,6 @@ export function renderGuideDialog(s, destId, feedback = '') {
     <div class="dialog-actions">
       <button type="button" class="btn-secondary" data-act="open-map">Plan Next Journey</button>
       <button type="button" class="btn-primary" data-act="close-dialog">Back to Scene</button>
-    </div>
-  `;
-}
-
-export function renderPuzzleDialog(s, puzzleId, pState, feedback = '') {
-  const def = PUZZLE_DEFS[puzzleId];
-  if (!def) return '';
-  const solved = s.puzzles.includes(puzzleId);
-
-  let body = '';
-  if (solved) {
-    body = `<div class="solved-box">${icon('done')}<div><strong>Puzzle Solved!</strong><p>${esc(def.rewardText)}</p></div></div>`;
-  } else if (def.kind === 'bearings') {
-    body = `<div class="puzzle-rows">
-      ${def.targets
-        .map(
-          (t, i) => `<div class="puzzle-row">
-            <span>${esc(t.label)}</span>
-            <div class="seg-group">
-              ${t.options
-                .map(
-                  (opt) =>
-                    `<button type="button" class="seg-btn ${pState.picks[i] === opt ? 'active' : ''}" data-act="puz-pick:${i}:${opt}">${opt}</button>`,
-                )
-                .join('')}
-            </div>
-          </div>`,
-        )
-        .join('')}
-    </div>
-    <button type="button" class="btn-primary" data-act="puz-submit">Lock Compass Bearings</button>`;
-  } else if (def.kind === 'rose') {
-    const a = pState.angles;
-    body = `
-      <div class="rose-wrap">
-        <svg class="rose-svg" viewBox="0 0 220 220" aria-label="Three concentric stained-glass rings">
-          <line x1="110" y1="6" x2="110" y2="38" stroke="#f7dca1" stroke-width="3" stroke-linecap="round"/>
-          <polygon points="110,4 104,16 116,16" fill="#f7dca1"/>
-          <g transform="rotate(${a[0]} 110 110)">
-            <circle cx="110" cy="110" r="86" fill="none" stroke="#3b82f6" stroke-width="18" stroke-dasharray="14 6"/>
-            <circle cx="110" cy="24" r="10" fill="#fde047" stroke="#0c1522" stroke-width="2.5"/>
-          </g>
-          <g transform="rotate(${a[1]} 110 110)">
-            <circle cx="110" cy="110" r="58" fill="none" stroke="#e11d48" stroke-width="16" stroke-dasharray="12 5"/>
-            <circle cx="110" cy="52" r="9" fill="#fde047" stroke="#0c1522" stroke-width="2.5"/>
-          </g>
-          <g transform="rotate(${a[2]} 110 110)">
-            <circle cx="110" cy="110" r="32" fill="none" stroke="#10b981" stroke-width="14" stroke-dasharray="10 4"/>
-            <circle cx="110" cy="78" r="8" fill="#fde047" stroke="#0c1522" stroke-width="2.5"/>
-          </g>
-          <circle cx="110" cy="110" r="13" fill="#e4b85e"/>
-        </svg>
-        <div class="rose-controls">
-          ${['Outer Sapphire Ring', 'Middle Ruby Ring', 'Inner Emerald Ring']
-            .map(
-              (lbl, i) =>
-                `<button type="button" class="btn-secondary" data-act="puz-rose:${i}">${lbl} (${a[i]}°) ↻</button>`,
-            )
-            .join('')}
-        </div>
-      </div>`;
-  } else if (def.kind === 'match') {
-    body = `<div class="puzzle-rows">
-      ${def.pairs
-        .map(
-          (pair, i) => `<div class="puzzle-row stack">
-            <strong>${esc(pair.item)}</strong>
-            <div class="seg-group wrap">
-              ${pair.choices
-                .map(
-                  (c, ci) =>
-                    `<button type="button" class="seg-btn ${pState.picks[i] === ci ? 'active' : ''}" data-act="puz-match:${i}:${ci}">${esc(c)}</button>`,
-                )
-                .join('')}
-            </div>
-          </div>`,
-        )
-        .join('')}
-    </div>
-    <button type="button" class="btn-primary" data-act="puz-submit">Verify Archival Lock</button>`;
-  } else if (def.kind === 'dials') {
-    body = `
-      <ul class="dial-clues">${def.clues.map((c, i) => `<li><b>Wheel ${i + 1}:</b> ${esc(c)}</li>`).join('')}</ul>
-      <div class="dial-row">
-        ${pState.digits
-          .map(
-            (d, i) => `<div class="dial-box">
-              <button type="button" data-act="puz-dial:${i}:1" aria-label="Increase wheel ${i + 1}">▲</button>
-              <output aria-label="Wheel ${i + 1} value">${d}</output>
-              <button type="button" data-act="puz-dial:${i}:-1" aria-label="Decrease wheel ${i + 1}">▼</button>
-            </div>`,
-          )
-          .join('')}
-      </div>
-      <button type="button" class="btn-primary" data-act="puz-submit">Turn Brass Clasp</button>`;
-  } else if (def.kind === 'order') {
-    const seq = pState.order;
-    body = `
-      <div class="order-list">
-        ${def.items
-          .map((item) => {
-            const idx = seq.indexOf(item.id);
-            return `<button type="button" class="choice-btn ${idx >= 0 ? 'picked' : ''}" data-act="puz-order:${item.id}">
-              <span>${idx >= 0 ? `#${idx + 1} · ` : ''}${esc(item.label)}</span>
-            </button>`;
-          })
-          .join('')}
-      </div>
-      <div class="dialog-actions left">
-        <button type="button" class="btn-secondary" data-act="puz-order-clear">Clear Order</button>
-        <button type="button" class="btn-primary" data-act="puz-submit" ${seq.length === def.answer.length ? '' : 'disabled'}>Press Rubbing Plate</button>
-      </div>`;
-  } else if (def.kind === 'maze') {
-    const rows = def.grid.length;
-    const cols = def.grid[0].length;
-    const { r: pr, c: pc } = pState.pos;
-    let cells = '';
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const ch = def.grid[r][c];
-        const isPlayer = r === pr && c === pc;
-        const adj = Math.abs(r - pr) + Math.abs(c - pc) === 1 && ch !== '#';
-        cells += `<button type="button" class="maze-cell ${ch === '#' ? 'hedge' : 'path'} ${ch === 'G' ? 'goal' : ''} ${isPlayer ? 'player' : ''} ${adj ? 'adj' : ''}" data-act="puz-maze:${r}:${c}" ${ch === '#' ? 'disabled tabindex="-1"' : ''} aria-label="${ch === '#' ? 'Hedge' : isPlayer ? 'You' : ch === 'G' ? 'Center bench goal' : `Move to row ${r + 1} column ${c + 1}`}">${isPlayer ? '●' : ch === 'G' ? '★' : ''}</button>`;
-      }
-    }
-    body = `
-      <div class="maze-grid" style="grid-template-columns:repeat(${cols},1fr)">${cells}</div>
-      <div class="maze-pad">
-        <button type="button" class="btn-secondary" data-act="puz-maze-dir:-1:0" aria-label="Move north">↑</button>
-        <div class="maze-pad-mid">
-          <button type="button" class="btn-secondary" data-act="puz-maze-dir:0:-1" aria-label="Move west">←</button>
-          <button type="button" class="btn-secondary" data-act="puz-maze-dir:1:0" aria-label="Move south">↓</button>
-          <button type="button" class="btn-secondary" data-act="puz-maze-dir:0:1" aria-label="Move east">→</button>
-        </div>
-      </div>`;
-  }
-
-  return `
-    <span class="eyebrow">${esc(def.subtitle)}</span>
-    <h2 id="dialogTitle" tabindex="-1">${esc(def.title)}</h2>
-    <p class="lead-copy">${esc(def.prompt)}</p>
-    ${feedback ? `<div class="status-banner" role="status">${esc(feedback)}</div>` : ''}
-    ${body}
-    ${!solved && pState.showHint ? `<div class="hint-box"><strong>Cartographer’s Hint:</strong> ${esc(def.hint)}</div>` : ''}
-    <div class="dialog-actions">
-      ${!solved && !pState.showHint ? `<button type="button" class="btn-secondary" data-act="puz-hint">${icon('hint')} Show Hint</button>` : ''}
-      <button type="button" class="btn-secondary" data-act="close-dialog">Close</button>
     </div>
   `;
 }
@@ -373,7 +224,7 @@ export function renderCasebookDialog(s) {
       <p>${esc(lead.body)}</p>
       <div class="dialog-actions left">
         ${ready ? `<button type="button" class="btn-primary" data-act="open-finale">${icon('star')} Solve the Meridian Vault!</button>` : ''}
-        ${lead.loc && lead.loc !== s.loc ? `<button type="button" class="btn-primary" data-act="plan-to:${lead.loc}">${icon('map')} Plan Route to ${esc(DEST_BY_ID[lead.loc].short)}</button>` : ''}
+        ${lead.loc && lead.loc !== s.loc ? `<button type="button" class="btn-primary" data-act="plan-to:${lead.loc}">${icon('map')} Travel to ${esc(DEST_BY_ID[lead.loc].short)}</button>` : ''}
       </div>
     </div>
 
@@ -418,7 +269,7 @@ export function renderPassportDialog(s) {
       <div><small>Score</small><strong>${computeScore(s).toLocaleString()}</strong></div>
       <div><small>Distance</small><strong>${(s.kmTenths / 10).toFixed(1)} km</strong></div>
       <div><small>Trips</small><strong>${s.trips}</strong></div>
-      <div><small>Hotspots</small><strong>${s.spots.length}/108</strong></div>
+      <div><small>Finds</small><strong>${s.spots.length}/108</strong></div>
     </div>
     <div class="passport-regions">
       ${byRegion
@@ -450,73 +301,52 @@ export function renderPassportDialog(s) {
   `;
 }
 
-export function renderFinaleDialog(s, fState, feedback = '') {
-  if (s.phase === 'solved') {
-    return `
-      <span class="eyebrow">Mystery Solved · The Folio of Two Crowns Recovered!</span>
-      <h2 id="dialogTitle" tabindex="-1">Professor Valmont Reunited!</h2>
-      <p class="lead-copy">As the Meridian key <strong>S·E·T·B</strong> clicks home beneath Radcliffe Square, Professor Henriette Valmont steps out of the Bodleian’s ancient conservation vault with the illuminated <em>Folio of Two Crowns</em> safe in her leather satchel—the Syndicate’s agents left empty-handed on the cobblestones outside.</p>
+export function renderVictory(s) {
+  const [title, story] = conclusion(s);
+  return `
+      <span class="eyebrow">The Folio of Two Crowns · Recovered</span>
+      <h2 id="dialogTitle" tabindex="-1">${title}</h2>
+      <p class="lead-copy">${story}</p>
       <div class="passport-stats">
         <div><small>Explorer Score</small><strong>${computeScore(s).toLocaleString()}</strong></div>
         <div><small>Stops Visited</small><strong>${s.visited.length}/${LOCATIONS.length}</strong></div>
         <div><small>Trivia Mastered</small><strong>${s.trivia.length}/${LOCATIONS.length}</strong></div>
         <div><small>Puzzles Solved</small><strong>${s.puzzles.length}/8</strong></div>
       </div>
-      <p class="card-sub">Your score has been automatically checkpointed! Keep exploring in <strong>Grand Tour Mode</strong> to visit every single Paris, London, and Oxford destination and claim the +1,000 Grand Tour bonus.</p>
       <div class="dialog-actions">
         <button type="button" class="btn-secondary" data-act="open-passport">View Passport</button>
         <button type="button" class="btn-primary" data-act="close-dialog">Continue Grand Tour</button>
       </div>
-    `;
-  }
-  return `
-    <span class="eyebrow">Grand Deduction · All 6 Cipher Stamps Aligned</span>
-    <h2 id="dialogTitle" tabindex="-1">Unlock the Meridian Vault</h2>
-    <p class="lead-copy">Combine your six Cipher Stamps (<em>LUMIÈRE · APOLLON · MANCHE · CORONA · ROSETTA · MERIDIAN</em>) to reconstruct Professor Valmont’s hiding place and open the vault.</p>
-    ${feedback ? `<div class="status-banner" role="status">${esc(feedback)}</div>` : ''}
-    <div class="puzzle-rows">
-      ${FINALE_STEPS.map(
-        (step, i) => `<div class="puzzle-row stack">
-          <strong>${esc(step.prompt)}</strong>
-          <div class="trivia-choices">
-            ${step.options
-              .map(
-                (opt, oi) =>
-                  `<button type="button" class="choice-btn ${fState.picks[i] === oi ? 'picked' : ''}" data-act="finale-pick:${i}:${oi}">${esc(opt)}</button>`,
-              )
-              .join('')}
-          </div>
-        </div>`,
-      ).join('')}
-    </div>
-    <div class="dialog-actions">
-      <button type="button" class="btn-primary" data-act="finale-submit">Present Final Deduction</button>
-      <button type="button" class="btn-secondary" data-act="close-dialog">Back</button>
-    </div>
   `;
 }
 
 export function renderHelpDialog() {
   return `
-    <span class="eyebrow">How to Play</span>
-    <h2 id="dialogTitle" tabindex="-1">Field Guide &amp; Controls</h2>
+    <span class="eyebrow">Field guide</span>
+    <h2 id="dialogTitle" tabindex="-1">On the Fox’s trail</h2>
     <div class="help-list">
-      <div><strong>1. Realistic Transit Maps (M)</strong><p>Switch between Paris, the Eurostar Channel Crossing, London, and Oxford. Tap any destination to inspect authentic public transport options (Métro, RER, Batobus, Eurostar, Tube, Double-Decker Bus, Thames Clippers, National Rail, GWR &amp; walking) with realistic times, fares, Paris Navigo Day Pass, and London’s £8.50 Oyster daily cap.</p></div>
-      <div><strong>2. Point-and-Click Exploration</strong><p>Inside each painted destination, click glowing brass spots (4 per location = 108 total) to examine landmarks, uncover clues, and trigger 8 tactile puzzles. On phones, drag or swipe horizontally to pan the panorama.</p></div>
-      <div><strong>3. Experiences, Trivia &amp; Stipends</strong><p>Click <em>Sights &amp; Trivia</em> at any location to experience signature rides, river cruises, museum halls, afternoon tea, or fireworks—and answer real-world trivia to earn +€20 / £20 Valmont Research Stipends.</p></div>
-      <div><strong>4. Keyboard Shortcuts</strong><p><kbd>M</kbd> Map / Scene · <kbd>C</kbd> Casebook · <kbd>P</kbd> Passport · <kbd>H</kbd> Hint · <kbd>←</kbd> <kbd>→</kbd> Pan scene · <kbd>Esc</kbd> Close dialog.</p></div>
-    </div>
-    <div class="dialog-actions">
-      <button type="button" class="btn-primary" data-act="close-dialog">Got It</button>
-    </div>
-  `;
+      <p>Follow the gold lead for the next challenge. Sweep the painting with the lens to find four details at each stop. Tap a detail to investigate or see which gadget it needs.</p>
+      <p>Unlock the UV torch on the Paris chase or your first seal. The first four seals also bring a camera, receiver, wheel and hook. Revisit earlier stops to open hidden routes.</p>
+      <p>Board connects four finds. Visit the safehouse to trade two diamonds for an upgrade. Follow the Fox signal to intercept or set a trap to recover your torch.</p><p>Notes holds your finds and optional trivia. Turn on Explorer in Settings to pick routes, manage fares and rest overnight.</p>
+      <p>Gamepad · Move with the D-pad or left stick, press south to act, east to leave, and the shoulders to focus. In a scene, north follows the lead and west opens the map.</p>
+      <p>Swipe to pan. Use arrows or WASD to move, Enter or Space to act, numbers for tools, Tab to focus, H for help and Escape to pause. M opens the map, C the casebook and P the passport.</p>
+    </div>`;
 }
 
-export function renderSettingsDialog(s, { saveStatus, hasRankings, hasPrivacy, isPaused }) {
+export function renderSettingsDialog(
+  s,
+  { saveStatus, hasRankings, hasPrivacy, isPaused, relaxed, explorer },
+) {
   return `
     <span class="eyebrow">The Channel Cipher</span>
     <h2 id="dialogTitle" tabindex="-1">${isPaused ? 'Paused · Game Menu' : 'Settings &amp; Audio'}</h2>
     <div class="mix-panel">
+      <label class="mix-row check"><span>Relaxed · no pursuit clock or theft</span>
+        <input type="checkbox" id="relaxedCheck" ${relaxed ? 'checked' : ''}>
+      </label>
+      <label class="mix-row check"><span>Explorer · plan routes &amp; pay fares</span>
+        <input type="checkbox" id="explorerCheck" ${explorer ? 'checked' : ''}>
+      </label>
       <label class="mix-row">
         <span>Music Volume</span>
         <input type="range" min="0" max="100" value="${prefs.music}" data-volume="music" aria-label="Music volume">
@@ -538,7 +368,7 @@ export function renderSettingsDialog(s, { saveStatus, hasRankings, hasPrivacy, i
       ${hasRankings ? `<button type="button" class="choice-btn" data-act="open-boards">${icon('trophy')} Leaderboard</button>` : ''}
       ${hasPrivacy ? `<button type="button" class="choice-btn" data-act="open-privacy">Privacy &amp; Analytics</button>` : ''}
       ${document.fullscreenEnabled ? `<button type="button" class="choice-btn" data-act="toggle-fullscreen">${document.fullscreenElement ? 'Exit Fullscreen' : 'Enter Fullscreen'}</button>` : ''}
-      <a class="choice-btn" href="/">Back to More AI Slop Arcade ↗</a>
+      <a class="choice-btn" href="/">Back to Open Slop Arcade ↗</a>
     </div>
     <p class="save-note">Status: <strong>${esc(saveStatus)}</strong> · Best Score: <strong>${s.best.score.toLocaleString()} pts</strong></p>
     <div class="dialog-actions">
@@ -554,8 +384,8 @@ export function renderHintDialog(s) {
     <h2 id="dialogTitle" tabindex="-1">${esc(lead.title)}</h2>
     <p class="lead-copy">${esc(lead.body)}</p>
     <div class="dialog-actions">
-      ${lead.finale ? `<button type="button" class="btn-primary" data-act="open-finale">Open Final Deduction</button>` : ''}
-      ${lead.loc && lead.loc !== s.loc ? `<button type="button" class="btn-primary" data-act="plan-to:${lead.loc}">${icon('map')} Plan Route on Map</button>` : ''}
+      ${lead.finale ? `<button type="button" class="btn-primary" data-act="open-finale">Open the vault</button>` : ''}
+      ${lead.loc && lead.loc !== s.loc ? `<button type="button" class="btn-primary" data-act="plan-to:${lead.loc}">${icon('map')} Travel there</button>` : ''}
       ${lead.puzzle && lead.loc === s.loc ? `<button type="button" class="btn-primary" data-act="open-puzzle:${lead.puzzle}">${icon('puzzle')} Open Puzzle</button>` : ''}
       <button type="button" class="btn-secondary" data-act="close-dialog">Close</button>
     </div>

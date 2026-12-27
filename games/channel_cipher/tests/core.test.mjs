@@ -1,10 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LOCATIONS, PUZZLES, CIPHER_PUZZLES, emptyState, validState, computeScore, recordsFromState } from '../contract.js';
+import {
+  LOCATIONS,
+  PUZZLES,
+  CIPHER_PUZZLES,
+  emptyState,
+  validState,
+  computeScore,
+  recordsFromState,
+} from '../contract.js';
 import { DESTINATIONS, DEST_BY_ID, CIPHER_STAMPS } from '../data-world.js';
 import { SPOTS, SPOTS_BY_LOC } from '../data-spots.js';
 import { getRoutes, spendFunds, canAfford, formatMoney, formatClock } from '../transit.js';
-import { PUZZLE_DEFS, FINALE_STEPS } from '../puzzles.js';
+import { PUZZLE_DEFS, availableTools, toolFor, TOOLS, rotateGears, nextGearHint } from '../puzzles.js';
 
 test('World roster defines all 27 destinations, 108 spots, 27 trivia items, and 6 cipher stamps', () => {
   assert.equal(DESTINATIONS.length, 27);
@@ -13,7 +21,12 @@ test('World roster defines all 27 destinations, 108 spots, 27 trivia items, and 
   assert.equal(CIPHER_STAMPS.length, 6);
   assert.equal(CIPHER_PUZZLES.length, 6);
   assert.equal(PUZZLES.length, 8);
-  assert.equal(FINALE_STEPS.length, 3);
+  assert.deepEqual(Object.keys(PUZZLE_DEFS), [...PUZZLES]);
+  for (const [index, id] of CIPHER_PUZZLES.entries()) {
+    assert.equal(PUZZLE_DEFS[id].stampIndex, index);
+    assert.equal(PUZZLE_DEFS[id].loc, CIPHER_STAMPS[index].loc);
+    assert.ok(SPOTS_BY_LOC[PUZZLE_DEFS[id].loc].some((spot) => spot.puzzle === id));
+  }
 
   for (const id of LOCATIONS) {
     const dest = DEST_BY_ID[id];
@@ -35,7 +48,9 @@ test('Realistic public transport routes cover Paris, Navigo Pass, Eurostar, Lond
   // Paris intra-city: Eiffel -> Louvre offers Metro, Bus, Batobus (both on Seine!), and Walk
   const parisRoutes = getRoutes('eiffel', 'louvre', s);
   const modes = parisRoutes.map((r) => r.mode);
-  assert.ok(modes.includes('metro') && modes.includes('bus') && modes.includes('boat') && modes.includes('walk'));
+  assert.ok(
+    modes.includes('metro') && modes.includes('bus') && modes.includes('boat') && modes.includes('walk'),
+  );
   assert.equal(parisRoutes.find((r) => r.mode === 'metro').costCents, 250);
   assert.equal(parisRoutes.find((r) => r.mode === 'walk').costCents, 0);
 
@@ -101,7 +116,12 @@ test('Hampton Court 1690 Hedge Maze is solvable from S to G', () => {
       found = true;
       break;
     }
-    for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+    for (const [dr, dc] of [
+      [-1, 0],
+      [1, 0],
+      [0, -1],
+      [0, 1],
+    ]) {
       const nr = r + dr;
       const nc = c + dc;
       const k = `${nr},${nc}`;
@@ -128,4 +148,45 @@ test('Full playthrough scoring reaches maximum cleanly and stays valid', () => {
   s.best = recordsFromState(s);
   assert.equal(validState(s), true);
   assert.equal(computeScore(s), 19070);
+});
+
+test('Old passports unlock the right tools, even when the optional chase was skipped', () => {
+  const s = emptyState();
+  assert.equal(availableTools(s), 1);
+  s.phase = 'active';
+  s.puzzles.push('eiffel-dial');
+  assert.equal(availableTools(s), 2);
+  s.puzzles = [];
+  for (const index of [1, 3, 2, 0, 5, 4]) {
+    s.stamps.push(index);
+    s.puzzles.push(CIPHER_PUZZLES[index]);
+    s.best = recordsFromState(s);
+    assert.equal(validState(s), true);
+    assert.equal(availableTools(s), Math.min(6, 2 + s.stamps.length));
+  }
+  assert.deepEqual(
+    [...new Set(SPOTS.map(toolFor))].sort(),
+    TOOLS.map((_, i) => i),
+  );
+  assert.ok(SPOTS.filter((spot) => spot.puzzle).every((spot) => toolFor(spot) === 0));
+});
+
+test('Every vault position can be recovered using at most three hints', () => {
+  for (let n = 0; n < 512; n++) {
+    let d = [n % 8, (n >> 3) % 8, n >> 6];
+    for (let i = 0; i < 3 && d.some(Boolean); i++) {
+      const [, gear, turns] = nextGearHint(d).match(/gear (\d) clockwise (\d)/);
+      d = rotateGears(d, gear - 1, +turns);
+    }
+    assert.deepEqual(d, [0, 0, 0]);
+  }
+});
+
+test('Every map pin has a usable route from any other stop', () => {
+  for (const from of LOCATIONS)
+    for (const to of LOCATIONS) {
+      if (from === to) continue;
+      const route = getRoutes(from, to, emptyState())[0];
+      assert.ok(route && route.km > 0 && route.durationMin > 0, from + ' → ' + to);
+    }
 });

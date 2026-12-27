@@ -1,11 +1,22 @@
+import { connectPad } from './input.js';
+import { createStage } from './stage.js';
 // Main game controller for The Channel Cipher.
 // Coordinates state, realistic transit, panoramic scenes, puzzles, trivia, audio, saves, scores, and analytics.
 
-import { emptyState, validState, computeScore, recordsFromState, LOCATIONS } from './contract.js';
+import { newCase, validSave as validState } from './case.js';
+import { createTrail } from './trail.js';
+import { emptyState, computeScore, recordsFromState, LOCATIONS } from './contract.js';
 import { DESTINATIONS, DEST_BY_ID, REGIONS, CIPHER_STAMPS } from './data-world.js';
 import { SPOTS, SPOTS_BY_LOC } from './data-spots.js';
-import { getRoutes, spendFunds, canAfford, formatMoney, formatClock, timeOfDayLabel, regionCurrency } from './transit.js';
-import { PUZZLE_DEFS, FINALE_STEPS } from './puzzles.js';
+import {
+  getRoutes,
+  spendFunds,
+  formatMoney,
+  formatClock,
+  timeOfDayLabel,
+  regionCurrency,
+} from './transit.js';
+import { PUZZLE_DEFS, availableTools, TOOLS, toolFor } from './puzzles.js';
 import { createMapView } from './map.js';
 import { createSceneView } from './scene.js';
 import * as audio from './audio.js';
@@ -16,10 +27,9 @@ import {
   renderJourneyPlanner,
   renderSpotDialog,
   renderGuideDialog,
-  renderPuzzleDialog,
   renderCasebookDialog,
   renderPassportDialog,
-  renderFinaleDialog,
+  renderVictory,
   renderHelpDialog,
   renderSettingsDialog,
   renderHintDialog,
@@ -38,8 +48,40 @@ let sharedOverlayOpen = false;
 let traveling = false;
 let saveStatusText = 'Loading…';
 let toastTimer = null;
-let startedRun = false;
+let explorer = false,
+  relaxed = false;
+try {
+  relaxed = localStorage.getItem('arcade.channel_cipher.relaxed') === '1';
+} catch {}
+try {
+  explorer = localStorage.getItem('arcade.channel_cipher.explorer') === '1';
+} catch {}
+let travelEpoch = 0;
+let shortcut = null;
+const stage = createStage({
+  intel: () => state.intel,
+  finish: completePuzzle,
+  escape: finishGame,
+  collect: collectSpot,
+  hint() {
+    if (state.phase === 'solved') return;
+    state.hints = Math.min(99, state.hints + 1);
+    account.track('hint', state.region);
+    persist();
+  },
+});
 
+const trail = createTrail({
+  state,
+  stage,
+  active: () => viewMode !== 'home' && !activeDialog && !sharedOverlayOpen && !traveling,
+  save: persist,
+  render: renderAll,
+  notify: showToast,
+  dialog: openDialog,
+  close: closeDialog,
+  visit,
+});
 function syncBest() {
   state.best = recordsFromState(state);
 }
@@ -63,6 +105,7 @@ const mapView = createMapView({
   onSelect: (locId) => {
     audio.unlock();
     audio.sfx('click');
+    if (!explorer || locId === state.loc) return visit(locId);
     selectedMapLoc = locId;
     renderAll();
   },
@@ -75,6 +118,8 @@ const sceneView = createSceneView({
   fxCanvas: $('sceneFx'),
   spotsEl: $('sceneSpots'),
   edgesEl: $('sceneEdges'),
+  onCue: audio.sfx,
+  notify: showToast,
   onSpot: (spot) => {
     audio.unlock();
     inspectSpot(spot);
@@ -89,12 +134,18 @@ export const account = connect({
   hasProgress: () => state.phase !== 'new',
   restore: (snap, opts = {}) => {
     const next = validState(snap) ? structuredClone(snap) : emptyState();
+    travelEpoch++;
+    traveling = false;
+    $('shell').inert = false;
+    stage.reset();
+    shortcut = null;
+    $('dispatch').hidden = true;
+    delete state.intel;
     Object.assign(state, next);
     selectedMapLoc = state.loc;
     mapRegion = state.region;
     audio.setRegion(state.region);
-    if (opts.reset) {
-      startedRun = false;
+    if (opts.reset || next.phase === 'new') {
       closeDialog(false);
       viewMode = 'home';
     }
@@ -103,6 +154,7 @@ export const account = connect({
   active: () => viewMode !== 'home' && !activeDialog && !sharedOverlayOpen && !traveling,
   overlay: (open) => {
     sharedOverlayOpen = open;
+    if (open) stage.pause();
     audio.updateMix(sharedOverlayOpen, !!activeDialog);
   },
   status: (text) => {
@@ -138,7 +190,7 @@ function updateMuteButtons() {
 
 function renderHome() {
   const hasSave = state.phase !== 'new';
-  $('playBtn').textContent = hasSave ? 'Start Fresh Journey' : 'Begin Cross-Channel Journey';
+  $('playBtn').textContent = hasSave ? 'Start Fresh Journey' : 'Start the hunt';
   $('resumeBtn').hidden = !hasSave;
   if (hasSave) {
     const dest = DEST_BY_ID[state.loc];
@@ -146,14 +198,17 @@ function renderHome() {
   }
   $('homeStats').textContent = hasSave
     ? `Progress: ${state.visited.length}/${LOCATIONS.length} stops · ${state.stamps.length}/6 Cipher Stamps · ${computeScore(state).toLocaleString()} pts`
-    : '27 Real Destinations · 108 Interactive Hotspots · 8 Tactile Puzzles · Realistic Public Transport';
+    : '27 places · 6 gadgets · 1 missing professor';
 }
 
 function renderHud() {
+  trail.hud();
   const dest = DEST_BY_ID[state.loc];
   const reg = REGIONS[state.region];
   $('hudPlace').textContent = dest.short;
-  $('hudRegion').textContent = `${reg.name} · Day ${state.day} · ${formatClock(state.minute)} (${timeOfDayLabel(state.minute)})`;
+  $('hudRegion').textContent = !explorer
+    ? reg.name
+    : `${reg.name} · Day ${state.day} · ${formatClock(state.minute)} (${timeOfDayLabel(state.minute)})`;
   $('hudFunds').textContent = `${formatMoney(state.eurCents, 'EUR')} · ${formatMoney(state.gbpPence, 'GBP')}`;
   $('hudEnergy').textContent = `${state.energy}%`;
   $('hudEnergyFill').style.width = `${state.energy}%`;
@@ -162,18 +217,27 @@ function renderHud() {
 
   const toggleBtn = $('toggleViewBtn');
   toggleBtn.innerHTML = viewMode === 'map' ? `${icon('eye')} Scene` : `${icon('map')} Map`;
-  toggleBtn.setAttribute('aria-label', viewMode === 'map' ? 'Switch to panoramic scene view' : 'Switch to interactive transit map');
+  toggleBtn.setAttribute(
+    'aria-label',
+    viewMode === 'map' ? 'Switch to panoramic scene view' : 'Switch to interactive transit map',
+  );
 
   const lead = nextMysteryLead(state);
+  $('shell').classList.toggle('explorer', explorer);
   $('dockObjective').textContent = lead.title;
+  $('leadLabel').textContent =
+    state.stamps.length + '/6 seals · ' + (lead.loc === state.loc ? 'Investigate' : 'Follow lead');
+  $('shortcut').hidden = !shortcut;
+  if (shortcut) $('shortcut').textContent = '↗ Secret route · ' + DEST_BY_ID[shortcut].short;
 
   const spotsHere = SPOTS_BY_LOC[state.loc] || [];
   const foundHere = spotsHere.filter((sp) => state.spots.includes(sp.id)).length;
-  $('guideBtn').innerHTML = `${icon('trivia')} Sights &amp; Trivia (${foundHere}/4)`;
+  $('guideBtn').innerHTML = `${icon('trivia')} Notes (${foundHere}/4)`;
 
   const readyFinale = state.stamps.length === CIPHER_STAMPS.length && state.phase !== 'solved';
   $('casebookBtn').classList.toggle('pulse-gold', readyFinale);
-  $('casebookBtn').innerHTML = `${icon('book')} ${readyFinale ? 'Solve Vault!' : `Casebook (${state.stamps.length}/6)`}`;
+  $('casebookBtn').innerHTML =
+    `${icon('book')} ${state.intel && state.phase === 'active' && (!readyFinale || trail.blocked()) ? 'Board' : readyFinale ? 'Vault' : 'Casebook'}`;
 }
 
 function renderMapTabs() {
@@ -206,7 +270,7 @@ function renderAll() {
     renderMapTabs();
     const lead = nextMysteryLead(state);
     mapView.update(state, { region: mapRegion, selected: selectedMapLoc, target: lead.loc });
-    $('plannerSheet').innerHTML = renderJourneyPlanner(state, selectedMapLoc);
+    $('plannerSheet').innerHTML = explorer ? renderJourneyPlanner(state, selectedMapLoc) : '';
   }
 }
 
@@ -227,12 +291,13 @@ function renderDialog() {
   if (!activeDialog) return;
   const sheet = $('modalSheet');
   const d = activeDialog;
-  if (d.type === 'spot') sheet.innerHTML = renderSpotDialog(state, d.spot, d.fresh);
-  else if (d.type === 'guide') sheet.innerHTML = renderGuideDialog(state, d.locId || state.loc, d.feedback || '');
-  else if (d.type === 'puzzle') sheet.innerHTML = renderPuzzleDialog(state, d.puzzleId, d.pState, d.feedback || '');
+  if (['board', 'choice', 'base'].includes(d.type)) sheet.innerHTML = trail.sheet(d.type);
+  else if (d.type === 'spot') sheet.innerHTML = renderSpotDialog(state, d.spot, d.fresh);
+  else if (d.type === 'guide')
+    sheet.innerHTML = renderGuideDialog(state, d.locId || state.loc, d.feedback || '');
   else if (d.type === 'casebook') sheet.innerHTML = renderCasebookDialog(state);
   else if (d.type === 'passport') sheet.innerHTML = renderPassportDialog(state);
-  else if (d.type === 'finale') sheet.innerHTML = renderFinaleDialog(state, d.fState, d.feedback || '');
+  else if (d.type === 'finale') sheet.innerHTML = renderVictory(state);
   else if (d.type === 'help') sheet.innerHTML = renderHelpDialog();
   else if (d.type === 'hint') sheet.innerHTML = renderHintDialog(state);
   else if (d.type === 'settings') {
@@ -241,6 +306,8 @@ function renderDialog() {
       hasRankings: account.rankings,
       hasPrivacy: account.settings,
       isPaused: !!d.paused,
+      relaxed: state.intel?.relaxed ?? relaxed,
+      explorer,
     });
   }
 }
@@ -260,25 +327,44 @@ function startJourney(fresh = false) {
   audio.unlock();
   audio.sfx('stamp');
   if (fresh || state.phase === 'new') {
+    stage.reset();
+    shortcut = null;
     const prevBest = recordsFromState(state);
     Object.assign(state, emptyState());
     state.phase = 'active';
+    state.intel = { ...newCase(), relaxed };
     state.best = recordsFromState({ ...state, best: prevBest });
     selectedMapLoc = 'eiffel';
     mapRegion = 'paris';
-    startedRun = true;
+
     account.start();
     persist(true);
   }
   audio.setRegion(state.region);
   viewMode = 'scene';
   renderAll();
-  if (fresh) {
-    showToast('Welcome to Paris! Inspect glowing spots or press Map (M) to ride public transport.');
-  }
+  if (fresh) sceneView.focusSpot(2);
+}
+
+function openPuzzle(id) {
+  closeDialog(false);
+  if (id === 'vault' && (state.stamps.length !== 6 || state.phase === 'solved')) return;
+  if (id !== 'vault' && !PUZZLE_DEFS[id]) return;
+  if (id === 'vault' && trail.blocked()) return $('dockTaskBtn').click();
+  $('toast').hidden = true;
+  stage.open(id);
 }
 
 function inspectSpot(spot) {
+  if (spot.puzzle) return openPuzzle(spot.puzzle);
+  if (!state.spots.includes(spot.id) && (spot.id === 3 || [1, 3, 4, 5].includes(toolFor(spot)))) {
+    $('toast').hidden = true;
+    return stage.investigate(spot);
+  }
+  collectSpot(spot);
+}
+
+function collectSpot(spot) {
   const fresh = !state.spots.includes(spot.id);
   if (fresh) {
     state.spots.push(spot.id);
@@ -289,35 +375,25 @@ function inspectSpot(spot) {
   } else {
     audio.sfx('click');
   }
-  openDialog('spot', { spot, fresh });
-}
-
-function initPuzzleState(puzzleId) {
-  const def = PUZZLE_DEFS[puzzleId];
-  if (def.kind === 'bearings') return { picks: def.targets.map(() => null), showHint: false };
-  if (def.kind === 'rose') return { angles: [...def.startAngles], showHint: false };
-  if (def.kind === 'match') return { picks: def.pairs.map(() => null), showHint: false };
-  if (def.kind === 'dials') return { digits: [0, 0, 0, 0], showHint: false };
-  if (def.kind === 'order') return { order: [], showHint: false };
-  if (def.kind === 'maze') {
-    let start = { r: 6, c: 4 };
-    def.grid.forEach((row, r) => {
-      const c = row.indexOf('S');
-      if (c >= 0) start = { r, c };
-    });
-    return { pos: start, showHint: false };
+  if (toolFor(spot) === 5) {
+    const region = DESTINATIONS.filter((d) => d.region === state.region && d.id !== state.loc);
+    shortcut = region[spot.id % region.length]?.id || 'westminster';
+    renderHud();
   }
-  return { showHint: false };
-}
-
-function openPuzzle(puzzleId) {
-  if (!PUZZLE_DEFS[puzzleId]) return;
-  openDialog('puzzle', { puzzleId, pState: initPuzzleState(puzzleId), feedback: '' });
+  showToast((fresh ? '+35 · ' : '') + (toolFor(spot) === 2 ? 'Photo saved · ' : '') + spot.title);
 }
 
 function completePuzzle(puzzleId) {
   const def = PUZZLE_DEFS[puzzleId];
-  if (!def || state.puzzles.includes(puzzleId)) return;
+  if (!def) return;
+  if (state.puzzles.includes(puzzleId)) {
+    audio.sfx('puzzle_solve');
+    showToast(def.title + ' ✓');
+    return;
+  }
+  const count = availableTools(state);
+  const spot = SPOTS.find((sp) => sp.puzzle === puzzleId);
+  if (spot && !state.spots.includes(spot.id)) state.spots.push(spot.id);
   state.puzzles.push(puzzleId);
   if (Number.isInteger(def.stampIndex) && !state.stamps.includes(def.stampIndex)) {
     state.stamps.push(def.stampIndex);
@@ -328,42 +404,73 @@ function completePuzzle(puzzleId) {
   account.track('puzzle', state.region);
   persist(true);
   renderAll();
-  if (activeDialog?.type === 'puzzle') {
-    activeDialog.feedback = '';
-    renderDialog();
-  }
-  showToast(
-    Number.isInteger(def.stampIndex)
-      ? `Unlocked ${CIPHER_STAMPS[def.stampIndex].title}! (+350 pts)`
-      : `Solved ${def.title}! (+350 pts)`,
-  );
+  const unlocked = TOOLS.slice(count, availableTools(state))
+    .map((t) => t[0])
+    .join(' + ');
+  const reward = Number.isInteger(def.stampIndex) ? 'Seal ' + CIPHER_STAMPS[def.stampIndex].code : def.title;
+  showToast(reward + ' ✓  ·  ' + (unlocked ? unlocked + ' unlocked' : '+350 pts'));
 }
 
-async function departTo(targetId, routeIndex) {
+function finishGame() {
+  if (state.stamps.length !== 6 || state.phase === 'solved') return;
+  state.phase = 'solved';
+  syncBest();
+  audio.sfx('victory');
+  account.track('solve', 'oxford');
+  account.end('won', computeScore(state));
+  persist(true);
+  renderAll();
+  openDialog('finale');
+}
+
+function visit(id, free = false) {
+  if (!DEST_BY_ID[id] || traveling) return;
+  closeDialog(false);
+  if (id === state.loc) {
+    viewMode = 'scene';
+    renderAll();
+    return;
+  }
+  mapRegion = DEST_BY_ID[id].region;
+  selectedMapLoc = id;
+  viewMode = 'map';
+  renderAll();
+  if (!explorer || free) void departTo(id, 0, true);
+}
+
+async function departTo(targetId, routeIndex, express = false) {
   if (traveling) return;
+  $('dispatch').hidden = true;
   const routes = getRoutes(state.loc, targetId, state);
   const route = routes[routeIndex];
   const dest = DEST_BY_ID[targetId];
   if (!route || !dest) return;
 
-  const spent = spendFunds(state, route.costCents, route.currency);
+  const spent = express ? state : spendFunds(state, route.costCents, route.currency);
   if (!spent) {
-    showToast('Insufficient stipend! Answer trivia, walk free routes, or rest overnight for a Valmont grant.');
+    showToast(
+      'Insufficient stipend! Answer trivia, walk free routes, or rest overnight for a Valmont grant.',
+    );
     return;
   }
 
+  const epoch = ++travelEpoch;
   traveling = true;
+  $('shell').inert = true;
+  shortcut = null;
   const prevLoc = state.loc;
   const prevRegion = state.region;
   audio.sfx(route.sound || 'metro');
-  showToast(`Boarding ${route.title} to ${dest.short} (${route.durationMin} min)…`);
+  if (!express) showToast(`Boarding ${route.title} to ${dest.short} (${route.durationMin} min)…`);
 
   // Animate path on the interactive map if within the same region map
   await mapView.animateTrip(prevLoc, targetId, route.color);
 
+  if (epoch !== travelEpoch) return;
+  $('shell').inert = false;
   state.eurCents = spent.eurCents;
   state.gbpPence = spent.gbpPence;
-  if (route.countsTowardOyster && route.currency === 'GBP') {
+  if (!express && route.countsTowardOyster && route.currency === 'GBP') {
     if (state.oysterDay !== state.day) {
       state.oysterDay = state.day;
       state.oysterSpentPence = 0;
@@ -372,7 +479,7 @@ async function departTo(targetId, routeIndex) {
   }
 
   advanceTime(route.durationMin);
-  state.energy = Math.max(10, Math.min(100, state.energy + route.energyDelta));
+  state.energy = Math.max(10, Math.min(100, state.energy + (express ? 0 : route.energyDelta)));
   state.loc = targetId;
   state.region = dest.region;
   state.trips = Math.min(9999, state.trips + 1);
@@ -390,9 +497,44 @@ async function departTo(targetId, routeIndex) {
 
   viewMode = 'scene';
   renderAll();
-  showToast(
-    `Arrived at ${dest.name}${newlyVisited ? ' · New stop +100 pts!' : ''}${spent.converted ? ' (Card FX converted)' : ''}`,
-  );
+  if (targetId === 'eurostar' && !state.stamps.includes(2)) return openPuzzle('eurostar-signal');
+  const puzzle = SPOTS_BY_LOC[targetId].find((sp) => sp.puzzle && !state.puzzles.includes(sp.puzzle));
+  if (puzzle) sceneView.focusSpot(puzzle.id);
+  // An occasional courier drops a cash envelope. Missed pickups never block the route.
+  if (newlyVisited && state.trips % 4 === 2) {
+    const mail = $('dispatch');
+    mail.hidden = false;
+    const origin = state.loc;
+    const flight = mail.animate(
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? [{ opacity: 1 }, { opacity: 1 }]
+        : [
+            { left: '8%', rotate: '-12deg' },
+            { left: '45%', rotate: '10deg' },
+            { left: '88%', rotate: '-12deg' },
+          ],
+      { duration: 6800 },
+    );
+    mail.onclick = () => {
+      if (mail.hidden || state.loc !== origin) return;
+      mail.hidden = true;
+      flight.cancel();
+      const pound = regionCurrency(state.region) === 'GBP';
+      const key = pound ? 'gbpPence' : 'eurCents';
+      state[key] = Math.min(999999, state[key] + 1500);
+      audio.sfx('spot');
+      renderHud();
+      persist();
+      showToast('Courier intercepted · +' + (pound ? '£' : '€') + '15');
+    };
+    flight.onfinish = () => {
+      mail.hidden = true;
+    };
+  }
+  if (!express)
+    showToast(
+      `Arrived at ${dest.name}${newlyVisited ? ' · New stop +100 pts!' : ''}${spent.converted ? ' (Card FX converted)' : ''}`,
+    );
 }
 
 function doExperience(locId) {
@@ -447,131 +589,10 @@ function answerTrivia(locId, choiceIdx) {
   }
 }
 
-function handlePuzzleAction(act) {
-  if (activeDialog?.type !== 'puzzle') return;
-  const def = PUZZLE_DEFS[activeDialog.puzzleId];
-  const ps = activeDialog.pState;
-
-  if (act === 'puz-hint') {
-    ps.showHint = true;
-    state.hints = Math.min(99, state.hints + 1);
-    audio.sfx('click');
-    account.track('hint', state.region);
-    persist(false);
-    renderDialog();
-    return;
-  }
-
-  if (act.startsWith('puz-pick:')) {
-    const [, idxStr, val] = act.split(':');
-    ps.picks[Number(idxStr)] = val;
-    audio.sfx('puzzle_tick');
-    activeDialog.feedback = '';
-    renderDialog();
-    return;
-  }
-
-  if (act.startsWith('puz-rose:')) {
-    const idx = Number(act.split(':')[1]);
-    ps.angles[idx] = (ps.angles[idx] + 45) % 360;
-    audio.sfx('puzzle_tick');
-    if (ps.angles.every((deg) => deg === 0)) {
-      completePuzzle(def.id);
-    } else {
-      renderDialog();
-    }
-    return;
-  }
-
-  if (act.startsWith('puz-match:')) {
-    const [, iStr, ciStr] = act.split(':');
-    ps.picks[Number(iStr)] = Number(ciStr);
-    audio.sfx('puzzle_tick');
-    activeDialog.feedback = '';
-    renderDialog();
-    return;
-  }
-
-  if (act.startsWith('puz-dial:')) {
-    const [, iStr, deltaStr] = act.split(':');
-    const i = Number(iStr);
-    ps.digits[i] = (ps.digits[i] + Number(deltaStr) + 10) % 10;
-    audio.sfx('puzzle_tick');
-    activeDialog.feedback = '';
-    renderDialog();
-    return;
-  }
-
-  if (act.startsWith('puz-order:')) {
-    const id = act.split(':')[1];
-    const at = ps.order.indexOf(id);
-    if (at >= 0) ps.order.splice(at, 1);
-    else ps.order.push(id);
-    audio.sfx('puzzle_tick');
-    activeDialog.feedback = '';
-    renderDialog();
-    return;
-  }
-
-  if (act === 'puz-order-clear') {
-    ps.order = [];
-    audio.sfx('click');
-    renderDialog();
-    return;
-  }
-
-  if (act.startsWith('puz-maze:') || act.startsWith('puz-maze-dir:')) {
-    let nr = ps.pos.r;
-    let nc = ps.pos.c;
-    if (act.startsWith('puz-maze:')) {
-      const [, rStr, cStr] = act.split(':');
-      nr = Number(rStr);
-      nc = Number(cStr);
-      if (Math.abs(nr - ps.pos.r) + Math.abs(nc - ps.pos.c) !== 1) return;
-    } else {
-      const [, dr, dc] = act.split(':');
-      nr += Number(dr);
-      nc += Number(dc);
-    }
-    const row = def.grid[nr];
-    if (!row || !row[nc] || row[nc] === '#') {
-      audio.sfx('trivia_miss');
-      return;
-    }
-    ps.pos = { r: nr, c: nc };
-    audio.sfx('walk');
-    if (row[nc] === 'G') {
-      completePuzzle(def.id);
-    } else {
-      renderDialog();
-    }
-    return;
-  }
-
-  if (act === 'puz-submit') {
-    let ok = false;
-    if (def.kind === 'bearings') {
-      ok = def.targets.every((t, i) => ps.picks[i] === t.answer);
-    } else if (def.kind === 'match') {
-      ok = def.pairs.every((p, i) => p.choices[ps.picks[i]] === p.answer);
-    } else if (def.kind === 'dials') {
-      ok = def.answer.every((val, i) => ps.digits[i] === val);
-    } else if (def.kind === 'order') {
-      ok = def.answer.every((val, i) => ps.order[i] === val);
-    }
-    if (ok) {
-      completePuzzle(def.id);
-    } else {
-      audio.sfx('trivia_miss');
-      activeDialog.feedback = 'Not quite aligned yet—double-check the clues or use the Cartographer’s Hint!';
-      renderDialog();
-    }
-  }
-}
-
 function handleAction(act, el) {
   audio.unlock();
 
+  if (act.startsWith('trail-')) return trail.action(act.slice(6));
   if (act === 'close-dialog') {
     audio.sfx('click');
     closeDialog(true);
@@ -592,16 +613,10 @@ function handleAction(act, el) {
     renderAll();
     return;
   }
-  if (act.startsWith('plan-to:')) {
-    const locId = act.split(':')[1];
-    const dest = DEST_BY_ID[locId];
-    if (!dest) return;
-    audio.sfx('click');
-    closeDialog(false);
-    mapRegion = dest.region;
-    selectedMapLoc = locId;
-    viewMode = 'map';
-    renderAll();
+  if (act.startsWith('plan-to:')) return visit(act.split(':')[1]);
+  if (act.startsWith('read-spot:')) {
+    const spot = SPOTS.find((sp) => sp.id === Number(act.split(':')[1]));
+    if (spot && state.spots.includes(spot.id)) openDialog('spot', { spot });
     return;
   }
   if (act.startsWith('depart:')) {
@@ -643,44 +658,7 @@ function handleAction(act, el) {
     openPuzzle(act.split(':')[1]);
     return;
   }
-  if (act.startsWith('puz-')) {
-    handlePuzzleAction(act);
-    return;
-  }
-  if (act === 'open-finale') {
-    audio.sfx('click');
-    openDialog('finale', { fState: { picks: [null, null, null] }, feedback: '' }, el);
-    return;
-  }
-  if (act.startsWith('finale-pick:')) {
-    if (activeDialog?.type !== 'finale') return;
-    const [, iStr, oStr] = act.split(':');
-    activeDialog.fState.picks[Number(iStr)] = Number(oStr);
-    audio.sfx('puzzle_tick');
-    activeDialog.feedback = '';
-    renderDialog();
-    return;
-  }
-  if (act === 'finale-submit') {
-    if (activeDialog?.type !== 'finale') return;
-    const ok = FINALE_STEPS.every((st, i) => activeDialog.fState.picks[i] === st.answer);
-    if (ok) {
-      state.phase = 'solved';
-      syncBest();
-      audio.sfx('victory');
-      account.track('solve', 'oxford');
-      account.end('won', computeScore(state));
-      persist(true);
-      renderAll();
-      renderDialog();
-      showToast('The Channel Cipher Solved! Professor Valmont & the Folio of Two Crowns are safe!');
-    } else {
-      audio.sfx('trivia_miss');
-      activeDialog.feedback = 'One of your deductions doesn’t match the six Cipher Stamps—review the clues and try again!';
-      renderDialog();
-    }
-    return;
-  }
+  if (act === 'open-finale') return openPuzzle('vault');
   if (act === 'open-passport') {
     audio.sfx('click');
     openDialog('passport', {}, el);
@@ -723,7 +701,9 @@ function handleAction(act, el) {
     persist(true);
     closeDialog(true);
     renderAll();
-    showToast(`Good morning — Day ${state.day} (09:00)! Full energy restored + €30 / £30 Valmont Fellowship Grant.`);
+    showToast(
+      `Good morning — Day ${state.day} (09:00)! Full energy restored + €30 / £30 Valmont Fellowship Grant.`,
+    );
   }
 }
 
@@ -778,8 +758,10 @@ $('guideBtn').addEventListener('click', (e) => {
 $('casebookBtn').addEventListener('click', (e) => {
   audio.unlock();
   audio.sfx('click');
+  if (state.intel && state.phase === 'active' && (state.stamps.length < 6 || trail.blocked()))
+    return openDialog('board');
   if (state.stamps.length === CIPHER_STAMPS.length && state.phase !== 'solved') {
-    openDialog('finale', { fState: { picks: [null, null, null] }, feedback: '' }, e.currentTarget);
+    openPuzzle('vault');
   } else {
     openDialog('casebook', {}, e.currentTarget);
   }
@@ -811,12 +793,17 @@ $('hudMenuBtn').addEventListener('click', (e) => {
   openDialog('settings', { paused: true }, e.currentTarget);
 });
 
-$('dockTaskBtn').addEventListener('click', (e) => {
+$('dockTaskBtn').addEventListener('click', () => {
   audio.unlock();
-  audio.sfx('click');
-  openDialog('casebook', {}, e.currentTarget);
+  const lead = nextMysteryLead(state);
+  if (lead.finale) return openPuzzle('vault');
+  if (lead.loc !== state.loc) return visit(lead.loc);
+  if (lead.puzzle) return openPuzzle(lead.puzzle);
+  if (lead.action) return trail.action(lead.action);
+  openDialog('passport');
 });
 
+$('shortcut').addEventListener('click', () => visit(shortcut, true));
 $('panLeftBtn').addEventListener('click', () => {
   audio.unlock();
   sceneView.pan(-1);
@@ -864,6 +851,28 @@ $('modalSheet').addEventListener('input', (e) => {
   if (key === 'effects') audio.sfx('puzzle_tick');
 });
 $('modalSheet').addEventListener('change', (e) => {
+  if (e.target.id === 'relaxedCheck') {
+    relaxed = e.target.checked;
+    if (state.intel) {
+      state.intel.relaxed = relaxed;
+      if (relaxed) {
+        state.intel.heat = 0;
+        state.intel.stolen = false;
+      }
+      persist(true);
+    }
+    try {
+      localStorage.setItem('arcade.channel_cipher.relaxed', relaxed ? '1' : '0');
+    } catch {}
+    renderAll();
+  }
+  if (e.target.id === 'explorerCheck') {
+    explorer = e.target.checked;
+    try {
+      localStorage.setItem('arcade.channel_cipher.explorer', explorer ? '1' : '0');
+    } catch {}
+    renderAll();
+  }
   if (e.target.id === 'muteCheck') {
     audio.unlock();
     audio.setPref('mute', e.target.checked);
@@ -874,24 +883,16 @@ $('modalSheet').addEventListener('change', (e) => {
 // Keyboard shortcuts & maze arrow support
 window.addEventListener('keydown', (e) => {
   if (sharedOverlayOpen) return;
-  if (e.target.closest('input, textarea, select')) return;
+  if (e.target.closest('input, textarea, select') && e.key !== 'Escape') return;
 
-  if (activeDialog?.type === 'puzzle' && PUZZLE_DEFS[activeDialog.puzzleId]?.kind === 'maze') {
-    const dirMap = {
-      ArrowUp: '-1:0', w: '-1:0', W: '-1:0',
-      ArrowDown: '1:0', s: '1:0', S: '1:0',
-      ArrowLeft: '0:-1', a: '0:-1', A: '0:-1',
-      ArrowRight: '0:1', d: '0:1', D: '0:1',
-    };
-    if (dirMap[e.key]) {
-      e.preventDefault();
-      handlePuzzleAction('puz-maze-dir:' + dirMap[e.key]);
-      return;
-    }
+  if (stage.active) return stage.key(e);
+  if (activeDialog || viewMode === 'home' || traveling) return;
+  if (e.key === 'Escape') return $('hudMenuBtn').click();
+  if (/^[1-6]$/.test(e.key)) return sceneView.equip(Number(e.key) - 1);
+  if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('button')) {
+    e.preventDefault();
+    return $('dockTaskBtn').click();
   }
-
-  if (activeDialog || viewMode === 'home') return;
-
   if (e.key === 'm' || e.key === 'M') {
     e.preventDefault();
     $('toggleViewBtn').click();
@@ -943,5 +944,6 @@ export const api = {
   getSpots: () => SPOTS,
 };
 
+connectPad({ stage, available: () => !traveling && !sharedOverlayOpen, unlock: audio.unlock });
 renderAll();
 void account.init();
