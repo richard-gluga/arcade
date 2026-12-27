@@ -69,7 +69,7 @@ def check_font_licenses(game_dir: Path, errors: list[str]) -> None:
             for f in fdir.iterdir()
         )
         if not has_license:
-            rel = fdir.relative_to(ROOT)
+            rel = fdir.relative_to(game_dir.parent.parent)
             errors.append(f"{rel}: contains bundled .ttf/.otf font(s) without an accompanying *LICENSE* or *OFL* file")
 
 
@@ -77,7 +77,7 @@ def check_source_hygiene(game_dir: Path, errors: list[str]) -> None:
     for p in sorted(game_dir.rglob("*")):
         if ".godot" in p.parts or not p.is_file():
             continue
-        rel = p.relative_to(ROOT)
+        rel = p.relative_to(game_dir.parent.parent)
         ext = p.suffix.lower()
 
         if ext in COMPILED_ARTIFACT_EXTS:
@@ -95,10 +95,24 @@ def check_source_hygiene(game_dir: Path, errors: list[str]) -> None:
                 errors.append(f"{rel}: contains hardcoded local /home/<user>/ filesystem path")
 
 
+def game_file(game_dir: Path, name: str) -> bool:
+    """A manifest can only address regular files inside its own source folder."""
+    if not isinstance(name, str) or not name or "\\" in name or ":" in name or "\0" in name:
+        return False
+    if any(part in ("", ".", "..") for part in name.split("/")):
+        return False
+    candidate = game_dir / name
+    return candidate.is_file() and candidate.resolve() == candidate
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate Open AI Arcade schemas, manifests, and asset hygiene.")
     parser.add_argument("games", nargs="*", help="Optional game slug(s) under games/ to validate (default: all).")
+    parser.add_argument("--games-dir", type=Path, default=GAMES_DIR)
     args = parser.parse_args()
+    games_dir = args.games_dir.absolute()
+    if games_dir.is_symlink() or not games_dir.is_dir() or any(not re.fullmatch("[a-z0-9_]+", g) for g in args.games):
+        parser.error("Invalid game folder or slug")
 
     errors: list[str] = []
 
@@ -136,18 +150,21 @@ def main() -> int:
         known_devices[dev_id] = data
 
     if args.games:
-        target_dirs = [GAMES_DIR / slug for slug in args.games]
+        target_dirs = [games_dir / slug for slug in args.games]
     else:
-        target_dirs = sorted(p for p in GAMES_DIR.iterdir() if p.is_dir() and not p.name.startswith("."))
+        target_dirs = sorted(p for p in games_dir.iterdir() if p.is_dir() and not p.name.startswith("."))
 
     validated_games = 0
     for gdir in target_dirs:
+        if gdir.is_symlink() or any(p.is_symlink() for p in gdir.rglob("*")):
+            errors.append(f"games/{gdir.name}: symbolic links are not supported")
+            continue
         if not gdir.is_dir():
             errors.append(f"games/{gdir.name}: game directory not found")
             continue
 
         manifest_path = gdir / "manifest.json"
-        rel_manifest = manifest_path.relative_to(ROOT)
+        rel_manifest = manifest_path.relative_to(games_dir.parent)
         if not manifest_path.is_file():
             errors.append(f"{rel_manifest}: missing required manifest.json")
             continue
@@ -177,7 +194,7 @@ def main() -> int:
                 )
 
         entry_rel = manifest.get("engine", {}).get("entry")
-        if entry_rel and not (gdir / entry_rel).is_file():
+        if entry_rel and not game_file(gdir, entry_rel):
             errors.append(f"{rel_manifest}: engine.entry '{entry_rel}' not found in games/{gdir.name}/")
 
         media = manifest.get("media", {})
@@ -185,7 +202,7 @@ def main() -> int:
             val = media.get(field)
             if val:
                 fpath = gdir / val
-                if not fpath.is_file():
+                if not game_file(gdir, val):
                     errors.append(f"{rel_manifest}: media.{field} '{val}' not found in games/{gdir.name}/")
                 elif field == "trailer" and fpath.stat().st_size > 8 * 1024 * 1024:
                     errors.append(
@@ -194,11 +211,11 @@ def main() -> int:
                     )
 
         for shot in media.get("screenshots", []):
-            if not (gdir / shot).is_file():
+            if not game_file(gdir, shot):
                 errors.append(f"{rel_manifest}: media.screenshots entry '{shot}' not found in games/{gdir.name}/")
 
         prompts_doc = manifest.get("ai_disclosure", {}).get("prompts_doc")
-        if prompts_doc and not (gdir / prompts_doc).is_file():
+        if prompts_doc and not game_file(gdir, prompts_doc):
             errors.append(f"{rel_manifest}: ai_disclosure.prompts_doc '{prompts_doc}' not found in games/{gdir.name}/")
 
         cloud = manifest.get("cloud")

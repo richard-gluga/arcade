@@ -28,6 +28,11 @@
     "testing"
   ],
   "properties": {
+    "store_theme": {
+      "description": "Optional visual theme for this game's arcade page. The arcade supplies all colors, graphics and styles.",
+      "type": "string",
+      "enum": ["twilight", "orbit", "meadow", "theatre", "terminal"]
+    },
     "schema_version": {
       "type": "integer",
       "const": 1,
