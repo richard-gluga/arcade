@@ -79,8 +79,8 @@ def main() -> int:
     )
     parser.add_argument(
         "--repo-url",
-        default="https://github.com/richard-gluga/arcade",
-        help="Public GitHub repository URL used for source and feature-request links.",
+        default="https://opensloparcade.com/source",
+        help="Repository URL for source and feature requests. The project link redirects to GitHub.",
     )
     parser.add_argument(
         "--release-base-url",
