@@ -68,6 +68,10 @@ let master = null;
 let music = null;
 let effects = null;
 let timer = null;
+let pursuit = false;
+export function setPursuit(active) {
+  pursuit = active;
+}
 let step = 0;
 let nextTime = 0;
 let region = 'paris';
@@ -138,7 +142,12 @@ function schedule() {
       playTone(music, pickup, offset, theme.tempo * 1.2, 0.06, 'sine', 0.015);
     }
 
-    nextTime += theme.tempo;
+    if (pursuit) {
+      // Bring the existing regional theme forward with a syncopated low pulse.
+      playTone(music, chord[pulse % 2] - 12, offset, .18, .15, 'triangle', .004);
+      if (pulse % 2) playTone(music, chord[0] - 5, offset + .075, .08, .08, 'triangle', .004);
+    }
+    nextTime += theme.tempo * (pursuit ? .72 : 1);
     step = (step + 1) % (theme.meter * theme.chords.length);
   }
 }
@@ -254,4 +263,12 @@ export function sfx(name) {
   for (const [midi, off, dur, lvl, wave] of notes) {
     playTone(effects, midi, off, dur, lvl, wave, 0.008);
   }
+}
+
+// Each playable abbey bell has an inharmonic partial and a short brass attack.
+export function bell(i) {
+  const note = [55, 60, 64, 69][i];
+  playTone(effects, note, 0, 1.85, .31, 'sine', .004);
+  playTone(effects, note + 12.2, 0, 1.35, .14, 'sine', .008);
+  playTone(effects, note + 19.7, 0, .36, .072, 'triangle', .003);
 }

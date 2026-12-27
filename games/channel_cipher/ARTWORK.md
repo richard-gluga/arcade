@@ -9,3 +9,9 @@ All 28 original widescreen illustrations in `assets/` (1440×810 `cover.webp` pl
 - **Oxford (3 scenes)**: `bodleian.webp`, `christ-church.webp`, `oxford-science.webp`.
 
 Interactive cartographic maps (Paris Seine & Métro/RER, Cross-Channel Eurostar diagram, London Thames & Underground/National Rail, and Oxford Spires & Colleges), scene particle atmospheres (twinkling lights, rain, fireworks, speed streaks, golden sunbeams), and compass UI icons are rendered live on HTML5 Canvas and inline SVG (`crest.svg`).
+
+## Adventure instruments and action sequences
+
+Open Slop Arcade drew the new elements in code using the local paintings as backdrops. The rose uses repeated coloured glass petals and three independent rotation groups. The same brass rims, enamel dials and star inlays recur on the telescope, Rosetta wheel, seal sockets and vault gears. The Louvre compares two copies of the Seine scene with added symbols on one canvas. The kit magnifies the current scene directly. Notes reconstructs photographs from the saved location and coordinates.
+
+A trailing red scarf identifies the Fox. The player has a tan coat and blue scarf. Overhead market stalls frame a grid of pedestrian shortcuts. Perspective roads and waterways feature lamps, wakes, traffic, ramps and buoys. On the rooftops, striped obstacles and mint signals frame the next jump or duck. The panoramas gain small animated pedestrians, patrols, a passing train and weather. The board uses matching SVG portraits, fingerprints and torn papers linked with red thread. Train reflections use SVG silhouettes, layered glass highlights and moving tunnel lights. The soundtrack uses the existing regional Web Audio themes with a faster bass pulse during action and individually playable abbey bells.

@@ -1,7 +1,8 @@
 // Shared arcade accounts, cloud saves, automatic leaderboard scores, and analytics bridge.
 
 import { createGameAnalytics } from './arcade-sdk.js';
-import { validState, mergeRecords, recordsFromState, computeScore, LOCATIONS } from './contract.js';
+import { validSave as validState, mergeSaves as mergeRecords } from './case.js';
+import { recordsFromState, computeScore, LOCATIONS } from './contract.js';
 import { DEST_BY_ID } from './data-world.js';
 
 const GAME_ID = 'channel-cipher';
@@ -161,10 +162,12 @@ export function connect({ state, hasProgress, restore, active, overlay, status }
             }
           },
         },
-        resetScope: () => (saves.uid ? 'The Channel Cipher on this account' : 'The Channel Cipher on this device'),
+        resetScope: () =>
+          saves.uid ? 'The Channel Cipher on this account' : 'The Channel Cipher on this device',
         resetDescription:
           'Reset your passport, visited destinations, solved puzzles, and travel stipend to Day 1 in Paris. Retained account bests and audio preferences stay.',
-        saveHint: 'Automatically saves your itinerary, transit passes, discovered hotspots, trivia, and cipher stamps.',
+        saveHint:
+          'Automatically saves your itinerary, transit passes, discovered hotspots, trivia, and cipher stamps.',
         saveSummary,
         saveDetails:
           'Choose one complete travel investigation snapshot. Account-best score, places, trivia, and puzzles survive resets.',

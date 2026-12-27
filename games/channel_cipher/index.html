@@ -9,6 +9,7 @@
   <link rel="preload" as="image" href="./assets/cover.webp">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
+  <link rel="stylesheet" href="./adventure.css">
 </head>
 <body>
   <!-- Full-viewport Title Screen -->
@@ -27,14 +28,14 @@
       </div>
     </div>
     <div class="home-center">
-      <p class="home-eyebrow">A Cross-Channel Point-and-Click Exploration Mystery</p>
+      <p class="home-eyebrow">Paris &nbsp; · &nbsp; London &nbsp; · &nbsp; Oxford</p>
       <h1>The Channel Cipher</h1>
-      <p class="home-pitch">Professor Henriette Valmont vanished with the secret of the <em>Folio of Two Crowns</em>. Navigate Paris’s Métro &amp; Seine, board the 300 km/h Eurostar under the Channel, ride London’s Tube &amp; riverboats, and catch the GWR express to Oxford’s dreaming spires.</p>
+      <p class="home-pitch">Professor Valmont has vanished. Find six seals and reach the Folio of Two Crowns before the Fox.</p>
       <div class="home-actions">
         <button id="resumeBtn" type="button" class="btn-primary big" hidden>Resume Journey</button>
-        <button id="playBtn" type="button" class="btn-primary big">Begin Cross-Channel Journey</button>
+        <button id="playBtn" type="button" class="btn-primary big">Start the hunt</button>
       </div>
-      <p id="homeStats" class="home-stats">27 Real Destinations · 108 Interactive Hotspots · 8 Tactile Puzzles · Realistic Public Transport</p>
+      <p id="homeStats" class="home-stats">27 places · 6 gadgets · 1 missing professor</p>
     </div>
   </section>
 
@@ -61,7 +62,7 @@
           <span class="energy-bar"><i id="hudEnergyFill" style="width:100%"></i></span>
         </div>
         <div class="metric compact" title="Cipher stamps collected">
-          <small>Ciphers</small>
+          <small>Seals</small>
           <strong id="hudStamps">0/6</strong>
         </div>
         <div class="metric compact" title="Explorer score">
@@ -88,9 +89,14 @@
         <div id="sceneCanvasWrap" class="scene-wrap">
           <img id="scenePainting" src="./assets/eiffel.webp" alt="" draggable="false">
           <canvas id="sceneFx" aria-hidden="true"></canvas>
+          <canvas id="scanner" hidden aria-hidden="true"></canvas>
           <div id="sceneSpots" role="group" aria-label="Inspectable landmarks and clues"></div>
         </div>
       </div>
+      <button id="foxSignal" hidden><strong></strong><small></small></button>
+      <button id="dispatch" hidden aria-label="Catch courier envelope">✉</button>
+      <button id="shortcut" class="btn-primary" hidden></button>
+      <div id="fieldKit" aria-label="Field kit"></div>
       <div id="sceneEdges" class="scene-edges" hidden>
         <button id="panLeftBtn" type="button" class="edge-btn" aria-label="Pan scene left">‹</button>
         <button id="panRightBtn" type="button" class="edge-btn" aria-label="Pan scene right">›</button>
@@ -118,18 +124,30 @@
 
     <!-- Bottom Exploration Dock -->
     <footer class="hud-dock">
-      <button id="dockTaskBtn" type="button" class="dock-lead" title="Open Casebook objective">
-        <small>Active Lead</small>
-        <span id="dockObjective">Seek Cipher Stamp I at Île de la Cité</span>
+      <button id="dockTaskBtn" type="button" class="dock-lead" title="Follow this lead">
+        <small id="leadLabel">On the trail</small>
+        <span id="dockObjective">Aim the brass telescope</span>
       </button>
       <nav class="dock-actions" aria-label="Exploration tools">
-        <button id="guideBtn" type="button" class="dock-btn">Sights &amp; Trivia</button>
+        <button id="guideBtn" type="button" class="dock-btn">Field notes</button>
         <button id="casebookBtn" type="button" class="dock-btn">Casebook</button>
         <button id="passportBtn" type="button" class="dock-btn">Passport</button>
       </nav>
     </footer>
   </main>
 
+  <section id="stage" aria-label="Investigation" hidden>
+    <header>
+      <button id="leave" class="icon-btn" aria-label="Back to scene">←</button>
+      <div class="stage-name"><small id="stagePlace"></small><strong id="stageTitle"></strong></div>
+      <span id="tally" aria-live="polite"></span>
+      <button id="stageHint" class="icon-btn" aria-label="Hint">?</button>
+      <button id="stagePause" class="icon-btn" aria-label="Pause">Ⅱ</button>
+    </header>
+    <div id="playfield" tabindex="-1"></div>
+    <footer><span id="instruction" role="status"></span><div id="controls"></div></footer>
+    <button id="unpause" hidden>▶ Resume</button>
+  </section>
   <div id="account" class="account-dock"></div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 

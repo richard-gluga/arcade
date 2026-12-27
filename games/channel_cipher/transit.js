@@ -202,7 +202,8 @@ export function getRoutes(fromId, toId, state) {
       ];
     }
     // London / Eurostar -> Paris (Return Eurostar!)
-    if ((from.region === 'london' || from.region === 'channel') && to.region === 'paris') {
+    if ((from.region === 'london' && to.region === 'channel') ||
+        ((from.region === 'london' || from.region === 'channel') && to.region === 'paris')) {
       return [
         {
           id: 'eurostar-return',
@@ -222,7 +223,7 @@ export function getRoutes(fromId, toId, state) {
       ];
     }
     // London -> Oxford (Day trip!)
-    if (from.region === 'london' && to.region === 'oxford') {
+    if ((from.region === 'london' || from.region === 'channel') && to.region === 'oxford') {
       return [
         {
           id: 'gwr-oxford',
