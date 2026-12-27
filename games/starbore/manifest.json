@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "id": "starbore",
+  "store_theme": "orbit",
   "title": "Starbore",
   "tagline": "Adventure \u00b7 Space mining \u2014 3D \u00b7 34 worlds \u00b7 22 secrets & relics",
   "description": "Pilot your 3D rocket across six orbital rings, chase Golden Comets, awaken Slipstream Wormhole Gates, dig Living Geodes & Volatile Cores, and upgrade 14 systems to unlock hidden secrets.",
@@ -47,8 +48,7 @@
     "supported": [
       "mouse",
       "keyboard",
-      "touch",
-      "gamepad"
+      "touch"
     ],
     "players": {
       "min": 1,

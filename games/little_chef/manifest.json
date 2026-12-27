@@ -47,8 +47,7 @@
     "supported": [
       "mouse",
       "keyboard",
-      "touch",
-      "gamepad"
+      "touch"
     ],
     "players": {
       "min": 1,
@@ -65,6 +64,7 @@
   ],
   "tags": [
     "3d",
+    "cooking",
     "instant-play",
     "offline"
   ],

@@ -47,8 +47,7 @@
     "supported": [
       "mouse",
       "keyboard",
-      "touch",
-      "gamepad"
+      "touch"
     ],
     "players": {
       "min": 1,
@@ -59,13 +58,12 @@
     }
   },
   "categories": [
-    "strategy",
-    "puzzle",
     "sports"
   ],
   "tags": [
     "3d",
     "billiards",
+    "pool",
     "instant-play",
     "offline"
   ],

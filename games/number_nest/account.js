@@ -25,7 +25,8 @@ export function connect({ state, restore, active, overlay, ready, mode }) {
   analytics.ready.then(client => {
     if (!client) return;
     const host = document.querySelector('[data-arcade-analytics]');
-    const panel = host.shadowRoot.querySelector('section');
+    const panel = host?.shadowRoot?.querySelector('section');
+    if (!panel) return;
     host.hidden = true;
     new MutationObserver(() => {
       host.hidden = panel.hidden;

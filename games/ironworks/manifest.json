@@ -47,8 +47,7 @@
     "supported": [
       "mouse",
       "keyboard",
-      "touch",
-      "gamepad"
+      "touch"
     ],
     "players": {
       "min": 1,
@@ -60,12 +59,13 @@
   },
   "categories": [
     "strategy",
-    "action",
-    "arcade"
+    "simulation"
   ],
   "tags": [
     "3d",
     "sci-fi",
+    "automation",
+    "factory",
     "instant-play",
     "offline"
   ],
