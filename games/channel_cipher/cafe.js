@@ -130,7 +130,7 @@ export function cafe({ field, controls, on, say, tally, done, perfect, impact, r
         'Follow the red scarf!',
         'Catch the flying photograph.',
         'Vault the table! Swipe up or jump.',
-        'Keep the Fox in sight.',
+        'On the back, in Valmont’s hand — “Find Nell.”',
       ][step],
     );
     tally(['Paris', '01 / 02', '02 / 02', '✓'][step]);
@@ -279,7 +279,29 @@ export function cafe({ field, controls, on, say, tally, done, perfect, impact, r
       table(g, 472, floor - 4);
       if (travel < 0.3) {
         oval(g, '#f4dfb5', 486, 353, 22, 4);
+        oval(g, '#ffe2ac', 498, 343, 8, 7);
+        oval(g, '#71362c', 498, 343, 5, 4);
         box(g, '#e5b278', 474, 334, 24, 19, 6);
+        oval(g, '#ffebc6', 486, 334, 13, 3.8);
+        oval(g, '#54272a', 486, 334, 10, 2.4);
+        if (!reduced)
+          for (let j = 0; j < 3; j++) {
+            const p = (time * 0.65 + j / 3) % 1;
+            g.save();
+            g.globalAlpha = 0.43 * (1 - p);
+            stroke(
+              g,
+              '#fff3da',
+              2,
+              486,
+              330 - 26 * p,
+              489 + Math.sin(5 * p) * 4,
+              325 - 26 * p,
+              485,
+              318 - 26 * p,
+            );
+            g.restore();
+          }
       }
       if (travel >= 0.3 && travel - dt < 0.3) {
         sfx('clatter');

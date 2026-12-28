@@ -20,17 +20,24 @@ export function market({ field, controls, on, tally, say, done, intel, perfect, 
     [43, 241],
   ];
   const actor = (id, color, band) => `<g id="${id}">
- <ellipse cx="5" cy="8" rx="18" ry="25" fill="#29182e66"/>
- <rect x="-13" y="-16" width="28" height="32" rx="8" fill="${color}" stroke="#191c2a" stroke-width="3"/>
- <path d="M2 1L-30 9L-21 16L8 5" fill="${band}"/>
- ${disc(3, 0, 14, color, '#171e2c', 2)}${disc(3, 0, 9, color, band, 2)}</g>`;
+ <ellipse cx="3" cy="6" rx="22" ry="23" fill="#27112166"/>
+ <path d="M14 -12Q-1 -24 -19 -15L-15 0L-20 16Q0 22 14 12Z" fill="${color}" stroke="#17192a" stroke-width="2"/>
+ <path d="M4 -16L13 -20M-6 15L-15 19" stroke="#271e2b" stroke-width="9" stroke-linecap="round"/>
+ <path d="M-8 1Q-28 3 -35 -9L-33 0L-42 2Q-26 14 -5 10Z" fill="${band}"/>
+ ${disc(4, 0, 15, color, '#171e2c', 2)}${disc(4, 0, 11, '#050b1b55', band, 3)}
+ <path d="M-2 -4Q7 -13 11 -2Q7 -5 1 1Z" fill="#ffffff55"/></g>`;
   const svg = board(
     field,
     560,
     490,
     `
  <defs><pattern id="brick" width="35" height="30" patternUnits="userSpaceOnUse"><path fill="#a77b5c" stroke="#805844" d="M0 0H35V30H0Z"/><path d="M0 15H35M17 15V30" stroke="#805844"/></pattern></defs>
+ <defs><linearGradient id="awning" x2="0" y2="1">
+ <stop stop-color="#292035" stop-opacity=".35"/><stop offset=".5" stop-color="#fffed6" stop-opacity=".31"/><stop offset=".54" stop-color="#401520" stop-opacity=".15"/><stop offset=".92" stop-color="#180f23" stop-opacity=".47"/><stop offset="1" stop-color="#ffffff" stop-opacity=".23"/>
+ </linearGradient></defs>
  <rect x="4" y="4" width="552" height="482" rx="16" fill="url(#brick)" stroke="url(#brass)" stroke-width="7"/>
+ <rect x="12" y="12" width="536" height="466" rx="12" fill="none" stroke="#efc486" stroke-width="3"/>
+ ${repeat(80, (j) => `<path d="M${13 + ((j * 93) % 529)} ${16 + ((j * 71) % 446)}q8 -2 9 6q-5 2 -9 -6" fill="${j % 2 ? '#fae59c88' : '#4d312966'}"/>`)}
  ${stalls
    .map(
      ([x, y], i) => `<g class="stall" data-stall="${i}" transform="translate(${x} ${y})">
@@ -38,14 +45,18 @@ export function market({ field, controls, on, tally, say, done, intel, perfect, 
  <rect x="-73" y="-39" width="146" height="87" fill="#4e2d24"/>
  ${repeat(12, (j) => disc(-64 + j * 11.6, 37, 5, ['#ed9227', '#b3bc5e', '#bd3829'][(j + i) % 3], '#753a24', 1))}
  ${repeat(10, (j) => `<rect x="${-75 + 15 * j}" y="-45" width="15.5" height="74" rx="4" fill="${j % 2 ? '#ffebbd' : i % 2 ? '#176d70' : '#aa292b'}"/>`)}
- <path d="M-75 -3H75" stroke="#412d314d" stroke-width="5"/></g>`,
+ <rect x="-75" y="-45" rx="5" width="150" height="74" fill="url(#awning)" stroke="#371d26"/>
+ <path d="M-74 -6H74" stroke="#ffdd9188" stroke-width="2"/>
+ ${repeat(10, (j) => `<path transform="translate(${-75 + 15 * j} 22)" d="M0 0H15V5Q8 16 0 5Z" fill="${j % 2 ? '#ffebbd' : i % 2 ? '#176d70' : '#aa292b'}" stroke="#57392480"/>`)}
+ ${[0, 1, 2].map((j) => `<path d="M${-72 + 48 * j} 30v18h48v-18" stroke="#e2ab65" stroke-width="3" fill="none"/>`).join('')}
+ ${disc(0, -6, 18, 'url(#varnish)', 'url(#leaf)', 2)}${label(0, -6, ['☀', '✦', '☾', '✧'][i], 24)}</g>`,
    )
    .join('')}
  ${repeat(3, (i) => actor('crowd' + i, '#5b4241', '#d7af87'))}
  ${actor('pocket', '#663580', '#fcafdb')}${actor('runner', '#141f37', '#ff3d2d')}
  ${actor('player', '#ecaf44', '#84faff')}
  <g id="marker">${disc(0, 0, 24, 'none', '#8cffff', 3)}</g>
- <g id="callout">${label(0, 0, 'YOU', 19, '#fff')}</g>`,
+ <g id="callout"><rect x="-30" y="-14" rx="7" width="60" height="28" fill="#101526" stroke="#ffce7c"/>${label(0, 0, 'YOU', 19, '#fff')}</g>`,
   );
   const el = (id) => svg.querySelector('#' + id);
   const place = (id, x, y, a = 0) => el(id).setAttribute('transform', `translate(${x} ${y}) rotate(${a})`);

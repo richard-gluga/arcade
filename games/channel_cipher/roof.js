@@ -1,3 +1,4 @@
+import { bolt, enamel } from './actors.js';
 import {
   actor,
   painter,
@@ -28,7 +29,23 @@ function building(g, x, y, width, train) {
   g.save();
   g.translate(x, y);
   box(g, '#0b192b', 0, 0, width, 880, 10);
-  box(g, train ? '#aebbc4' : '#864834', 3, 4, width - 6, 800, 7);
+  const trim = train
+    ? ['#fbf5de', '#819eab', '#dce9ed', '#8597ab', '#24364e']
+    : ['#ad6345', '#824432', '#643429', '#3b2430', '#1b1829'];
+  box(g, enamel(g, 4, 196, trim), 3, 4, width - 6, 800, 7);
+  for (let j = 0; j < width - 108; j += 106) {
+    if (train) {
+      box(g, '#46546a', j + 10, 133, 99, 19, 4);
+      for (let k = 0; k < 10; k++) box(g, ink, j + 15 + k * 9, 136, 4, 12);
+      box(g, ink, j + 15, 177, 92, 54, 9);
+      bolt(g, j + 20, 17, 3);
+    } else {
+      for (let k = 0; k < 5; k++) {
+        const a = j + 10 + (k % 2) * 21;
+        stroke(g, '#371e2b66', 2, a, 125 + k * 15, a, 139 + k * 15, a + 92, 139 + k * 15);
+      }
+    }
+  }
   box(g, train ? '#294664' : '#432f32', 3, 37, width - 6, 85);
   box(g, train ? '#e1a73a' : '#59323b', 3, 27, width - 6, 7);
   box(g, train ? '#fefbea' : '#e19a61', 3, 2, width - 6, 5);
@@ -38,6 +55,12 @@ function building(g, x, y, width, train) {
     box(g, ink, left, 46, 62, 67, 8);
     box(g, train ? '#7bacbe' : '#f9c07c', left + 4, 51, 54, 56, 4);
     if (train) {
+      box(g, enamel(g, 51, 56, ['#496178', '#84acbe', '#e1ba79']), left + 4, 51, 54, 56, 4);
+      if (j % 3 !== 0) {
+        oval(g, '#20334b', left + 29, 83, 8, 10);
+        box(g, '#20334b', left + 14, 91, 31, 16, 6);
+      }
+      stroke(g, ink, 3, left + 4, 63, left + 58, 63);
       path(g, '#d0f7ff4a', left + 5, 52, left + 33, 52, left + 12, 106, left + 4, 106);
     } else {
       box(g, '#453341', left + 28, 50, 5, 58);
@@ -266,12 +289,27 @@ export function rooftops(
     g.translate(0, rise * zoom);
     if (train && (type === 'express' || mode === 'start')) express(g, runner + dist * 2.35, 221);
     else if (!train) {
-      for (let j = -3; j < 12; j++) {
-        const x = j * 137 - (reduced ? 0 : (road * 0.24) % 137);
-        const y = ground - 62 - (j % 3) * 27;
-        box(g, '#0d192ce3', x, y, 136, 240);
-        path(g, '#1b2338', x - 5, y, x + 64, y - 55, x + 144, y);
-        for (let k = 0; k < 4; k++) box(g, k === 1 ? '#82604c' : '#d89758', x + 12 + k * 29, y + 21, 14, 23);
+      const travel = reduced ? 0 : road * 0.24;
+      for (let j = -5; j < 12; j++) {
+        const n = j + Math.floor(travel / 137);
+        const x = j * 137 - (travel % 137);
+        const y = ground - 64 - 24 * Math.sin(n * 2.3);
+        box(g, '#172035ec', x, y, 137, 530);
+        box(g, '#342934', x + 93, y, 44, 530);
+        box(g, '#142338', x + 22, y - 54, 15, 46);
+        box(g, '#423243', x + 18, y - 55, 22, 6);
+        path(g, '#1b2338', x - 5, y, x + 40, y - 42, x + 96, y - 42, x + 142, y);
+        path(g, '#30334a', x + 40, y - 42, x + 96, y - 42, x + 84, y, x - 5, y);
+        stroke(g, '#c28b6eb0', 2, x - 5, y, x + 40, y - 42, x + 96, y - 42);
+        box(g, '#433845', x + 2, y, 135, 6);
+        box(g, '#10182a', x, y + 7, 137, 4);
+        for (let k = 0; k < 4; k++) {
+          const left = x + 14 + k * 30;
+          box(g, '#0c1729', left - 3, y + 18, 23, 31, 3);
+          box(g, (k + n) % 3 ? '#e0a267' : '#726057', left, y + 21, 17, 25);
+          stroke(g, '#302532', 2, left, y + 30, left + 17, y + 30);
+          stroke(g, '#302532', 2, left + 8, y + 21, left + 8, y + 46);
+        }
       }
     }
     building(g, edge - 1550, ground, 1550, train);
@@ -301,7 +339,16 @@ export function rooftops(
           edge + 2,
           j * 33 + 16,
         );
+      box(g, '#0b11264a', edge + 2, -500, 66, 751);
+      for (const x of [edge, edge + 64]) {
+        box(g, '#642e29', x, -500, 6, 758);
+        for (let j = 0; j < 4; j++) bolt(g, x + 3, j * 73 + 18, 3);
+      }
       box(g, '#ac3831', edge - 4, 254, 76, 10, 4);
+      for (const off of [10, 58]) {
+        glow(g, edge + off, 258, 20);
+        oval(g, '#ffe692', edge + off, 258, 4);
+      }
     }
     if (type === 'hook') {
       const x = edge + 115;
@@ -332,6 +379,8 @@ export function rooftops(
         ? 45 + swingPoint(age).y + 111
         : ground - (reach ? 32 + 67 * zoom : jump * 137) + (!low() ? st * 126 : 0);
     const x = runner + (mode === 'finish' ? age * 413 : 0) + (reach ? zoom * 48 - 21 : 0);
+    if (!gap || x < edge || x > edge + gap)
+      oval(g, '#04122599', x, ground - (x > edge ? rise : 0), 33 - 13 * jump, 6);
     actor(g, x, y, {
       phase: elapsed * 14,
       run: mode === 'run' || mode === 'finish' ? 1 : 0,

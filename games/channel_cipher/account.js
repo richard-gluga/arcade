@@ -31,7 +31,12 @@ function saveSummary(v) {
   const place = DEST_BY_ID[v.loc]?.short || 'Paris';
   const stamps = Array.isArray(v.stamps) ? v.stamps.length : 0;
   const visited = Array.isArray(v.visited) ? v.visited.length : 1;
-  return `Day ${v.day || 1} · ${place} · ${visited}/${LOCATIONS.length} stops · ${stamps}/6 ciphers · ${computeScore(v)} pts`;
+  const chapter = v.intel?.story;
+  const prefix = chapter && v.phase === 'active' ? 'Chapter ' + (chapter.chapter + 1) + ' · ' : '';
+  return (
+    prefix +
+    `Day ${v.day || 1} · ${place} · ${visited}/${LOCATIONS.length} stops · ${stamps}/6 ciphers · ${computeScore(v)} pts`
+  );
 }
 
 export function connect({ state, hasProgress, restore, active, overlay, status }) {
@@ -167,8 +172,7 @@ export function connect({ state, hasProgress, restore, active, overlay, status }
           saves.uid ? 'The Channel Cipher on this account' : 'The Channel Cipher on this device',
         resetDescription:
           'Reset your passport, visited destinations, solved puzzles, and travel stipend to Day 1 in Paris. Retained account bests and audio preferences stay.',
-        saveHint:
-          'Automatically saves your itinerary, transit passes, discovered hotspots, trivia, and cipher stamps.',
+        saveHint: 'Saves at each story checkpoint, including your decisions, discoveries and seals.',
         saveSummary,
         saveDetails:
           'Choose one complete travel investigation snapshot. Account-best score, places, trivia, and puzzles survive resets.',

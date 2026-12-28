@@ -113,7 +113,7 @@ export function chase(
     const coat = fox ? '#182239' : '#e0ac61';
     g.save();
     g.translate(x, 0);
-    const stride = 0;
+    const stride = reduced ? 0 : 4 * Math.sin(phase * 12);
     oval(0, 0, 27, 5, '#05142366');
     line(ink, 10, -7, -25, -10 + stride, -4, -12 + stride, -4);
     line(ink, 10, 7, -25, 10 - stride, -4, 14 - stride, -4);
@@ -165,9 +165,25 @@ export function chase(
       g.restore();
       oval(0, -9, 13, 25, ink);
       line('#818496', 4, 0, -21, 0, 6);
+      for (let j = 0; j < 5; j++) {
+        const y = -14 + ((j * 5 + phase * 78) % 25);
+        line('#526276', 1.8, -6, y, 0, y + 3, 6, y);
+      }
+      for (const s of [-1, 1]) {
+        line('#96989d', 4, 26 * s, -51, 34 * s, -64);
+        oval(35 * s, -65, 7, 5, ink);
+        oval(35 * s, -65, 5, 3, '#ffecbe');
+        line(ink, 10, s * 21, -24, s * 17, -3);
+        line('#959ba6', 5, s * 21, -24, s * 17, -3);
+        oval(s * 17, -3, 5, 4, ink);
+        oval(s * 17, -3, 3, 2, '#657284');
+      }
       line(ink, 6, -30, -53, 30, -53);
       polygon(fox ? '#e23a32' : '#31c8cf', -22, -39, 22, -39, 15, -17, -15, -17);
-      line('#ffd884', 6, -12, -26, 12, -26);
+      line('#f4e7b7', 2, -18, -36, 18, -36);
+      box(g, ink, -15, -31, 30, 11, 4);
+      box(g, fox ? '#ff8769' : '#ffe199', -12, -28, 24, 5, 2);
+      line('#fff8e4', 1, -10, -27, 10, -27);
       return;
     }
     polygon('#fffdf1aa', -30, -10, -69, 35, -19, 9, 15, 9, 66, 35, 32, -10);
@@ -185,6 +201,15 @@ export function chase(
     line('#fff0c0', 4, -44, -18, 44, -18);
     g.fillStyle = ink;
     g.fillRect(-12, -18, 24, 21);
+    box(g, '#46516a', -9, -16, 18, 10, 2);
+    for (const s of [-1, 1]) {
+      oval(32 * s, -24, 6, 5, ink);
+      oval(32 * s, -24, 4, 3, '#fff4a9');
+      for (let j = 0; j < 6; j++) {
+        const d = (j * 10 + (reduced ? 0 : phase * 94)) % 60;
+        oval(s * (8 + d * 0.4), d + 3, 7 + d * 0.1, 1.8, '#d3fcff88');
+      }
+    }
   }
   function barrier() {
     oval(0, 2, 36, 7, '#05142355');
@@ -192,10 +217,17 @@ export function chase(
       oval(0, -4, 30, 9, '#fff5cc');
       polygon('#ba392f', -25, -4, -9, -63, 9, -63, 25, -4);
       polygon('#fff1dc', -21, -18, -17, -33, 17, -33, 21, -18);
+      polygon('#5417386b', 5, -58, 16, -35, 25, -4, 7, -4);
+      line(ink, 4, 0, -62, 0, -72);
+      oval(0, -73, 6, 6, '#fff1ba');
       oval(0, -62, 9, 5, '#ffb648');
     } else {
       polygon('#b93537', -49, 0, -49, -38, -30, -66, 30, -66, 49, -38, 49, 0);
       polygon('#1e3549', -34, -39, -24, -59, 24, -59, 34, -39);
+      polygon('#ffe3a738', -22, -57, 3, -57, -15, -40, -31, -40);
+      line('#da8b60', 2, -44, -36, 44, -36);
+      line('#7b3440', 5, -44, -9, 44, -9);
+      line('#f3da9d', 3, -43, -5, 43, -5);
       line(ink, 13, -38, -6, -38, 4);
       line(ink, 13, 38, -6, 38, 4);
       for (const side of [-1, 1]) oval(side * 35, -22, 9, 5, '#ffd780');
@@ -250,11 +282,11 @@ export function chase(
     line('#ffdd9977', 3, -14, -46, 12, -40);
   }
   function draw() {
-    const bounds = field.getBoundingClientRect();
+    const bounds = { width: field.clientWidth, height: field.clientHeight };
     if (bounds.width !== width || bounds.height !== height) {
       width = bounds.width;
       height = bounds.height;
-      const ratio = Math.min(2, devicePixelRatio);
+      const ratio = Math.min(2, devicePixelRatio, 1920 / Math.max(1, width));
       canvas.width = width * ratio;
       canvas.height = height * ratio;
       g.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -294,15 +326,73 @@ export function chase(
       center - half(1.15),
       py(1.15),
     );
-    if (water) {
-      for (let n = 0; n < 12; n++) {
-        const x = ((n + 0.5) * width) / 12;
-        const glow = g.createLinearGradient(0, horizon, 0, height);
-        glow.addColorStop(0, '#ffe29b35');
-        glow.addColorStop(1, '#9de2f900');
-        polygon(glow, x, horizon, x + 12, horizon, x + width * 0.08, height, x - width * 0.08, height);
+    // Reflections break into short ripples towards the viewer. Keep the
+    // banks outside the three playable lanes even on a narrow phone.
+    for (const side of [-1, 1]) {
+      const x = (d) => center + side * half(d);
+      const rise = (d) => unit * (11 + 55 * d);
+      const bank = water ? '#403442' : '#4b3440';
+      polygon(
+        bank,
+        x(0),
+        horizon,
+        x(1.16),
+        py(1.16),
+        x(1.16),
+        py(1.16) - rise(1.16),
+        x(0),
+        horizon - rise(0),
+      );
+      polygon(
+        water ? '#63504d' : '#8f6251',
+        x(0),
+        horizon - rise(0),
+        x(1.16),
+        py(1.16) - rise(1.16),
+        x(1.16) + side * width,
+        py(1.16) - rise(1.16),
+        x(0) + side * width,
+        horizon - rise(0),
+      );
+      for (const f of [0.35, 0.65, 1]) {
+        line(
+          f === 1 ? '#e6b577' : '#241e31',
+          f === 1 ? 3 : 1.5,
+          x(0),
+          horizon - f * rise(0),
+          x(1.16),
+          py(1.16) - f * rise(1.16),
+        );
       }
+      for (let j = 0; j < 26; j++) {
+        const d = 1.14 * ((j / 26 + phase * 0.27) % 1) ** 2,
+          u = x(d),
+          y = py(d),
+          r = rise(d);
+        line('#261e2a77', 1 + 2 * d, u, y, u, y - r);
+        line('#34192e66', 1 + 2 * d, u, y - r, u + side * width * 0.6, y - r);
+        if (j % 2 === 0) {
+          line(ink, unit * (1 + 5 * d), u, y - r, u, y - r * 2.05);
+          oval(u, y - r * 2.05, unit * (1.4 + 4 * d), unit * (1.4 + 4 * d), '#f3bb72');
+        }
+      }
+      for (const f of [1.42, 1.93])
+        line(ink, unit * 2, x(0), horizon - f * rise(0), x(1.16), py(1.16) - f * rise(1.16));
     }
+    if (water)
+      for (let i = 0; i < 92; i++) {
+        const d = ((i * 47) % 97) / 98;
+        const offset = (i % 2 ? 1 : -1) * (0.77 + 0.07 * Math.sin(i * 27 + (reduced ? 0 : phase * 3)));
+        const x = center + half(d) * offset;
+        line(
+          i % 3 ? '#f9d0815c' : '#ffdf9e96',
+          unit * (1 + 2 * d),
+          x,
+          py(d),
+          x + ((i % 5) + 2) * (1 + 3 * d),
+          py(d),
+        );
+      }
     for (let j = 0; j < 21; j++) {
       const d = 1.18 * ((j / 21 + phase * 0.27) % 1) ** 2;
       const w = half(d);
@@ -335,12 +425,13 @@ export function chase(
       for (let j = 0; j < 11; j++) {
         const d = ((j / 11 + phase * 0.27) % 1) ** 2;
         const size = unit * (0.2 + 0.76 * d);
-        if (j % 3 === 0) place(center + side * half(d) * 1.1, py(d), size, lamp);
+        const sidewalk = py(d) - unit * (11 + 55 * d);
+        if (j % 3 === 0) place(center + side * half(d) * 1.1, sidewalk, size, lamp);
         else if (!water) {
           const n = j + (side === 1 ? 3 : 0);
           place(
             center + side * half(d) * (1.13 + 0.09 * (n % 3)),
-            py(d),
+            sidewalk,
             size * (0.85 + (n % 3) * 0.12),
             () => {
               if (scatter) g.translate(side * 68 * scatter, -Math.sin(scatter * Math.PI) * 32);
@@ -372,13 +463,16 @@ export function chase(
       const row = rows[i];
       if (row.ramp)
         place(px(row.reward, d), py(d), scale, () => {
-          polygon('#258984', -47, 10, -36, -27, 36, -27, 47, 10);
+          polygon(ink, -53, 18, -39, -26, 39, -26, 53, 18);
+          polygon('#207373', -47, 13, -35, -22, 35, -22, 47, 13);
+          for (const s of [-1, 1]) line('#63ffdf', 4, 44 * s, 12, 34 * s, -21);
           line('#71ffe1', 6, -25, 4, 0, -10, 25, 4);
         });
-      if (!row.taken) place(px(row.reward, d), py(d), scale, pickup);
+      if (!row.taken) place(px(row.reward, d), py(d) - (row.ramp ? 29 : 0) * scale, scale, pickup);
       if (!row.broken)
         place(px(hazard(row, seconds), d), py(d), scale, !water && i % 3 === 2 ? seating : barrier);
     }
+    if (air) oval(px(position, 0.86), py(0.86), unit * (water ? 49 : 23), unit * 8, '#06132580');
     place(px(position, 0.86), py(0.86) - unit * 80 * Math.sin((air * Math.PI) / 0.8), unit, () => {
       g.rotate(velocity * 0.035);
       vehicle(false);

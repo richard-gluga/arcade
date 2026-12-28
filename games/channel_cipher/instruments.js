@@ -1,10 +1,11 @@
+import { finish, stamp, rivet } from './engraving.js';
 // Direct manipulation for the brass and glass instruments. All angles are eighth turns.
 import { marks, wrap, rotateGears, nextGearHint } from './puzzles.js';
 import { sfx } from './audio.js';
 
 const palette = ['#358bd0', '#e04d62', '#2fb68c', '#c286e0', '#f2ad42', '#50b1b8'];
 export const repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
-const brass = `<defs>
+const brass = `<defs>${finish}
   <linearGradient id="brass" x2=".45" y2="1"><stop stop-color="#ffdf94"/><stop offset=".28" stop-color="#bc7934"/><stop offset=".55" stop-color="#f9cf79"/><stop offset=".88" stop-color="#865527"/><stop offset="1" stop-color="#eeb968"/></linearGradient>
   <radialGradient id="enamel"><stop stop-color="#244568"/><stop offset="1" stop-color="#081323"/></radialGradient>
 </defs>`;
@@ -20,7 +21,10 @@ export function disc(x, y, r, fill = 'url(#enamel)', stroke = 'url(#brass)', sw 
   return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
 }
 export function label(x, y, txt, size = 25, color = '#ffe4a5') {
-  return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="Georgia, serif" fill="${color}" font-size="${size}">${txt}</text>`;
+  return (
+    stamp(txt, x, y, size, color) ||
+    `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="Georgia, serif" fill="${color}" font-size="${size}">${txt}</text>`
+  );
 }
 const ticks = (r, n = 48) =>
   repeat(
@@ -30,12 +34,37 @@ const ticks = (r, n = 48) =>
   );
 const radial = (r, angle) => [Math.sin((angle * Math.PI) / 4) * r, -Math.cos((angle * Math.PI) / 4) * r];
 
+const bezel = (r) => disc(0, 0, r, 'none', '#fce2a3', 1) + disc(0, 0, r - 3, 'none', '#040915', 2);
+function casing(r) {
+  return (
+    disc(0, 5, r + 4, '#170f16', '#231822', 2) +
+    disc(0, 0, r, 'url(#enamel)', 'url(#brass)', 9) +
+    disc(0, 0, r - 6, 'url(#brocade)', '#ffd38d', 1) +
+    repeat(8, (i) => `<g transform="rotate(${i * 45 + 22.5})">${rivet(0, 4 - r, 3.5)}</g>`)
+  );
+}
 // Keep picking independent of the ornamentation, even where neighbouring wheels mesh.
 function spin(ctx, svg, centers, pick, turn, draw) {
   let grabbed = null,
     selected = 0;
   const angle = (p, i) => (Math.atan2(p.y - centers[i][1], p.x - centers[i][0]) * 4) / Math.PI;
+  function move(delta) {
+    const old = Array.from(svg.querySelectorAll('[data-step]'), (el) => +el.dataset.step);
+    turn(selected, delta);
+    draw(selected);
+    if (ctx.reduced) return;
+    svg.querySelectorAll('[data-step]').forEach((el, j) => {
+      const steps = wrap(+el.dataset.step - old[j] + 4) - 4;
+      if (steps)
+        el.animate([{ transform: `rotate(${-45 * steps}deg)` }, { transform: 'rotate(0deg)' }], {
+          duration: 155,
+          easing: 'ease-out',
+          composite: 'add',
+        });
+    });
+  }
   ctx.on(svg, 'pointerdown', (e) => {
+    if (grabbed || e.button !== 0) return;
     const p = point(svg, e),
       i = pick(p);
     if (i < 0) return;
@@ -50,26 +79,27 @@ function spin(ctx, svg, centers, pick, turn, draw) {
     if (!diff) return;
     grabbed.angle += diff;
     grabbed.moved = true;
-    turn(selected, diff);
-    draw(selected);
+    move(diff);
   });
   ctx.on(svg, 'pointerup', (e) => {
     if (e.pointerId !== grabbed?.id) return;
-    if (!grabbed.moved) turn(selected, 1);
-    grabbed = null;
-    draw(selected);
-  });
-  ctx.on(svg, 'pointercancel', () => {
+    if (!grabbed.moved) move(1);
     grabbed = null;
   });
+  function cancel(e) {
+    if (grabbed?.id === e.pointerId) grabbed = null;
+  }
+  ctx.on(svg, 'pointercancel', cancel);
+  ctx.on(svg, 'lostpointercapture', cancel);
   draw(selected);
   return (k, dir) => {
+    if (grabbed) return false;
     if (dir === 1 || dir === 3) selected = wrap(selected + (dir - 2), centers.length);
-    else if (dir === 0 || dir === 2) turn(selected, dir - 1);
-    else if (k === 'enter' || k === ' ') turn(selected, 1);
+    else if (dir === 0 || dir === 2) return move(dir - 1);
+    else if (k === 'enter' || k === ' ') return move(1);
     else if (Number(k) >= 1 && Number(k) <= centers.length) {
       selected = Number(k) - 1;
-      turn(selected, 1);
+      return move(1);
     } else return false;
     draw(selected);
   };
@@ -88,19 +118,23 @@ export function rose(ctx) {
     svg.innerHTML =
       brass +
       `<g transform="translate(250 250)">
-      ${disc(0, 0, 232)}${ticks(224, 96)}
+      ${casing(232)}${ticks(224, 96)}
       ${radii
         .map(
-          (r, i) => `<g transform="rotate(${angles[i] * 45})">
+          (r, i) => `<g data-step="${angles[i]}" transform="rotate(${angles[i] * 45})">
         ${disc(0, 0, r + 29, '#101931', i === selected ? '#fff5ba' : 'url(#brass)', 3)}
+        ${bezel(r + 25)}
         ${repeat(
           16,
           (j) => `<g transform="rotate(${j * 22.5}) translate(0 ${-r})">
           <path d="M0 -26 Q${r * 0.31} 0 0 26 Q${-r * 0.31} 0 0 -26Z" fill="${palette[i]}" stroke="#ffe9ab" stroke-width="1.1"/>
-          <path d="M0 -20L${r * 0.095} 0 0 17Z" fill="#ffffff66"/>
+          <path d="M0 -24L${r * 0.13} 0 0 22Z" fill="#ffffff55"/>
+          <path d="M0 -24L${-r * 0.13} 0 0 22Z" fill="#13113966"/>
+          <path d="M0 -24V22M${-r * 0.13} 0L0 12L${r * 0.13} 0L0 -12Z" fill="none" stroke="#fffdd888"/>
+          <path d="M0 26Q${r * 0.16} 18 ${r * 0.18} -4" fill="none" stroke="${palette[i]}" stroke-width="2"/>
           ${disc(0, 0, 4, '#fff6c0', 'none')}</g>`,
         )}
-        ${disc(0, -r, 18, '#131d36', 'url(#brass)', 4)}
+        ${disc(0, -r, 19, angles[i] ? '#131d36' : 'url(#jade)', 'url(#brass)', 4)}
         ${label(0, -r, '✦', 31, angles[i] ? '#ffcf63' : '#fff')}
       </g>`,
         )
@@ -120,6 +154,7 @@ export function rose(ctx) {
       return radii.findIndex((v) => Math.abs(r - v) <= 30);
     },
     (i, d) => {
+      if (win) return;
       angles[i] = wrap(angles[i] + d);
       sfx(angles[i] ? 'puzzle_tick' : 'spot');
       win = angles.every((a) => !a) ? 0.55 : 0;
@@ -161,18 +196,20 @@ export function wheel(ctx, bonus = false) {
     draw,
   );
   function draw() {
-    tally(stage + ' / ' + order.length);
+    tally(stage + Number(!!delay) + ' / ' + order.length);
     svg.innerHTML =
       brass +
       `<g transform="translate(250 250)">
-      ${disc(0, 0, 231)}${ticks(220)}
-      <g transform="rotate(${angle * 45})">${symbols
+      ${casing(231)}${ticks(220)}
+      ${bezel(211)}
+      <g data-step="${angle}" transform="rotate(${angle * 45})">
+      ${repeat(8, (i) => `<g transform="rotate(${i * 45 + 22.5})"><path d="M0 -91L-12 -113L0 -194L12 -113Z" fill="url(#leaf)" stroke="#28141b"/><path d="M0 -106L-6 -117L0 -168Z" fill="#593724"/>${rivet(0, -202)}</g>`)}${symbols
         .map((m, i) => {
           const [x, y] = radial(158, i);
-          return `<g transform="translate(${x} ${y}) rotate(${-45 * angle})">${disc(0, 0, 49, wrap(i + angle) === 0 ? '#6b4628' : '#121f31')}${label(0, 0, m, 54)}</g>`;
+          return `<g transform="translate(${x} ${y}) rotate(${-45 * angle})">${disc(0, 0, 49, wrap(i + angle) === 0 ? (delay ? 'url(#jade)' : 'url(#varnish)') : 'url(#enamel)')}${bezel(44)}${label(0, 0, m, 54)}</g>`;
         })
         .join('')}</g>
-      ${disc(0, 0, 91, delay ? '#166054' : 'url(#enamel)')}${label(0, 0, symbols[order[stage]], 89)}
+      ${disc(0, 0, 91, delay ? '#166054' : 'url(#enamel)')}${bezel(84)}${ticks(79, 64)}${label(0, 0, symbols[order[stage]], 89)}
       <path d="M-18 -230H18L0 -203Z" fill="#ffda76"/></g>`;
   }
   return {
@@ -200,27 +237,45 @@ export function vault(ctx, escape) {
   const tray = order.map((_, i) => [60 + i * 84, 463]);
   const nearest = (p, list, r) => list.findIndex(([x, y]) => Math.hypot(x - p.x, y - p.y) <= r);
   let selected = 0,
-    cursor = -1,
+    cursor = 0,
     drag = null,
     gears = false,
     spinKey,
     open = 0;
-  say('Fit each seal into its matching socket. Drag or tap both.');
+  const goal = 'Fit each seal into its matching socket. Drag or tap both.';
+  say(goal);
   function draw() {
     tally(placed.size + ' / 6');
     svg.innerHTML =
       brass +
       `<g transform="translate(270 195)">
-      ${disc(0, 0, 190)}${ticks(182, 72)}${disc(0, 0, 94)}${disc(0, 0, 77)}${label(0, 0, '♛', 81)}
-      ${repeat(6, (i) => `<path transform="rotate(${i * 60})" d="M0 -80V-122" stroke="url(#brass)" stroke-width="9"/>`)}</g>
-      ${slots.map(([x, y], i) => disc(x, y, 36, placed.has(i) ? palette[i] : '#07111c', i === cursor ? 'white' : 'url(#brass)', i === cursor ? 8 : 4) + label(x, y, marks[i], 38, placed.has(i) ? '#fff' : '#c6ae89')).join('')}
+      ${casing(188)}${ticks(182, 72)}${disc(0, 0, 94)}${disc(0, 0, 77)}${label(0, 0, '♛', 81)}
+      ${repeat(6, (i) => `<path transform="rotate(${i * 60})" d="M-5 -80V-122H5V-80Z" fill="url(#leaf)"/>`)}</g>
+      ${repeat(6, (i) => `<g transform="translate(270 195) rotate(${i * 60 + 30})"><path d="M0 -100L-13 -132L0 -166L13 -132Z" stroke="#bd8750" fill="#142234"/>${rivet(0, -132, 7)}</g>`)}
+      <rect x="15" y="415" width="510" height="96" rx="20" fill="url(#varnish)" stroke="url(#brass)" stroke-width="6"/>
+      <rect x="15" y="415" width="510" height="96" rx="20" fill="url(#oak)"/>
+      ${tray.map(([x, y]) => disc(x, y, 37, '#180f19', '#aa6937')).join('')}
+      ${slots.map(([x, y], i) => `<g data-socket="${i}">${disc(x, y, 36, placed.has(i) ? palette[i] : '#07111c', i === cursor ? 'white' : 'url(#brass)', i === cursor ? 8 : 4) + label(x, y, marks[i], 38, placed.has(i) ? '#fff' : '#efd095')}${disc(x + 27, y + 24, 12, '#0e1724', 'url(#leaf)', 2)}${label(x + 27, y + 24, i + 1, 17)}</g>`).join('')}
       ${tray.map(([x, y], i) => (placed.has(order[i]) ? '' : `<g data-seal="${i}">${disc(x, y, 36, palette[order[i]], selected === i ? 'white' : 'url(#brass)', 5)}${label(x, y, marks[order[i]], 40, 'white')}</g>`)).join('')}`;
   }
   function drop(index) {
     if (index !== order[selected]) {
+      const wrong = svg.querySelector(`[data-socket="${index}"]`);
+      wrong.firstElementChild.setAttribute('stroke', '#ff7161');
+      if (!ctx.reduced)
+        wrong.animate(
+          [{ transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }],
+          { duration: 155 },
+        );
+      say(
+        placed.has(index)
+          ? 'That seal is set. Try an empty socket.'
+          : 'Look for the shape on the white-rimmed seal.',
+      );
       sfx('trivia_miss');
       return;
     }
+    say(goal);
     placed.add(index);
     sfx('stamp');
     selected = order.findIndex((n) => !placed.has(n));
@@ -233,7 +288,7 @@ export function vault(ctx, escape) {
     }
   }
   on(svg, 'pointerdown', (e) => {
-    if (gears) return;
+    if (gears || drag !== null || e.button !== 0) return;
     const p = point(svg, e),
       i = nearest(p, tray, 42);
     if (i >= 0 && !placed.has(order[i])) {
@@ -241,6 +296,8 @@ export function vault(ctx, escape) {
       drag = e.pointerId;
       svg.setPointerCapture(drag);
       draw();
+      // Keep a dragged seal above its neighbours.
+      svg.append(svg.querySelector(`[data-seal="${i}"]`));
     } else {
       const idx = nearest(p, slots, 42);
       if (idx >= 0) drop(idx);
@@ -261,13 +318,17 @@ export function vault(ctx, escape) {
     draw();
     if (index >= 0) drop(index);
   });
-  on(svg, 'pointercancel', () => {
+  function cancel(e) {
+    if (drag !== e.pointerId) return;
     drag = null;
     if (!gears) draw();
-  });
+  }
+  on(svg, 'pointercancel', cancel);
+  on(svg, 'lostpointercapture', cancel);
   draw();
   return {
     key(k, dir) {
+      if (drag !== null) return false;
       if (gears) return spinKey(k, dir);
       if (dir !== undefined) {
         cursor = wrap(cursor + ([0, 1].includes(dir) ? -1 : 1), 6);
@@ -309,22 +370,25 @@ function gearLock(ctx, svg, unlock) {
     }
     svg.innerHTML =
       brass +
-      `${disc(270, 252, 241)}<g transform="translate(270 252)">${ticks(233, 96)}</g>
+      `<g transform="translate(270 252)">${casing(239)}${bezel(219)}
+      ${repeat(12, (i) => `<g transform="rotate(${i * 30})">${rivet(0, -211, 5)}</g>`)}${ticks(233, 96)}</g>
       ${label(28, 50, '☀', 42)}${label(504, 48, '♛', 50)}
       <polyline points="${path.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#cfbb89" stroke-dasharray="4 7" stroke-width="3"/>
       ${centers
         .map(
           ([x, y], i) => `<g transform="translate(${x} ${y})">
-        <g transform="rotate(${angles[i] * 45})">
+        <g data-step="${angles[i]}" transform="rotate(${angles[i] * 45})">
         ${repeat(16, (j) => `<path d="M-10 -78L-8 -94H8L10 -78Z" fill="url(#brass)" transform="rotate(${j * 22.5 + (i === 1 ? 11.25 : 0)})"/>`)}
         ${disc(0, 0, 79, 'url(#enamel)', sel === i ? '#fff1b5' : 'url(#brass)', 7)}
-        ${ticks(70, 24)}${disc(0, -52, 9, '#66f9ed')}
+        ${bezel(73)}${ticks(70, 24)}
+        ${repeat(8, (j) => `<g transform="rotate(${j * 45})">${disc(0, -48, 11, '#050d1a', '#9c653d', 2)}${rivet(0, -29, 3)}</g>`)}
+        ${disc(0, 0, 22, 'url(#varnish)')}${disc(0, -48, 12, 'url(#jade)')}
         <path d="M-25 12L25 -12" stroke="#b9effd" stroke-width="9"/></g>
         <path d="M-10 -105H10L0 -90Z" fill="#fff2a5"/>${label(0, 38, i + 1, 19)}</g>`,
         )
         .join('')}
       <path class="beam" d="${light}" fill="none" stroke="#fff8b8" stroke-width="6"/>
-      ${label(270, 414, count === 3 ? 'VALMONT FOUND' : 'MERIDIAN', 26)}
+      ${label(270, 414, count === 3 ? 'VAULT OPEN' : 'MERIDIAN', 26)}
       ${count === 3 ? label(270, 460, '♛  ✦  ♛', 28) : ''}`;
   }
   const key = spin(
@@ -340,8 +404,8 @@ function gearLock(ctx, svg, unlock) {
         won = true;
         unlock();
         sfx('puzzle_solve');
-        say('The Fox is here! Get Valmont and the Folio out.');
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        say('The Fox is here! Get the Folio out.');
+        if (!ctx.reduced)
           svg.animate(
             [
               { transform: 'none', opacity: 1, offset: 0.35 },

@@ -1,3 +1,4 @@
+import { chapters, decisions, options, progress } from './serial.js';
 // HTML view builders for Journey Planner, Field Inspection, Trivia & Experiences,
 // Tactile Puzzles, Mystery Casebook, Travel Passport, Settings, Help, and Finale.
 
@@ -216,10 +217,11 @@ export function renderGuideDialog(s, destId, feedback = '') {
 
 export function renderCasebookDialog(s) {
   const lead = nextMysteryLead(s);
-  const ready = s.stamps.length === CIPHER_STAMPS.length && s.phase !== 'solved';
+  const ready = lead.finale,
+    story = s.intel?.story;
   return `
     <span class="eyebrow">Professor Henriette Valmont’s Trail · ${s.stamps.length} / 6 Cipher Stamps</span>
-    <h2 id="dialogTitle" tabindex="-1">Mystery Casebook</h2>
+    <h2 id="dialogTitle" tabindex="-1">${story ? 'The Night Edition · ' + story.chapter + '/12 chapters' : 'Mystery Casebook'}</h2>
     <div class="lead-banner">
       <strong>${esc(lead.title)}</strong>
       <p>${esc(lead.body)}</p>
@@ -230,13 +232,29 @@ export function renderCasebookDialog(s) {
     </div>
 
     <div class="act-list">
-      ${MYSTERY_ACTS.map((act) => {
-        const done = act.check(s);
-        return `<div class="act-item ${done ? 'done' : ''}">
+      ${
+        story
+          ? chapters
+              .slice(0, story.chapter)
+              .reverse()
+              .map((ch) => {
+                const decision = ch.scenes.at(-1),
+                  n = decision[2];
+                const chosen = decision[0] === 'fork' ? ' · ' + options[n][story[decisions[n]] - 1] : '';
+                return `<div class="act-item done"><span class="act-mark">${icon('done')}</span><div><strong>${esc(ch.title + chosen)}</strong><small>${esc(ch.note)}</small></div></div>`;
+              })
+              .join('')
+          : ''
+      }
+      ${(story ? [] : MYSTERY_ACTS)
+        .map((act) => {
+          const done = act.check(s);
+          return `<div class="act-item ${done ? 'done' : ''}">
           <span class="act-mark">${done ? icon('done') : icon('spark')}</span>
           <div><strong>${esc(act.title)}</strong><small>${esc(act.goal)}</small></div>
         </div>`;
-      }).join('')}
+        })
+        .join('')}
     </div>
 
     <div class="stamp-grid">
@@ -305,11 +323,15 @@ export function renderPassportDialog(s) {
 export function renderVictory(s) {
   const [title, story] = conclusion(s);
   return `
+      <article class="edition">
+      <div class="masthead"><span>Oxford</span><strong>The Channel Gazette</strong><span>Extra</span></div>
       <span class="eyebrow">The Folio of Two Crowns · Recovered</span>
       <h2 id="dialogTitle" tabindex="-1">${title}</h2>
-      <p class="lead-copy">${story}</p>
+      <div class="front-page"><img src="./assets/bodleian.webp" alt=""><p class="lead-copy">${story}</p></div></article>
       ${stuntTotal(s) ? '<p>Stunt bonus included · +' + stuntTotal(s) + '</p>' : ''}
-      <div class="passport-stats">
+      <div class="passport-stats case-totals">
+        ${s.intel?.story ? `<div><small>Story scenes</small><strong>${progress(s.intel.story)}</strong></div>` : ''}
+        <div><small>Seals recovered</small><strong>${s.stamps.length}/6</strong></div>
         <div><small>Explorer Score</small><strong>${computeScore(s).toLocaleString()}</strong></div>
         <div><small>Stops Visited</small><strong>${s.visited.length}/${LOCATIONS.length}</strong></div>
         <div><small>Trivia Mastered</small><strong>${s.trivia.length}/${LOCATIONS.length}</strong></div>
@@ -328,6 +350,7 @@ export function renderHelpDialog() {
     <h2 id="dialogTitle" tabindex="-1">On the Fox’s trail</h2>
     <div class="help-list">
       <p>Catch the flying photo and jump the café table. Use the back arrow to skip. At the Louvre, move the time slider or use ← → to scrub, ↑ to change view and Enter to catch a lie.</p>
+      <p>Start a fresh hunt for The Night Edition. Each chapter saves after every scene. Follow the gold lead to resume. Open the journal from the board to review your choices. The three decisions at the curtain, the club and the press are permanent for that case.</p>
       <p>Follow the gold lead for the next challenge. Sweep the painting with the lens to find four details at each stop. Tap a detail to investigate or see which gadget it needs.</p>
       <p>Unlock the UV torch on the Paris chase or your first seal. The first four seals also bring a camera, receiver, wheel and hook. Revisit earlier stops to open hidden routes.</p>
       <p>Board connects four finds. Visit the safehouse to trade two diamonds for an upgrade. Follow the Fox signal to intercept or set a trap to recover your torch.</p><p>Notes holds your finds and optional trivia. Turn on Explorer in Settings to pick routes, manage fares and rest overnight.</p>
