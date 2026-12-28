@@ -19,3 +19,15 @@ A trailing red scarf identifies the Fox. The player has a tan coat and blue scar
 ## Café Étoile and the Louvre reconstruction
 
 The café frames the Eiffel painting with amber lamps, arched windows, a tiled floor and a red tablecloth. Canvas 2D draws articulated figures, trailing scarves, flying paper and fragments, pedestrians, the passing train, loose roof tiles and the swinging hook. A mint ring marks an object within reach. In the Louvre replay, cyan and red silhouettes leave footprints and a gold key traces an arc. Both camera views draw the same instant from the timeline so the handoff stays in sync as the player rewinds. The café, gallery and rooftop store images are captures from play. Clattering impacts use locally generated noise.
+
+## The Night Edition
+
+Open Slop Arcade drew the story scenes locally in Canvas 2D over the existing paintings. The courier balloon has ribbed silk, a hanging basket, an articulated pilot and a mint pennant. The Warden carries a silver cane and wears a high black hat and monocle. A turquoise beret and gold scarf distinguish Nell. The three decisions animate pulleys and velvet, a tossed brass key and the first newspaper coming off the press.
+
+Moving lights sweep a tiled warehouse floor. The two partners share the same floor plan and use shutters with matching symbols. The machine scenes draw their brass pipe fittings from a connected grid. The glass negatives use a sepia palette, perforated film edges and a magnifier sampled from the current frame. Envelope pickups, water, a train passing in the dark, loose paper and cane impacts use geometry and local sound effects. Store screenshots seven and eight show the Montmartre flight and a dodge in the Paris arcade.
+
+## The brass instruments and the Gazette
+
+The Bodleian shelf established the finish for this pass. The spines have raised ribs, gilt fillets and glass clasps. The doors open onto lit steps. The local paths in `engraving.js` give the bells, luggage, rose, wheel, field glass and vault consistent symbols across operating systems. The detective and Fox share coat, hat and scarf colours across the overhead garden, the Eurostar reflections and the side views.
+
+A moving brass pointer and a filling ring show direction and dwell time on field tools. A striped path marks the Fox’s sightline. Dark pipe caps show breaks in a circuit and the lit gauge follows the connected tiles. The riverside railings use the same vanishing point as the course. The last choice appears as a headline in The Channel Gazette, printed above a view of the Bodleian. The eight store images are desktop gameplay captures with the HUD visible.

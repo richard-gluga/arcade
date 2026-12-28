@@ -2,9 +2,9 @@
   "schema_version": 1,
   "id": "channel_cipher",
   "title": "The Channel Cipher",
-  "tagline": "Catch a flying photo, rewind a Louvre heist and swing over Oxford.",
-  "description": "The Fox bursts out of a Paris café. Catch the photograph and vault the table to give chase. Tip fruit stalls, race along the Seine and leap across train roofs. Rewind the Louvre theft to catch a guard in a lie. Link four pieces of evidence and choose your ending across 27 illustrated stops. Relaxed mode takes the pressure off.",
-  "version": "1.3.0",
+  "tagline": "Pilot an airship, outwit the Warden and decide whose names go to print.",
+  "description": "A stolen book. A missing professor. A thief who might be your best ally. Chase the Fox through twelve chapters from Paris to Oxford. Fight cane duels, slip past searchlights, develop glass negatives and work with a partner to escape a flooded cellar. Your choices shape the final edition. Checkpoints save each scene you finish. Relaxed mode gives you time to plan.",
+  "version": "2.0.0",
   "created_at": "2026-12-22T01:38:14Z",
   "license": "MIT",
   "authors": [
@@ -39,7 +39,7 @@
         "16:9",
         "4:3"
       ],
-      "notes": "Responsive mobile and tablet browser touch layout."
+      "notes": "Responsive touch layout checked in portrait and short landscape browser emulation."
     }
   ],
   "controls": {
@@ -79,7 +79,9 @@
       "store/screen_3.webp",
       "store/screen_4.webp",
       "store/screen_5.webp",
-      "store/screen_6.webp"
+      "store/screen_6.webp",
+      "store/screen_7.webp",
+      "store/screen_8.webp"
     ]
   },
   "monetization": {

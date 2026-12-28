@@ -1,3 +1,4 @@
+import { storyLead, validStory, epilogue, chapters } from './serial.js';
 // Save extension for the pursuit. Keep the original passport and scoring rules intact.
 import {
   validState,
@@ -49,6 +50,11 @@ export function validSave(s) {
   const c = s.intel;
   if (!c || typeof c !== 'object' || Array.isArray(c)) return false;
   const template = newCase(0);
+  if (Object.hasOwn(c, 'story')) {
+    if (!validStory(c.story) || (s.phase === 'solved') !== (c.story.chapter === chapters.length))
+      return false;
+    template.story = {};
+  }
   if (Object.hasOwn(c, 'stunts')) {
     if (
       !Array.isArray(c.stunts) ||
@@ -97,6 +103,7 @@ export function dossier(c) {
 export function pursuitLead(s) {
   const c = s.intel;
   if (!c || s.phase !== 'active') return;
+  const story = storyLead(s);
   const { locations, where } = dossier(c);
   const mission = (loc, title, action) => ({
     loc,
@@ -105,6 +112,14 @@ export function pursuitLead(s) {
     body: title + ' · ' + DEST_BY_ID[loc].short,
   });
   if (!s.puzzles.includes('eiffel-dial') && !s.stamps.length) return;
+  // Finish the current search before following a chapter across town.
+  if (story) {
+    const i = locations.indexOf(s.loc);
+    const onSite = (s.loc === 'cite' && s.stamps.includes(0)) || (s.loc === 'louvre' && s.stamps.includes(1));
+    if (!c.story.scene && onSite && i >= 0 && !(c.clues & (1 << i)))
+      return mission(s.loc, evidence[i] + ' · gather', 'clue');
+    return story;
+  }
   for (const [i, loc] of locations.entries()) {
     if (c.clues & (1 << i)) continue;
     if ((loc === 'cite' && !s.stamps.includes(0)) || (loc === 'louvre' && !s.stamps.includes(1))) continue;
@@ -123,6 +138,7 @@ export function pursuitLead(s) {
 }
 export function conclusion(s) {
   const c = s.intel;
+  if (c?.story?.edition) return epilogue(c);
   if (c?.proof && c.route === 'tail')
     return dossier(c).forged
       ? [
@@ -186,7 +202,7 @@ export function advanceFox(s) {
 // Keep the best combo score per course so repeated attempts cannot farm points.
 export const courses = ['cafe', 'market', 'bike', 'river', 'roof', 'escape', 'rewind'];
 export function stuntTotal(s) {
-  return (s?.intel?.stunts ?? []).reduce((a, b) => a + b, 0);
+  return (s?.intel?.story?.bonus ?? 0) + (s?.intel?.stunts ?? []).reduce((a, b) => a + b, 0);
 }
 export function computeScore(s) {
   return Math.min(LIMITS.score, baseScore(s) + stuntTotal(s));

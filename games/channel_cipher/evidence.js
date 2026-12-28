@@ -1,3 +1,4 @@
+import { corners, rivet } from './engraving.js';
 import { board, disc, label, point, repeat } from './instruments.js';
 import { dossier, suspects, printing, evidence } from './case.js';
 import { figure } from './encounters.js';
@@ -36,21 +37,28 @@ function exhibits(c) {
 }
 
 // The safe window is determined by the moving patrol, with identical timing for touch and keys.
-export function collectEvidence({ field, controls, on, say, tally, done }, c, index, raid = false) {
+export function collectEvidence({ field, controls, on, say, tally, done, reduced }, c, index, raid = false) {
   const { items } = exhibits(c);
   const pic = raid ? ticket(c.route === 'trap' ? 'Arrest' : 'Ledger', '✦') : items[index];
   const svg = board(
     field,
     560,
     410,
-    `<rect x="21" y="38" width="518" height="338" rx="14" fill="#102034" stroke="url(#brass)" stroke-width="7"/>
+    `<rect x="21" y="38" width="518" height="338" rx="14" fill="url(#enamel)" stroke="url(#brass)" stroke-width="7"/>
+ <rect x="28" y="45" width="504" height="324" rx="10" stroke="#ce9554" fill="url(#brocade)"/>
+ ${corners(32, 49, 496, 316, 0.65)}
  ${repeat(
    3,
    (i) => `<g transform="translate(${108 + i * 172} 176)">
- <rect x="-71" y="-96" width="142" height="192" fill="#ad744b" stroke="#d6ad68" stroke-width="4"/>
+ <rect x="-71" y="-96" width="142" height="192" fill="url(#varnish)" stroke="#d6ad68" stroke-width="4"/>
  <rect x="-60" y="-85" width="120" height="170" fill="${c.kit & 1 ? '#a9efd3' : '#efcd92'}"/>
+ <rect x="-60" y="-85" width="120" height="170" fill="url(#leaf)" opacity=".36"/>
+ <path d="M-60 -55L-25 -85H-4L-60 -30ZM-60 43L55 -85H60V-67L-60 65Z" fill="#fff3"/>
+ ${rivet(-60, -94)}${rivet(60, -94)}
  <path d="M-60 -42H60M0 -85V-42" stroke="#61442c" stroke-width="6"/>
- <g data-pane="${i}"></g>${label(0, 122, i + 1)}</g>`,
+ <g data-pane="${i}"></g>
+ <rect x="-75" y="87" width="150" height="12" fill="url(#leaf)" rx="3"/>
+ ${disc(0, 123, 18, 'url(#enamel)', 'url(#brass)', 2)}${label(0, 122, i + 1)}</g>`,
  )}
  <g id="guard"><path d="M0 333L-80 55H80Z" fill="#fb51375c"/>${disc(0, 335, 25, '#213659')}${label(0, 335, '★', 28)}</g>`,
   );
@@ -73,7 +81,7 @@ export function collectEvidence({ field, controls, on, say, tally, done }, c, in
         'Take the numbered ticket',
         'Grab the cab receipt',
       ][index];
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   const safe = c.relaxed || !!(c.kit & 2);
   const instruction = prompt + (safe ? '.' : '. Avoid the red beam.');
   guard.style.display = safe ? 'none' : '';
@@ -158,18 +166,21 @@ export function connectBoard({ field, controls, on, say, tally, done }, c, wrong
     row = 0,
     cursor = 0,
     drag;
-  const pin = (x, y) => disc(x, y, 7, red, paper, 1.8);
+  const pin = (x, y) =>
+    disc(x + 1, y + 3, 8, '#1b112670', 'none') +
+    disc(x, y, 7, red, paper, 1.8) +
+    disc(x - 2, y - 2, 2, '#ffceb4', 'none');
   const paperCard = (x, y, w, h, content) =>
-    `<g transform="translate(${x} ${y})"><rect x="${-w / 2 + 3}" y="${-h / 2 + 5}" width="${w}" height="${h}" fill="#20171288"/><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="4" fill="${paper}"/>${content}</g>`;
+    `<g transform="translate(${x} ${y})"><rect x="${-w / 2 + 3}" y="${-h / 2 + 5}" width="${w}" height="${h}" fill="#20171288"/><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="4" fill="${paper}"/>${corners(-w / 2 + 4, -h / 2 + 4, w - 8, h - 8, 0.52)}<path d="M${w / 2 - 21} ${h / 2}l21 -21v21Z" fill="#cd986c77"/>${content}</g>`;
   const svg = board(
     field,
     600,
     534,
-    `<rect id="backing" x="8" y="9" width="584" height="516" rx="10" fill="#624332" stroke="url(#brass)" stroke-width="7"/>
+    `<rect id="backing" x="8" y="9" width="584" height="516" rx="10" fill="url(#varnish)" stroke="url(#brass)" stroke-width="7"/>
  ${repeat(
    2,
    (j) => `<g id="row${j}" transform="translate(0 ${j * 250})">
- ${repeat(12, (i) => `<path d="M15 ${24 + i * 20}h570" stroke="#ffd68d13" stroke-width="2"/>`)}
+ <rect x="13" y="15" width="574" height="245" fill="url(#oak)"/>${repeat(12, (i) => `<path d="M15 ${24 + i * 20}h570" stroke="#ffd68d13" stroke-width="2"/>`)}
  ${paperCard(
    150,
    75,
@@ -224,7 +235,7 @@ export function connectBoard({ field, controls, on, say, tally, done }, c, wrong
     links.forEach((v, i) => {
       const to = drag && i === row ? drag : v < 0 ? null : { x: 110 + 190 * v, y: 151 + 250 * i };
       svg.querySelector('#wire' + i).innerHTML = to
-        ? `<path d="M150 123L${to.x} ${to.y - i * 250}" stroke="#eb342c" stroke-width="5"/>`
+        ? `<path d="M150 123L${to.x} ${to.y - i * 250}" stroke="#650f22" stroke-width="6"/><path d="M150 122L${to.x} ${to.y - i * 250 - 1}" stroke="#fb6256" stroke-width="3"/>`
         : '';
     });
     tally(links.filter((x) => x >= 0).length + '/2');

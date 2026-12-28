@@ -1,3 +1,4 @@
+import { icon } from './icons.js';
 import { rewind } from './rewind.js';
 // An isolated stage owns one interaction, its animation clock and input listeners.
 import * as audio from './audio.js';
@@ -22,17 +23,30 @@ export function createStage(actions) {
   const root = $('stage'),
     field = $('playfield'),
     controls = $('controls');
+  for (const [id, glyph] of [
+    ['leave', 'left'],
+    ['stageHint', 'hint'],
+    ['stagePause', 'pause'],
+  ]) {
+    const el = $(id);
+    el.innerHTML = icon(glyph);
+    el.title = el.getAttribute('aria-label');
+  }
+  $('unpause').innerHTML = '<span>' + icon('play') + ' Resume</span>';
   const checkpoints = new Map();
   let frame, current, paused, last, abort;
   let slow = 0,
     badgeTime = 0;
+  let frozen = [];
   const stunt = $('stunt');
   const steady = () =>
     document.documentElement.classList.contains('steady') ||
     matchMedia('(prefers-reduced-motion: reduce)').matches;
   function pause() {
-    if (root.hidden) return;
+    if (root.hidden || paused) return;
     paused = true;
+    frozen = field.getAnimations({ subtree: true }).filter((a) => a.playState === 'running');
+    for (const a of frozen) a.pause();
     $('unpause').hidden = false;
     field.inert = controls.inert = root.querySelector('header').inert = true;
     $('unpause').focus();
@@ -40,6 +54,8 @@ export function createStage(actions) {
   }
   function resume() {
     paused = false;
+    for (const a of frozen) a.play();
+    frozen = [];
     $('unpause').hidden = true;
     field.inert = controls.inert = root.querySelector('header').inert = false;
     field.focus({ preventScroll: true });
@@ -51,13 +67,15 @@ export function createStage(actions) {
     abort?.abort();
     slow = badgeTime = 0;
     stunt.hidden = true;
-    field.getAnimations().forEach((a) => a.cancel());
+    frozen = [];
+    field.getAnimations({ subtree: true }).forEach((a) => a.cancel());
     current = null;
     audio.setPursuit(false);
     root.hidden = true;
     $('shell').inert = false;
     delete field.dataset.beat;
     delete field.dataset.pose;
+    delete field.dataset.act;
     field.replaceChildren();
     controls.replaceChildren();
     audio.updateMix(false, false);
@@ -108,6 +126,7 @@ export function createStage(actions) {
       return;
     }
     if (k === 'h') return hint();
+    if (e.target.matches('input[type=range]') && k.startsWith('arrow')) return;
     if (e.target.closest('button') && (k === ' ' || k === 'enter')) return;
     const dir = { arrowleft: 0, a: 0, arrowup: 1, w: 1, arrowright: 2, d: 2, arrowdown: 3, s: 3 }[k];
     if (current?.key && current.key(k, dir) !== false) e.preventDefault();
@@ -118,14 +137,24 @@ export function createStage(actions) {
     root.hidden = false;
     $('shell').inert = true;
     $('stagePlace').textContent = DEST_BY_ID[def.loc].short;
+    if (def.caption) $('stagePlace').textContent = def.caption;
     $('stageTitle').textContent = def.title;
     $('instruction').textContent = '';
     $('tally').textContent = '';
     field.style.setProperty('--scene', `url(./assets/${def.loc}.webp)`);
     field.className = def.kind;
-    audio.setPursuit(['cafe', 'chase', 'train'].includes(def.kind));
+    audio.setPursuit(def.pursuit || ['cafe', 'chase', 'train'].includes(def.kind));
     const signal = abort.signal;
     const reduced = steady();
+    // Return focus after a tap. Keep Tab navigation and native activation intact.
+    root.addEventListener(
+      'click',
+      (e) => {
+        if (e.detail && e.target.closest('#controls button,#playfield button') && !paused && !signal.aborted)
+          field.focus({ preventScroll: true });
+      },
+      { signal },
+    );
     let chain = 0,
       points = 0;
     function impact(sound = 'thud') {
@@ -171,17 +200,17 @@ export function createStage(actions) {
       field,
       controls,
       say: (text) => {
-        $('instruction').textContent = text;
+        if ($('instruction').textContent !== text) $('instruction').textContent = text;
       },
       tally: (text) => {
         if ($('tally').textContent !== text) $('tally').textContent = text;
       },
       on: (el, event, handler) => el.addEventListener(event, handler, { signal }),
-      done: () => {
+      done: (answer) => {
         if (!signal.aborted) {
-          if (points) actions.award(def.course || def.kind, points);
+          if (points && def.kind !== 'episode') actions.award(def.course || def.kind, points);
           leave();
-          done();
+          done(answer, points);
         }
       },
     };

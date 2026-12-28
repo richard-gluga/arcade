@@ -1,3 +1,5 @@
+import { newStory, chapters, currentScene, advanceStory } from './serial.js';
+import { episode } from './episode.js';
 import { passage } from './passage.js';
 import { connectPad } from './input.js';
 import { createStage } from './stage.js';
@@ -75,7 +77,10 @@ const stage = createStage({
     renderHud();
   },
   finish: completePuzzle,
-  escape: finishGame,
+  escape() {
+    if (state.intel?.story) finishScene();
+    else finishGame();
+  },
   collect: collectSpot,
   hint() {
     if (state.phase === 'solved') return;
@@ -209,11 +214,20 @@ function renderHome() {
   $('resumeBtn').hidden = !hasSave;
   if (hasSave) {
     const dest = DEST_BY_ID[state.loc];
-    $('resumeBtn').textContent = `Resume · Day ${state.day} (${dest.short})`;
+    const story = state.intel?.story;
+    $('resumeBtn').textContent =
+      story && state.phase === 'active'
+        ? 'Resume · ' + chapters[story.chapter].title
+        : `Resume · Day ${state.day} (${dest.short})`;
   }
   $('homeStats').textContent = hasSave
-    ? `Progress: ${state.visited.length}/${LOCATIONS.length} stops · ${state.stamps.length}/6 Cipher Stamps · ${computeScore(state).toLocaleString()} pts`
-    : '27 places · 6 gadgets · 1 missing professor';
+    ? (state.intel?.story
+        ? state.phase === 'solved'
+          ? 'Case closed · '
+          : 'Chapter ' + (state.intel.story.chapter + 1) + '/12 · '
+        : '') +
+      `${state.visited.length}/${LOCATIONS.length} stops · ${state.stamps.length}/6 seals · ${computeScore(state).toLocaleString()} pts`
+    : '12 chapters · 27 places · 1 missing professor';
 }
 
 function renderHud() {
@@ -251,8 +265,16 @@ function renderHud() {
   const lead = nextMysteryLead(state);
   $('shell').classList.toggle('explorer', explorer);
   $('dockObjective').textContent = lead.title;
+  const progress = state.intel?.story;
   $('leadLabel').textContent =
-    state.stamps.length + '/6 seals · ' + (lead.loc === state.loc ? 'Investigate' : 'Follow lead');
+    lead.action === 'episode'
+      ? 'Chapter ' +
+        (progress.chapter + 1) +
+        ' · ' +
+        (progress.scene + 1) +
+        '/' +
+        chapters[progress.chapter].scenes.length
+      : state.stamps.length + '/6 seals · ' + (lead.loc === state.loc ? 'Investigate' : 'Follow lead');
   $('shortcut').hidden = !shortcut;
   if (shortcut) $('shortcut').textContent = '↗ Secret route · ' + DEST_BY_ID[shortcut].short;
 
@@ -358,7 +380,7 @@ function startJourney(fresh = false) {
     const prevBest = recordsFromState(state);
     Object.assign(state, emptyState());
     state.phase = 'active';
-    state.intel = { ...newCase(), relaxed };
+    state.intel = { ...newCase(), story: newStory(), relaxed };
     state.best = recordsFromState({ ...state, best: prevBest });
     selectedMapLoc = 'eiffel';
     mapRegion = 'paris';
@@ -379,7 +401,10 @@ function openPuzzle(id) {
   closeDialog(false);
   if (id === 'vault' && (state.stamps.length !== 6 || state.phase === 'solved')) return;
   if (id !== 'vault' && !PUZZLE_DEFS[id]) return;
-  if (id === 'vault' && trail.blocked()) return $('dockTaskBtn').click();
+  if (id === 'vault') {
+    if (trail.blocked()) return $('dockTaskBtn').click();
+    if (state.intel?.story && state.loc !== 'bodleian') return visit('bodleian', false, true);
+  }
   $('toast').hidden = true;
   stage.open(id);
 }
@@ -438,6 +463,31 @@ function completePuzzle(puzzleId) {
     .join(' + ');
   const reward = Number.isInteger(def.stampIndex) ? 'Seal ' + CIPHER_STAMPS[def.stampIndex].code : def.title;
   showToast(reward + ' ✓  ·  ' + (unlocked ? unlocked + ' unlocked' : '+350 pts'));
+}
+
+function openScene() {
+  const c = state.intel,
+    p = c.story,
+    ch = chapters[p.chapter];
+  const [kind, title] = currentScene(c);
+  $('toast').hidden = true;
+  const caption = p.chapter + 1 + ' · ' + ch.title + ' · ' + (p.scene + 1) + '/' + ch.scenes.length;
+  stage.mount(
+    { loc: ch.loc, kind: 'episode', caption, title, pursuit: ['flight', 'duel'].includes(kind) },
+    episode,
+    finishScene,
+  );
+}
+function finishScene(choice, points) {
+  const c = state.intel,
+    p = c.story;
+  advanceStory(c, choice, points);
+  if (p.chapter === chapters.length) return finishGame();
+  persist(true);
+  renderAll();
+  if (p.scene) return openScene();
+  audio.sfx('puzzle_solve');
+  showToast('Chapter ' + p.chapter + ' complete · Saved');
 }
 
 function finishGame() {
@@ -530,7 +580,7 @@ async function departTo(targetId, routeIndex, express = false, follow = false) {
   if (targetId === 'eurostar' && !state.stamps.includes(2)) return openPuzzle('eurostar-signal');
   if (follow) {
     const lead = nextMysteryLead(state);
-    if (lead.loc === targetId && (lead.action || lead.puzzle)) return playLead(lead);
+    if (lead.loc === targetId && (lead.action || lead.puzzle || lead.finale)) return playLead(lead);
   }
   const puzzle = SPOTS_BY_LOC[targetId].find((sp) => sp.puzzle && !state.puzzles.includes(sp.puzzle));
   if (puzzle) sceneView.focusSpot(puzzle.id);
@@ -834,6 +884,7 @@ $('dockTaskBtn').addEventListener('click', () => {
 function playLead(lead) {
   if (lead.finale) return openPuzzle('vault');
   if (lead.loc !== state.loc) return visit(lead.loc, false, true);
+  if (lead.action === 'episode') return openScene();
   if (lead.puzzle) return openPuzzle(lead.puzzle);
   if (lead.action) return trail.action(lead.action);
   openDialog('passport');
@@ -925,9 +976,15 @@ $('modalSheet').addEventListener('change', (e) => {
 // Keyboard shortcuts & maze arrow support
 window.addEventListener('keydown', (e) => {
   if (sharedOverlayOpen) return;
-  if (e.target.closest('input, textarea, select') && e.key !== 'Escape') return;
+  if (!stage.active && e.target.closest('input, textarea, select') && e.key !== 'Escape') return;
 
-  if (stage.active) return stage.key(e);
+  if (stage.active) {
+    if (e.repeat && (e.key === 'Enter' || e.key === ' ') && $('playfield').classList.contains('episode')) {
+      e.preventDefault();
+      return;
+    }
+    return stage.key(e);
+  }
   if (activeDialog || viewMode === 'home' || traveling) return;
   if (e.key === 'Escape') return $('hudMenuBtn').click();
   if (/^[1-6]$/.test(e.key)) return sceneView.equip(Number(e.key) - 1);

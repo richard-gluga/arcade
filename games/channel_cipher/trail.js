@@ -1,3 +1,4 @@
+import { icon } from './icons.js';
 import {
   dossier,
   evidence,
@@ -65,7 +66,7 @@ export function createTrail({ state: s, stage, active, save, render, notify, dia
     const gear = upgrades
       .map(
         (tool, i) =>
-          `<button class="btn-secondary" data-act="trail-kit${i}" ${c.kit & (1 << i) || funds < 2 ? 'disabled' : ''}>${c.kit & (1 << i) ? '✓' : '◆2'} ${tool}<small>${['Spot hidden glints', 'Slip past patrols', 'Scout routes + assist chases'][i]}</small></button>`,
+          `<button class="btn-secondary" data-act="trail-kit${i}" ${c.kit & (1 << i) || funds < 2 ? 'disabled' : ''}>${icon(['uv', 'lens', 'spark'][i])}<span>${tool} · ${c.kit & (1 << i) ? '✓' : '◆2'}</span><small>${['Spot hidden glints', 'Slip past patrols', 'Scout routes + assist chases'][i]}</small></button>`,
       )
       .join('');
     return `<span class="eyebrow">${type === 'base' ? funds + ' ◆ · 1 per clue or seal' : countBits(c.clues) + ' / 4 finds'}</span>
@@ -87,7 +88,7 @@ export function createTrail({ state: s, stage, active, save, render, notify, dia
          : '') +
        button('base', (london ? 'London' : 'Paris') + ' safehouse')
  }</div>
- <p>Fox · ${name(c.fox)} ${tracked ? '→ ' + name(nextFox(c, s)) : ''}<br>${c.relaxed ? 'Relaxed' : objective + ' · ' + c.seconds + 's'}</p>
+ <p class="fox-report">${icon('lens')}Fox · ${name(c.fox)} ${tracked ? '→ ' + name(nextFox(c, s)) : ''}<br>${c.relaxed ? 'Relaxed' : objective + ' · ' + c.seconds + 's'}</p>
  <div class="trail-grid">
  ${near ? button('intercept', 'Intercept', true) : button('pursue', 'Follow Fox')}
  ${button('tag', c.tagged ? '✓ Tracker' : 'Plant tracker')}
