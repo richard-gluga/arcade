@@ -142,7 +142,7 @@ func run():
 func snap(tag: String):
 	var f := game.sim
 	if f.target>=0 and f.pos.distance_to(f.enemies[f.target].p)>1800: f.cycle()
-	if game.mode in ["title","dock"]: game._process(0)
+	if game.mode in ["title","dock","opening"]: game._process(0)
 	else: game.world.update_view(0)
 	game.hud.queue_redraw()
 	await process_frame

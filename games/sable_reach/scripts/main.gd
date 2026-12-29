@@ -36,6 +36,7 @@ var timers := PackedFloat32Array()
 var clock := 0
 var sample_slot := 0
 var stats := ""
+var practice := false
 var film := false
 var reel := false
 
@@ -46,7 +47,16 @@ func _ready():
 	pad = OS.has_feature("android") or not Input.get_connected_joypads().is_empty()
 	film = "--demo" in OS.get_cmdline_user_args()
 	reel = film
-	sandbox = sandbox or film or "--fresh" in OS.get_cmdline_user_args()
+	practice = get_tree().root.has_meta("sr_practice")
+	if practice:
+		var options: Dictionary = get_tree().root.get_meta("sr_practice")
+		get_tree().root.remove_meta("sr_practice")
+		profile.music = options.music
+		profile.preference = options.quality
+		sim.invert = options.invert
+		sim.sensitivity = options.sensitivity
+		pad = options.pad
+	sandbox = sandbox or film or practice or "--fresh" in OS.get_cmdline_user_args()
 	if not sandbox: has_save = profile.restore(sim)
 	quality = profile.preference
 	for arg in OS.get_cmdline_user_args():
@@ -66,6 +76,7 @@ func _ready():
 	sim.cue.connect(vibrate)
 	if film: mode = "flight"
 	initialized = true
+	if practice: open_transmission(sim.lesson.WRECK)
 
 func set_detail(level: int):
 	detail = level
@@ -113,12 +124,21 @@ func enter(next: String, selection := 0):
 
 func save():
 	save_clock = 0.
-	if not initialized or sandbox or mode=="title": return
+	if not initialized or mode=="title": return
+	if sandbox:
+		has_save = not practice and not film
+		return
 	has_save = profile.save(sim)
 	if not has_save: sim.say("SAVE FAILED")
 
 func pause_game():
 	if mode=="pause": enter("flight")
+	elif mode=="heading": enter("dock")
+	elif mode=="opening":
+		if practice: reload_title()
+		else:
+			save()
+			enter("title")
 	elif mode in ["chart","flight","dispatch","atlas","journal","activity"]: enter("pause")
 	save()
 
@@ -138,11 +158,14 @@ func _physics_process(dt):
 	if film:
 		demo(dt)
 		return
-	if Input.is_action_just_pressed("sr_pause") and mode in ["flight","pause","chart"]:
+	if Input.is_action_just_pressed("sr_pause") and mode in ["flight","pause","chart","opening","heading"]:
 		pause_game()
 		return
 	if mode!="flight":
 		menu_input()
+		return
+	if sim.lesson.phase:
+		guided_input(dt)
 		return
 	if Input.is_action_just_pressed("sr_view"):
 		sim.cockpit = not sim.cockpit
@@ -215,6 +238,29 @@ func menu_input():
 	var back := Input.is_action_just_pressed("sr_back")
 	var turn := int(Input.is_action_just_pressed("sr_right"))-int(Input.is_action_just_pressed("sr_left"))
 	var delta := int(Input.is_action_just_pressed("sr_next"))-int(Input.is_action_just_pressed("sr_prev"))
+	var guide := sim.lesson
+	if mode=="opening":
+		if accept or back:
+			if guide.phase==guide.REPLY:
+				guide.change(guide.HOME)
+				enter("flight")
+				save()
+			elif back or guide.phase==guide.SIGNAL:
+				guide.begin(sim)
+				enter("flight")
+				sound.play("launch")
+				save()
+			else: open_transmission(guide.phase+1)
+		elif turn<0 and guide.phase in [guide.VESPER,guide.SIGNAL]:
+			open_transmission(guide.phase-1)
+		return
+	if mode=="heading":
+		if back: enter("dock")
+		elif delta:
+			cursor=posmod(cursor+delta,4)
+			sound.play("ui")
+		elif accept: depart()
+		return
 	if mode in ["echo","atlas","journal","chapter","workshop","ending","activity"]:
 		atlas_input(accept,back,turn,delta)
 		return
@@ -234,6 +280,18 @@ func menu_input():
 			enter("flight")
 		save()
 		return
+	if mode=="chart" and guide.phase:
+		if back or Input.is_action_just_pressed("sr_chart"): enter("flight")
+		elif accept and cursor==0:
+			sim.plot(0)
+			enter("flight")
+			sound.play("launch")
+			save()
+		elif delta:
+			cursor=posmod(cursor+delta,accessible)
+			sound.play("ui")
+		elif accept or turn: sound.play("impact")
+		return
 	if mode=="chart" and turn!=0:
 		if turn>0: enter("dispatch")
 		else: open_atlas()
@@ -244,13 +302,27 @@ func menu_input():
 			cursor = 0
 			sound.play("ui")
 		accessible = DOCK_ROWS[page].size()
+	if mode=="pause" and guide.phase and not practice: accessible = 7
 	if mode!="title" and delta!=0:
 		cursor = posmod(cursor+delta,accessible)
 		sound.play("ui")
 	match mode:
 		"title":
-			if accept or Input.is_action_just_pressed("sr_pause"):
-				if sim.galaxy.d.notice>=0: enter("chapter")
+			if has_save and not sandbox and not guide.phase and Input.is_action_just_pressed("sr_chart"):
+				get_tree().root.set_meta("sr_practice",{
+					"music":profile.music,"quality":profile.preference,"pad":pad,
+					"invert":sim.invert,"sensitivity":sim.sensitivity})
+				reload_title()
+			elif back and not has_save and not guide.phase:
+				enter("flight")
+				save()
+			elif accept or Input.is_action_just_pressed("sr_pause"):
+				if guide.cinematic():
+					guide.elapsed=0.
+					enter("opening")
+				elif not has_save and not guide.phase:
+					open_transmission(guide.WRECK)
+				elif sim.galaxy.d.notice>=0: enter("chapter")
 				elif sim.op.stage()=="stake": enter("stake")
 				elif not sim.op.record.report.is_empty(): enter("report")
 				elif sim.clamps==2 and not sim.pilot.stripped: enter("choice")
@@ -269,6 +341,10 @@ func menu_input():
 				save()
 		"dock":
 			if back or (accept and cursor==0):
+				if guide.phase:
+					if practice: reload_title()
+					else: enter("heading")
+					return
 				sim.launch()
 				enter("flight")
 				sound.play("launch")
@@ -297,13 +373,27 @@ func menu_input():
 					4: profile.music = not profile.music
 					5:
 						if accept:
-							save()
-							enter("title")
+							if practice: reload_title()
+							else:
+								save()
+								enter("title")
+					6:
+						if accept:
+							guide.finish(sim)
+							enter("flight")
 				sound.play("ui")
 				save()
 
 func _process(dt):
-	if mode in ["title","dock","workshop","ending"]:
+	if mode=="opening":
+		var guide := sim.lesson
+		var before := guide.elapsed
+		guide.elapsed += dt
+		if guide.phase in [guide.SIGNAL,guide.REPLY]:
+			for tick in guide.KNOCKS:
+				if before<tick and guide.elapsed>=tick: sound.play("knock")
+		world.transmission(guide.phase,guide.elapsed)
+	elif mode in ["title","dock","workshop","ending"]:
 		var hull_id := sim.pilot.ship
 		if mode=="dock":
 			var index: int = sim.Port.HULL_ITEM.find(DOCK_ROWS[page][cursor])
@@ -559,3 +649,59 @@ func atlas_input(accept: bool,back: bool,turn: int,delta: int):
 				enter("workshop",11)
 				sound.play("reward")
 				save()
+
+func open_transmission(phase: int):
+	sim.lesson.change(phase)
+	enter("opening")
+	save()
+
+func reload_title():
+	# Practice is a new, non-writing scene. Drop it before reloading the career.
+	sound.stop_all()
+	get_tree().call_deferred("reload_current_scene")
+
+func guided_input(dt: float):
+	var guide := sim.lesson
+	if Input.is_action_just_pressed("sr_view"): sim.cockpit = not sim.cockpit
+	if Input.is_action_just_pressed("sr_chart") and guide.phase==guide.HOME:
+		enter("chart",sim.waypoint)
+		return
+	if Input.is_action_just_pressed("sr_back") and guide.phase==guide.BUOY and sim.work<0:
+		sim.plot(2)
+	if Input.is_action_just_pressed("sr_use"):
+		if guide.phase==guide.BUOY and sim.interaction()==2 and sim.work<0:
+			sim.interact()
+			save()
+		elif guide.phase==guide.HOME and sim.interaction()==0:
+			sim.interact()
+			guide.change(guide.REFIT)
+			enter("dock")
+			save()
+			return
+	sim.focus = Input.is_action_pressed("sr_focus") and guide.phase!=guide.HOME
+	var burn := Input.is_action_pressed("sr_boost") and guide.phase==guide.BUOY and sim.work<0
+	var fire := Input.is_action_pressed("sr_fire") and (guide.phase==guide.INTERCEPT or sim.work==2)
+	sim.step(dt,Controls.steer(),Vector2.ZERO,Input.is_action_pressed("sr_brake"),burn,fire,
+		guide.phase==guide.INTERCEPT and Input.is_action_pressed("sr_missile"))
+	save_clock += dt
+	if guide.phase==guide.REPLY:
+		sim.remaining=0.
+		enter("opening")
+	if sim.docked:
+		guide.change(guide.REFIT)
+		enter("dock")
+	if sim.dirty or save_clock>12.:
+		sim.dirty=false
+		save()
+
+func depart():
+	sim.lesson.finish(sim)
+	sim.launch()
+	if cursor==3:
+		sim.galaxy.jump(sim,1)
+	else:
+		sim.plot([3,1,4][cursor])
+		sim.say(["KESTREL   /   Retrieve the recorder","CINDER   /   Mine marked veins","PATROL   /   Hunt the raiders"][cursor])
+	enter("flight")
+	sound.play("launch")
+	save()

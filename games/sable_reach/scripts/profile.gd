@@ -27,7 +27,7 @@ func save(f: Flight):
 	var drive := {}
 	for field in DRIVE: drive[field] = f.drive.get(field)
 	var ops := {"record":f.op.record,"m":f.op.m,"base":f.op.base,"drive":drive}
-	var data := {"version":4,"galaxy":JSON.from_native(f.galaxy.d),"ops":JSON.from_native(ops),"records":{"wealth":best},"quality":preference,"music":music,
+	var data := {"version":4,"first_flight":f.lesson.phase,"galaxy":JSON.from_native(f.galaxy.d),"ops":JSON.from_native(ops),"records":{"wealth":best},"quality":preference,"music":music,
 		"flight":JSON.from_native(progress),"pilot":JSON.from_native(pilot)}
 	var file := FileAccess.open(PATH+".tmp",FileAccess.WRITE)
 	if file==null: return false
@@ -138,6 +138,10 @@ func restore(f: Flight) -> bool:
 		for field in RIG: f.pilot.set(field,p[field])
 	for field in FLIGHT: f.set(field,s[field])
 	for field in PILOT: f.pilot.set(field,p[field])
+	var phase = data.get("first_flight",0)
+	if typeof(phase) in [TYPE_INT,TYPE_FLOAT] and phase>=0 and phase<=f.lesson.REFIT and int(phase)==phase:
+		f.lesson.change(int(phase))
+		if not f.lesson.valid(f): f.lesson.change(f.lesson.OFF)
 	if data.get("quality") in ["auto","full","minimum"]: preference = data.quality
 	music = data.get("music",true)==true
 	if data.get("records") is Dictionary: best = int(data.records.get("wealth",0))

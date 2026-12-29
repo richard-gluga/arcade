@@ -1,14 +1,27 @@
 # Sable Reach
 
-**The Pale Meridian · 0.4.0 · Open Slop Arcade**
+**The Pale Meridian · 0.5.0 · Open Slop Arcade**
 
 A beacon that went dark generations ago is sending a pulse. Trace a lost fleet across six regions, recover its vaults and decide who should hear the beacon. Trade cargo between stars, tow lifeboats, hunt aces or lead a bomber wing against the dreadnought.
 
-[Gameplay clip](store/trailer.mp4) · [Design and visual brief](PLAN.md) · [First jump](#the-pale-meridian)
+[Gameplay clip](store/trailer.mp4) · [Design and visual brief](PLAN.md) · [First flight](#three-knocks) · [First jump](#the-pale-meridian)
 
 ![Shrike approaching Ilex Exchange](store/screen_1.webp)
 
 Sable Reach is an offline, single-player orbital sandbox. It has 49 systems, six flyable ships, a six-chapter expedition and an open-ended career. The home system retains the Lantern rescue, two markets, eight chart locations, eight replayable sorties and six travel encounters. The 48 outer systems use seeded layouts, shared activity types, regional models and individual discovery notes. Exploration is orbital and jumps switch systems. There are no surface landings.
+
+## Three Knocks
+
+Captain Vale promised to knock three times when she found a way home. Sixty-one years later, her granddaughter Mira has heard something at Tethra Buoy.
+
+Select **Begin Story** with South or Enter. Each transmission waits for you. Press left to reread a line, or East (C) to skip the recording and take control. To start without guidance, use **Free flight** with East (C) on a fresh title screen. Either opening leads into the same career.
+
+1. **Clear the jammer.** Mira holds you steady. Steer the crosshair onto Talon’s small mint lead circle and use R2 (Space). Hold North (T) for aim help. The bounty pays 105 CR.
+2. **Recover the signal.** Face the gold marker and hold L1 (Shift) to boost, or use East (C) for autopilot. South (Enter) starts the survey. Aim and hold R2 (Space) on each of the three diamonds. During this lesson, holding North (T) can help you follow each echo.
+3. **Make your first purchase.** The survey pays 215 CR. With your starting 80 CR, that makes 400 CR. West (Tab) opens the chart. Select Vesper Port at the top and confirm. Dock with South (Enter). Move right twice to Kits. The shield array costs 360 CR and raises the Shrike’s shield from 60 to 105. You can also keep your money.
+4. **Choose your next job.** Launch to follow the story to the Kestrel, mine the belt, hunt the remaining raiders or jump to Ilex. In open flight the ship moves forward on its own. Use L2 (Ctrl) to brake. North brings a target into view and leaves the final aim to you.
+
+Select **End guidance** on the pause menu to keep your earnings and go solo. A career saved during the lesson resumes from the last checkpoint. With an existing career outside the lesson, West (Tab) on the title screen runs **Practice first flight**. Practice uses your music, steering and display settings in a separate session. Leave from Pause or launch from the practice dock to return to your untouched career.
 
 ## Play
 
@@ -186,9 +199,12 @@ The Yard sells the Wayfarer and Osprey. Fleet sells the Bastion, Wraith and Hive
 
 A tow returns you to the closer port. It costs your cargo and 12% of your balance, rounded up and bounded to 35–280 CR or your remaining credits if lower. A rescue pod returns to the refuge. You retain purchases, reputation, survey progress, depleted seams and the outcome of the distress call.
 
-One local profile lives at `user://sable.json`. Flight saves on key events, purchases, launch, pause, focus loss, suspension, close and every 12 seconds in flight. Shots, enemy positions, the convoy timer, incomplete scans, camera, active job, rival history, medal records and best race ghost survive a reload. Saving flushes a temporary file before replacing the previous snapshot. Saves from 0.1, 0.2 and 0.3 import on first load. A completed 0.1 wreck counts as a public log. Owned shield and jet modules fill available slots in that order, and surplus modules go into storage. A fresh desktop sandbox uses `-- --fresh` and leaves the profile alone.
+One local profile lives at `user://sable.json`. Flight saves on key events, purchases, launch, pause, focus loss, suspension, close and every 12 seconds in flight. Shots, enemy positions, the convoy timer, incomplete scans, camera, active job, rival history, medal records and best race ghost survive a reload. Saving flushes a temporary file before replacing the previous snapshot. Saves from 0.1, 0.2 and 0.3 import on first load. The optional first-flight phase defaults to off in an existing 0.4 save. A completed 0.1 wreck counts as a public log. Owned shield and jet modules fill available slots in that order, and surplus modules go into storage. A fresh desktop sandbox uses `-- --fresh` and leaves the profile alone.
 
 ## Production notes
+
+- Three Knocks uses the real Kestrel, Vesper and buoy models in the home sector. Camera moves run on a separate clock so reading a transmission never advances a fight. Three timed knocks, synthesized with the existing sound bank, match the pulse rings at the receiver. The reply cuts to the pilot’s own ship. The music is the existing score.
+- The guide occupies the gap between the hull and weapon panels. It uses one amber action, a secondary hint and a mint objective. The centre stays clear for the lead circle and moving echoes. The text and effects stay at display resolution. The first HUD review led to wider station and buoy shots, a separate reply angle and more space around the ship’s wings.
 
 - The initial playable 0.4 shot framed the Shrike between Ilex's volcanic limb and the port. The first review prompted new segmented port silhouettes, civilian traffic and folding solar panels. The next pass moved the tow into view and added a visible cable. The camera keeps the ship in frame in the outer showroom. Each region has a port geometry and light colour. Each system chooses a body type, rings, a moon, a distant giant, a course and a discovery location from a stable seed. The dark lens combines a shadow sphere, bright rim and inclined flowing disc. A mint sonar arc guides tracking.
 - `scripts/atlas.gd` owns the galaxy layout, guilds, trade and research. `frontier.gd` runs the local jobs and jump transitions. `horizon.gd` reuses the same planet, moon, port, rock, gate, mine and traffic instances between jumps. `outposts.gd` builds the station variants and six discovery meshes. `echoes.gd` holds the 48 field notes. The home sector and original sortie arena remain separate. Saving retains the current position, active challenge, trade origin, field notes, unlocked chapters, port investment, guilds, equipment and final choice.
@@ -219,7 +235,7 @@ Run from the repository root.
   export XDG_DATA_HOME="$scratch" XDG_CONFIG_HOME="$scratch/config" SABLE_TEST_ROOT="$scratch"
   mkdir -p "$XDG_CONFIG_HOME"
   ./games/sable_reach/run.sh --headless --audio-driver Dummy --import
-  for suite in check routes dispatch atlas_routes expedition
+  for suite in first_flight check routes dispatch atlas_routes expedition
   do
     ./games/sable_reach/run.sh --headless --audio-driver Dummy --script "res://tests/$suite.gd" 2>&1 | tee "$scratch/report"
     if grep -Eq 'SCRIPT ERROR|^ERROR:' "$scratch/report" ; then exit 1 ; fi
@@ -229,6 +245,7 @@ Run from the repository root.
 ./games/sable_reach/run.sh --debug --resolution 1280x960 --audio-driver Dummy --script res://tests/profile.gd -- --patrol
 ./games/sable_reach/run.sh --debug --resolution 1280x960 --audio-driver Dummy --script res://tests/profile.gd -- --frontier
 export CAPTURE_DIR="$PWD/build/dist/_captures/sable_reach"
+./games/sable_reach/run.sh --full --quality=full --resolution 1280x960 --audio-driver Dummy --script res://tests/opening_view.gd
 ./games/sable_reach/run.sh --full --quality=full --resolution 1280x960 --audio-driver Dummy --script res://tests/review.gd -- --scenes --orbit
 ./games/sable_reach/run.sh --full --quality=full --resolution 1280x960 --audio-driver Dummy --script res://tests/siege_view.gd
 ./games/sable_reach/run.sh --full --quality=full --resolution 1280x960 --audio-driver Dummy --script res://tests/atlas_view.gd
@@ -240,6 +257,17 @@ python3 ./build/build_catalog.py
 ```
 
 Use `--quality=auto` and `--quality=minimum` for the other capture sets and `--resolution 1920x1080` for TV framing. The review freezes physics while Auto reacts to the initial scene in real time, then positions the same subjects at that tier. It converts HDR readbacks to sRGB. The timed pilots run separately with live simulation and no capture. These scripts isolate player progress.
+
+### First flight review · 0.5.0
+
+Godot 4.8 on Linux. The controller test covers reading and skipping the prologue, pausing, aim assistance, boost and automatic approach, reloading a partial survey, choosing a route, docking, buying the shield and all four departures. The practice test restores a pre-introduction save with its original settings and compares the file before and after practice. The flight, dispatch and expedition checks also passed, including all 56 home routes, 336 outer approaches, 64 gate courses and 48 signals.
+
+| Desktop preview | Views checked |
+| --- | --- |
+| Debug, OpenGL Compatibility on virgl, 1280 × 960 | Transmissions, intercept, boost prompt, survey, chart, refit and next job |
+| Vulkan Mobile on llvmpipe, 1280 × 960 and 1920 × 1080 | Kestrel, buoy, aim and gunfire with HUD, beam, reply, chart, shield and departure at Full, Auto and Minimum |
+
+Full used native 3D with 2× MSAA. Auto settled at 70% and Minimum started at 70%, both without MSAA. These are visual checks only. No new frame timings or physical RG477V measurements were taken. The arm64 release build reports 0.5.0, Android version code 5. Its v2 and v3 signatures verify with the same certificate as the 0.4.0 download. It requests no Android permissions. The launcher resource warning described below also appears on this build.
 
 ### Development report · 2026-12-28
 

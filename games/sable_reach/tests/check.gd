@@ -296,8 +296,8 @@ func pad_flow():
 	game.sandbox = true
 	root.add_child(game)
 	await process_frame
-	await tap(JOY_BUTTON_A)
-	check(game.mode=="flight" and game.pad,"south launches")
+	await tap(JOY_BUTTON_B)
+	check(game.mode=="flight" and game.pad and not game.sim.lesson.phase,"east launches free flight")
 	await tap(JOY_BUTTON_BACK)
 	check(game.sim.cockpit,"Select changes camera")
 	await tap(JOY_BUTTON_LEFT_STICK)

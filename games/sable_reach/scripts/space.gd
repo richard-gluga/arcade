@@ -230,3 +230,36 @@ func preview(dt: float, title: bool, hull_id: int):
 	var pose := Basis.looking_at(offset)*Basis(Vector3.BACK,.14)*Basis(Vector3.RIGHT,.71)*Basis(Vector3.UP,facing)
 	ship.transform = camera.transform*Transform3D(pose,offset)
 	for e in foes: e.visible = false
+
+# These are real locations. Move only the lens so waiting for the next
+# transmission cannot advance a fight, move a ship or affect a checkpoint.
+func transmission(phase: int, t: float):
+	var guide := sim.lesson
+	update_view(0.)
+	camera.fov = 46.
+	ship.visible = false
+	for foe in foes: foe.visible = false
+	var point: Vector3
+	var offset: Vector3
+	var track := 1.-exp(-.22*t)
+	match phase:
+		guide.WRECK:
+			point = Sim.SITES[3]
+			offset = Vector3(87.,27.,105.).rotated(Vector3.UP,-.55*track)
+		guide.VESPER:
+			point = Sim.PORT
+			offset = Vector3(-118.,96.,365.).rotated(Vector3.UP,.48*track)
+			port.rotation.z = t*.065
+		guide.REPLY:
+			ship.visible = true
+			var forward: Vector3 = (sim.SITES[2]-sim.pos).normalized()
+			var axis := Basis.looking_at(forward,Vector3.UP)
+			camera.position = sim.pos+axis*Vector3(9.-track*4.,3.1,22.)
+			camera.look_at(sim.pos+axis*Vector3(1.7,-.65,-9.),Vector3.UP)
+			return
+		_:
+			point = Sim.SITES[2]
+			offset = Vector3(52.,22.,76.).rotated(Vector3.UP,-.62*track)
+	offset *= 1.-.12*track
+	camera.position = point+offset
+	camera.look_at(point-Vector3.UP*offset.length()*.09,Vector3.UP)
