@@ -16,10 +16,6 @@ Activate the corresponding workflow skill in [skills/](skills/README.md) (regist
 - **Game manifests & `store/*.webp` media:** [create-manifest](skills/create-manifest/SKILL.md) ([schemas/game-manifest.schema.json](schemas/game-manifest.schema.json))
 - **Submitting or remixing games:** [submit-game](skills/submit-game/SKILL.md) — keep every game 100% free with zero ads/IAP/DLC/telemetry, commit source only (never `.apk`/`.wasm`/`.godot/`/keystores), bundle open font licenses, and pass `python3 ./build/validate_repo.py` before finishing.
 
-## Live releases
-
-For “deploy this game live”, “publish the latest APK” or “put these changes on the website”, select the installed **Open Slop Arcade** deployment skill for `opensloparcade.com`. Resolve “this game” from the active game and its manifest. Keep local builds, device installs and submission requests separate from publishing. Confirm the live game page and the requested version before reporting success.
-
 ## Public credits
 
 Use **Open Slop Arcade** for first-party bylines, author fields, examples and project documentation. Keep personal names, private email addresses and profile links out of project credits and commit metadata. Preserve third-party attribution and licenses. Check the author and committer identity before publishing.
