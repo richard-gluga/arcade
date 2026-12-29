@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "parc_lumiere",
+  "title": "Parc Lumière",
+  "tagline": "Explore a Paris theme park, ride six attractions and light up the château.",
+  "description": "Choose your own route through an illustrated Parisian park. Lean into the turns of Canyon Express, pilot a rocket, steer a pirate boat, spin a teacup, photograph ghosts and jump for stars on the carousel. Manage stamina, courage and dizziness between rides. Fill your Ride Pass for the fireworks, then try for three stars on every ride.",
+  "version": "1.0.0",
+  "created_at": "2026-12-29T01:15:00Z",
+  "license": "MIT",
+  "authors": ["Open Slop Arcade"],
+  "tier": "sandbox",
+  "store_theme": "meadow",
+  "engine": { "type": "web-static", "version": "es2022", "entry": "index.html", "renderer": "canvas2d" },
+  "platforms": ["web"],
+  "devices": [
+    {
+      "profile": "web-desktop",
+      "status": "supported",
+      "fps_target": 60,
+      "aspect_ratios": ["4:3", "16:9", "responsive"]
+    },
+    { "profile": "web-mobile", "status": "supported", "fps_target": 60, "aspect_ratios": ["responsive"] }
+  ],
+  "controls": {
+    "primary": "mouse",
+    "supported": ["mouse", "touch", "keyboard", "gamepad"],
+    "players": { "min": 1, "max": 1, "modes": ["solo"] }
+  },
+  "categories": ["arcade", "simulation", "adventure"],
+  "tags": ["theme-park", "paris", "roller-coaster", "cozy", "mini-games", "offline"],
+  "monetization": { "price_usd": 0, "ads": false, "iap": false, "dlc": false },
+  "permissions": { "network": false },
+  "ai_disclosure": {
+    "tools": ["Codex", "ImageGen", "Sound"],
+    "scope": ["code", "2d-art", "music", "sfx", "level-design", "writing", "testing"],
+    "prompts_doc": "ARTWORK.md",
+    "notes": "Original illustrations and sprite sheets, a generated instrumental waltz, procedural effects and Canvas ride animation."
+  },
+  "media": {
+    "icon": "icon.svg",
+    "cover": "store/cover.webp",
+    "screenshots": [
+      "store/screen_1.webp",
+      "store/screen_2.webp",
+      "store/screen_3.webp",
+      "store/screen_4.webp",
+      "store/screen_5.webp",
+      "store/screen_6.webp",
+      "store/screen_7.webp"
+    ]
+  },
+  "testing": {
+    "run_command": "python3 -m http.server 8000",
+    "check_command": "node --test games/parc_lumiere/tests/*.test.mjs"
+  }
+}
