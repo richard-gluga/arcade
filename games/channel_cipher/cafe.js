@@ -1,5 +1,8 @@
 import {
   actor,
+  cut,
+  bolt,
+  enamel,
   box,
   oval,
   path,
@@ -16,6 +19,7 @@ import {
   mint,
   gold,
 } from './actors.js';
+import { orbit, flare, lamp, ring, star } from './spectacle.js';
 import { sfx } from './audio.js';
 
 function table(g, x, floor) {
@@ -26,10 +30,29 @@ function table(g, x, floor) {
   box(g, '#382027', -7, -83, 14, 74);
   box(g, '#b37542', -4, -80, 3, 70);
   box(g, '#522329', -79, -87, 158, 14, 5);
-  path(g, '#c44437', -73, -92, 73, -92, 86, -46, 48, -49, 20, -37, -23, -45, -60, -40, -84, -53);
-  for (let i = -3; i <= 3; i++)
-    path(g, '#ffb37955', i * 20 - 7, -92, i * 20 + 1, -92, i * 22 + 3, -49, i * 22 - 5, -49);
-  stroke(g, '#f8b369', 3, -81, -57, -60, -46, -23, -51, 20, -43, 48, -55, 82, -52);
+  cut(
+    g,
+    enamel(g, -91, 54, ['#fc6841', '#be2133', '#681732']),
+    'M-74 -90H74L88 -45Q75 -52 54 -44Q42 -41 33 -48Q14 -29 -9 -43Q-26 -36 -42 -46Q-56 -39 -87 -50Z',
+    '#552034',
+    2,
+  );
+  for (let i = -3; i <= 3; i++) {
+    g.save();
+    g.translate(i * 21, -85);
+    g.rotate(-i * 0.05);
+    cut(g, '#ffb7516b', 'M0 0L6 36L-3 36Z');
+    cut(g, '#5309226b', 'M0 0L-3 37L-9 39Z');
+    star(g, 9, 24, 4);
+    g.restore();
+  }
+  cut(
+    g,
+    null,
+    'M-83 -53Q-55 -43 -42 -50Q-28 -41 -9 -47Q14 -34 33 -52Q43 -44 54 -48Q74 -55 86 -49',
+    '#ffcb64',
+    2,
+  );
   oval(g, '#ffdeac', 0, -89, 79, 9);
   oval(g, '#70372e', 0, -88, 73, 5);
   g.restore();
@@ -47,21 +70,15 @@ function chair(g, x, y, tip) {
   for (let i = 0; i < 4; i++) stroke(g, '#8d4428', 5, -30 + i * 10, -101, -20 + i * 9, -69);
   g.restore();
 }
-function photograph(g, x, y, angle, focus) {
+function photograph(g, x, y, angle, t) {
   g.save();
   g.translate(x, y);
   g.rotate(angle);
-  if (focus) {
-    glow(g, 0, 0, 86);
-    g.strokeStyle = mint;
-    g.lineWidth = 3;
-    g.beginPath();
-    g.arc(0, 0, 61, 0, Math.PI * 2);
-    g.stroke();
-  }
+  glow(g, 0, 0, 92);
+  orbit(g, 0, 0, 62, t);
   box(g, '#120f2288', -32, -39, 74, 92, 2);
   box(g, '#fff0cb', -37, -46, 74, 92, 2);
-  box(g, '#d18053', -31, -40, 62, 65);
+  box(g, enamel(g, -40, 65, ['#f6c27a', '#b04434']), -31, -40, 62, 65);
   g.save();
   g.beginPath();
   g.rect(-31, -40, 62, 65);
@@ -71,7 +88,7 @@ function photograph(g, x, y, angle, focus) {
   text(g, 'PARIS', 0, 35, 11, '#733c2b');
   g.restore();
 }
-function windowFrame(g, shift) {
+function windowFrame(g, shift, t) {
   g.save();
   g.translate(shift, 0);
   for (const x of [-120, 182, 660, 960]) {
@@ -92,16 +109,35 @@ function windowFrame(g, shift) {
       g.strokeStyle = c;
       g.stroke();
     }
+    // Leaded fanlight and brass keystone.
+    ring(g, x, 230, 207, 5, '#3c1e2b', Math.PI, Math.PI);
+    ring(g, x, 230, 209, 2, '#f9bc70', Math.PI, Math.PI);
+    for (let i = 0; i <= 22; i++) {
+      g.save();
+      g.translate(x, 230);
+      g.rotate((i * Math.PI) / 22);
+      if (i < 22) path(g, i % 2 ? '#c0413485' : '#0a667c8c', -211, 0, -211, -30, -218, -15);
+      stroke(g, gold, 1, -210, 0, -216, 0);
+      if (i % 2 === 0) bolt(g, -227, 0, 4);
+      g.restore();
+    }
+  }
+  for (const x of [182, 660]) {
+    box(g, '#3d1524', x - 22, 220, 44, 48, 6);
+    for (let j = 0; j < 3; j++)
+      box(g, enamel(g, 226 + j * 12, 10, [gold, '#8e482e']), x - 20 + j * 3, 226 + j * 12, 40 - j * 6, 10, 3);
+    for (let j = -1; j <= 1; j++) stroke(g, '#e4a150', 1.6, x + j * 6, 267, x + j * 6, 380);
+    bolt(g, x, 231, 10);
   }
   box(g, '#291926', -1500, 381, 3900, 30);
   box(g, '#d79156', -1500, 381, 3900, 5);
-  for (const x of [112, 729]) {
-    stroke(g, ink, 6, x, -520, x, 86);
-    path(g, '#362432', x - 42, 109, x - 17, 86, x - 10, 78, x + 10, 78, x + 17, 86, x + 42, 109);
-    oval(g, '#e9a65e', x, 109, 43, 5);
-    oval(g, '#ffeaa4', x, 113, 18, 9);
-    glow(g, x, 120, 98);
+  for (let i = -18; i < 38; i++) {
+    const x = i * 41;
+    box(g, '#78372f', x + 1, 387, 38, 19, 3);
+    path(g, '#4a1f2b', x + 5, 396, x + 20, 389, x + 35, 396, x + 20, 405);
+    bolt(g, x + 20, 396, 3);
   }
+  for (const x of [112, 729]) lamp(g, x + Math.sin(t * 1.5) * 3, 110, 306, t + x);
   g.restore();
 }
 export function cafe({ field, controls, on, say, tally, done, perfect, impact, reduced }) {
@@ -219,7 +255,9 @@ export function cafe({ field, controls, on, say, tally, done, perfect, impact, r
       g.save();
       g.globalAlpha = 1 - end;
       const slide = reduced ? 0 : travel * 115;
-      windowFrame(g, -slide * 0.4);
+      const clock = reduced ? 0 : time;
+      windowFrame(g, -slide * 0.4, clock);
+      if (!reduced) flare(g, 224, 341, (time - 0.65) * 2, 133);
       const floorPaint = g.createLinearGradient(0, 411, 0, 574);
       floorPaint.addColorStop(0, '#a1583b');
       floorPaint.addColorStop(1, '#231528');
@@ -230,6 +268,13 @@ export function cafe({ field, controls, on, say, tally, done, perfect, impact, r
             y = 420 + j * 32;
           path(g, '#29192888', x - 48, y, x, y - 14, x + 48, y, x, y + 14);
         }
+      }
+      for (const x of [112, 729]) {
+        g.save();
+        g.translate(x - slide * 0.4, 457);
+        g.scale(1, 0.28);
+        glow(g, 0, 0, 171);
+        g.restore();
       }
       g.translate(-slide, 0);
       const tip = smooth((time - 0.61) / 0.44);
@@ -243,7 +288,7 @@ export function cafe({ field, controls, on, say, tally, done, perfect, impact, r
         fox: true,
         run: foxX < 756 || foxX > 763 ? 1 : 0,
         leap: foxLeap,
-        phase: time * 13,
+        phase: reduced && foxX === 762 ? 0 : time * 13,
         look: foxX > 597,
       });
       if (foxX >= 756 && foxX <= 763) text(g, '!', foxX + 25, 258 + Math.sin(time * 7) * 4, 42, '#ffda79');
@@ -256,7 +301,13 @@ export function cafe({ field, controls, on, say, tally, done, perfect, impact, r
       g.rotate(f * 0.57);
       box(g, '#421f25', -38, -15, 76, 38, 5);
       box(g, '#9c4c2b', -35, -11, 70, 29, 4);
+      for (const side of [-1, 1]) {
+        box(g, '#5c2330', side * 24 - 3, -11, 6, 29);
+        bolt(g, side * 24, 8, 2.5);
+        stroke(g, gold, 1.5, side * 33, -8, side * 33, 14);
+      }
       box(g, gold, -6, -5, 12, 8);
+      bolt(g, 0, -1, 3);
       g.translate(-36, -14);
       g.rotate(-1.65 * tip);
       box(g, '#54242a', 0, -11, 72, 11, 3);
@@ -271,9 +322,13 @@ export function cafe({ field, controls, on, say, tally, done, perfect, impact, r
             342 - (88 + 74 * (i % 3)) * Math.sin(age * Math.PI) + 90 * age,
           );
           g.rotate(age * (i + 1));
+          box(g, '#28192977', -11, -15, 26, 34);
           box(g, '#ffdfa6', -13, -17, 26, 34);
           box(g, '#9b6043', -9, -9, 16, 2);
           box(g, '#9b6043', -9, -3, 12, 2);
+          for (let j = 0; j < 3; j++) box(g, '#b7815a', -9, j * 3 + 2, 14 + j, 1);
+          oval(g, '#ab1932', 6, 10, 4);
+          star(g, 6, 10, 3);
           g.restore();
         }
       table(g, 472, floor - 4);
@@ -307,6 +362,7 @@ export function cafe({ field, controls, on, say, tally, done, perfect, impact, r
         sfx('clatter');
         if (!reduced) burst(debris, 485, 339, ['#fdefcb', '#c87747'], 15, 0.7);
       }
+      if (!reduced) flare(g, 485, 339, (travel - 0.3) * 2.7, 94);
       fragments(g, debris, dt, floor);
       actorX =
         step < 2
@@ -316,7 +372,7 @@ export function cafe({ field, controls, on, say, tally, done, perfect, impact, r
             : mix(322, 617, vault) + Math.max(0, travel - 0.93) * 440;
       oval(g, '#0a142583', actorX, floor, 55 - 22 * leap, 8);
       actor(g, actorX, floor - leap * 134, {
-        phase: time * 14,
+        phase: reduced && step <= 1 ? 0 : time * 14,
         run: step === 3 || (step === 2 && time - caughtAt < 0.51) ? 1 : 0,
         leap,
         reach: step === 1 ? 0.55 : leap,
@@ -325,10 +381,30 @@ export function cafe({ field, controls, on, say, tally, done, perfect, impact, r
         const a = reduced ? 0.62 : fall / 2.25;
         px = 237 + 163 * a;
         py = 321 - 205 * Math.sin(a * Math.PI) + 95 * a;
-        photograph(g, px, py, reduced ? 0 : Math.sin(time * 4) * 0.18, true);
+        if (!reduced)
+          for (let i = 1; i <= 16; i++) {
+            const q = a - i * 0.009;
+            if (q < 0) break;
+            const x = 237 + 163 * q,
+              y = 321 - 205 * Math.sin(q * Math.PI) + 95 * q;
+            star(g, x + Math.sin(i + time * 9) * 14, y, (17 - i) * 0.51, i % 2 ? mint : gold);
+          }
+        photograph(g, px, py, reduced ? 0 : Math.sin(time * 4) * 0.18, clock);
       } else if (step === 2) {
         const y = 268 + (reduced ? 0 : 5 * Math.sin(time * 5));
+        if (!reduced) {
+          const f = smooth((time - caughtAt) / 0.38);
+          if (f < 1) {
+            g.save();
+            g.translate(mix(px, actorX + 27, f), mix(py, 371, f) - 36 * Math.sin(f * Math.PI));
+            g.scale(1 - f, 1 - f);
+            photograph(g, 0, 0, f, clock);
+            g.restore();
+          }
+          flare(g, actorX + 27, 364, (time - caughtAt - 0.25) * 2, 78, mint);
+        }
         oval(g, ink, 474, y, 33);
+        orbit(g, 474, y, 34, clock);
         stroke(g, mint, 6, 454, y + 6, 474, y - 13, 494, y + 6);
       }
       g.restore();

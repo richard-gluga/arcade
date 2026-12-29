@@ -1,3 +1,4 @@
+import { star, ring } from './spectacle.js';
 import { bolt, enamel } from './actors.js';
 import {
   actor,
@@ -321,6 +322,7 @@ export function backstage({
       box(g, '#09152975', -1500, -1500, 4000, 4000);
       box(g, '#d7a25b', -10, -10, 596, 468, 10);
       box(g, '#071327', -7, -7, 590, 462, 7);
+      for (const x of [-5, 581]) for (const y of [-5, 453]) bolt(g, x, y, 4);
       for (let i = 0; i < board.length; i++) {
         const c = board[i],
           x = X(i),
@@ -338,7 +340,12 @@ export function backstage({
           oval(g, ink, x, y, 25);
           oval(g, colors[pad], x, y, 20);
           text(g, pad ? '●' : '◆', x, y, 20, ink);
-          if (heroes.includes(i)) glow(g, x, y, 44);
+          const pressed = heroes.includes(i);
+          if (pressed) glow(g, x, y, 44);
+          for (let k = 0; k < 4; k++) {
+            const a = (k * Math.PI) / 2 + (reduced ? 0 : clock * 0.79);
+            ring(g, x, y, 26, pressed ? 3 : 1.4, pressed ? mint : colors[pad], a, 0.96);
+          }
         }
         if (lock >= 0 && !(open & (1 << lock))) {
           const released = heroes.some((j) => board[j] === 'ou'[lock]);
@@ -354,7 +361,9 @@ export function backstage({
           glow(g, x, y, 33);
           box(g, gold, x - 16, y - 15, 16, 11, 3);
           box(g, '#b26932', x - 17, y - 11, 34, 23, 3);
-          box(g, '#ffdc77', x - 18, y - 7, 36, 21, 3);
+          box(g, '#fff3df', x - 15, y - 10, 30, 17, 1);
+          box(g, enamel(g, y - 7, 21, ['#ffed95', '#ffad30']), x - 18, y - 7, 36, 21, 3);
+          star(g, x + 14, y - 9, reduced ? 6 : 7 + 5 * Math.sin(clock * 3 + i));
           text(g, '★', x, y + 3, 16, ink);
         }
       }
@@ -391,7 +400,16 @@ export function backstage({
         g.translate(X(i), Y(i));
         g.rotate(((d - 2) * Math.PI) / 2);
         const range = 32 + cells.length * 64;
-        path(g, '#ff433d54', 0, -8, range, -30, range, 30, 0, 8);
+        const beam = g.createLinearGradient(14, 0, range, 0);
+        beam.addColorStop(0, '#ffdb6e94');
+        beam.addColorStop(0.35, '#fa3b3099');
+        beam.addColorStop(1, '#ff354551');
+        path(g, beam, 0, -8, range, -30, range, 30, 0, 8);
+        if (!reduced)
+          for (let k = 0; k < 18; k++) {
+            const p = (clock * 0.48 + k * 0.28) % 1;
+            oval(g, '#ffe5ab82', p * range, Math.sin(k * 47) * (5 + 19 * p), 1.2);
+          }
         stroke(g, '#fa675a', 1.8, 0, -8, range, -30, range, 30, 0, 8);
         oval(g, ink, 0, 0, 22);
         oval(g, '#6f4747', 0, 0, 16);
@@ -425,16 +443,24 @@ export function backstage({
           g.roundRect(p.x - 29, p.y - 29, 58, 58, 9);
           g.stroke();
         }
-        if (cloak) oval(g, '#51f7e34d', p.x, p.y, 28);
+        if (cloak) {
+          oval(g, '#51f7e34d', p.x, p.y, 28);
+          ring(g, p.x, p.y, 28, 2, mint);
+          for (let j = -3; j < 4; j++)
+            stroke(g, '#bfffffc7', 1, p.x - 17, p.y + j * 6, p.x + 17, p.y + j * 6);
+        }
+        g.save();
+        if (cloak) g.globalAlpha = 0.67;
         actor(g, p.x, p.y + 25, {
           size: 0.4,
           fox: ally,
           nell: k === 1 && !ally,
           dir: p.dir,
-          phase: clock * 22,
+          phase: walk ? clock * 22 : reduced ? 0 : clock * 3,
           run: walk ? 1 : 0,
           stumble: 2 * shake,
         });
+        g.restore();
         if (pair && 'ou'.includes(board[i])) text(g, '✓', p.x + 17, p.y + 11, 19, mint);
         if (alarm) {
           box(g, ink, p.x - 26, p.y - 39, 52, 10);

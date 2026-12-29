@@ -93,6 +93,61 @@ func fly_job(id: int,save:=false) -> bool:
 	check(complete,"complete "+str(id))
 	return complete
 
+func follow_signal() -> bool:
+	var a:=f.galaxy
+	a.seek(f)
+	for i in 120*55:
+		f.focus=true
+		if f.pos.distance_to(a.secret)<=237.: break
+		if i==240: f.cruise=true
+		tick()
+	f.focus=false
+	if not a.recover_echo(f):
+		check(false,"unreachable signal from job")
+		return false
+	if not a.deep(): return true
+	for i in 120*36:
+		if not a.busy(): break
+		tick(a.aligned())
+	check(a.d.reveal and a.grade(a.current())==1,"clean astrolabe recovery")
+	a.d.reveal=false
+	return not failed
+
+# Fly the first ship unlock from a fresh start without seeding any finds,
+# paying out jobs directly, teleporting, or using upgraded gear.
+func veil_career():
+	f=Flight.new()
+	for star in [1,2,3]:
+		check(f.galaxy.jump(f,star),"reach source")
+		if not follow_signal(): return
+		check(f.galaxy.jump(f,star+48),"cross the Veil")
+		if not fly_job(f.galaxy.lead()): return
+		if not follow_signal(): return
+		if star==1:
+			check(f.galaxy.hunt()==2,"first hunt")
+			if not fly_job(2): return
+			check(f.galaxy.d.hunts==1 and f.galaxy.d.prisms==3,"repeat survey earns prism")
+		if star==2:
+			for site in [1,2,6]:
+				if not fly_job(site): return
+		if not arrive(0):
+			check(false,"hidden port")
+			return
+		f.interact()
+		check(f.docked,"dock in hidden orbit")
+		if star==2:
+			f.galaxy.forge(50)
+			# The second survey also matches the rotating hunt on Votive.
+			check(f.galaxy.grade(50)==3 and f.galaxy.d.hunts==2 and f.galaxy.d.prisms==2,"earn first Mythic")
+		if star==3:
+			f.pilot.trade(13)
+			f.service()
+			check(f.pilot.ship==6 and f.galaxy.finds==3,"claim first discovery hull")
+		reload_ship()
+		f.launch()
+	check(f.galaxy.jump(f,0) and f.pilot.ship==6 and f.galaxy.power[0]==5,"fly Kite home")
+	print("Kite career in %.1f s, "%f.time,f.pilot.credits," CR, ",f.pilot.kills," kills")
+
 func campaign():
 	f=Flight.new()
 	check(not f.galaxy.jump(f,9),"locked")
@@ -241,5 +296,6 @@ func _initialize():
 	trade()
 	combat_and_tow()
 	campaign()
+	veil_career()
 	if failed==0: print("Expedition check passed")
 	quit(int(failed>0))

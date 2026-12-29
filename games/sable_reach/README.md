@@ -1,14 +1,14 @@
 # Sable Reach
 
-**The Pale Meridian · 0.5.0 · Open Slop Arcade**
+**Open Channel · 0.6.3 · Open Slop Arcade**
 
 A beacon that went dark generations ago is sending a pulse. Trace a lost fleet across six regions, recover its vaults and decide who should hear the beacon. Trade cargo between stars, tow lifeboats, hunt aces or lead a bomber wing against the dreadnought.
 
-[Gameplay clip](store/trailer.mp4) · [Design and visual brief](PLAN.md) · [First flight](#three-knocks) · [First jump](#the-pale-meridian)
+[Gameplay clip](store/trailer.mp4) · [Design and visual brief](PLAN.md) · [First flight](#three-knocks) · [First jump](#the-pale-meridian) · [Hidden planets](#the-veil) · [Enemy Intel](#enemy-intel) · [Radio log](#open-channel)
 
 ![Shrike approaching Ilex Exchange](store/screen_1.webp)
 
-Sable Reach is an offline, single-player orbital sandbox. It has 49 systems, six flyable ships, a six-chapter expedition and an open-ended career. The home system retains the Lantern rescue, two markets, eight chart locations, eight replayable sorties and six travel encounters. The 48 outer systems use seeded layouts, shared activity types, regional models and individual discovery notes. Exploration is orbital and jumps switch systems. There are no surface landings.
+Sable Reach is an offline, single-player orbital sandbox. Its 49 charted systems and 48 hidden planets give you 97 jump destinations, eight flyable ships and a six-chapter expedition. Home has the Lantern rescue, two markets, eight chart locations, eight replayable sorties and six travel encounters. Outer and hidden destinations use seeded layouts, shared activity types, regional models and individual discovery notes. Exploration takes place in orbit. There are no surface landings.
 
 ## Three Knocks
 
@@ -19,9 +19,10 @@ Select **Begin Story** with South or Enter. Each transmission waits for you. Pre
 1. **Clear the jammer.** Mira holds you steady. Steer the crosshair onto Talon’s small mint lead circle and use R2 (Space). Hold North (T) for aim help. The bounty pays 105 CR.
 2. **Recover the signal.** Face the gold marker and hold L1 (Shift) to boost, or use East (C) for autopilot. South (Enter) starts the survey. Aim and hold R2 (Space) on each of the three diamonds. During this lesson, holding North (T) can help you follow each echo.
 3. **Make your first purchase.** The survey pays 215 CR. With your starting 80 CR, that makes 400 CR. West (Tab) opens the chart. Select Vesper Port at the top and confirm. Dock with South (Enter). Move right twice to Kits. The shield array costs 360 CR and raises the Shrike’s shield from 60 to 105. You can also keep your money.
-4. **Choose your next job.** Launch to follow the story to the Kestrel, mine the belt, hunt the remaining raiders or jump to Ilex. In open flight the ship moves forward on its own. Use L2 (Ctrl) to brake. North brings a target into view and leaves the final aim to you.
+4. **Choose your next job.** Select **Next job** or press East (C). Follow the story to the Kestrel, mine the belt, hunt the remaining raiders, jump to Ilex or browse **Dispatch**. You can back out to port before launch. In open flight the ship moves forward on its own. Use L2 (Ctrl) to brake. North brings a target into view and leaves the final aim to you.
+5. **Take a contract.** Dispatch opens on Cinder sprint. Fly through ten gates for 240 CR plus up to 160 CR for a medal, or pick another job. Compare pay and objectives, then press South (Enter) to accept and launch. West (Tab) shows your orders. After the report, press West to plot a course to port or West then right to find another job. West then left opens the galaxy.
 
-Select **End guidance** on the pause menu to keep your earnings and go solo. A career saved during the lesson resumes from the last checkpoint. With an existing career outside the lesson, West (Tab) on the title screen runs **Practice first flight**. Practice uses your music, steering and display settings in a separate session. Leave from Pause or launch from the practice dock to return to your untouched career.
+Select **End guidance** on the pause menu to keep your earnings and go solo. A career saved during the lesson resumes from the last checkpoint. With an existing career outside the lesson, West (Tab) on the title screen runs **Practice first flight**. Practice uses your music, steering and display settings in a separate session. You can preview the job board. Leave from Pause or choose **Finish practice** to return to your untouched career.
 
 ## Play
 
@@ -45,10 +46,24 @@ Use Godot 4.8 from the arcade root. Start the desktop playtest with `./games/sab
 | Activate hull ability | R3 | Q |
 | Change dock tabs | Left or right on pad | Left or right arrow |
 | Pause, controls and options | Start | Esc or P |
+| Inspect an enemy while paused | North | T |
+| Open the radio log while paused or docked | Select | V |
 
 The ship flies forward at 62 m/s in the Shrike. Use the brake to hover. The left stick has a 0.15 radial deadzone, a soft centre and a fast outer turn. The D-pad gives full deflection. Digital triggers activate at 0.32. Start opens the flight manual, pitch inversion, steering sensitivity, graphics and music options.
 
 **Try a drifting attack.** Hold L1 until you pass 100 m/s. Turn hard and release L1. For almost a second the ship carries on along its old path while you aim across it. Double-tap L2 within 0.31 seconds for a 180° reversal costing 18 boost. Skim a rock at speed for 16 boost or sidestep a seeker at the last moment for 29. In a Shrike, point the right stick and click it for an immediate dodge. A neutral click moves right.
+
+## Open Channel
+
+Listen for the knocks from the opening flight. When the guns fall quiet, pilots, dock workers and families call in about what you just did. Flying continues while the two lines play. Combat, urgent messages and active jobs take priority. The two most recent queued calls can play in flight. Every exchange you earn stays in the log.
+
+**Start, then Select** opens the radio in flight. On keyboard, press **Esc, then V**. From a dock, a chapter, a discovery, a mission report or the flight log, press Select (V) directly. The shortcut appears after the first recording. Use up and down to browse, left and right to move through pages and East (C) to return. Reading keeps the simulation paused.
+
+- The 48 written exchanges span separate careers. The Kestrel recorder, the fate of the Lantern and your decision about the Meridian each affect who calls and what they say. Chapter screens include a local exchange. Revisit the Meridian workshop after your final decision to see the fleet’s first orders.
+- Look for stories on your own route. A rescue, a new ship, a rebuilt port, a rival bounty or a stronghold can each bring news. Some memories only make sense once you recover another artefact in a different region. You can find the clues in either order.
+- **Porchlight** becomes available after bringing the Choir survivors to Vesper or Lumen. In the radio log, press North (T), choose a home port with left or right, then South (Enter) to send the crew. Watch for a white rescue tug with red bands and three gold lamps. Reassign it at any time for free. It flies a local patrol and reports over the radio. The existing emergency tow rules still apply.
+
+Save format 5 has an optional channel section for recording order, unread calls, the next speaker and Porchlight’s assignment. Older careers receive an archive based on completed actions without replaying old calls in flight. Exchanges are subtitled and use the existing sound effects.
 
 ## The Pale Meridian
 
@@ -59,6 +74,7 @@ The ship flies forward at 62 m/s in the Shrike. Use the brake to hover. The left
 | Control | RG477V | Keyboard |
 | --- | --- | --- |
 | Browse regions in atlas or log | L1 / R1 | Shift / F |
+| Switch between known stars and hidden planets in the atlas | Select | V |
 | Open contracts and story log from atlas | North | T |
 | Locate the highlighted contract in the atlas | South | Enter |
 | Track a signal or reread notes on an outer chart | North | T |
@@ -67,6 +83,7 @@ The ship flies forward at 62 m/s in the Shrike. Use the brake to hover. The left
 | Cancel tracking | East | C |
 | View orders or withdraw from a job | West | Tab |
 | Workshop at any dock | North | T |
+| Switch between the workshop and Veil Forge | Select | V |
 
 ### What to do at each star
 
@@ -88,7 +105,7 @@ A new field site grants an extra data unit and reputation. Repeat jobs pay 48% o
 
 ### Uncharted signals
 
-Every outer system has a discovery away from the marked routes. On the local chart, press North or T. Watch the bearing and distance. Hold North to turn, then release it and boost or cruise. The drive slows as you approach. Press South within 250 m to record the find for 650 CR, 3 data, 2 alloy and 1 reputation. A dot beside a star marks a recorded signal. The chart lets you reread its field note. Each of the 48 notes pays once.
+Every outer system has a discovery away from the marked routes. On the local chart, press North or T. Hold North to turn toward the bearing. Once lined up, click L3 or press G to cruise. You can keep holding North for steering assistance. The drive slows as you approach. Press South within 250 m to record the find for 650 CR, 3 data, 2 alloy and 1 reputation. A dot beside a star marks a recorded signal. The chart lets you reread its field note. Each of the 48 notes pays once and unlocks a hidden route.
 
 Find three signals in a region for the first mastery bonus. Find all eight to double that bonus. The corresponding ship benefits whenever you fly it.
 
@@ -104,12 +121,62 @@ Find three signals in a region for the first mastery bonus. Find all eight to do
 ### Equipment and trade
 
 - **Research** costs credits, alloy and data. Six levels each improve hull, shields, gun damage, cooling, boost efficiency, missiles, cargo capacity and survey tools. All 48 levels apply across the fleet.
-- **Relic socket** cycles through recovered relics. The first vault in each region grants its relic. Opening all 48 unlocks a combined relic.
+- **Relic socket** cycles through recovered relics. The first charted vault in each region grants its relic. Opening all 48 charted vaults unlocks a combined relic. Hidden planets have their own vault rewards.
 - **Threat level** is voluntary. The first vault unlocks level one. Further levels open at 4, 8, 12 and 16 vaults. Each step raises base field pay by 45% and tightens deadlines or strengthens opponents. Return to zero at a workshop.
 - **Freight** sells automatically at another star's harbour. The Cargo tab shows the best unlocked buyer. With freight aboard, the atlas quotes the selected destination. Local demand shifts every three interstellar sales. For 2,400 CR and 6 alloy, rebuilding a harbour adds solar wings, extra traffic and a 45% base-value premium on imports.
 - **Guild contracts** are always active. Fulfil one to earn the posted credits, 2 alloy and 1 data. A replacement appears immediately. Every four completions earn one rank, up to five. Each Cartographer rank speeds the beam by 7%, Lifeline adds 8% of base value on interstellar sales and Vanguard adds 3% gun damage.
 
 The atlas uses a fixed layout per star. System jumps switch local space. Home patrols and ore depletion wait for your return. Outer deposits refresh on re-entry. The pilot keeps ship damage, cargo, chapter progress, records and upgrades. The galaxy runs offline without daily resets.
+
+## The Veil
+
+A landing strip is burning on a world missing from every chart. Someone has kept the lights on for sixty-one years.
+
+1. **Find a passage.** Take the Ilex departure after flight school or use **West → Left → Ilex** in free flight. Open the local chart with West, then press North to track the unknown signal. Catalogue it and choose **Cross the Veil**. On later visits press Select in the galaxy atlas to see the routes. An unknown entry points to the star where you can find its signal. Old discoveries already open their passages.
+2. **Follow the clue.** Each planet has a harbour, five field jobs and a vault. At Ashwake, press West then North to highlight the Array. Plot a course with South, interact on arrival and survey its three echoes. Alternatively, complete any two different field jobs. West then North now tracks the artefact.
+3. **Align the astrolabe.** Face the signal, cruise and press South within 250 m. Tap R2 or Space when the gold spark crosses the mint arc. Release between taps. Align three to five rings. Take as long as you need. A miss costs the perfect bonus. You earn 900 CR, 2 reputation, one prism and a permanent fleet bonus. A clean solve awards a second prism. Each artefact holds a different memory.
+4. **Strengthen the find.** Clear three different field sites and open the planet’s vault. Its artefact becomes **Rare** even if you found the vault first. At any dock press **North → Select** to open the Veil Forge. Spend four prisms to make a Rare artefact **Mythic**. Each tier adds one more copy of its original effect. Bonuses stack automatically with research and your equipped relic.
+5. **Hunt for lost weapons.** After recovery, the local chart names a paying job. Repeat it even if the row says DONE. Each completed hunt changes the next target across the Veil. A hunt pays one prism, plus two on every fourth hunt and one more at Threat 2 or higher. The first five hunts in a region each have a one-in-eight chance of finding its weapon blueprint. The sixth guarantees it. Check progress in the Forge and equip one weapon modification at **Custom → Weapon tech**.
+
+| Hidden region | Local effect in orbit | Fleet bonus per tier | Weapon blueprint |
+| --- | --- | --- | --- |
+| Ember Gulf | Boost vents gun heat | +2% gun damage | Flare lance deals 65% more damage within 250 m |
+| Glass Sea | Braking recharges shields | +3 shield | Frost siphon turns 12% of gun damage into shields |
+| Viridian Shoals | +1 ore per seam | +4 hull | Living alloy repairs hull for 4% of gun damage |
+| Rust March | +3 alloy per blockade | +2% gun range | Siege lens deals 65% more damage beyond 450 m |
+| Violet Veil | Boost doubles power recharge | −2% power cooldown | Rewind cuts cooldown by 1 s per 50 gun damage |
+| Pale Meridian | Boost energy recovers twice as fast | −2% boost cost | Sunburn deals 70% more damage when firing on boost |
+
+Claim **Kite** for free at Fleet after three finds. **Eclipse** needs twelve finds and three Mythics. At 24 and 48 finds, Kite gains 24 pulse damage and Eclipse gains 1.5 seconds of Overdrive each time. At 24 Mythics every ship gains a utility slot. At 48 Mythics each kill restores one missile up to the magazine limit.
+
+### Choosing a fight
+
+Check the local chart before you plot a Watch or Warden course. It compares your current ship with the encounter and shows **Favourable**, **Matched**, **High risk** or **Outmatched**. A warning never locks you out. The rating estimates firepower and remaining hull and shields. Check your active ship’s rating at Fleet after repairing or changing gear.
+
+Try Ilex’s blockade in the Shrike. Before Pyre’s Warden, a shield array and rail lance give you more room for mistakes. Later wings fire faster and lead their shots more closely. Strafe through volleys, watch for the double salvo and break away to recover shields. If you need an easier route, cycle **Workshop → Threat level** back to zero. You can complete each chapter through survey, mining and flying trials.
+
+The opening tutorial keeps its original tuning. Home patrols keep their original armour and burst timing. On the frontier and in Dispatch, some enemies gain a limited amount of armour against powerful weapons. Your upgrades still give you an advantage. Defensive modules, cargo, bank balance and reputation do not make fights harder. A stronger loadout never shortens mission timers.
+
+**Elite strongholds** are six optional Warden vaults, one per hidden region. They have fixed defences for the selected Threat level. Two sentries reduce incoming damage to the Warden by 75%. Take them out first. Destroying the second disrupts enemy weapons for at least 3.5 seconds. Incoming missiles already in flight remain dangerous. The first victory at each stronghold adds four prisms and 1,200 CR to the vault rewards.
+
+Press East or West during the fight and choose **Abandon job** to withdraw. You keep completed field sites and the revealed vault. You can recover the local artefact before winning the battle, then come back with a stronger ship to make it Rare.
+
+## Enemy Intel
+
+Press **Start, then North** or **Esc, then T**. The guide opens on your current enemy. Selecting a deck gun, relay or reactor during the siege brings up the entire Dreadnought. Time stands still while you read. Switch groups with left and right, choose a ship with up and down, and use South (Enter) to stop or start the rotation. East (C) takes you back to Pause.
+
+Watch the third shot. The red **Talon** fires another standard round. A **Lancer** sends a fast blue shot down its twin rails. The green **Mantis** dives in for a close hit. **Maul** fires from two gun pods and **Viper** can cut your thrust with a violet bolt. The gold **Sentry** protects a stronghold. A **Drone** flies with Mother Nine. A **Relay** calls for help, a **Runner** escapes with the bounty and a **Shadow** matches your velocity before an ambush. The four [rivals](#dispatch) each have their own hull and escorts.
+
+Each region has a Warden design. A bar above your sights fills as the Warden prepares its third shot. In a stronghold the gold ring around the Warden vanishes when its last sentry falls. Use that opening to hit the exposed ship.
+
+| Region | Warden | How to dodge |
+| --- | --- | --- |
+| Ember Gulf | Furnace | Climb or dive through the horizontal fan. |
+| Glass Sea | Prism | Change direction just before the blue lance fires. |
+| Viridian Shoals | Orchid | Turn away from the slow cluster of green spores. |
+| Rust March | Bastille | Reverse your strafe before the shells cross. |
+| Violet Veil | Spectre | Spend your missile lock before the pulse hits. |
+| Pale Meridian | Corona | Fly through the opening in the wheel of fire. |
 
 ## Dispatch
 
@@ -130,7 +197,9 @@ Bronze, Silver, Gold and Ace are worth one to four points. The best medal in eac
 
 ### Rival tactics
 
-An ace below one-third health makes a break for it. Finish the chase in 14 seconds and stay within 1,350 m. Escaped aces return with tougher armour and extra help. Watch for a shadow on your next long crossing. Defeated aces also refit for a rematch.
+An ace below one-third health makes a break for it. Finish the chase in 14 seconds and stay within 1,350 m. Escaped aces can ambush you with reinforcements on a long crossing. Retry the bounty directly from Dispatch to avoid that ambush. Only victories increase the difficulty of later bounties against the same rival, up to four wins.
+
+In Last stand, enemy volleys get faster and hit harder after the first three waves. The increase stops after ten completed waves. Use the break between waves to bank your earnings.
 
 | Ace | Watch for | Recovered tech |
 | --- | --- | --- |
@@ -192,6 +261,8 @@ Start with 80 CR. Dock to sell minerals and any freight from the other port. Rep
 | Osprey | 3,950 | 19 | 85 / 50 | 2 / 10 / 1 | Afterburner for 3.4 seconds |
 | Wraith | 4,200 | 17 | 80 / 65 | 3 / 4 / 1 | Cloak for 6 seconds. Fire while cloaked for a quadruple-damage shot. |
 | Hive | 5,800 | 23 | 188 / 95 | 6 / 6 / 2 | Three attack drones for 11 seconds |
+| Kite | 3 finds | 0 | 118 / 80 | 5 / 7 / 2 | Arc pulse restores boost and hits visible enemies within 580 m for 72 damage |
+| Eclipse | 12 finds and 3 Mythics | 0 | 210 / 125 | 4 / 12 / 2 | Overdrive vents heat and fires roughly 1.8× as fast for 5 seconds |
 
 The Yard sells the Wayfarer and Osprey. Fleet sells the Bastion, Wraith and Hive. Installing a utility when full stores the oldest one. Owned gear and hulls can be switched for free. Select the active purchased hull to return to the Shrike. A refit cannot strand cargo.
 
@@ -201,7 +272,17 @@ A tow returns you to the closer port. It costs your cargo and 12% of your balanc
 
 One local profile lives at `user://sable.json`. Flight saves on key events, purchases, launch, pause, focus loss, suspension, close and every 12 seconds in flight. Shots, enemy positions, the convoy timer, incomplete scans, camera, active job, rival history, medal records and best race ghost survive a reload. Saving flushes a temporary file before replacing the previous snapshot. Saves from 0.1, 0.2 and 0.3 import on first load. The optional first-flight phase defaults to off in an existing 0.4 save. A completed 0.1 wreck counts as a public log. Owned shield and jet modules fill available slots in that order, and surplus modules go into storage. A fresh desktop sandbox uses `-- --fresh` and leaves the profile alone.
 
+Save format 5 extends the existing charts and preserves your equipment, signals and story choices. It tracks hunt and blueprint progress, planetary vaults, forged tiers and partial astrolabe alignments. Keep a copy of an older save if you plan to return to an earlier game version.
+
 ## Production notes
+
+- `scripts/radio.gd` pairs two voices per checkpoint using stable keys. Most calls are mutually independent. The flight recorder, convoy and Meridian choices select distinct recordings. A three-knock signal and a fourth reply tie the family scenes together. `radio_ui.gd` places two-line subtitles above the reticle and uses the original flight models in the archive. The first HUD pass moved the panel away from the sector name. The new rescue tug in `models.gd` has two insulated pods and three roof lights. `traffic.gd` moves it around the assigned port using flight time.
+
+- The flight review began with Furnace against Pyre’s bright limb. Its paired exhaust stacks and hot split prow set the scale for the Wardens. Each class has its own silhouette, from the hooked wings of the Mantis to the five rotating pods of Orchid. Strongholds add a separate gold shield ring. Enemy Intel uses the same geometry as combat, including the carrier sections, batteries and relays.
+- `scripts/hostile_models.gd` builds 19 original hulls and retains the original Talon from `models.gd`. Each mobile hull has one opaque surface, built at setup and shared by ships of that class. Five pooled contacts cover the biggest wings. `scripts/contacts.gd` resolves identities from existing encounter data, so older saves need no new class IDs. Save format 5 preserves active projectile patterns.
+
+- The Veil uses emissive contours and a regional tint to separate a hidden planet from its parent system. A segmented astrolabe rotates in world space. The spark and mint target arc are drawn at HUD resolution. Kite has swept mint wings and a single engine. Eclipse has two broad gold outriggers. The Forge shows only one regional collection at a time and marks progress with 24 segments.
+- `scripts/veil.gd` pairs 48 planet names, artefacts and memories in save order. The second atlas layer uses destination IDs 49–96. The simulator loads one orbit at a time. Fleet bonuses are recalculated when a collection changes or a system is loaded.
 
 - Three Knocks uses the real Kestrel, Vesper and buoy models in the home sector. Camera moves run on a separate clock so reading a transmission never advances a fight. Three timed knocks, synthesized with the existing sound bank, match the pulse rings at the receiver. The reply cuts to the pilot’s own ship. The music is the existing score.
 - The guide occupies the gap between the hull and weapon panels. It uses one amber action, a secondary hint and a mint objective. The centre stays clear for the lead circle and moving echoes. The text and effects stay at display resolution. The first HUD review led to wider station and buoy shots, a separate reply angle and more space around the ship’s wings.
@@ -235,11 +316,13 @@ Run from the repository root.
   export XDG_DATA_HOME="$scratch" XDG_CONFIG_HOME="$scratch/config" SABLE_TEST_ROOT="$scratch"
   mkdir -p "$XDG_CONFIG_HOME"
   ./games/sable_reach/run.sh --headless --audio-driver Dummy --import
-  for suite in first_flight check routes dispatch atlas_routes expedition
+  for suite in first_flight check routes dispatch atlas_routes expedition veil difficulty contacts radio
   do
     ./games/sable_reach/run.sh --headless --audio-driver Dummy --script "res://tests/$suite.gd" 2>&1 | tee "$scratch/report"
     if grep -Eq 'SCRIPT ERROR|^ERROR:' "$scratch/report" ; then exit 1 ; fi
   done
+  ./games/sable_reach/run.sh --headless --audio-driver Dummy --script res://tests/atlas_routes.gd -- --veil
+  ./games/sable_reach/run.sh --headless --audio-driver Dummy --script res://tests/difficulty.gd -- --matrix
 )
 ./games/sable_reach/run.sh --headless --audio-driver Dummy --script res://tests/balance.gd
 ./games/sable_reach/run.sh --debug --resolution 1280x960 --audio-driver Dummy --script res://tests/profile.gd -- --patrol
@@ -249,6 +332,10 @@ export CAPTURE_DIR="$PWD/build/dist/_captures/sable_reach"
 ./games/sable_reach/run.sh --full --quality=full --resolution 1280x960 --audio-driver Dummy --script res://tests/review.gd -- --scenes --orbit
 ./games/sable_reach/run.sh --full --quality=full --resolution 1280x960 --audio-driver Dummy --script res://tests/siege_view.gd
 ./games/sable_reach/run.sh --full --quality=full --resolution 1280x960 --audio-driver Dummy --script res://tests/atlas_view.gd
+./games/sable_reach/run.sh --full --quality=full --resolution 1280x960 --audio-driver Dummy --script res://tests/veil_view.gd
+./games/sable_reach/run.sh --full --quality=full --resolution 1280x960 --audio-driver Dummy --script res://tests/difficulty_view.gd
+./games/sable_reach/run.sh --full --quality=full --resolution 1280x960 --audio-driver Dummy --script res://tests/contacts_view.gd -- --all
+./games/sable_reach/run.sh --full --quality=full --resolution 1280x960 --audio-driver Dummy --script res://tests/radio_view.gd
 ./build/record_trailer.sh sable_reach --seconds 15 --size 960x720 --bitrate 3200 -- --rendering-method gl_compatibility -- --demo --quality=debug
 ./build/build_apk.sh sable_reach --release --clean-cache
 python3 ./build/validate_repo.py sable_reach
@@ -257,6 +344,69 @@ python3 ./build/build_catalog.py
 ```
 
 Use `--quality=auto` and `--quality=minimum` for the other capture sets and `--resolution 1920x1080` for TV framing. The review freezes physics while Auto reacts to the initial scene in real time, then positions the same subjects at that tier. It converts HDR readbacks to sRGB. The timed pilots run separately with live simulation and no capture. These scripts isolate player progress.
+
+### Open Channel review · 0.6.3
+
+Godot 4.8 headless on Linux reached all 48 exchanges across complementary pilot histories. Checks covered opposite recorder, convoy and ending outcomes, two discovery orders, message interruption and resumption, quiet import of an older save, all subtitle widths, controller input, preserving a dock selection and assigning Porchlight at both ports. The guided opening, contact roster, all Dispatch missions, six chapters, 728 routes, 128 courses, 48 forged artefacts and 251 simulated engagements passed.
+
+Reviewed the Kestrel flyby with incoming messages, a combat interruption, the crew’s return, the dock and pause shortcuts, the radio log, assigning the tug, its patrol at Lumen, a chapter, a paired discovery and both endings. Desktop previews used OpenGL Compatibility Debug at 1280 × 960 on Mesa virgl with Radeon 780M, then Vulkan Mobile on llvmpipe at 1280 × 960 and 1920 × 1080. Full ran at native 3D scale with 2× MSAA. Auto and Minimum ran at 70% with MSAA off. The captures are visual checks. Physical RG477V controls, audio and sustained frame pacing remain untested.
+
+The local arm64 APK is version 0.6.3, Android version code 10. The package and script checks passed. The existing development certificate verified with v2 and v3 signatures. No Android permissions are requested. AAPT2 still flags the unused themed launcher icon reference in the template.
+
+### Enemy Intel review · 0.6.2
+
+The headless Godot 4.8 suite reached every mobile class, compared geometry, sampled 24 angles per hull and checked the Dreadnought preview from a live gun target. It tested the five fighter weapons, six Warden attacks, save and resume during each special salvo, the sentry shield, controller navigation and return to flight. A close interceptor beside Vex initially overwhelmed the starter ship. With a medium-range escort the scripted pilot cleared that bounty in 15.8 seconds. All four bounties, the full siege, the guided opening, the expedition, 728 approaches, 128 courses, the 48 hidden artefacts and 251 simulated combat scenarios passed. These runs use scripted input.
+
+Reviewed the 21 entries at 1280 × 960 in OpenGL Compatibility Debug on Mesa virgl with Radeon 780M. Desktop Vulkan Mobile on llvmpipe covered 1280 × 960 and 1920 × 1080 at Full (native 3D, 2× MSAA), Auto and Minimum (both 70%, MSAA off). Checked the countdown with missile lock, Furnace at range and up close, the explosion, Corona with and without the sentry shield, Pause and six inspection entries spanning all five groups. Physical RG477V input and frame pacing remain untested.
+
+The local arm64 package is version 0.6.2, Android version code 9. Its v2 and v3 signatures match the existing development certificate. The package has no Android permissions. The template still reports an unused themed launcher icon reference.
+
+### Combat balance review · 0.6.1
+
+Godot 4.8 headless on Linux. The difficulty suite ran 251 simulated engagements. The comparison used five loadouts from a stock Shrike to an Eclipse with advanced research and Mythic artefacts. Three pilots used different reaction times and amounts of strafing. An additional pilot corrected aim every 100 ms with steering error. Each test started at the fight with a serviced ship and used the 120 Hz flight model. These scripted runs measure progression and difficulty spikes. They cannot predict human win rates.
+
+| Encounter | Pilot and equipment | Result | Lowest combined hull and shield |
+| --- | --- | --- | --- |
+| First Warden at Pyre | Delayed corrections, stock Shrike | Won in 13.9 s | 50% |
+| Same Warden | Delayed corrections, shield and rail lance | Won in 9.9 s | 71% |
+| Alba Warden | Moderate strafe, mid-career Bastion | Won in 15.7 s | 55% |
+| Same Warden | Moderate strafe, late Eclipse | Won in 8.4 s | 91% |
+| Reliquary stronghold | Moderate strafe, mid-career Bastion | Disabled after 15.3 s | 0% |
+| Same stronghold | Moderate strafe, late Eclipse | Won in 22.7 s | 45% |
+| Same stronghold at Threat 5 | Heavy strafe, late Eclipse | Won in 37.4 s | 28% |
+
+At normal Threat the moderate pilot failed all six strongholds in a stock Shrike and cleared all six in the highest equipped Eclipse. The last stronghold is deliberately optional. The pilot can withdraw, earn more equipment and return. Checks also covered a save after the first sentry fell, the attack window, duplicate payouts, repeat bounty attempts, Last stand’s difficulty ceiling and the effect of noncombat investments. The tutorial, campaign, Dispatch, 56 home routes, 672 outer and hidden approaches, 128 gate courses and all 48 artefact upgrades passed.
+
+The initial HUD review showed bright terrain behind the new warning and a vault ring in the firing lane. A dark panel now backs the warning and the ring opens outwards at launch. Reviewed the approach, local chart, sentry targets, disruption countdown, double salvo and Fleet rating at 1280 × 960 in OpenGL Compatibility Debug on Mesa virgl with Radeon 780M. Reviewed those views at 1280 × 960 and 1920 × 1080 in Vulkan Mobile on llvmpipe. Full used native 3D and 2× MSAA. Auto and Minimum ran at 70% scale with MSAA off. Physical RG477V controls, readability and frame pacing remain untested.
+
+The local 0.6.1 arm64 APK has Android version code 8. Packaged scripts and v2 and v3 signatures passed verification with the existing development certificate. No Android permissions are requested. AAPT2 still reports the template’s unused themed launcher icon reference.
+
+### The Veil review · 0.6.0
+
+Godot 4.8 on Linux. A fresh Shrike pilot flew from Tethra to Ilex, Pyre and Fallow, tracked their signals and crossed into three hidden orbits. It earned three artefacts, two hunt payouts and a Mythic, reloaded at each port and flew the Kite home with zero kills. The route took 356.1 seconds of simulated flight at 120 Hz. This excludes menus, reading and retries.
+
+Both atlas layers passed 336 of 336 entry approaches and 64 of 64 gate courses each. The slowest hidden approach took 59.1 seconds at a 30 Hz test step. An additional collection test flew to all 48 hidden artefacts and aligned their rings at 120 Hz. It simulated field job completions to check vault upgrades, 65 hunts, forging all 48 Mythics, both new ships and fleet bonuses. Separate checks covered all six weapon drops and effects, regional flight rules, controller navigation, duplicate claims, save migration and a mid-alignment reload. The tutorial, 56 home routes, Dispatch jobs and original expedition passed.
+
+| Desktop preview | Views checked |
+| --- | --- |
+| 1280 × 960, OpenGL Compatibility, Mesa virgl on Radeon 780M, Debug | Ashwake flight with HUD, passage, hidden atlas, clue, astrolabe, artefact record, Forge, Custom and both ship previews |
+| 1280 × 960 and 1920 × 1080, Vulkan Mobile, llvmpipe, Full, Auto and Minimum | Ashwake arrival, alignment, Solis blockade, clue, artefact record, Forge, Kite and Eclipse |
+| Both Vulkan sizes, Full | Passage, unknown destination, hunt and blueprint. Also checked all six regional arrivals at 1280 × 960. |
+
+Full used native 3D and 2× MSAA. Auto and Minimum ran at 70% scale without MSAA. These are desktop visual checks. Physical RG477V play and frame timings remain pending.
+
+The local arm64 APK reports 0.6.0, Android version code 7. Archive integrity, packaged game scripts and v2 and v3 signatures passed verification. It uses the same development certificate as the previous download and requests no Android permissions. AAPT2 still reports the template’s unused themed launcher icon reference.
+
+### First jobs review · 0.5.1
+
+Godot 4.8 on Linux. Simulated controller inputs covered the story, partial survey recovery, the shield purchase, backing out of Dispatch, a locked contract, launching Cinder sprint and checking orders. The test pilot flew the course, received one payout including the medal bonus, found the board again through the chart and docked with the shield fitted. A separate branch kept the 400 CR and took Cold freight. Browsing rivals in practice left a pre-introduction save byte-for-byte unchanged. The flight, route, Dispatch, atlas and expedition suites also passed.
+
+| Desktop preview | Views checked |
+| --- | --- |
+| OpenGL Compatibility on virgl, Debug at 1280 × 960 | Keyboard prompts, title, transmission, firing, survey, chart, refit, job board and debrief |
+| Vulkan Mobile on llvmpipe, Full, Auto and Minimum at 1280 × 960 and 1920 × 1080 | Controller prompts, gunfire and bounty with HUD, scan beam, reply, shield preview, departures, Dispatch and first race gate |
+
+Full used native 3D with 2× MSAA. Auto reached 70% scale and Minimum ran at 70%, both without MSAA. Physical RG477V testing and device frame timings remain pending. The local arm64 APK is version 0.5.1, Android code 6. It requests no permissions. Its v2 and v3 signatures use the existing development certificate. The previous themed launcher resource warning remains.
 
 ### First flight review · 0.5.0
 

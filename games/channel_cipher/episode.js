@@ -4,7 +4,7 @@ import { duel } from './duel.js';
 import { crossroads } from './crossroads.js';
 import { backstage } from './backstage.js';
 import { relay } from './relay.js';
-import { painter } from './actors.js';
+import { painter, actor, enamel, box } from './actors.js';
 import { flight } from './flight.js';
 import { currentScene } from './serial.js';
 
@@ -19,11 +19,37 @@ export function episode(ctx) {
   arena.className = 'story-arena';
   voice.innerHTML = '<strong></strong><span></span>';
   voice.setAttribute('aria-live', 'polite');
-  field.append(voice, arena);
+  field.append(arena, voice);
+  const portrait = document.createElement('canvas');
+  portrait.width = portrait.height = 128;
+  portrait.setAttribute('aria-hidden', 'true');
+  const cast = { You: {}, Fox: { fox: true }, Nell: { nell: true }, Warden: { warden: true } };
+  let face,
+    elapsed = 0,
+    lastPose = -1;
+  function cameo() {
+    const g = portrait.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    box(
+      g,
+      enamel(g, 0, 128, face.fox || face.warden ? ['#fbaf6f', '#9a283e'] : ['#ffde94', '#357f9a']),
+      0,
+      0,
+      128,
+      128,
+    );
+    g.lineCap = g.lineJoin = 'round';
+    actor(g, 59, face.warden ? 239 : 261, { ...face, size: face.warden ? 2.13 : 2.31, phase: elapsed * 4 });
+  }
   function sayLine(line) {
     const [who, message] = line.split('|');
     const emblem = { You: '✦', Nell: '☾', Fox: '◆', Warden: '♛', Valmont: '♜' }[who] || '☀';
     voice.firstChild.innerHTML = `<svg aria-hidden="true" viewBox="-24 -24 48 48">${stamp(emblem, 0, 0, 45, 'currentColor')}</svg>`;
+    face = cast[who];
+    if (face) {
+      voice.firstChild.replaceChildren(portrait);
+      cameo();
+    }
     voice.firstChild.append(who);
     voice.lastChild.textContent = message;
     voice.dataset.who = who;
@@ -41,5 +67,27 @@ export function episode(ctx) {
     return b;
   }
   const view = painter(arena);
-  return acts[type]({ ...ctx, ...view, type, arena, level, button, sayLine, turn: () => sayLine(twist) });
+  const play = acts[type]({
+    ...ctx,
+    ...view,
+    type,
+    arena,
+    level,
+    button,
+    sayLine,
+    turn: () => sayLine(twist),
+  });
+  return {
+    ...play,
+    tick(dt) {
+      play.tick(dt);
+      if (!face || ctx.reduced) return;
+      elapsed += dt;
+      const pose = Math.floor(elapsed * 15);
+      if (lastPose !== pose) {
+        cameo();
+        lastPose = pose;
+      }
+    },
+  };
 }

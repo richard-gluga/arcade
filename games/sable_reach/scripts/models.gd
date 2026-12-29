@@ -272,6 +272,26 @@ func tender() -> ArrayMesh:
 		box(s*3.6,.03,16.41,3.3,2.9,.26,Color.WHITE,true)
 	return finish()
 
+# Porchlight carries two insulated rescue pods and a row of three lamps.
+func porchlight() -> ArrayMesh:
+	begin()
+	loft([[0,0,-14,2.1,1.5],[0,1,-8,4.6,3.8],[0,1,8,3.7,3.],[0,0,13,2.,2.]],WHITE)
+	loft([[0,1.,-14.1,2.,.8],[0,2.,-9.,4.5,1.7]],DARK)
+	box(0,1,-14.2,3.5,.73,.38,ICE,true)
+	box(0,4.,1.,4.,2.,12.,RED)
+	for i in 3:
+		box(0,5.3,i*3.-2.,2.8,.96,1.5,DARK)
+		box(0,5.9,i*3.-2.,2.55,.65,1.27,GOLD,true)
+	for side in [-1,1]:
+		var x: float=side*6.6
+		box(side*4.4,0,1,5.,2.8,12.,METAL)
+		loft([[x,0,-8.,1.6,2.],[x,0,-5.,2.8,3.2],[x,0,8.,2.8,3.2],[x,0,11.,1.8,2.]],DARK)
+		box(x,0,1.,5.76,6.62,12.,WHITE)
+		for z in [-3.,5.]: box(x,0,z,5.91,6.81,1.6,RED)
+		box(x,0.,11.2,3.3,3.7,.65,ICE,true)
+		box(x,0.,-8.1,2.11,1.34,.45,GOLD,true)
+	return finish()
+
 func gantry() -> ArrayMesh:
 	begin()
 	for i in 4:

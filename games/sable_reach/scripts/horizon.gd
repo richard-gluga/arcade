@@ -8,6 +8,7 @@ var globe: ShaderMaterial
 var ports:=[]
 var exhibits:=[]
 var exhibit: MeshInstance3D
+var dial: MeshInstance3D
 var shadow: MeshInstance3D
 var disc_light: MeshInstance3D
 var rocks:=[]
@@ -52,6 +53,7 @@ func setup(space,stones):
 	for i in 6: ports.append(m.harbour(i,Color(space.sim.galaxy.COLORS[i])))
 	for i in 6: exhibits.append(m.marvel(i))
 	exhibit=put(exhibits[0])
+	dial=put(m.astrolabe())
 	var core:=SphereMesh.new()
 	core.radius=21.
 	core.height=42.
@@ -104,6 +106,8 @@ func update(f):
 		planet.scale=Vector3.ONE*a.body_r
 		globe.set_shader_parameter("seed",last*.417)
 		globe.set_shader_parameter("climate",a.climate(last))
+		var tint:=Color(a.Veil.TINTS[a.zone()])
+		globe.set_shader_parameter("veil",Vector3(tint.r,tint.g,tint.b) if a.deep() else Vector3.ZERO)
 		harbour.position=a.PORT
 		rings.visible=a.ringed
 		rings.scale=Vector3.ONE*(a.body_r/7980.)
@@ -112,6 +116,7 @@ func update(f):
 		harbour.mesh=ports[a.zone()]
 		exhibit.mesh=exhibits[a.zone()]
 		exhibit.position=a.secret
+		dial.position=a.secret
 		shadow.position=a.secret
 		disc_light.position=a.secret
 		outer.position=a.bodies[3][0]
@@ -141,7 +146,12 @@ func update(f):
 	harbour.rotation=Vector3(.25,-.46,a.d.local*.071)
 	var e: Dictionary=a.d.event
 	var t: float=a.d.local
-	exhibit.visible=f.pos.distance_to(a.secret)<1850.
+	var nearby: bool=f.pos.distance_to(a.secret)<1850.
+	dial.visible=nearby and a.deep() and a.traceable()
+	if dial.visible:
+		dial.rotation=Vector3(.32*cos(t*.32),.67*sin(t*.41),t*.3)
+		if e.kind=="tune": dial.basis=f.basis*Basis(Vector3.BACK,t*.3)
+	exhibit.visible=nearby and not a.deep()
 	shadow.visible=exhibit.visible and a.zone()==4
 	disc_light.visible=shadow.visible
 	if exhibit.visible:
@@ -157,6 +167,8 @@ func update(f):
 	wings.visible=a.d.ports[last]
 	wings.rotation=Vector3(.24,-.46,t*.035)
 	shrine.visible=a.remaining()==0 and not a.start_line(6)
+	# Open the vault ring out of the firing lane when its defenders launch.
+	shrine.scale=Vector3.ONE*(1.+3.*smoothstep(0.,.75,e.clock) if e.kind=="warden" else 1.)
 	shrine.rotation.z=-t*.14
 	focus.visible=shrine.visible and a.trial(last)==0
 	focus.rotation.z=t*.39

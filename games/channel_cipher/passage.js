@@ -1,4 +1,19 @@
-import { actor, box, stroke, oval, text, glow, painter, smooth, clamp, ink, gold } from './actors.js';
+import { lamp, star } from './spectacle.js';
+import {
+  actor,
+  enamel,
+  bolt,
+  box,
+  stroke,
+  oval,
+  text,
+  glow,
+  painter,
+  smooth,
+  clamp,
+  ink,
+  gold,
+} from './actors.js';
 
 // This cutaway replaces the route animation for quick travel. It never owns journey state.
 export function passage(dest, from) {
@@ -36,32 +51,44 @@ export function passage(dest, from) {
       const mid = 450;
       if (train) {
         box(g, ink, -600, 108, 2320, 267, 15);
-        box(g, '#bfd1d4', -600, 112, 2320, 253);
+        box(
+          g,
+          enamel(g, 112, 253, ['#344362', '#f3f1cd', '#8ba7c3', '#fff0c4', '#425973']),
+          -600,
+          112,
+          2320,
+          253,
+        );
         box(g, '#284760', -600, 146, 2320, 129);
         box(g, '#dc9343', -600, 290, 2320, 14);
         for (let i = -7; i < 9; i++)
           if (i) {
             const x = mid + i * 154;
             box(g, ink, x - 65, 163, 130, 94, 10);
-            box(g, '#f2bd71', x - 60, 168, 120, 84, 9);
+            box(g, enamel(g, 168, 84, ['#fff9b2', '#ed8d4f', '#8c4d49']), x - 60, 168, 120, 84, 9);
             for (let j = 0; j < 2; j++) {
               oval(g, '#414456', x - 27 + 55 * j, 210, 17);
               box(g, '#414456', x - 50 + 55 * j, 224, 46, 28, 9);
             }
+            stroke(g, '#fffae76b', 10, x - 7, 173, x - 44, 242);
+            bolt(g, x + 52, 283, 4);
+            bolt(g, x - 52, 283, 4);
           }
       } else {
         for (let i = -5; i <= 5; i++) {
           const x = mid + i * 211;
           box(g, '#35202e', x - 103, 98, 207, 265);
-          box(g, '#8e5342', x - 96, 110, 193, 245);
+          box(g, enamel(g, 110, 245, ['#542535', '#ba6139', '#642338']), x - 96, 110, 193, 245);
           if (i) {
-            box(g, '#eeb77c', x - 75, 143, 150, 176);
+            box(g, enamel(g, 143, 176, ['#8e4f41', '#f7c46b', '#ffeb98']), x - 75, 143, 150, 176);
+            stroke(g, '#fff9dd59', 15, x + 55, 157, x - 31, 300);
             box(g, ink, x - 4, 143, 8, 176);
             box(g, ink, x - 75, 190, 150, 8);
           }
           stroke(g, gold, 4, x - 99, 107, x + 98, 107);
         }
       }
+      for (const x of [73, 732]) lamp(g, x, 56, 319, t, 114);
       box(g, ink, mid - 79, 130, 158, 235, 7);
       box(g, '#df9752', mid - 72, 136, 144, 224);
       glow(g, mid, 214, 132);
@@ -70,9 +97,20 @@ export function passage(dest, from) {
       const close = smooth((t - 0.68) / 0.15);
       for (const side of [-1, 1]) {
         const x = mid + (side === 1 ? 1 - close : -1) * 78;
-        box(g, train ? '#22526b' : '#763b34', x, 130, 78 * close, 231);
+        if (close > 0) {
+          g.save();
+          g.translate(x, 130);
+          g.scale(close, 1);
+          box(g, train ? '#22526b' : '#763b34', 0, 0, 78, 231);
+          box(g, ink, 8, 14, 62, 91, 6);
+          box(g, enamel(g, 17, 85, ['#52263c', '#f6b96c']), 11, 17, 56, 85, 5);
+          stroke(g, gold, 2, 6, 119, 71, 119, 71, 219, 6, 219, 6, 119);
+          bolt(g, 39, 143, 6);
+          g.restore();
+        }
       }
       stroke(g, ink, 4, mid - 78, 131, mid - 78, 360, mid + 78, 360, mid + 78, 131);
+      star(g, mid, 251, Math.sin(Math.PI * close) * 43);
       g.restore();
       box(g, '#081526', -860, 391, 2600, 780);
       box(g, '#c39056', -860, 391, 2600, 4);

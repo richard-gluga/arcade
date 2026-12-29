@@ -2,13 +2,14 @@ extends RefCounted
 
 # Stable star IDs are part of the save format. Star zero owns the original sector.
 const Echoes=preload("res://scripts/echoes.gd")
+const Veil=preload("res://scripts/veil.gd")
 const STARS = ["Tethra",
 	"Ilex","Pyre","Fallow","Cobalt","Saffron","Harrier","Cairn","Chime",
 	"Rime","Esker","Mica","Frostfall","Nacre","Cirrus","Vela","Skadi",
 	"Brine","Calyx","Anemone","Petrel","Tangle","Halite","Low Tide","Siren",
 	"Jasper","Morrow","Orrery","Flint","Lacuna","Palisade","Kiln","Rook",
 	"Parhelion","Silk","Murex","Heliotrope","Viola","Aster","Moth","Gloam",
-	"Alba","Carillon","Umbra","Axiom","Orison","Fulcrum","Witness","Terminus"]
+	"Alba","Carillon","Umbra","Axiom","Orison","Fulcrum","Witness","Terminus"] + Veil.WORLDS
 const REGIONS = ["Ember Gulf","Glass Sea","Viridian Shoals","Rust March","Violet Veil","Pale Meridian"]
 const COLORS = ["ff9060","8edbff","52efbe","ffc25b","c89aff","fff2cc"]
 const CLIMATE = ["Volcanic","Ice shelf","Ocean","Desert","Storm","Twilight"]
@@ -38,6 +39,7 @@ const PORT = Vector3(250,56,-601)
 const START = Vector3.ZERO
 const NONE = {"kind":"","step":0,"left":0.,"clock":0.,"hp":100.,"timer":0.,"trace":0.}
 var d := {"id":0,"visits":[], "flags":[], "best":[], "ports":[], "origin":0, "turn":0,
+	"prisms":0,"hunts":0,"mythic":[],"tech":[0,0,0,0,0,0],"reveal":false,
 	"alloy":0,"science":0,"research":[0,0,0,0,0,0,0,0],"standing":[0,0,0],"contracts":[],
 	"relic":0,"ending":0,"threat":0,"home":{},"event":{},"local":0.,"notice":-1,"sales":0,"seeking":false,"echoes":[]}
 var points := []
@@ -51,9 +53,15 @@ var body_r := 0.
 var moon_r := 0.
 var ringed := false
 var course_limit := 0.
+# Rebuild on collection, vault completion, forging and load. Never scan
+# the collection in weapon, steering or collision code.
+var power := [0,0,0,0,0,0]
+var finds := 0
+var ascended := 0
 
 func _init():
 	for i in STARS.size():
+		if i>=Veil.FIRST: d.mythic.append(false)
 		d.visits.append(i==0)
 		d.echoes.append(false)
 		d.flags.append(0)
@@ -65,17 +73,63 @@ func _init():
 func current() -> int: return d.id
 func remote() -> bool: return d.id!=0
 func busy() -> bool: return d.event.kind!=""
-func region(id: int) -> int: return maxi(0,(id-1)>>3)
+func region(id: int) -> int: return (maxi(0,id-1)%48)>>3
+func deep() -> bool: return current()>=Veil.FIRST
+func grade(id: int) -> int:
+	if id<Veil.FIRST or id>=STARS.size() or not d.echoes[id]: return 0
+	return 1+int(has(id,6))+int(d.mythic[id-Veil.FIRST])
+
+func recount():
+	power.fill(0)
+	finds=0
+	ascended=0
+	for id in range(Veil.FIRST,STARS.size()):
+		var tier:=grade(id)
+		power[region(id)]+=tier
+		finds+=int(tier>0)
+		ascended+=int(tier==3)
+
+func forge(id: int) -> String:
+	if id<Veil.FIRST or id>=STARS.size(): return "Unknown orbit"
+	if grade(id)==0: return "Find the artefact first"
+	if grade(id)==1: return "Open this planet’s vault first"
+	if grade(id)==3: return "Already Mythic"
+	if d.prisms<Veil.COST: return "Need %d more prisms"%(Veil.COST-d.prisms)
+	d.prisms-=Veil.COST
+	d.mythic[id-Veil.FIRST]=true
+	recount()
+	return Veil.NAMES[id-Veil.FIRST]+"   /   Mythic"
+
+func lead() -> int: return [2,5,1,3,4,1,3,2][slot(current())]
+func traceable() -> bool: return not deep() or has(current(),lead()) or discoveries(current())>=2
+func hunt() -> int: return 2+(slot(current())+zone()+d.hunts*3)%4
+func bounty() -> int: return 1+int(d.threat>=2)+(2 if d.hunts%4==3 else 0)
+func blueprint(r: int) -> bool: return d.tech[r]==Veil.HUNT_LIMIT
+
+func loot_tech() -> bool:
+	var r:=zone()
+	if blueprint(r): return false
+	# Keep the same outcome on a reload. The sixth hunt is always a find.
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=70361+current()*317+d.hunts*937
+	d.tech[r]+=1
+	if rng.randi_range(1,8)==1: d.tech[r]=Veil.HUNT_LIMIT
+	return blueprint(r)
+
 func zone() -> int: return region(d.id)
 func slot(id: int) -> int: return maxi(id-1,0)%8
 func star() -> String: return STARS[d.id]
 func dock_name() -> String: return star()+" "+PORT_TITLES[slot(d.id)]
 func title(id: int) -> String:
 	if id==0: return dock_name()
+	if id==6 and stronghold(current()): return "Stronghold"
 	if id==6: return TRIAL[trial(d.id)]+" vault"
 	return [star(),star()+" Lode",star()+" Array","Lost lifeboat",star()+" Watch",star()+" Dash"][id]
 func climate(id: int) -> int: return (region(id)+[0,3,0,1,4,0,5,2][slot(id)])%6
-func trial(id: int) -> int: return (slot(id)+region(id)*2)%3
+func trial(id: int) -> int: return (slot(id)+region(id)*2+int(id>=Veil.FIRST))%3
+func stronghold(id: int) -> bool:
+	# One optional Warden vault per hidden region. Do not gate the campaign.
+	return id>=Veil.FIRST and slot(id)>=5 and trial(id)==1
 func has(id: int,site: int) -> bool: return (d.flags[id] & (1<<site))!=0
 func discoveries(id: int) -> int:
 	var result:=0
@@ -90,19 +144,23 @@ func chapter() -> int:
 	for r in 6:
 		if vaults(r)<2: return r
 	return 6
-func unlocked(id: int) -> bool: return id==0 or region(id)<=chapter()
+func unlocked(id: int) -> bool:
+	if id<0 or id>=STARS.size(): return false
+	if id>=Veil.FIRST: return d.echoes[id-48]
+	return id==0 or region(id)<=chapter()
 func echoes(r: int) -> int:
 	var count:=0
 	for i in 8: count+=int(d.echoes[1+8*r+i])
 	return count
 func mastery(ship: int) -> int:
+	if ship>=6: return int(finds>=24)+int(finds==48)
 	var n:=echoes(ship)
 	return int(n>=3)+int(n==8)
 func rank(g: int) -> int: return mini(5,int(d.standing[g])/4)
 func relic(k: int) -> bool: return d.relic==k or d.relic==7
 func level(k: int) -> int: return d.research[k]
-func danger() -> int: return zone()+d.threat*2
-func factor() -> float: return 1.+.19*zone()+.45*d.threat
+func danger() -> int: return zone()+d.threat*2+2*int(deep())
+func factor() -> float: return 1.+.19*zone()+.45*d.threat+.55*int(deep())
 func trial_time() -> float: return 29.-zone()*.9-d.threat
 func remaining() -> int: return maxi(0,3-discoveries(d.id))
 func gate_count(site: int) -> int:
@@ -145,7 +203,9 @@ func bid(id: int,source: int,home_good:=0) -> int:
 	return roundi(cost*(1.52+.35*int(d.ending==1)+surge+.09*abs(region(id)-region(source))+.08*rank(1)+.45*int(d.ports[id])))
 func best_market(source: int) -> int:
 	var best:=0
-	for i in range(1,mini(48,8*(chapter()+1))+1):
+	var open:=mini(48,8*(chapter()+1))
+	for i in range(1,STARS.size()):
+		if i>open and (i<Veil.FIRST or not d.echoes[i-48]): continue
 		if i!=source and bid(i,source)>bid(best,source): best=i
 	return best
 func commerce(p,port: int) -> int:
@@ -202,6 +262,7 @@ func reset_event():
 	d.event=NONE.duplicate()
 
 func generate():
+	recount()
 	points.clear()
 	bodies.clear()
 	veins.clear()
@@ -215,6 +276,7 @@ func generate():
 	body_r=rng.randf_range(2810.,4450.)
 	moon_r=rng.randf_range(930.,1710.)
 	ringed=slot(current()) in [0,1,4,6]
+	if deep(): ringed=not ringed
 	var planet:=Vector3(-hand*body_r*.83,body_r*.49,-body_r*1.57)
 	var moon:=Vector3(hand*rng.randf_range(8400.,12600.),rng.randf_range(10.,2350.),-rng.randf_range(7500.,12200.))
 	var giant:=Vector3(-hand*21400,-2210,-26100)
@@ -238,6 +300,9 @@ func generate():
 			rings.append(at+Vector3(swing*rng.randf_range(-96,96),swing*rng.randf_range(-68,68),-k*(282.+i*36.)))
 	course_limit=10.+gate_count(5)*3.9-zone()*.5
 	secret=PORT+Vector3(hand*rng.randf_range(-1420,1420),rng.randf_range(1370,2460),rng.randf_range(1900,3560))
+	if deep():
+		# Keep the hidden cache clear of the orbital traffic plane.
+		secret=Vector3(hand*rng.randf_range(-3600,3600),rng.randf_range(2600,4250),rng.randf_range(2100,5280))
 	var tow: Vector3=points[3]
 	var ortho:=Basis.looking_at(PORT-tow)
 	for i in 9:

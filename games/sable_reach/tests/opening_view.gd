@@ -34,6 +34,7 @@ func run():
 	f.focus = false
 	f.plot(2)
 	for i in 560: f.step(f.STEP,Vector2.ZERO,Vector2.ZERO,false,false,false,false)
+	await snap("approach")
 	f.interact()
 	f.focus = true
 	for i in 60: f.step(f.STEP,Vector2.ZERO,Vector2.ZERO,false,false,true,false)
@@ -47,13 +48,32 @@ func run():
 	g.change(g.HOME)
 	game.enter("chart",2)
 	await snap("chart")
+	f.plot(0)
 	f.dock(false)
 	g.change(g.REFIT)
+	game.enter("dock")
+	await snap("payday")
 	game.enter("dock",1)
 	game.page=1
 	await snap("refit")
-	game.enter("heading")
+	f.receipt=f.pilot.trade(3)
+	f.service()
+	await snap("fitted")
+	game.enter("heading",g.DISPATCH)
 	await snap("heading")
+	game.enter("dispatch",2)
+	await snap("jobs")
+	game.cursor=7
+	await snap("locked")
+	var launched := f.op.begin(f,2)
+	assert(launched)
+	game.enter("flight")
+	await snap("sprint")
+	for i in 120*115:
+		if not f.op.active(): break
+		preload("res://tests/sortie_pilot.gd").fly(f)
+	game.enter("report")
+	await snap("report")
 	game.sound.stop_all()
 	game.queue_free()
 	await process_frame

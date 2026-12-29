@@ -23,8 +23,13 @@ var mode := "title"
 var cursor := 0
 var page := 0
 var area := 0
+var veil_map := false
+var rotating := true
+var radio_source:=""
+var radio_cursor:=0
+var berth:=0
 var feedback := ""
-const DOCK_ROWS = [[-1,0,1,2,5,9],[-1,3,4,6,7,8],[-1,20],[-1,10,11,12],[-1,21,22,23,24]]
+const DOCK_ROWS = [[-1,0,1,2,5,9],[-1,3,4,6,7,8],[-1,20],[-1,10,11,12,13,14],[-1,21,22,23,24]]
 const DOCK_ORDER=[0,3,1,4,2]
 var pad := false
 var has_save := false
@@ -108,6 +113,7 @@ func _input(event: InputEvent):
 	elif event is InputEventKey: pad = false
 
 func enter(next: String, selection := 0):
+	if mode in ["intel","radio"]: world.camera.fov=65.
 	mode = next
 	cursor = selection
 	sim.focus = false
@@ -126,13 +132,17 @@ func save():
 	save_clock = 0.
 	if not initialized or mode=="title": return
 	if sandbox:
+		if not film and not practice: sim.story.collect(sim)
 		has_save = not practice and not film
 		return
 	has_save = profile.save(sim)
 	if not has_save: sim.say("SAVE FAILED")
 
 func pause_game():
-	if mode=="pause": enter("flight")
+	if mode=="radio": close_radio()
+	elif mode=="intel": enter("pause")
+	elif mode=="pause": enter("flight")
+	elif mode=="dispatch" and sim.docked: enter("heading",sim.lesson.DISPATCH)
 	elif mode=="heading": enter("dock")
 	elif mode=="opening":
 		if practice: reload_title()
@@ -158,7 +168,7 @@ func _physics_process(dt):
 	if film:
 		demo(dt)
 		return
-	if Input.is_action_just_pressed("sr_pause") and mode in ["flight","pause","chart","opening","heading"]:
+	if Input.is_action_just_pressed("sr_pause") and mode in ["flight","pause","chart","opening","heading","dispatch","intel","radio"]:
 		pause_game()
 		return
 	if mode!="flight":
@@ -183,7 +193,7 @@ func _physics_process(dt):
 	if Input.is_action_just_pressed("sr_use"):
 		if sim.galaxy.d.seeking:
 			if sim.galaxy.recover_echo(sim):
-				enter("echo")
+				if not sim.galaxy.busy(): enter("echo")
 				save()
 				return
 		elif sim.op.active():
@@ -223,8 +233,10 @@ func _physics_process(dt):
 		focus_time = 0.
 	sim.step(dt,Controls.steer(),Controls.slide(),Input.is_action_pressed("sr_brake"),
 		Input.is_action_pressed("sr_boost"),Input.is_action_pressed("sr_fire"),Input.is_action_pressed("sr_missile"))
+	sim.story.tick(sim,dt)
 	save_clock += dt
 	if sim.docked: enter("dock")
+	elif sim.galaxy.d.reveal: enter("echo")
 	elif sim.galaxy.d.notice>=0: enter("chapter")
 	elif sim.op.stage()=="stake": enter("stake")
 	elif sim.op.record.report.size()>0: enter("report")
@@ -233,12 +245,90 @@ func _physics_process(dt):
 		sim.dirty = false
 		save()
 
+func tune_radio(index: int):
+	var channel:=sim.story
+	cursor=posmod(index,channel.history.size())
+	channel.read(channel.history[cursor])
+	berth=int(channel.base=="lumen")
+	world.preview_time=0.
+	sound.play("knock")
+
+func open_radio():
+	var channel:=sim.story
+	if channel.history.is_empty(): return
+	radio_source=mode
+	radio_cursor=cursor
+	var key: String=channel.history.back()
+	if mode=="chapter": key="chapter%d"%sim.galaxy.d.notice
+	elif mode=="pause" and channel.live!="": key=channel.live
+	elif mode=="dock" and channel.base=="" and "ferry" in channel.history:
+		key="home" if "home" in channel.unread else "ferry"
+	elif not channel.unread.is_empty(): key=channel.unread.back()
+	enter("radio")
+	tune_radio(channel.history.find(key))
+
+func close_radio():
+	# Return to exactly the same tab, ship purchase or unconfirmed choice.
+	var tab:=page
+	enter(radio_source,radio_cursor)
+	page=tab
+	save()
+
+func radio_input(accept: bool,back: bool,turn: int,delta: int):
+	var channel:=sim.story
+	var key: String=channel.history[cursor]
+	if back or Input.is_action_just_pressed("sr_view"):
+		close_radio()
+	elif delta:
+		tune_radio(cursor-delta)
+	elif Input.is_action_just_pressed("sr_focus") and "ferry" in channel.history:
+		tune_radio(channel.history.find("ferry"))
+	elif key=="ferry":
+		if turn:
+			berth=1-berth
+			sound.play("ui")
+		elif accept:
+			channel.send_ferry(["vesper","lumen"][berth])
+			tune_radio(channel.history.find(channel.base))
+			save()
+	elif turn: tune_radio(cursor-turn*mini(6,channel.history.size()-1))
+	elif accept and key=="home" and channel.base=="": tune_radio(channel.history.find("ferry"))
+	elif accept: tune_radio(cursor-1)
+
 func menu_input():
 	var accept := Input.is_action_just_pressed("sr_use")
 	var back := Input.is_action_just_pressed("sr_back")
 	var turn := int(Input.is_action_just_pressed("sr_right"))-int(Input.is_action_just_pressed("sr_left"))
 	var delta := int(Input.is_action_just_pressed("sr_next"))-int(Input.is_action_just_pressed("sr_prev"))
 	var guide := sim.lesson
+	if mode=="radio":
+		radio_input(accept,back,turn,delta)
+		return
+	if mode in ["pause","dock","echo","chapter","report","journal"] and Input.is_action_just_pressed("sr_view") and not guide.phase:
+		open_radio()
+		return
+	if mode=="pause" and Input.is_action_just_pressed("sr_focus"):
+		var selected:=world.Contacts.DREADNOUGHT if sim.op.job()==7 else world.Contacts.TALON
+		if sim.target>=0 and sim.enemies[sim.target].hp>0:
+			selected=world.Contacts.identify(sim,sim.target)
+		world.preview_time=0.
+		rotating=true
+		enter("intel",selected)
+		return
+	if mode=="intel":
+		if back or Input.is_action_just_pressed("sr_focus"):
+			enter("pause")
+		elif delta or turn:
+			var group:=world.Contacts.group(cursor)
+			var first: int=world.Contacts.STARTS[group]
+			var count: int=world.Contacts.STARTS[group+1]-first
+			cursor=world.Contacts.STARTS[posmod(group+turn,world.Contacts.GROUPS.size())] if turn else first+posmod(cursor-first+delta,count)
+			world.preview_time=0.
+			sound.play("ui")
+		elif accept:
+			rotating=not rotating
+			sound.play("ui")
+		return
 	if mode=="opening":
 		if accept or back:
 			if guide.phase==guide.REPLY:
@@ -257,11 +347,13 @@ func menu_input():
 	if mode=="heading":
 		if back: enter("dock")
 		elif delta:
-			cursor=posmod(cursor+delta,4)
+			cursor=posmod(cursor+delta,guide.HEADINGS.size())
 			sound.play("ui")
+		elif accept and cursor==guide.DISPATCH: enter("dispatch",2)
+		elif accept and practice: reload_title()
 		elif accept: depart()
 		return
-	if mode in ["echo","atlas","journal","chapter","workshop","ending","activity"]:
+	if mode in ["echo","atlas","journal","chapter","workshop","forge","ending","activity"]:
 		atlas_input(accept,back,turn,delta)
 		return
 	if mode=="dock" and Input.is_action_just_pressed("sr_focus"):
@@ -275,6 +367,9 @@ func menu_input():
 		return
 	if mode=="chart" and sim.outer() and Input.is_action_just_pressed("sr_focus"):
 		if sim.galaxy.d.echoes[sim.galaxy.current()]: enter("echo")
+		elif not sim.galaxy.traceable():
+			cursor=sim.galaxy.lead()
+			sound.play("ui")
 		else:
 			sim.galaxy.seek(sim)
 			enter("flight")
@@ -323,6 +418,7 @@ func menu_input():
 				elif not has_save and not guide.phase:
 					open_transmission(guide.WRECK)
 				elif sim.galaxy.d.notice>=0: enter("chapter")
+				elif sim.galaxy.d.reveal: enter("echo")
 				elif sim.op.stage()=="stake": enter("stake")
 				elif not sim.op.record.report.is_empty(): enter("report")
 				elif sim.clamps==2 and not sim.pilot.stripped: enter("choice")
@@ -342,8 +438,7 @@ func menu_input():
 		"dock":
 			if back or (accept and cursor==0):
 				if guide.phase:
-					if practice: reload_title()
-					else: enter("heading")
+					enter("heading")
 					return
 				sim.launch()
 				enter("flight")
@@ -393,6 +488,11 @@ func _process(dt):
 			for tick in guide.KNOCKS:
 				if before<tick and guide.elapsed>=tick: sound.play("knock")
 		world.transmission(guide.phase,guide.elapsed)
+	elif mode=="intel":
+		world.inspect_ship(dt if rotating else 0.,cursor)
+	elif mode=="radio":
+		var channel:=sim.story
+		world.radio_scene(dt,channel.CALLS[channel.history[cursor]][1])
 	elif mode in ["title","dock","workshop","ending"]:
 		var hull_id := sim.pilot.ship
 		if mode=="dock":
@@ -461,11 +561,13 @@ func vibrate(event: String):
 func refit(id: int):
 	var p:=sim.pilot
 	if id==21:
-		for i in 6:
-			p.mod=(p.mod+1)%6
+		for i in sim.op.MODS.size():
+			p.mod=(p.mod+1)%sim.op.MODS.size()
 			if p.mod==0 or (p.mod==5 and sim.op.stars()>=10) or (p.mod in range(1,5) and sim.op.record.drop[p.mod-1]): break
+			if p.mod>=6 and sim.galaxy.blueprint(p.mod-6): break
 		sim.receipt=sim.op.MODS[p.mod]+" equipped"
-		if p.mod==0 and true not in sim.op.record.drop and sim.op.stars()<10: sim.receipt="Defeat an ace to recover weapon tech"
+		if p.mod==0 and true not in sim.op.record.drop and sim.op.stars()<10 and sim.galaxy.Veil.HUNT_LIMIT not in sim.galaxy.d.tech:
+			sim.receipt="Defeat an ace or complete Veil hunts"
 	else:
 		var need: int=[1,3,6][id-22]
 		if sim.op.stars()<need:
@@ -479,6 +581,9 @@ func dispatch_input(accept: bool,back: bool,turn: int,delta: int):
 	var op:=sim.op
 	var close:=back or Input.is_action_just_pressed("sr_chart")
 	if mode=="dispatch":
+		if sim.docked and (close or turn!=0):
+			enter("heading",sim.lesson.DISPATCH)
+			return
 		if turn!=0:
 			if turn>0: open_atlas()
 			else: enter("chart",sim.waypoint)
@@ -494,10 +599,15 @@ func dispatch_input(accept: bool,back: bool,turn: int,delta: int):
 			sound.play("ui")
 			save()
 		if accept:
+			if practice:
+				if cursor==7 and not op.unlocked(sim): sound.play("impact")
+				else: reload_title()
+				return
 			if not op.begin(sim,cursor):
 				sound.play("impact")
 				return
 			enter("flight")
+			sound.play("launch")
 			save()
 		return
 	if mode=="report":
@@ -577,6 +687,7 @@ func film_steer(dt: float,offset: Vector3,burn: bool,fire: bool):
 
 func open_atlas():
 	area=sim.galaxy.zone()
+	veil_map=sim.galaxy.deep()
 	enter("atlas",sim.galaxy.slot(sim.galaxy.current())+1)
 
 func atlas_input(accept: bool,back: bool,turn: int,delta: int):
@@ -588,6 +699,9 @@ func atlas_input(accept: bool,back: bool,turn: int,delta: int):
 	match mode:
 		"atlas":
 			if close: enter("flight")
+			elif Input.is_action_just_pressed("sr_view"):
+				veil_map=not veil_map
+				sound.play("ui")
 			elif north: enter("journal")
 			elif turn:
 				if turn>0: enter("chart",sim.waypoint)
@@ -598,6 +712,7 @@ func atlas_input(accept: bool,back: bool,turn: int,delta: int):
 				cursor=posmod(cursor+delta,9)
 				if accept:
 					var id:=area*8+cursor if cursor else 0
+					if veil_map and id and a.unlocked(id+48): id+=48
 					if id==a.current(): enter("chart",sim.waypoint)
 					elif a.jump(sim,id):
 						enter("flight")
@@ -611,11 +726,21 @@ func atlas_input(accept: bool,back: bool,turn: int,delta: int):
 				if accept:
 					var id: int=a.d.contracts[cursor][0]
 					area=a.region(id)
+					veil_map=false
 					enter("atlas",a.slot(id)+1)
 		"echo":
-			if accept or close: enter("flight")
+			if delta and not a.deep(): cursor=1-cursor
+			if accept or close:
+				if accept and cursor==0 and not a.deep():
+					if not a.jump(sim,a.current()+48):
+						sound.play("impact")
+						return
+				a.d.reveal=false
+				enter("flight")
+				save()
 		"chapter":
 			if accept or close:
+				sim.story.read("chapter%d"%a.d.notice)
 				a.d.notice=-1
 				enter("flight")
 				save()
@@ -627,6 +752,10 @@ func atlas_input(accept: bool,back: bool,turn: int,delta: int):
 				save()
 		"workshop":
 			if close or north: enter("dock")
+			elif turn or Input.is_action_just_pressed("sr_view"):
+				area=a.zone()
+				feedback=""
+				enter("forge",a.slot(a.current()))
 			else:
 				cursor=posmod(cursor+delta,12)
 				if delta: feedback=""
@@ -639,6 +768,23 @@ func atlas_input(accept: bool,back: bool,turn: int,delta: int):
 					sim.service()
 					sound.play("ui")
 					save()
+		"forge":
+			if close or north or turn or Input.is_action_just_pressed("sr_view"):
+				feedback=""
+				enter("workshop")
+				return
+			area=posmod(area+shoulder,6)
+			cursor=posmod(cursor+delta,8)
+			if shoulder or delta: feedback=""
+			if accept:
+				var id:=49+area*8+cursor
+				var previous: int=a.grade(id)
+				feedback=a.forge(id)
+				if a.grade(id)>previous:
+					sim.service()
+					sound.play("reward")
+					save()
+				else: sound.play("impact")
 		"ending":
 			cursor=posmod(cursor+delta,2)
 			if close: enter("workshop",11)
@@ -646,6 +792,8 @@ func atlas_input(accept: bool,back: bool,turn: int,delta: int):
 				a.d.ending=cursor+1
 				feedback="Meridian online"
 				sim.service()
+				sim.story.collect(sim)
+				sim.story.read("refuge" if a.d.ending==1 else "citadel")
 				enter("workshop",11)
 				sound.play("reward")
 				save()

@@ -9,8 +9,8 @@ const CALLS = [
 	"That little girl was my mother. She kept the light on",
 	"her whole life. This morning, something knocked."],
 	["03    /    LIVE TRANSMISSION", "TETHRA BUOY", "SIGNAL JAMMED", "MIRA VALE",
-	"Three knocks. Then a raider cut the signal.",
-	"Get Talon off that buoy, pilot. I’ll guide you in."],
+	"Talon’s jamming our signal. Take him down.",
+	"Then scan the buoy for a trace of the lost fleet."],
 	["04    /    SIGNAL RESTORED", "TETHRA BUOY", "LIVE", "CAPTAIN VALE",
 	"We made it to Choir. The crew’s asleep in the ice.",
 	"You have half the route. The other half is on my ship."],
@@ -54,7 +54,7 @@ func transmission(h):
 		if page>0: h.label(h.key("LEFT","PAD LEFT")+"    Previous",Vector2(x+499,900),25,h.MUTED)
 		h.label(h.key("C","EAST")+"    Skip to flight",Vector2(x+1128,900),25,h.MUTED,2)
 	else:
-		h.label("SURVEY   +215 CR    /    +2 REP",Vector2(x+1128,900),27,h.CYAN,2)
+		h.label("SURVEY   +%d CR   /   +2 REP      •      BALANCE   %d CR"%[h.f.SURVEY_PAY,h.f.pilot.credits],Vector2(x+1128,900),26,h.CYAN,2)
 
 func flight(h):
 	var f = h.f
@@ -80,12 +80,12 @@ func flight(h):
 	elif g.phase==g.BUOY:
 		title = "02    /    REACH THE BUOY"
 		if f.work==2:
-			title = "03    /    READ THE ECHOES"
+			title = "03    /    TRACE THE LOST FLEET"
 			action = "Hold "+fire+" on each diamond"
 			tip = steer+"    Aim     Hold "+locate+" for help"
 		elif f.interaction()==2:
 			action = use+"    Start the survey"
-			tip = "Engines holding position"
+			tip = "Scan all three echoes for %d CR"%f.SURVEY_PAY
 		elif f.auto:
 			action = "Approaching Tethra Buoy"
 			tip = "Autopilot brakes at the buoy"
@@ -116,9 +116,9 @@ func flight(h):
 	elif f.work==2:
 		line = ["That’s her signal. Keep the beam on it.","One. There’s another to your left.","Two. One last knock."][f.scan]
 	elif g.phase==g.HOME and f.auto and f.interaction()!=0:
-		line = "We’ve got half the route. Let’s get you paid."
+		line = "Credits buy gear. Reputation unlocks new ships."
 	elif g.phase==g.BUOY and f.remaining<=0 and f.interaction()<0 and g.elapsed<8.:
-		line = "The bounty’s yours. Now for that signal."
+		line = "Bounties go straight to your account."
 	if line!="" and f.remaining<=0:
 		h.label("MIRA   /   "+line,Vector2(h.mid.x,154),24,h.PALE,1)
 	if f.auto: h.label("AUTO",Vector2(h.mid.x,773),22,h.CYAN,1)
@@ -127,47 +127,52 @@ func dock(h):
 	var x: float = h.mid.x+41.
 	var use: String = h.key("ENTER","SOUTH")
 	var pilot = h.f.pilot
+	var price: int = pilot.PRICE[3]
 	var instruction := ""
 	var hint := ""
 	if 3 in pilot.fitted:
-		instruction = "Shield fitted    /    +45 SHD"
-		hint = h.key("C","EAST")+"    "+("Finish practice" if h.game.practice else "Choose your next job")
+		instruction = "Shield fitted    /    %d SHD"%pilot.shields()
+		hint = h.key("C","EAST")+"    Choose your next job"
 	elif 3 in pilot.owned:
-		instruction = "Refit your shield in Kits"
-		hint = "Fitting owned equipment is free."
-	elif pilot.credits<360:
-		instruction = "Save up for a shield"
-		hint = "Dock with ore or freight to sell it."
+		instruction = "Refit for free in Kits"
+		hint = "Select Shield array and press "+use+"."
+	elif pilot.credits<price:
+		instruction = "%d CR short of a shield"%(price-pilot.credits)
+		hint = "Sell water at Lumen or take a job."
 	elif h.game.page!=1:
 		instruction = h.key("LEFT / RIGHT","PAD L / R")+"    Find Kits"
-		hint = "Fit a shield or save your credits."
+		hint = "REP unlocks gear. Spend CR to buy it."
 	elif h.game.cursor!=1:
 		instruction = "Select Shield array"
 		hint = h.key("UP / DOWN","PAD UP / DOWN")+"    Move between items"
 	else:
 		instruction = use+"    Buy and fit shield"
-		hint = "360 CR buys 45 more shield points."
-	h.panel(x,74,546,185)
+		hint = "%d to %d SHD   /   %d CR left"%[pilot.shields(),pilot.shields()+pilot.SHIELD_GAIN,pilot.credits-price]
+	h.panel(x,74,546,208)
 	h.label("05    /    FIRST PAYDAY",Vector2(x+22,115),26,h.CYAN)
-	h.label(instruction,Vector2(x+22,179),33,h.GOLD)
-	h.label(hint,Vector2(x+22,226),24,h.PALE,0,h.BODY)
+	h.label("Start %d   +   Bounty %d   +   Survey %d CR"%[pilot.STARTING_CREDITS,h.f.REWARDS[0],h.f.SURVEY_PAY],Vector2(x+22,155),25,h.PALE)
+	h.label(instruction,Vector2(x+22,212),33,h.GOLD)
+	h.label(hint,Vector2(x+22,253),24,h.PALE,0,h.BODY)
 
 func heading(h):
 	var x: float = h.mid.x-536.
+	var g = h.f.lesson
+	var jobs: bool = h.game.cursor==g.DISPATCH
 	h.backdrop()
-	h.panel(x-38,90,1148,780)
-	h.label("MIRA   /   VESPER CONTROL",Vector2(x,157),25,h.CYAN)
-	h.label("The light is still on.",Vector2(x,236),62)
-	h.label("I’ve marked the Kestrel on your chart. Find her recorder",Vector2(x,299),29,h.PALE,0,h.BODY)
-	h.label("and we can bring them home. Where to first, pilot?",Vector2(x,343),29,h.PALE,0,h.BODY)
-	var picks := [
-		["The Kestrel","STORY","Cut the clamps to recover the other half of the route."],
-		["Cinder Belt","MINING","Mine ore with your guns. Dock to sell it for credits."],
-		["Patrol Lane","BOUNTIES","Hunt the remaining raiders. Spend your bounty at port."],
-		["Ilex Exchange","EXPLORE","Jump to Ilex. Complete three jobs to reveal its vault."]]
-	for i in picks.size():
-		h.entry(Vector2(x,402+79*i),1072,picks[i][0],picks[i][1],h.game.cursor==i)
-	h.label(picks[h.game.cursor][2],Vector2(x,746),26,h.PALE,0,h.BODY)
-	h.label(h.key("ENTER","SOUTH")+"    Launch",Vector2(x,821),27,h.GOLD)
-	h.label(h.key("C","EAST")+"    Back",Vector2(x+293,821),26)
-	h.label(h.key("TAB","WEST")+"    Chart in flight",Vector2(x+1072,821),25,h.CYAN,2)
+	h.panel(x-38,55,1148,850)
+	h.label("06    /    MIRA AT VESPER CONTROL",Vector2(x,121),25,h.CYAN)
+	h.label("PRACTICE" if h.game.practice else "%d CR    /    %d REP"%[h.f.pilot.credits,h.f.pilot.rep],Vector2(x+1072,121),26,h.GOLD,2)
+	h.label("The light is still on.",Vector2(x,200),62)
+	h.label("Find the Kestrel’s recorder and we can bring them home.",Vector2(x,253),29,h.PALE,0,h.BODY)
+	h.label("Need better gear first? Dispatch has paying work.",Vector2(x,296),29,h.PALE,0,h.BODY)
+	for i in g.HEADINGS.size():
+		var choice: Array = g.HEADINGS[i]
+		h.entry(Vector2(x,334+69*i),1072,choice[0],choice[1],h.game.cursor==i)
+	h.label(g.HEADINGS[h.game.cursor][2],Vector2(x,715),26,h.PALE,0,h.BODY)
+	var action := "Finish practice" if h.game.practice else "Launch"
+	if jobs: action = "Browse jobs"
+	h.label(h.key("ENTER","SOUTH")+"    "+action,Vector2(x,784),27,h.GOLD)
+	h.label(h.key("UP / DOWN","PAD UP / DOWN")+"    Choose",Vector2(x+536,784),25,h.PALE,1)
+	h.label(h.key("C","EAST")+"    Back to port",Vector2(x+1072,784),26,h.PALE,2)
+	h.label("Hold "+h.key("CTRL","L2")+" to brake in flight",Vector2(x,852),25,h.CYAN)
+	h.label(h.key("TAB","WEST")+" then LEFT    Galaxy      /      "+h.key("TAB","WEST")+" then RIGHT    Dispatch",Vector2(x+1072,852),25,h.CYAN,2)
