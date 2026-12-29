@@ -1,8 +1,8 @@
 extends RefCounted
 
-const POWER = ["Side kick","Auto turret","Afterburner","Torpedo","Cloak","Drone wing"]
-const COOLDOWN = [4.,19.,12.,9.,17.,24.]
-const DURATION = [.31,9.,3.4,.75,6.,11.]
+const POWER = ["Side kick","Auto turret","Afterburner","Torpedo","Cloak","Drone wing","Arc pulse","Overdrive"]
+const COOLDOWN = [4.,19.,12.,9.,17.,24.,14.,18.]
+const DURATION = [.31,9.,3.4,.75,6.,11.,.45,5.]
 var cooldown := 0.
 var power := 0.
 var pulse := 0.
@@ -30,6 +30,7 @@ func reset(service: bool):
 
 func cloaked(f) -> bool: return power>0 and f.pilot.ship==4
 func burning(f) -> bool: return power>0 and f.pilot.ship==2
+func overdrive(f) -> bool: return power>0 and f.pilot.ship==7
 
 func activate(f,slide: Vector2):
 	if cooldown>0 or f.work>=0 or f.drill>=0 or f.docked: return
@@ -49,7 +50,19 @@ func activate(f,slide: Vector2):
 	if id==0: f.energy=minf(100.,f.energy+mark*18.)
 	if id==1: power+=4.*mark
 	if id==2: power+=mark
-	cooldown=COOLDOWN[id]*(.7 if f.galaxy.relic(5) else 1.)
+	if id==6:
+		f.energy=100.
+		f.winded=false
+		for i in f.enemies.size():
+			var e: Dictionary=f.enemies[i]
+			if e.hp>0 and f.pos.distance_to(e.p)<580. and f.clear_line(f.pos,e.p):
+				link(f.pos,e.p)
+				f.wound(i,72.+mark*24.)
+	elif id==7:
+		f.heat=0.
+		f.overheated=false
+		power+=mark*1.5
+	cooldown=COOLDOWN[id]*(.7 if f.galaxy.relic(5) else 1.)*(1.-.02*f.galaxy.power[4])
 	pulse=0.
 	kick=.22
 	f.say(POWER[id].to_upper())
@@ -74,6 +87,7 @@ func prepare(f,dt: float,steer: Vector2,brake: bool,burn: bool):
 	for link in links: link.life-=dt
 	while links.size()>0 and links[0].life<=0: links.pop_front()
 	power=maxf(0,power-dt)
+	if overdrive(f): f.heat=maxf(0.,f.heat-dt*65.)
 	cooldown=maxf(0,cooldown-dt)
 	pulse-=dt
 	mine_timer-=dt
@@ -134,12 +148,13 @@ func nearest(f,at: Vector3,skip: int,distance: float) -> int:
 	return result
 
 func shot(f):
-	var damage: float=1.+.08*f.galaxy.level(2)+.03*f.galaxy.rank(2)
+	var damage: float=f.pilot.gun_multiplier()
 	if cloaked(f):
 		power=0.
-		damage=4.+2.*f.galaxy.mastery(4)
+		damage=(4.+2.*f.galaxy.mastery(4))*(1.+.02*f.galaxy.power[0])
 		f.say("AMBUSH")
 	if f.pilot.mod==5: damage*=1.48
+	if f.pilot.mod==11 and f.boost: damage*=1.7
 	if f.pilot.mod==4 and mine_timer<=0:
 		mine_timer=1.35
 		f.shots.append({"p":f.pos+f.basis.z*8.,"v":Vector3.ZERO,"life":8.,"id":-6})
@@ -159,4 +174,16 @@ func hit(f,i: int,amount: float):
 				victim.v=victim.v*.34+(f.pos-victim.p).normalized()*23.
 				victim.reload+=.16
 		3: amount*=1.25 if victim.get("role","") in ["ace","turret","core","node"] else 1.08
+		6:
+			if f.pos.distance_to(victim.p)<=250.: amount*=1.65
+		9:
+			if f.pos.distance_to(victim.p)>450.: amount*=1.65
+	var before: float=victim.hp
 	f.wound(i,amount)
+	# Shielded targets and overkill cannot be farmed for repairs.
+	var dealt:=maxf(0.,before-maxf(0.,victim.hp))
+	match f.pilot.mod:
+		7: f.shield=minf(f.pilot.shields(),f.shield+dealt*.12)
+		8:
+			if f.hull>0: f.hull=minf(f.pilot.armor(),f.hull+dealt*.04)
+		10: cooldown=maxf(0.,cooldown-dealt*.02)

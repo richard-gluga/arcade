@@ -52,6 +52,9 @@ export function market({ field, controls, on, tally, say, done, intel, perfect, 
  ${disc(0, -6, 18, 'url(#varnish)', 'url(#leaf)', 2)}${label(0, -6, ['☀', '✦', '☾', '✧'][i], 24)}</g>`,
    )
    .join('')}
+ <path id="trailRed" stroke="#a21635" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="2 12" pointer-events="none"/>
+ <path id="trailMint" stroke="#b1ffea" stroke-width="4" fill="none" stroke-dasharray="3 9" stroke-linecap="round" pointer-events="none"/>
+ <g id="destination" pointer-events="none">${disc(0, 0, 11, '#101429b0', '#a1ffe4', 2)}${label(0, 0, '✦', 15, '#afffe2')}</g>
  ${repeat(3, (i) => actor('crowd' + i, '#5b4241', '#d7af87'))}
  ${actor('pocket', '#663580', '#fcafdb')}${actor('runner', '#141f37', '#ff3d2d')}
  ${actor('player', '#ecaf44', '#84faff')}
@@ -164,6 +167,8 @@ export function market({ field, controls, on, tally, say, done, intel, perfect, 
       [u, v] = ring[(i + 1) % 8];
     const fx = a + (u - a) * (step % 1),
       fy = b + (v - b) * (step % 1);
+    // Show which corner the Fox will take, even when the scarf stops moving.
+    el('trailRed').setAttribute('d', `M${fx} ${fy} L${u} ${v}`);
     place('runner', fx, fy, (Math.atan2(v - b, u - a) * 180) / Math.PI);
     frozen = Math.max(0, frozen - dt);
     if (start && !frozen) pocketClock += dt;
@@ -207,6 +212,9 @@ export function market({ field, controls, on, tally, say, done, intel, perfect, 
       if (valid(x + (dx * delta) / distance, y)) x += (dx * delta) / distance;
       if (valid(x, y + (dy * delta) / distance)) y += (dy * delta) / distance;
     }
+    el('destination').style.display = distance > 31 ? '' : 'none';
+    place('destination', tx, ty);
+    el('trailMint').setAttribute('d', distance > 31 ? `M${x} ${y} L${tx} ${ty}` : '');
     place('player', x, y, face);
     place('marker', x, y);
     place('callout', x, y - 39);

@@ -41,6 +41,12 @@ try {
   const tap = (s) => page.locator(s).tap();
   const pad = (i) => page.evaluate((i) => window.tapPad(i), i);
   const act = async (name) => page.locator('#playfield[data-act="' + name + '"]').waitFor();
+  // Reduced motion leaves the illustrated opening in place without advancing it.
+  const still = (selector) => page.locator(selector).evaluate((c) => c.toDataURL());
+  await page.waitForFunction(() => document.querySelector('.overture')?.width >= 390);
+  const title = await still('.overture');
+  await page.waitForTimeout(150);
+  assert.equal(title === (await still('.overture')), true);
   await tap('#playBtn');
   await tap('#leave');
   assert.deepEqual((await read()).intel.story, newStory());
@@ -73,6 +79,10 @@ try {
   await page.locator('[data-beat=mail]').waitFor();
   await tap('#stagePause');
   await page.locator('#unpause').waitFor();
+  const hold = await still('.story-arena canvas');
+  await page.waitForTimeout(150);
+  assert.equal(hold === (await still('.story-arena canvas')), true);
+  assert.equal(await page.locator('.story-voice canvas').count(), 1);
   await pad(0);
   await page.locator('#unpause').waitFor({ state: 'hidden' });
   await tap('#leave');

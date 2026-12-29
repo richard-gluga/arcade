@@ -3,6 +3,7 @@ extends SceneTree
 const Game = preload("res://scripts/main.gd")
 const Flight = preload("res://scripts/flight.gd")
 const Profile = preload("res://scripts/profile.gd")
+const Pilot = preload("res://tests/sortie_pilot.gd")
 var failures := 0
 var game: Game
 
@@ -116,13 +117,15 @@ func run():
 	check(f.interaction()==0 and f.hull==100,"return under escort")
 	await tap(JOY_BUTTON_A)
 	check(game.mode=="dock" and g.phase==g.REFIT and f.pilot.credits==400,"first payday")
-	restore(f)
+	var payday := restore(f)
+	check(not payday.op.begin(payday,8) and payday.docked,"travel encounters cannot launch from port")
+	check(payday.op.begin(payday,6) and payday.pilot.credits==400 and payday.shield==60,"can save credits and take freight")
 	await tap(JOY_BUTTON_DPAD_RIGHT)
 	await tap(JOY_BUTTON_DPAD_RIGHT)
 	await tap(JOY_BUTTON_DPAD_DOWN)
 	await tap(JOY_BUTTON_A)
 	check(f.pilot.credits==40 and f.shield==105 and f.pilot.rep==3,"equip shield")
-	restore(f)
+	var refit := restore(f)
 	await tap(JOY_BUTTON_B)
 	check(game.mode=="heading","offer next jobs")
 	await tap(JOY_BUTTON_A)
@@ -137,9 +140,69 @@ func run():
 	game.sound.stop_all()
 	game.queue_free()
 	await process_frame
+	await contract_check(refit)
+	game.sound.stop_all()
+	game.queue_free()
+	await process_frame
 	await practice_check()
 	if not failures: print("First flight check passed")
 	quit(int(failures>0))
+
+func contract_check(f: Flight):
+	# Branch from the refit checkpoint, as if resuming after a restart.
+	game=Game.new()
+	game.sandbox=true
+	game.sim=f
+	root.add_child(game)
+	game.enter("dock")
+	await tap(JOY_BUTTON_A)
+	await tap(JOY_BUTTON_DPAD_UP)
+	await tap(JOY_BUTTON_A)
+	check(game.mode=="dispatch" and game.cursor==2 and f.docked,"preview sprint while docked")
+	await tap(JOY_BUTTON_START)
+	check(game.mode=="heading" and game.cursor==f.lesson.DISPATCH,"back to job choice")
+	await tap(JOY_BUTTON_A)
+	for i in 3: await tap(JOY_BUTTON_DPAD_UP)
+	await tap(JOY_BUTTON_A)
+	check(game.mode=="dispatch" and game.cursor==7 and f.docked and not f.op.active(),"locked job stays docked")
+	await tap(JOY_BUTTON_B)
+	await tap(JOY_BUTTON_B)
+	check(game.mode=="dock" and f.lesson.phase==f.lesson.REFIT and f.pilot.credits==40,"cancel keeps refit")
+	await tap(JOY_BUTTON_A)
+	await tap(JOY_BUTTON_DPAD_UP)
+	await tap(JOY_BUTTON_A)
+	await tap(JOY_BUTTON_A)
+	check(game.mode=="flight" and f.op.job()==2 and not f.docked and not f.lesson.phase,"accept a paid job")
+	if f.op.job()!=2: return
+	check(restore(f).op.job()==2,"job resume after launch")
+	await tap(JOY_BUTTON_X)
+	check(game.mode=="orders","review orders")
+	await tap(JOY_BUTTON_A)
+	for i in 120*115:
+		if not f.op.active(): break
+		Pilot.fly(f)
+	await physics_frame
+	await physics_frame
+	check(game.mode=="report" and not f.op.record.report.is_empty(),"complete first job")
+	if f.op.record.report.is_empty(): return
+	var reward: int = f.op.REWARDS[2]+f.op.record.medals[2]*f.op.MEDAL_PAY
+	check(f.op.record.report[3]==reward and f.pilot.credits==40+reward,"base pay plus medal")
+	var paid := restore(f)
+	check(paid.pilot.fitted==[3] and paid.pilot.charted and paid.enemies[0].hp<=0 and paid.enemies[1].hp>0,"patrol and fittings restored")
+	await tap(JOY_BUTTON_A)
+	await tap(JOY_BUTTON_X)
+	await tap(JOY_BUTTON_DPAD_RIGHT)
+	check(game.mode=="dispatch" and not f.docked,"find more jobs through the normal chart")
+	await tap(JOY_BUTTON_DPAD_LEFT)
+	check(game.mode=="chart","return to chart")
+	for i in game.cursor: await tap(JOY_BUTTON_DPAD_UP)
+	await tap(JOY_BUTTON_A)
+	for i in 600:
+		if f.interaction()==0: break
+		f.step(f.STEP,Vector2.ZERO,Vector2.ZERO,false,false,false,false)
+	await tap(JOY_BUTTON_A)
+	check(f.docked and f.pilot.credits==40+reward and f.shield==105,"dock again with one payout")
+	check(not f.op.can_begin(f),"regular docking keeps normal launch rules")
 
 func practice_check():
 	# A pre-introduction v4 save can rehearse the lesson without rewriting it.
@@ -173,5 +236,25 @@ func practice_check():
 	for i in 8: await process_frame
 	check(current_scene.mode=="title" and not current_scene.practice,"exit practice")
 	check(current_scene.sim.pilot.credits==937 and FileAccess.get_file_as_string(Profile.PATH)==snapshot,"practice leaves save untouched")
+	# Exercise the other practice exit from a docked lesson. Even cycling
+	# rivals (normally an autosave) must leave the original career intact.
+	await tap(JOY_BUTTON_X)
+	for i in 8: await process_frame
+	var training: Flight = current_scene.sim
+	training.pilot.charted = true
+	training.scan = 3
+	training.dock(false)
+	training.lesson.change(training.lesson.REFIT)
+	current_scene.enter("dock")
+	await tap(JOY_BUTTON_B)
+	await tap(JOY_BUTTON_DPAD_UP)
+	await tap(JOY_BUTTON_A)
+	await tap(JOY_BUTTON_DPAD_UP)
+	await tap(JOY_BUTTON_Y)
+	check(current_scene.mode=="dispatch" and training.op.record.rival==1,"preview practice jobs")
+	await tap(JOY_BUTTON_A)
+	for i in 8: await process_frame
+	check(current_scene.mode=="title" and not current_scene.practice,"finish practice from Dispatch")
+	check(FileAccess.get_file_as_string(Profile.PATH)==snapshot,"practice never writes rival or career")
 	await tap(JOY_BUTTON_A)
 	check(current_scene.mode=="flight" and current_scene.sim.lesson.phase==0,"resume bypasses prologue")

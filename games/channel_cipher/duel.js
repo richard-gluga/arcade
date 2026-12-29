@@ -1,4 +1,5 @@
-import { enamel, bolt } from './actors.js';
+import { lamp, star, flare, ring } from './spectacle.js';
+import { enamel, bolt, cut } from './actors.js';
 import {
   actor,
   box,
@@ -55,6 +56,39 @@ export function floor(g, t, level, reduced) {
     path(g, ink, x - 40, 133, x, 97, x + 40, 133, x + 25, 138, x + 15, 203, x - 15, 203, x - 25, 138);
     box(g, '#f3bb75', x - 13, 140, 26, 48, 6);
     glow(g, x, 166, 88);
+  }
+  // The stage wings drift independently of the fight plane.
+  const clock = reduced ? 0 : t;
+  for (const side of [-1, 1]) {
+    g.save();
+    g.translate(400 + side * 405, 0);
+    g.scale(-side, 1);
+    const velvet = level % 2 ? '#912c41' : '#1a3854';
+    cut(
+      g,
+      enamel(g, 0, 157, [velvet, '#23152c']),
+      'M-52 -102H323Q285 38 109 57Q78 120 9 175L-66 103Z',
+      ink,
+      3,
+    );
+    for (let i = 0; i < 5; i++) {
+      g.save();
+      g.translate(i * 27, -i * 13);
+      cut(g, '#fff4a010', 'M0 -30Q8 66 -26 163Q49 55 33 -43');
+      cut(g, '#120c2255', 'M33 -49Q29 40 1 122Q59 22 51 -31');
+      g.restore();
+    }
+    cut(g, null, 'M-12 178Q78 117 105 54Q285 36 316 -70', gold, 3);
+    cut(g, null, 'M-12 171Q70 115 97 49Q283 26 308 -70', '#dd824a', 1.8);
+    for (const a of [0, 1, 2]) {
+      const x = 104 + a * 47;
+      stroke(g, gold, 1.7, x, 46 - a * 9, x, 69 - a * 9);
+      bolt(g, x, 70 - a * 9, 5);
+    }
+    g.translate(62 + Math.sin(clock * 1.3) * 6, 139);
+    g.scale(0.74, 0.74);
+    lamp(g, 0, 0, 242, clock, 150);
+    g.restore();
   }
   if (level === 3) {
     // Strobing tunnel lamps become stationary markers with reduced motion.
@@ -260,16 +294,30 @@ export function duel({
         duck = choice === 'D' ? f : 0,
         back = choice === 'B' ? f : 0;
       const step = state === 'cue' ? clamp(age / wait()) : 0;
-      const hop = Math.sin(t * 5) * 3;
+      const clock = reduced ? 0 : t;
+      const hop = Math.sin(clock * 4) * 2;
       hero = 198 + f * (counter ? 202 : 35) - back * 95 - (!correct ? recoil * 52 : 0);
       enemy =
         594 - f * (counter ? 57 : 210) + (counter && correct ? recoil * 54 : 0) + (finished ? age * 170 : 0);
       const base = 394;
       oval(g, '#0e1326bc', hero, base, 64, 10);
       oval(g, '#0e1326bc', enemy, base, 62, 10);
+      if (!reduced && f > 0.01) {
+        // Short brush strokes show the origin of a lunge.
+        for (let j = 0; j < 14; j++) {
+          const u = counter ? hero : enemy;
+          const h = 209 + j * 13 + 6 * Math.sin(j * 7);
+          const len = (counter ? -1 : 1) * f * (70 + 80 * Math.cos(j * 13));
+          path(g, j % 3 ? '#ffcf843c' : '#fff0b5ac', u, h, u + len, h + 4, u, h + 6);
+        }
+      }
+      if (counter && state === 'cue') {
+        glow(g, hero + 54, 264, 70);
+        star(g, hero + 54, 264, 16 + 6 * Math.sin(clock * 6), mint);
+      }
       actor(g, hero, base + hop - 120 * leap, {
         size: 1.41,
-        phase: t * 23,
+        phase: clock * 3 + f * 3.5,
         leap,
         duck,
         reach: counter ? f : 0,
@@ -280,7 +328,7 @@ export function duel({
         size: 1.48,
         warden: true,
         dir: -1,
-        phase: t * 27,
+        phase: clock * 3.2 + f * 3.6,
         run: counter ? 0 : f,
         reach: counter ? 0 : f,
         stumble: finished ? 1 : counter ? recoil : 0,
@@ -298,16 +346,37 @@ export function duel({
       g.save();
       g.translate(ox, oy);
       g.rotate(angle);
-      if (state === 'rush' && !counter) path(g, '#ffce7777', 0, 0, -133, 23, -121, -43);
+      if (state === 'rush' && !counter && !reduced) {
+        g.save();
+        if (attack === 'J') g.scale(1, -1);
+        cut(g, '#f49b2866', 'M-12 0L-147 6Q-153 -57 -83 -117Q-98 -37 -12 0');
+        cut(g, '#fff3ad', 'M-144 0Q-144 -78 -69 -129Q-135 -65 -133 0');
+        ring(g, 0, 0, 151, 1.8, gold, 3.24, 0.84);
+        g.restore();
+      }
       stroke(g, ink, 12, 18, 0, -135, 0);
       stroke(g, '#cedee5', 6, 18, 0, -135, 0);
       oval(g, gold, -135, 0, 9);
+      for (let j = 0; j < 4; j++) stroke(g, gold, 3, -24 - j * 5, -4, -24 - j * 5, 4);
       oval(g, '#8e2e40', -135, 0, 5);
+      if (!counter) {
+        glow(g, -135, 0, 22 + 24 * step);
+        star(g, -135, 0, 5 + step * 12);
+      }
       g.restore();
       if (counter && f > 0) {
         stroke(g, ink, 11, hero + 38, 260, hero + 88 + f * 62, 244);
         stroke(g, mint, 5, hero + 38, 260, hero + 88 + f * 62, 244);
       }
+      if (land && !reduced)
+        flare(
+          g,
+          counter ? 488 : 260,
+          attack === 'D' ? 207 : attack === 'J' ? 354 : 251,
+          age / (correct ? 0.32 : 0.5),
+          counter ? 148 : 87,
+          correct ? mint : '#ff654b',
+        );
       fragments(g, debris, dt, 406);
       if (level === 5) {
         for (let i = 0; i < 7; i++) {
@@ -335,7 +404,10 @@ export function duel({
       }
       if (state === 'cue' || state === 'ready') {
         const c = counter ? mint : gold;
+        box(g, enamel(g, 28, 79, [gold, '#854331', gold]), 289, 26, 222, 83, 27);
         box(g, ink, 292, 29, 216, 77, 26);
+        bolt(g, 302, 65);
+        bolt(g, 498, 65);
         text(g, state === 'cue' ? labels[attack] : 'En garde', 400, 60, 34, c);
         box(g, '#4d3d45', 309, 88, 182, 6, 3);
         box(g, c, 309, 88, 182 * (intel.relaxed ? 1 : 1 - step), 6, 3);
@@ -345,6 +417,10 @@ export function duel({
           g.setLineDash([12, 10]);
           stroke(g, '#ff9b7e', 3, hero - 33, targetY, enemy - 60, targetY);
           g.setLineDash([]);
+          for (let j = 0; j < 3; j++) {
+            const x = enemy - 97 - j * 29 - (reduced ? 0 : (clock * 86) % 29);
+            stroke(g, '#ffdbac', 3, x + 7, targetY - 7, x, targetY, x + 7, targetY + 7);
+          }
         }
       }
     },

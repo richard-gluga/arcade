@@ -65,7 +65,7 @@ static func travel(f,dt: float):
 			if s.age<2.5 and dist>66 and not f.drive.cloaked(f):
 				s.v=s.v.lerp((f.pos-s.p).normalized()*234.,1.-exp(-dt*2.3))
 			if segment_hit(old,s.p,f.pos,8.):
-				f.damage(28.,old)
+				f.damage(s.get("damage",28.),old)
 				s.life=0.
 			elif dist>s.closest+2. and s.closest<36.:
 				f.drive.bonus(f,29.,"PERFECT EVADE")
@@ -75,7 +75,10 @@ static func travel(f,dt: float):
 		elif s.id==-1:
 			if segment_hit(old,s.p,f.pos,7.):
 				if s.get("snare",false): f.drive.snare=1.15
-				f.damage(10.,old)
+				elif s.get("pattern",-1)==4 and f.invulnerable<=0:
+					f.lock=0.
+					f.say("PULSE   /   LOCK LOST")
+				f.damage(s.get("damage",10.),old)
 				s.life = 0.
 		elif s.id==-3:
 			if segment_hit(old,s.p,f.lantern,18.):

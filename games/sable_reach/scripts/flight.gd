@@ -41,6 +41,9 @@ func _init():
 
 func bodies() -> Array: return galaxy.bodies if outer() else CYLINDERS
 
+func combat_rating() -> int:
+	return roundi((hull+shield+1.8*pilot.firepower())/25.)
+
 func build_field():
 	cells.clear()
 	fields.clear()
@@ -121,7 +124,7 @@ func step(dt: float, stick: Vector2, strafe: Vector2, braking: bool, burn: bool,
 	while effects.size() and effects[0].life<=0: effects.pop_front()
 	if invulnerable < -3.: shield = minf(shield+dt*(20. if galaxy.relic(2) else 10.),pilot.shields())
 	if stick.length()>.13 or strafe.length()>.13 or braking or burn or focus: auto = false
-	if braking or burn or focus or shoot or missile: cruise = false
+	if braking or burn or (focus and not galaxy.d.seeking) or shoot or missile: cruise = false
 	var old_pos := pos
 	if lesson.phase:
 		# Flight school holds a safe position while reading, aiming or scanning.
@@ -173,6 +176,7 @@ func step(dt: float, stick: Vector2, strafe: Vector2, braking: bool, burn: bool,
 
 func move(dt: float, stick: Vector2, strafe: Vector2, braking: bool, burn: bool):
 	assist_bank = 0.
+	if galaxy.d.event.kind=="tune": return
 	if galaxy.d.seeking and focus and stick.length()<.12:
 		align_to((galaxy.secret-pos).normalized(),dt*1.78)
 	elif auto: approach(dt)
@@ -184,7 +188,18 @@ func move(dt: float, stick: Vector2, strafe: Vector2, braking: bool, burn: bool)
 	if energy>24: winded = false
 	boost = burn and not braking and not winded and work<0 and drive.snare<=0
 	var drain := (16.8 if 4 in pilot.fitted else 27.)*(1.-.07*galaxy.level(4))*(.6 if galaxy.relic(6) else 1.)
-	energy = clampf(energy+dt*(-drain if boost else 14.),0.,100.)
+	drain*=1.-.02*galaxy.power[5]
+	var recovery:=14.
+	if galaxy.deep() and not op.active():
+		match galaxy.zone():
+			0:
+				if boost: heat=maxf(0.,heat-dt*55.)
+			1:
+				if braking: shield=minf(pilot.shields(),shield+dt*12.)
+			4:
+				if boost: drive.cooldown=maxf(0.,drive.cooldown-dt)
+			5: recovery*=2.
+	energy = clampf(energy+dt*(-drain if boost else recovery),0.,100.)
 	if energy<=0: winded = true
 	var rate := (2.57 if braking else 1.95)*sensitivity*pilot.rate()
 	var steer := stick*(.38+.62*stick.length_squared())
@@ -196,7 +211,7 @@ func move(dt: float, stick: Vector2, strafe: Vector2, braking: bool, burn: bool)
 	bank = lerpf(bank,-steering.x*.79-strafe.x*.32+assist_bank,1.-exp(-dt*6.))
 	var speed := 0. if braking else (178. if boost else 62.)
 	if boost and 4 in pilot.fitted: speed *= 1.25
-	speed *= [1.,1.,1.24,.89,1.11,.88][pilot.ship]
+	speed *= [1.,1.,1.24,.89,1.11,.88,1.32,1.07][pilot.ship]
 	if drive.burning(self) and not braking: speed = 247.
 	if drive.snare>0: speed*=.45
 	if auto: speed = approach_speed
@@ -296,7 +311,10 @@ func fly_enemy(i: int, dt: float):
 		e.reload = .3
 		if not clear_line(e.p,victim): return
 		var aim := Gunnery.lead(d,velocity*.75,247.)+across*sin(time*5.)*5.
-		shots.append({"p":e.p,"v":aim.normalized()*247.,"life":2.6,"id":-3 if hunting else -1})
+		if not hunting and e.salvo==2:
+			galaxy.Contacts.guard_shot(self,galaxy.Contacts.HOME[i],e.p,aim,247.,10.)
+		else:
+			shots.append({"p":e.p,"v":aim.normalized()*247.,"life":2.6,"id":-3 if hunting else -1})
 		e.salvo = (e.salvo+1)%3
 		e.reload = (3.8 if hunting else 3.15) if e.salvo==0 else .36
 		cue.emit("enemy")
@@ -308,6 +326,8 @@ func wound(i: int, amount: float):
 		say("SHIELDED   /   Fly inside the trench")
 		return
 	if e.get("role","")=="shadow": return
+	if e.get("role","")=="warden" and galaxy.sentries(self)>0:
+		amount*=.25
 	if e.get("role","")=="ace" and op.m.ace==3:
 		# Ashfall routes damage into armoured escort screens.
 		for escort in enemies:
@@ -320,10 +340,13 @@ func wound(i: int, amount: float):
 	hit = .13
 	if e.hp<=0:
 		pilot.kills += 1
+		if e.get("role","")=="sentry" and galaxy.sentries(self)==0:
+			galaxy.disrupt(self)
 		if galaxy.relic(1):
 			heat=maxf(0.,heat-40.)
 			energy=minf(100.,energy+25.)
 		if galaxy.relic(3): hull=minf(pilot.armor(),hull+6.)
+		if galaxy.ascended==48: missiles=mini(pilot.magazine(),missiles+1)
 		if op.active(): op.kill(self,e)
 		elif outer(): say(e.tag+"   /   DOWN")
 		else: payout(REWARDS[i],1,CALLSIGNS[i])
@@ -390,7 +413,7 @@ func weapons(dt: float, fire: bool, launch_key: bool):
 		if heat>=100.:
 			overheated = true
 			cue.emit("impact")
-		gun_delay = Port.DELAY[pilot.weapon]
+		gun_delay = Port.DELAY[pilot.weapon]*(.56 if drive.overdrive(self) else 1.)
 		Gunnery.launch(self)
 
 func interact():
@@ -477,7 +500,7 @@ func launch():
 	missile_delay = 0
 	gun_delay = 0
 	cycle()
-	say("DEPARTING   /   "+Port.PORT_NAMES[pilot.port].to_upper())
+	say("DEPARTING   /   "+(galaxy.dock_name() if outer() else Port.PORT_NAMES[pilot.port]).to_upper())
 
 func align_to(dir: Vector3,max_turn: float):
 	if dir.is_zero_approx() or max_turn<=0: return

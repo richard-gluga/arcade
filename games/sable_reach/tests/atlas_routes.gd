@@ -8,8 +8,12 @@ func _initialize():
 	var longest:=0.
 	var total:=0
 	var courses:=0
+	var veil:="--veil" in OS.get_cmdline_user_args()
+	var start:=49 if veil else 1
+	if veil:
+		for i in range(1,49): a.d.echoes[i]=true
 	a.d.flags.fill(126)
-	for star in range(1,49):
+	for star in range(start,start+48):
 		if not a.jump(f,star): break
 		for ring in a.rings:
 			if f.blocked(ring):
@@ -31,8 +35,8 @@ func _initialize():
 					break
 			if passed<total:
 				print("STALLED star ",star," site ",i," gap ",f.pos.distance_to(f.site())," at ",f.pos)
-				total-=1
-				if f.docked: f.launch()
+				quit(1)
+				return
 		for site in [5,6]:
 			if not a.start_line(site): continue
 			f.pos=a.points[site]+Vector3.BACK*113.
@@ -47,5 +51,5 @@ func _initialize():
 			else: printerr("Missed course ",site," in ",star," at ",f.pos," ",f.message)
 		a.d.flags[star]=126
 	print("Gate runs ",courses," / 64")
-	print("Outer approaches ",passed," / 336   slowest %.1f seconds"%longest)
+	print("Veil approaches " if veil else "Outer approaches ",passed," / 336   slowest %.1f seconds"%longest)
 	quit(int(passed!=336 or courses!=64))

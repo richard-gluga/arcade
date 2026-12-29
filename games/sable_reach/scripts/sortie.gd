@@ -5,14 +5,20 @@ const ARENA = Vector3(39700,-5300,-18300)
 const JOBS = ["Break the line","Rival bounty","Cinder sprint","Needle flight","Blitz","Last stand","Cold freight","Dreadnought"]
 const SIGNALS = ["Black box SOS","Pirate toll","Navy cache","Civilian escort","Rift shortcut","Silent shadow"]
 const RIVALS = ["VEX","MOTHER NINE","UNDERTAKER","ASHFALL"]
-const MODS = ["Standard","Arc lightning","Tractor beam","Piercing shot","Proximity mines","Overclock"]
+const MODS = ["Standard","Arc lightning","Tractor beam","Piercing shot","Proximity mines","Overclock"] + preload("res://scripts/veil.gd").BLUEPRINTS
 const MOD_INFO = [
-	"Cycle recovered weapon tech. Win ace duels or find a Navy cache.",
+	"Cycle weapon tech from aces, Navy caches and Veil hunts.",
 	"Chain 56% of each hit to a second target within 254 m.",
 	"Pull fighters closer and delay their next volley with each hit.",
 	"Deal 25% more damage to aces and ship systems, 8% more to other targets.",
 	"Fire to drop an armed mine behind you every 1.35 s. Mines last 8 s.",
-	"Increase gun damage by 48% and heat per shot by 32%."]
+	"Increase gun damage by 48% and heat per shot by 32%.",
+	"Deal 65% more gun damage within 250 m of your target.",
+	"Convert 12% of gun damage into shields.",
+	"Repair hull by 4% of the damage your guns deal.",
+	"Deal 65% more gun damage beyond 450 m.",
+	"Cut power cooldown by 1 second per 50 gun damage.",
+	"Deal 70% more gun damage when firing on boost."]
 const MEDALS = ["—","Bronze","Silver","Gold","Ace"]
 const DETAILS = [
 	["Sweep the scouts. Silence their relay.","Hunt the runner before it escapes.","Bank your bounty or risk it on an ace."],
@@ -34,6 +40,10 @@ const OFFERS = [
 const GOALS = [[300,170,100,65],[100,50,25,13],[76,49,34,24],[45,65,82,94],[2,5,9,14],[1,3,6,10],[15,40,62,78],[390,230,140,85]]
 const UNITS = ["s","s","s","%"," kills"," waves","%","s"]
 const REWARDS = [1200,720,240,310,350,0,330,2600]
+const KILL_PAY = 58
+const WAVE_PAY = 155
+const COOLANT_PAY = 6
+const MEDAL_PAY = 40
 const COURSE = [Vector3(0,0,-180),Vector3(54,16,-432),Vector3(-63,39,-739),Vector3(-115,-46,-1000),
 	Vector3(40,-31,-1313),Vector3(143,58,-1597),Vector3(9,102,-1905),Vector3(-128,20,-2200),Vector3(-55,-66,-2550),Vector3(73,4,-2860)]
 # Flat save data keeps live missions, debriefs and ghost samples deterministic.
@@ -50,7 +60,17 @@ func stage() -> String: return m.phase if active() else ""
 func title(id: int) -> String: return JOBS[id] if id<8 else SIGNALS[id-8]
 func stars() -> int: return record.medals.reduce(func(a,b):return a+b,0)
 func unlocked(f) -> bool: return f.pilot.rep>=9 and record.wins.max()>0
-func can_begin(f) -> bool: return not active() and not f.galaxy.busy() and f.work<0 and f.pilot.convoy!="active" and not f.docked
+func can_begin(f) -> bool:
+	var ready: bool = f.lesson.phase==f.lesson.REFIT if f.docked else not f.lesson.phase
+	return ready and not active() and not f.galaxy.busy() and f.work<0 and f.pilot.convoy!="active"
+
+func pay_terms(id: int) -> String:
+	match id:
+		0: return "Bank the bounty or risk it for double"
+		4: return "%d CR per kill"%KILL_PAY
+		5: return "%d CR per wave on extraction"%WAVE_PAY
+		6: return "Up to %d CR for intact cargo"%(100*COOLANT_PAY)
+	return "%d CR on completion"%REWARDS[id]
 func time_job(id: int) -> bool: return id in [0,1,2,7]
 func medal(id: int,score: float) -> int:
 	var tier := 0
@@ -75,6 +95,13 @@ func reset_targets(f):
 
 func spawn(f,i: int,at: Vector3,role: String,hp: float,tag: String):
 	var e: Dictionary = f.raider(i)
+	# Timed objectives and civilian support keep their authored windows.
+	# Give veterans and later survival waves some staying power without
+	# increasing the health of couriers, relays, or the escorted wing.
+	var armour: float=f.pilot.opposition()
+	if role=="ace": hp*=1.+armour
+	elif role in ["guard","drone"] and stage()!="escort": hp*=1.+armour*.6
+	elif role in ["turret","core"]: hp*=1.+armour*.5
 	e.p = at
 	e.v = Vector3.BACK*32.
 	e.hp = hp
@@ -163,7 +190,7 @@ func finish(f,success: bool,reason: String,score:=-1.,pay:=-1):
 			note = "Personal best    "
 		record.medals[id] = maxi(record.medals[id],rank)
 		note += grade(id,score)+"    /    "+MEDALS[rank]
-		if success: reward += rank*40
+		if success: reward += rank*MEDAL_PAY
 	if success:
 		if m.ace>=0:
 			record.wins[m.ace]+=1
@@ -227,7 +254,7 @@ func transit(f):
 	f.dirty = true
 
 func leave(f):
-	if job()==5 and m.waves>0: finish(f,true,"Wing extracted",m.waves,m.waves*155)
+	if job()==5 and m.waves>0: finish(f,true,"Wing extracted",m.waves,m.waves*WAVE_PAY)
 	else: finish(f,false,"Contract abandoned")
 
 func run_course(f,old: Vector3,dt: float):
@@ -246,7 +273,7 @@ func run_course(f,old: Vector3,dt: float):
 			if m.gate==m.gates:
 				match job():
 					3: finish(f,true,"Flight evaluated",maxf(0.,roundf(m.accuracy/m.gates)-m.damage))
-					6: finish(f,true,"Coolant delivered",ceilf(m.cargo),int(6*m.cargo))
+					6: finish(f,true,"Coolant delivered",ceilf(m.cargo),int(COOLANT_PAY*m.cargo))
 					12: finish(f,true,"Slipstream captured",0.,120)
 					_: finish(f,true,"Finish line crossed")
 				return

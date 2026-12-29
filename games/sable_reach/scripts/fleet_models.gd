@@ -88,7 +88,7 @@ func reactor(core: bool) -> Mesh:
 
 func special(kind: int) -> Mesh:
 	begin()
-	var paint: Color=[RUST,Color("9566f5"),Color("d5f94b")][kind-3]
+	var paint: Color=[RUST,Color("9566f5"),Color("d5f94b"),Color("12e0cd"),Color("fdac42")][kind-3]
 	loft([[0,0,-5.9,.43,.28],[0,.26,-2,1.33,.97],[0,.03,2,1.25,.8],[0,0,3.4,1.,.64]],DARK)
 	loft([[0,.53,-4.36,.43,.14],[0,1.17,-1.2,.83,.44],[0,.7,.51,.87,.24]],BLUE)
 	box(0,1.1,-.71,1.31,.29,1.29,INK)
@@ -107,6 +107,27 @@ func special(kind: int) -> Mesh:
 			wing(side,[.71,.59,-4.56,.7,.07],[5.03,.89,2.1,2.6,.05],DARK)
 			wing(side,[2.21,.72,-2.59,-2.27,.055],[5.71,.86,2.8,3.24,.05],paint,true)
 			wing(side,[.89,.54,-.21,1.24,.18],[3.27,1.79,1.71,2.84,.06],METAL)
+		elif kind==6:
+			# Split, forward-swept hydrofoils with a luminous inner edge.
+			wing(side,[.45,0,-1.9,2.,.44],[4.76,.58,-5.3,-2.72,.15],WHITE)
+			wing(side,[.67,.44,-1.4,1.6,.13],[4.61,.74,-4.9,-3.16,.05],paint)
+			wing(side,[1.2,.06,1.9,2.2,.08],[4.76,.55,-2.74,-2.44,.08],ICE,true)
+			wing(side,[1.3,.54,.14,2.62,.19],[3.4,2.01,-.31,1.02,.07],WHITE)
+			wing(side,[1.4,.74,1.88,2.62,.12],[3.48,2.09,.75,1.05,.08],paint,true)
+			box(side*4.62,.6,-4.42,.32,.41,3.78,METAL)
+			box(side*4.62,.6,-2.5,.21,.22,.24,ICE,true)
+		elif kind==7:
+			# Heavy crescent outriggers around inset double rail barrels.
+			wing(side,[.42,0,-3.4,2.3,.62],[5.59,.24,-1.2,2.85,.33],INK)
+			wing(side,[2.2,.56,-4.,2.56,.12],[5.52,.62,-1.,2.89,.09],paint)
+			loft([[side*3.7,.3,-6.,.23,.26],[side*3.7,.3,-1.8,.99,.96],
+				[side*3.7,.24,2.93,.77,.85],[side*3.7,.2,3.5,.68,.57]],DARK)
+			for n in 4:
+				box(side*3.7,1.15,.61*n-1.,1.56,.3,.27,WHITE if n%2 else paint)
+				box(side*3.7,.65-n*.27,3.51,1.-.12*n,.12,.19,paint,true)
+			for y in [-1,1]:
+				wing(side,[3.3,.46,-.36,2.5,.28],[5.1,y*2.21,1.76,3.3,.16],METAL)
+				wing(side,[4.8,y*1.88,1.52,3.25,.22],[5.3,y*2.63,2.1,3.46,.1],paint)
 		else:
 			box(side*3.15,0,.26,4.75,.52,3.39,DARK)
 			box(side*4.27,.37,0,2.31,1.64,6.77,WHITE)

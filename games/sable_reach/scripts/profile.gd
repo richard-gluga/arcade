@@ -27,8 +27,8 @@ func save(f: Flight):
 	var drive := {}
 	for field in DRIVE: drive[field] = f.drive.get(field)
 	var ops := {"record":f.op.record,"m":f.op.m,"base":f.op.base,"drive":drive}
-	var data := {"version":4,"first_flight":f.lesson.phase,"galaxy":JSON.from_native(f.galaxy.d),"ops":JSON.from_native(ops),"records":{"wealth":best},"quality":preference,"music":music,
-		"flight":JSON.from_native(progress),"pilot":JSON.from_native(pilot)}
+	var data := {"version":5,"first_flight":f.lesson.phase,"galaxy":JSON.from_native(f.galaxy.d),"ops":JSON.from_native(ops),"records":{"wealth":best},"quality":preference,"music":music,
+		"flight":JSON.from_native(progress),"pilot":JSON.from_native(pilot),"channel":f.story.snapshot(f)}
 	var file := FileAccess.open(PATH+".tmp",FileAccess.WRITE)
 	if file==null: return false
 	file.store_string(JSON.stringify(data,"",false,true))
@@ -64,7 +64,8 @@ func restore(f: Flight) -> bool:
 	var parser := JSON.new()
 	if parser.parse(FileAccess.get_file_as_string(PATH))!=OK: return false
 	var data = parser.data
-	if not data is Dictionary or (data.get("version")!=1 and data.get("version")!=2 and data.get("version")!=3 and data.get("version")!=4): return false
+	if not data is Dictionary or typeof(data.get("version")) not in [TYPE_FLOAT,TYPE_INT]: return false
+	if int(data.version)!=data.version or int(data.version) not in range(1,6): return false
 	var s = JSON.to_native(data.get("flight"))
 	var p = JSON.to_native(data.get("pilot"))
 	if not s is Dictionary or not p is Dictionary: return false
@@ -73,7 +74,7 @@ func restore(f: Flight) -> bool:
 		if typeof(s.get(field))!=typeof(f.get(field)): return false
 	for field in (LEGACY_PILOT if old else PILOT):
 		if typeof(p.get(field))!=typeof(f.pilot.get(field)): return false
-	if p.ship not in range(2 if old else (6 if data.version>=3 else 3)) or p.weapon not in [0,1,2]: return false
+	if p.ship not in range([0,2,3,6,6,8][int(data.version)]) or p.weapon not in [0,1,2]: return false
 	var count := 3 if old else f.enemies.size()
 	if s.enemies.size()!=count or s.seams.size()!=f.SEAMS.size(): return false
 	if s.target not in range(-1,count) or s.waypoint not in range(5 if old else f.SITES.size()): return false
@@ -85,6 +86,7 @@ func restore(f: Flight) -> bool:
 		if not shot is Dictionary or not shot.has_all(["p","v","id","life"]): return false
 		if shot.id not in range(-1 if old else (-6 if data.version>=3 else -3),count): return false
 		if shot.id==-4 and not shot.has_all(["closest","age"]): return false
+		if shot.has("pattern") and (shot.id!=-1 or shot.pattern not in range(6)): return false
 		if shot.id==-2 and (not shot.has_all(["gun","side","age"]) or shot.gun not in [0,1,2]): return false
 	if old: migrate(f,s,p)
 	if s.recover.size()!=f.SEAMS.size() or s.gate not in range(4) or s.work not in [-1,2,3,6]: return false
@@ -93,8 +95,15 @@ func restore(f: Flight) -> bool:
 	if p.evac not in ["waiting","aboard","home"] or (p.evac!="waiting" and not p.archive): return false
 	if p.archive!=(s.gate==3) or s.waypoint==7 and not (p.stripped and p.charted): return false
 	var world: Dictionary={}
-	if data.version==4:
+	if data.version>=4:
 		var raw=JSON.to_native(data.get("galaxy"))
+		if data.version==4:
+			if not raw is Dictionary or raw.get("id") not in range(49) or raw.get("origin") not in range(49): return false
+			for key in ["visits","flags","best","ports","echoes"]:
+				if not raw.get(key) is Array or raw[key].size()!=49: return false
+				raw[key].append_array(f.galaxy.d[key].slice(49))
+			for key in ["prisms","hunts","mythic","reveal","tech"]:
+				raw[key]=f.galaxy.d[key].duplicate() if f.galaxy.d[key] is Array else f.galaxy.d[key]
 		if not valid_atlas(raw,f.galaxy,s): return false
 		world=raw
 	if world.get("id",0)==0:
@@ -106,7 +115,8 @@ func restore(f: Flight) -> bool:
 		if not ops is Dictionary or not ops.has_all(["record","m","base","drive"]): return false
 		for field in RIG:
 			if typeof(p.get(field))!=typeof(f.pilot.get(field)): return false
-		if p.mod not in range(6): return false
+		if p.mod not in range(f.op.MODS.size() if data.version>=5 else 6): return false
+		if p.mod>=6 and world.tech[p.mod-6]!=f.galaxy.Veil.HUNT_LIMIT: return false
 		for field in DRIVE:
 			if typeof(ops.drive.get(field))!=typeof(f.drive.get(field)): return false
 		var r = ops.record
@@ -145,6 +155,7 @@ func restore(f: Flight) -> bool:
 	if data.get("quality") in ["auto","full","minimum"]: preference = data.quality
 	music = data.get("music",true)==true
 	if data.get("records") is Dictionary: best = int(data.records.get("wealth",0))
+	f.story.restore(f,data.get("channel"))
 	return true
 
 func valid_atlas(value,a,s: Dictionary) -> bool:
@@ -153,7 +164,14 @@ func valid_atlas(value,a,s: Dictionary) -> bool:
 		if typeof(value.get(key))!=typeof(a.d[key]): return false
 		if a.d[key] is Array and value[key].size()!=a.d[key].size(): return false
 	var d: Dictionary=value
-	if d.id not in range(49) or d.origin not in range(49) or d.relic not in range(8): return false
+	if d.id not in range(a.STARS.size()) or d.origin not in range(a.STARS.size()) or d.relic not in range(8): return false
+	if d.prisms<0 or d.hunts<0: return false
+	for progress in d.tech:
+		if typeof(progress)!=TYPE_INT or progress not in range(a.Veil.HUNT_LIMIT+1): return false
+	for key in ["echoes","mythic","visits","ports"]:
+		for item in d[key]:
+			if not item is bool: return false
+	if d.reveal and (d.id<49 or not d.echoes[d.id] or d.event.get("kind")!=""): return false
 	if d.threat not in range(6) or d.ending not in range(3) or d.notice not in range(-1,6): return false
 	for key in a.NONE:
 		if typeof(d.event.get(key))!=typeof(a.NONE[key]): return false
@@ -161,6 +179,10 @@ func valid_atlas(value,a,s: Dictionary) -> bool:
 		if n not in range(a.MAX_LEVEL+1): return false
 	for flag in d.flags:
 		if flag not in range(128): return false
+	for i in 48:
+		var id:=i+49
+		if not d.echoes[i+1] and (d.id==id or d.origin==id or d.echoes[id] or d.visits[id]): return false
+		if d.mythic[i] and (not d.echoes[id] or (d.flags[id]&64)==0): return false
 	for g in 3:
 		var c=d.contracts[g]
 		if not c is Array or c.size()!=4 or c[0] not in range(1,49) or c[1] not in range(1,8): return false
@@ -168,7 +190,8 @@ func valid_atlas(value,a,s: Dictionary) -> bool:
 	if not d.home.has_all(["enemies","recover","seams"]): return false
 	if d.home.enemies.size()!=5 or d.home.recover.size()!=6 or d.home.seams.size()!=6: return false
 	var kind: String=d.event.kind
-	if kind not in ["","tow","beam","race","lock","dash","patrol","warden"]: return false
-	if s.waypoint>=7 or (s.docked and kind!="") or s.work!={"lock":6,"beam":2}.get(kind,-1): return false
-	if d.event.step not in range({"beam":3,"lock":5,"race":5+a.slot(d.id)%4,"dash":8}.get(kind,2)): return false
+	if kind not in ["","tow","beam","lock","tune","race","dash","patrol","warden"]: return false
+	if kind=="tune" and (d.id<49 or d.echoes[d.id] or d.seeking): return false
+	if s.waypoint>=7 or (s.docked and kind!="") or s.work!={"lock":6,"beam":2,"tune":2}.get(kind,-1): return false
+	if d.event.step not in range({"beam":3,"lock":5,"race":5+a.slot(d.id)%4,"dash":8,"tune":3+a.region(d.id)/2}.get(kind,2)): return false
 	return true
