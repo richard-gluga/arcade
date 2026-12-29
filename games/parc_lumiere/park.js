@@ -4,13 +4,13 @@ export const rides = [
     name: 'Canyon Express',
     color: '#ea7731',
     sign: [329, 313],
-    gate: [460, 350],
+    gate: [468, 346],
     area: [60, 75, 532, 302],
     cost: 28,
     spin: 24,
     nerve: 55,
     kind: 'Mine train',
-    how: 'Lean into the turns. Hold the matching arrow until the green circle fills.',
+    how: 'Lean into the turns. Hold the matching arrow until the circle fills. Hold Duck under low beams.',
   },
   {
     name: 'Star Voyage',
@@ -22,7 +22,7 @@ export const rides = [
     spin: 33,
     nerve: 65,
     kind: 'Space flight',
-    how: 'Steer your rocket through the gold rings. Line up the nose of your ship with each star.',
+    how: 'Steer through the rings. Match the star with your rocket’s nose and watch for drifting rings.',
   },
   {
     name: 'Pirate Cove',
@@ -34,7 +34,7 @@ export const rides = [
     spin: 12,
     nerve: 35,
     kind: 'River boats',
-    how: 'Steer the boat to scoop up floating treasure. Turn early to follow the current.',
+    how: 'Fire the deck cannon as the moving sight crosses the chest. You get one shot per chest.',
   },
   {
     name: 'Tea Twirl',
@@ -46,86 +46,42 @@ export const rides = [
     spin: 37,
     nerve: 20,
     kind: 'Spinning cups',
-    how: 'Hold to spin faster, release to slow down. Keep the pointer in the moving green zone.',
+    how: 'Hold to spin faster, release to slow down. Fill each meter by staying in the moving green zone.',
   },
   {
     name: 'Moonlit Manor',
     color: '#9255c6',
     sign: [360, 775],
-    gate: [516, 804],
+    gate: [455, 828],
     area: [160, 535, 486, 785],
     cost: 22,
     spin: 8,
     nerve: 50,
     kind: 'Ghost train',
-    how: 'Take a photo when a ghost drifts into the frame. Let the flash recharge between shots.',
+    how: 'Snap ghosts in the green frame. Wait for bats to fly past. One photo per ghost!',
   },
   {
     name: 'Carousel',
     color: '#e94757',
     sign: [1260, 778],
-    gate: [1035, 780],
+    gate: [1035, 752],
     area: [1115, 533, 1480, 780],
     cost: 10,
     spin: 6,
     nerve: 10,
     kind: 'Flying horses',
-    how: 'Tap to make your horse leap. Catch the golden stars as they drift past.',
+    how: 'Jump when the cue turns green. Tap for low stars and hold for high ones.',
   },
 ];
-export const fresh = () => ({
-  version: 1,
-  stamina: 100,
-  courage: 45,
-  dizzy: 0,
-  best: [0, 0, 0, 0, 0, 0],
-  mute: false,
-});
-export function valid(s) {
-  const gauge = (n) => Number.isInteger(n) && n >= 0 && n <= 100;
-  return (
-    s?.version === 1 &&
-    typeof s.mute === 'boolean' &&
-    [s.stamina, s.courage, s.dizzy].every(gauge) &&
-    Array.isArray(s.best) &&
-    s.best.length === 6 &&
-    s.best.every((n) => gauge(n) && n <= 3)
-  );
-}
 export const count = (s) => s.best.filter(Boolean).length;
 export const icon = (i) => '<i aria-hidden="true" class="art a' + i + '"></i>';
 export const symbol = (name) => '<svg aria-hidden="true"><use href="#' + name + '"/></svg>';
 export const medal = (i) =>
   '<span class="medal" style="--accent:' + rides[i].color + '">' + icon(i) + '</span>';
 
-// Paths follow the illustrated bridges and garden forks. Each branch starts at the plaza.
 export const plaza = [795, 605];
-export function route(from, to) {
-  const fork = [
-    [509, 547],
-    [1081, 536],
-  ];
-  const paths = [
-    [[609, 572], fork[0], [518, 449], [446, 415]],
-    [[988, 559], fork[1], [1120, 427]],
-    [[608, 562], fork[0]],
-    [[974, 565], fork[1]],
-    [
-      [623, 618],
-      [515, 612],
-      [555, 723],
-    ],
-    [
-      [1017, 613],
-      [1070, 645],
-      [1015, 724],
-    ],
-  ];
-  const back = from === null ? [] : [...paths[from]].reverse().concat([plaza]);
-  return from === to ? [] : back.concat(paths[to], [rides[to].gate]);
-}
 
-export function visitor(c, x, y, t, moving, face) {
+export function visitor(c, x, y, t, moving, face, guest = -1) {
   const stride = moving ? Math.sin(t * 22) : 0;
   const bob = moving ? Math.abs(stride) * 5 : Math.sin(t * 3) * 1.3;
   c.save();
@@ -161,16 +117,19 @@ export function visitor(c, x, y, t, moving, face) {
     c.stroke();
   }
   c.translate(0, -bob);
-  const bx = -34 - 9 * Math.sin(t * 2) - (moving ? 13 : 0),
-    by = -94 + Math.sin(t * 3) * 4;
-  stroke(-17, -26, bx, by, '#68284b', 1.6);
-  const g = c.createRadialGradient(bx - 7, by - 7, 1, bx, by, 21);
-  g.addColorStop(0, '#ff9296');
-  g.addColorStop(0.47, '#fc2545');
-  g.addColorStop(1, '#b30b39');
-  oval(bx, by + 21, 3, 2, '#f00935');
-  oval(bx, by, 16, 20, g, '#fff3d7');
-  oval(bx - 7, by - 8, 3, 5, '#fff8df');
+  if (guest < 0) {
+    const bx = -34 - 9 * Math.sin(t * 2) - (moving ? 13 : 0),
+      by = -94 + Math.sin(t * 3) * 4;
+    stroke(-17, -26, bx, by, '#68284b', 1.6);
+    const g = c.createRadialGradient(bx - 7, by - 7, 1, bx, by, 21);
+    g.addColorStop(0, '#ff9296');
+    g.addColorStop(0.47, '#fc2545');
+    g.addColorStop(1, '#b30b39');
+    oval(bx, by + 21, 3, 2, '#f00935');
+    oval(bx, by, 16, 20, g, '#fff3d7');
+    oval(bx - 7, by - 8, 3, 5, '#fff8df');
+  }
+  const shirt = guest < 0 ? '#ffb929' : ['#3da2cb', '#cd538c', '#8cbc49', '#785ba7'][guest % 4];
   for (let side of [-1, 1]) {
     const dx = (7 + stride * 7) * side,
       dy = -6 - Math.max(0, side * stride * 9);
@@ -180,7 +139,7 @@ export function visitor(c, x, y, t, moving, face) {
     stroke(11 * side, -32, 18 * side, -25 + stride * side * 5, '#bb5117', 8);
     oval(18 * side, -25 + stride * side * 5, 4, 4.6, '#ffc190', dark);
   }
-  oval(0, -26, 14, 15, '#ffb929', dark);
+  oval(0, -26, 14, 15, shirt, dark);
   oval(1, -23, 9, 10, '#ffda43');
   oval(-1, -37, 15, 4, '#d5333e');
   oval(0, -51, 21, 18, '#542637', dark);
@@ -196,6 +155,11 @@ export function visitor(c, x, y, t, moving, face) {
   c.lineWidth = 1.45;
   c.strokeStyle = '#5b2435';
   c.stroke();
+  if (guest >= 0) {
+    oval(-1, -64, 21, 12, guest % 3 ? '#7e4333' : '#ebb25a', dark);
+    c.restore();
+    return;
+  }
   oval(-1, -65, 22, 13, '#c80939', dark);
   oval(-3, -68, 20, 10, '#fa2443');
   oval(-7, -72, 11, 4, '#ff634e');

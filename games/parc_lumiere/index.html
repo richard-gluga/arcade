@@ -64,16 +64,13 @@
           />
         </div>
         <canvas id="scene"></canvas>
-        <nav id="signs" aria-label="Attractions">
-          <button class="paper" id="choose">
-            Choose a ride <svg><use href="#next" /></svg>
-          </button>
-        </nav>
+        <nav id="signs" aria-label="Attractions"></nav>
       </div>
       <header>
         <img id="logo" src="art/logo.webp" alt="Parc Lumière, Paris" draggable="false" />
         <div id="rideName"></div>
         <div id="stats" class="enamel" aria-label="Visitor condition"></div>
+        <button id="journal" title="Park journal" class="enamel"></button>
         <div class="tools">
           <button id="sound" class="enamel round" aria-label="Mute sound">
             <svg><use href="#speaker" /></svg>
@@ -83,8 +80,11 @@
           </button>
         </div>
       </header>
+      <div id="hint" hidden>Tap paths or walk with arrows. Look for gold ! marks.</div>
       <footer>
-        <button id="pass" class="enamel"><i class="art a6"></i>Ride Pass <span>0/6</span></button>
+        <button id="pass" class="enamel"><i class="art a6"></i><b>Ride Pass</b> <span>0/6</span></button>
+        <button id="explore" class="paper">Explore on foot</button>
+        <button id="near" class="primary" hidden></button>
         <button class="enamel pan" id="west" aria-label="Look left">
           <svg><use href="#next" /></svg>
         </button>

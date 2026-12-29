@@ -1,6 +1,6 @@
 # Artwork and sound
 
-Open Slop Arcade used the built-in ImageGen tool for the park, wordmark, landscape paintings and sprite sheets. The images are stored in `art/` as WebP, with alpha on the wordmark and both atlases. The logo is scaled to 960 × 320. The remaining images use the generated resolution. The game draws the visitor, projected track, carriage, rotating platforms, particles, lights and status graphics in code. Store images are captures of the running game.
+Open Slop Arcade used the built-in ImageGen tool for the park, wordmark, landscape paintings and sprite sheets. The images are stored in `art/` as WebP, with alpha on the wordmark and all three atlases. The logo is scaled to 960 × 320. The remaining images use the generated resolution. The game draws the visitor, projected track, carriage, rotating platforms, particles, lights and status graphics in code. Store images are captures of the running game.
 
 Fredoka and Nunito are bundled with their SIL Open Font Licenses in `art/`. The Sound tool generated the instrumental loop. It was encoded from WAV to MP3 with LAME at quality 3. Wind, impacts, camera, jump and feedback effects use Web Audio.
 
@@ -77,4 +77,14 @@ Wide panoramic background painting for a beautiful family-friendly animated them
 
 ```text
 Original cheerful and enchanting instrumental game underscore. A French theme park on a sunny summer holiday. Light bouncy Parisian waltz at 144 bpm in 3/4, pizzicato orchestral strings with sweet woodwind and soft accordion answering a glockenspiel, gently swinging bass. Clear, lively, delicate and buoyant. Bright G major to a lilting E minor bridge then warm strings lead back into the beginning with a short D7 turnaround for a seamless loop. No vocals or speech. Clean recording.
+```
+
+### `art/keepsakes.webp`
+
+```text
+A professionally painted game sprite atlas, SQUARE canvas with strict regular FOUR columns by FOUR rows of equally sized square cells on a completely transparent background. 16 individual cute collectible figurine icons as specified below. Place each exactly in the CENTER of its own equally sized cell with clear transparent margin 12% on ALL sides, nothing overlaps a boundary. NO text, no borders, no grid lines, no backplates or shadows. Full bodies with feet. A glossy polished dimensional storybook toy look, stylized painted gouache fantasy French theme park souvenir pins, charming chunky shapes, crisp dark warm outline, golden highlights and bright jewel colors. Exceptionally clear silhouettes at tiny scale. Distinct original characters. No logos.
+Top row: 1 cheerful young woman park guide in blue bellhop uniform and small blue cap holding a map, 2 smiling round French pastry chef with dark skin white toque holding cake, 3 girl with black bob hair purple beret holding a camera, 4 cheerful moustachioed elderly toy seller in green vest bowtie holding a marionette.
+Second row: 1 magical winged golden key with red heart gemstone, 2 a shiny pink macaron with cream filling, 3 a beautiful turquoise butterfly with gold edged wings, 4 gold admission ticket with a single embossed star.
+Third row: 1 ornate miniature snow globe containing pink and blue turreted French palace, 2 a little plush brown teddy bear with bright red bow, 3 a souvenir miniature gold Eiffel tower with blue bow at base, 4 pretty music box with a white swan.
+Bottom row: 1 a blue porcelain teacup with gold and blue painted flowers, 2 a glossy black carousel horse with pink saddle galloping facing LEFT, 3 a golden flying fruit bat with outspread wings, 4 a cute little wooden toy pirate cannon pointing diagonally up.
 ```

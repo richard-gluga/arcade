@@ -1,5 +1,24 @@
 import { sparkle, clamp } from './park.js';
-import { aim, drift, schedule, turns, when, ghost, framed, teaZone, balanced } from './visit.js';
+import {
+  aim,
+  drift,
+  turns,
+  next,
+  until,
+  ring,
+  ghost,
+  framed,
+  teaZone,
+  balanced,
+  teaGoal,
+  sight,
+  aligned,
+  chest,
+  lined,
+  acts,
+  beats,
+} from './visit.js';
+import { drawPin } from './daylight.js';
 
 const tau = Math.PI * 2,
   { sin, cos } = Math;
@@ -112,9 +131,9 @@ function arrow(x, y, r, dir) {
 }
 function canyon(a) {
   const t = a.t,
-    power = clamp(0.6 + t * 0.22) * clamp((27 - t) * 0.65);
+    power = clamp(0.6 + t * 0.22) * clamp((a.duration + 0.4 - t) * 0.65);
   const lean = aim(a),
-    d = t * 17 - 3 * sin(t * 1.62);
+    d = t * 11 + t * t * 0.21 - 2.7 * sin(t * 1.62);
   const trackX = (z) => 9 * sin(z * 0.066) + 3 * cos(z * 0.12);
   const trackY = (z) => 6 * sin(z * 0.093 + 1) + 2 * cos(z * 0.16);
   const dx = 0.594 * cos(d * 0.066) - 0.36 * sin(d * 0.12),
@@ -131,15 +150,19 @@ function canyon(a) {
       p = 610 / dz;
     return {
       x: (trackX(z) - x0 - dx * dz - 0.57 * lean) * p * foreshorten,
-      y: 403 + (4.15 + y0 - trackY(z) + (0.24 * dy + 0.76 * look) * dz) * p,
+      y: 403 + (4.15 - a.duck * 1.57 + y0 - trackY(z) + (0.24 * dy + 0.76 * look) * dz) * p,
       p,
     };
   };
-  view(backs[0], -dx * 94, pitch * 0.7, bank);
+  view(backs[0], -dx * 94, pitch * 0.7 - a.duck * 35, bank);
   c.save();
   c.translate(0, 450);
   c.rotate(bank);
   c.translate(0, -450);
+  if (a.act === 2) {
+    c.fillStyle = '#de4a302b';
+    c.fillRect(-W * 2, -200, W * 4, 1400);
+  }
   function plank(p, q, l, r, color, up = 0) {
     path(
       color,
@@ -206,6 +229,16 @@ function canyon(a) {
       line('#ffc16e', 0.1 * k, x - 1.4 * k, base - 0.1 * k, x + 1.4 * k, base - 0.1 * k);
       sprite(16, x, p.y - 1.22 * k, 3.8 * k, 4.75 * k);
     }
+    if (a.act === 1 && n % 8 === 0) {
+      for (const s of [-1, 1]) {
+        const x = p.x + s * 4 * k;
+        line('#452233', 0.71 * k, x, p.y + 3 * k, x, p.y - 8 * k);
+        line('#b56941', 0.34 * k, x, p.y + 3 * k, x, p.y - 8 * k);
+        line('#81412f', 0.44 * k, x, p.y - 5 * k, p.x + s * k, p.y - 8 * k);
+      }
+      line('#582432', 0.94 * k, p.x - 4.65 * k, p.y - 8 * k, p.x + 4.65 * k, p.y - 8 * k);
+      line('#ce7845', 0.43 * k, p.x - 4.65 * k, p.y - 8.17 * k, p.x + 4.65 * k, p.y - 8.17 * k);
+    }
     if (n % 14 === 0 && k > 6) {
       for (let s of [-1, 1]) {
         const x = p.x + 3 * s * k;
@@ -217,9 +250,28 @@ function canyon(a) {
     }
   }
   c.restore();
-  const diff = when(a.step) - t;
+  const diff = until(a);
+  if (next(a)?.side === 0 && diff < 1.5) {
+    const z = clamp(1 - diff / 1.5),
+      k = 1 / (1.17 - z),
+      y = 395 - (80 + 135 * a.duck) * k;
+    for (const side of [-1, 1]) line('#512237', 19 * k, side * k * 160, y, side * k * 160, y + 330 * k);
+    box('#6c3033', -187 * k, y - 43 * k, 374 * k, 57 * k, 7 * k);
+    for (let i = -3; i <= 3; i++)
+      path(
+        '#ffc747',
+        (i * 48 - 25) * k,
+        y - 38 * k,
+        i * 48 * k,
+        y - 38 * k,
+        (i * 48 + 21) * k,
+        y + 8 * k,
+        (i * 48 - 4) * k,
+        y + 8 * k,
+      );
+  }
   if (a.step < turns && diff < 2.13) {
-    const side = schedule[a.step],
+    const side = next(a).side,
       r = (46 + clamp(1 - diff) * 19) * Math.min(1, W / 390);
     const x = side * Math.min(W * 0.51, 266),
       y = 350;
@@ -229,21 +281,27 @@ function canyon(a) {
     c.beginPath();
     c.arc(x, y, r * 1.14, -Math.PI / 2, tau * clamp(1 - diff / 2.13) - Math.PI / 2);
     c.lineWidth = 8;
-    c.strokeStyle = dirCorrect(a) ? '#58ffad' : '#fff09a';
+    c.strokeStyle = lined(a) ? '#58ffad' : '#fff09a';
     c.stroke();
-    arrow(x, y, r, side);
-    label(side === 1 ? 'Lean right' : 'Lean left', x, y + r + 42, 29);
+    if (!side) {
+      c.save();
+      c.translate(x, y);
+      c.rotate(Math.PI / 2);
+      arrow(0, 0, r, 1);
+      c.restore();
+    } else arrow(x, y, r, side);
+    label(!side ? 'Duck!' : side === 1 ? 'Lean right' : 'Lean left', x, y + r + 42, 29);
     c.restore();
   }
   const bump = power * (2 * sin(t * 50) + 4 * sin(t * 7));
   c.save();
-  c.translate(-lean * 45, 745 + bump);
+  c.translate(-lean * 45, 745 + bump - a.duck * 96);
   c.rotate(0.035 * lean);
   const width = Math.min(540, W * 0.96);
-  box('#4a1e28', -width, -12, 2 * width, 240, 42);
-  box(gradient(0, 0, 0, 138, ['#ff9852', '#d53222', '#72152d']), -width, 0, 2 * width, 200, 35);
+  box('#4a1e28', -width, -12, 2 * width, 320, 42);
+  box(gradient(0, 0, 0, 138, ['#ff9852', '#d53222', '#72152d']), -width, 0, 2 * width, 300, 35);
   for (const x of [-0.87, -0.6, 0.6, 0.87]) {
-    box(gold(x * width - 20, 0, 40), x * width - 20, 0, 40, 210, 12);
+    box(gold(x * width - 20, 0, 40), x * width - 20, 0, 40, 310, 12);
     oval('#572632', x * width, 30, 10);
     oval('#ffcf60', x * width, 27, 7);
   }
@@ -253,37 +311,128 @@ function canyon(a) {
   sprite(11, 0, 60, 90);
   c.restore();
 }
-function dirCorrect(a) {
-  return schedule[a.step] * aim(a) > 0.45;
+function broadside(a) {
+  const t = a.t,
+    left = until(a),
+    sway = 29 * sin(t * 0.55);
+  const spread = Math.min(464, W * 0.74);
+  view(backs[2], sway, 12 * sin(t * 1.64), 0.018 * sin(t * 1.43), 1 + clamp(t / a.duration) * 0.18);
+  if (a.act === 2) {
+    c.fillStyle = '#74274c40';
+    c.fillRect(-W, 0, 2 * W, 900);
+  }
+  for (let i = 0; i < 100; i++) {
+    const p = (i * 0.171 + t * 0.25) % 1;
+    const x = W * sin(17 * i) * (1 + p * 0.68) - sway;
+    const y = 462 + p * p * 380;
+    if (Math.abs(x) < W) oval('#cffefa95', x, y, 4 + 21 * p, 1 + 2 * p);
+  }
+  for (let i = 0; i < 3; i++) {
+    const p = (t * 0.065 + i * 0.33) % 1;
+    const x = (p * 2.8 - 1.4) * W;
+    const k = 80 + 86 * i;
+    const y = 470 + 12 * i + sin(2 * t + i) * 6;
+    oval('#003c6155', x, y, k * 0.48, 10);
+    sprite(2, x, y - k * 0.35, k);
+  }
+  const deck = 767 + sin(t * 1.61) * 9;
+  const shot = a.shot;
+  const f = shot ? clamp((t - shot.at) / 0.36) : 0;
+  const aimX = next(a) ? (shot ? shot.x : sight(a)) * spread : 0;
+  const targetY = 499 + sin(t * 2.9) * 14;
+  const targetX = next(a) ? (shot ? shot.target : chest(a)) * spread : 0;
+  const active = next(a) && left < 2.32;
+  const hit = active && aligned(a);
+  if (next(a)) {
+    c.save();
+    c.globalAlpha = clamp((2.66 - left) * 3);
+    const radius = clamp(1.2 - left * 0.14, 0.66, 1) * Math.min(W * 0.35, 135);
+    oval('#00406b75', targetX, targetY + radius * 0.32, radius * 0.64, 13);
+    orb(targetX, targetY, radius, '#fff094cc');
+    sprite(14, targetX, targetY, radius * 1.1);
+    sparkle(c, targetX + radius * 0.25, targetY - radius * 0.22, 19 + sin(t * 9) * 6, 'white');
+    c.restore();
+  }
+  c.save();
+  c.translate(0, deck);
+  c.rotate(0.025 * sin(t * 1.95));
+  box('#532537', -W, -6, 2 * W, 250, 7);
+  for (let i = 0; i < 4; i++) {
+    const y = 6 + i * 52;
+    box(gradient(0, y, 0, y + 46, ['#ffce78', '#b96231', '#874035']), -W, y, 2 * W, 46, 3);
+    for (let j = -3; j <= 3; j++) {
+      const x = j * 260 + (i % 2) * 125;
+      line('#702937', 5, x, y, x, y + 45);
+      oval('#562536', x + 15, y + 21, 5);
+    }
+  }
+  const size = Math.min(296, W * 0.84);
+  c.save();
+  c.translate(0, -55 + sin(f * Math.PI) * 31);
+  if (aimX > 0) c.scale(-1, 1);
+  c.rotate(-0.48 + Math.abs(aimX / spread) * 0.39);
+  drawPin(c, 15, 0, 0, size);
+  c.restore();
+  c.restore();
+  if (shot) {
+    const x = shot.x * spread * f,
+      y = deck - 124 + (targetY - deck + 124) * f - 510 * f * (1 - f);
+    for (let i = 1; i <= 5; i++) oval('#fff8c3a9', x - aimX * i * 0.018, y + i * 6, 13 - i * 1.5);
+    orb(x, y, 46, '#ffd84bee');
+    oval('#322337', x, y, 18);
+    oval('#92869b', x - 4, y - 6, 6);
+  } else if (active) {
+    const col = hit ? '#58ffab' : '#fff6c8',
+      r = spread * 0.28 * a.tolerance;
+    for (let i = 0; i < 11; i++)
+      oval(
+        '#fffae8',
+        (aimX * i) / 11,
+        deck - 117 + ((targetY - deck + 117) * i) / 11 - 100 * sin((Math.PI * i) / 11),
+        4,
+      );
+    for (const [color, width] of [
+      ['#102747', 11],
+      [col, 6],
+    ]) {
+      c.beginPath();
+      c.arc(aimX, targetY, r, 0, tau);
+      c.strokeStyle = color;
+      c.lineWidth = width;
+      c.stroke();
+      for (const q of [-1, 1]) {
+        line(color, width, aimX + r * q * 0.7, targetY, aimX + r * q * 1.22, targetY);
+        line(color, width, aimX, targetY + r * q * 0.7, aimX, targetY + r * q * 1.22);
+      }
+    }
+    label(hit ? 'Fire!' : 'Line up the chest', 0, 327, 36, col);
+  }
 }
 
-function sailing(a) {
-  const space = a.id === 1,
-    t = a.t,
+function flight(a) {
+  const t = a.t,
     x = aim(a) * D;
-  view(backs[a.id], -x * 0.12, space ? 0 : 8 * sin(t * 2), -0.032 * a.v + 0.009 * sin(t * 3));
+  view(backs[a.id], -x * 0.12, 8 * sin(t * 1.5), -0.032 * a.v + 0.009 * sin(t * 3));
   // The flow field converges on the moving vanishing point.
-  const horizon = space ? 381 : 449;
+  const horizon = 381;
   const cx = -x * 0.12;
   for (let i = 0; i < 154; i++) {
-    const u = 1 - ((i * 0.389 + t * (space ? 0.59 : 0.4)) % 1);
+    const u = 1 - ((i * 0.389 + t * (0.43 + t * 0.011)) % 1);
     const rad = 1 / (u + 0.027),
       side = sin(i * 472);
     const X = cx + side * W * 0.18 * rad;
-    const Y = horizon + (space ? cos(i * 472) * 67 : 22) * rad;
+    const Y = horizon + cos(i * 472) * 67 * rad;
     if (Math.abs(X) > W || Y > 920) continue;
-    if (space)
-      line(
-        i % 4 ? '#dbedffbd' : '#a6e5ff73',
-        Math.min(3, rad * 0.25),
-        X,
-        Y,
-        X + (X - cx) * 0.05,
-        Y + (Y - horizon) * 0.05,
-      );
-    else oval('#fcffffa0', X, Y, rad * 1.9, rad * 0.15);
+    line(
+      i % 4 ? '#dbedffbd' : '#a6e5ff73',
+      Math.min(3, rad * 0.25),
+      X,
+      Y,
+      X + (X - cx) * (0.04 + 0.06 * a.act),
+      Y + (Y - horizon) * (0.04 + 0.06 * a.act),
+    );
   }
-  if (space) {
+  if (a.act > 0) {
     for (let i = 0; i < 17; i++) {
       const z = (i * 0.259 + t * 0.31) % 1;
       const sign = i % 2 ? 1 : -1;
@@ -297,15 +446,15 @@ function sailing(a) {
     }
   }
   for (let j = Math.min(turns - 1, a.step + 1); j >= a.step; j--) {
-    const d = when(j) - t;
+    const d = a.events[j].at - t;
     if (d > 3.4) continue;
     const k = 1 / (1 + 1.08 * d),
-      X = schedule[j] * 0.7 * D * (0.54 + 0.46 * k),
+      X = ring(a, j) * D * (0.54 + 0.46 * k),
       Y = horizon + (657 - horizon) * k;
-    const r = (0.44 * D + 12) * k;
+    const r = (0.355 * D * a.tolerance + 10) * k;
     c.save();
     c.globalAlpha = clamp((3.4 - d) * 1.7);
-    if (space) {
+    {
       c.lineWidth = r * 0.17;
       c.strokeStyle = '#ec6e1c';
       c.beginPath();
@@ -320,13 +469,6 @@ function sailing(a) {
       for (let i = 0; i < 8; i++)
         sparkle(c, X + cos((i * tau) / 8 + t) * r, Y + sin((i * tau) / 8 + t) * r, r * 0.18, '#fff');
       sprite(11, X, Y, 0.73 * r);
-    } else {
-      const y = Y + 3 * sin(4 * t);
-      oval('#00468175', X, y + 0.36 * r, 0.7 * r, 0.14 * r);
-      line('#fff6cd', 2, X - r * 0.55, y + 0.43 * r, X + r * 0.55, y + 0.43 * r);
-      orb(X, y, r * 1.4, '#fff894ee');
-      sprite(14, X, y, r * 1.47);
-      sparkle(c, X + r * 0.22, y - 0.31 * r, r * 0.28, 'white');
     }
     c.restore();
   }
@@ -334,7 +476,7 @@ function sailing(a) {
   c.save();
   c.translate(x, 706 + sin(t * 4) * 6);
   c.rotate(a.v * 0.14);
-  if (space) {
+  {
     for (let i of [-1, 1]) {
       const q = width * (i * 0.216),
         len = width * (0.64 + 0.12 * sin(t * 28 + i));
@@ -342,32 +484,14 @@ function sailing(a) {
       path('#84ecff9e', q - 0.067 * width, width * 0.13, q + 0.072 * width, width * 0.13, q, len);
       path('#ffffffcb', q - 0.04 * width, width * 0.16, q + 0.041 * width, width * 0.16, q, len * 0.83);
     }
-  } else {
-    for (let i = 0; i < 82; i++) {
-      const p = (i / 82 + t * 1.33) % 1;
-      const s = width * (0.23 + p * 0.32 + 0.06 * sin(23 * i));
-      oval('#d0ffffbf', s * (i % 2 ? 1 : -1), width * (p * 0.91 - 0.24) + 11 * cos(i), width * 0.07 * p, 4);
-    }
   }
-  sprite(space ? 12 : 13, 0, 0, width);
-  if (!space) {
-    c.save();
-    c.translate(0, width * 0.09);
-    c.scale(width * 0.004, -width * 0.004);
-    oval('#7e352f', 0, 4, 47, 28);
-    oval('#8c3629', 0, 13, 43, 35);
-    oval('#fc2546', 0, 19, 46, 36);
-    oval('#d41c30', 0, 48, 29, 10);
-    oval('#ff6670', 0, 27, 36, 24);
-    oval('#be2336', 0, 28, 7, 6);
-    c.restore();
-  }
+  sprite(12, 0, 0, width);
   c.restore();
 }
 
 function manor(a) {
   const t = a.t;
-  view(backs[4], 10 * sin(t), 0, 0.012 * sin(t * 1.1), 1 + (0.24 * t) / 26);
+  view(backs[4], 10 * sin(t), 0, 0.012 * sin(t * 1.1), 1 + (0.55 * t) / a.duration);
   for (let i = 0; i < 5; i++) {
     const p = (i / 5 + t * 0.13) % 1,
       k = 0.65 / (1.09 - p);
@@ -389,6 +513,14 @@ function manor(a) {
     sparkle(c, x, y, 4 + 3 * sin(i + t * 3), '#ffeba5c4');
   }
   const rad = Math.min(W * 0.72, 310);
+  if (a.act > 0 && next(a)) {
+    const x = (until(a) - 0.8) * rad * 1.89 * next(a).side;
+    c.save();
+    c.translate(x, 405 + 42 * sin(t * 8));
+    c.scale(1, 0.82 + 0.18 * cos(t * 16));
+    drawPin(c, 14, 0, 0, Math.min(W * 0.61, 196));
+    c.restore();
+  }
   if (a.step < turns) {
     const obj = ghost(a),
       x = obj.x * rad,
@@ -402,7 +534,7 @@ function manor(a) {
     sprite(4, 0, 0, size);
     c.restore();
   }
-  const match = framed(a);
+  const match = !a.locked && framed(a);
   const width = rad * 0.45 * a.tolerance;
   const col = match ? '#76ffbe' : '#fff9df';
   for (const side of [-1, 1]) {
@@ -418,7 +550,19 @@ function manor(a) {
     c.fillRect(-W, 0, 2 * W, 900);
   }
   if (!a.feedback && a.step < turns)
-    label(match ? 'Snap!' : a.flash ? 'Recharging' : 'Frame a ghost', 0, 635, 34, col);
+    label(
+      match
+        ? 'Snap!'
+        : a.locked
+          ? 'Film used'
+          : a.act && Math.abs(until(a) - 0.8) < 0.3
+            ? 'Skip the bat'
+            : 'Frame a ghost',
+      0,
+      635,
+      34,
+      col,
+    );
   // Polished brass front rail on the dark-ride carriage.
   for (let s of [-1, 1]) {
     const x = s * W * 0.72;
@@ -486,13 +630,14 @@ function roundabout(a) {
     c.save();
     c.translate(m.x, y + (cups ? 2 : 16) * sin(phase * 3 + m.j));
     if (m.j % 2) c.scale(-1, 1);
-    sprite(cups ? 3 : 5, 0, 0, size);
+    if (m.j % 3 === 1) drawPin(c, cups ? 12 : 13, 0, 0, size);
+    else sprite(cups ? 3 : 5, 0, 0, size);
     c.restore();
   }
   if (cups) {
     const width = Math.min(W - 28, 281);
-    const zone = teaZone(t),
-      band = 0.16 * a.tolerance;
+    const zone = teaZone(a),
+      band = 0.167 * a.tolerance;
     box('#132752', -width - 9, 258, 2 * width + 18, 62, 28);
     box('#f7995f', -width, 269, 2 * width, 39, 18);
     box('#32df99', width * (2 * (zone - band) - 1), 269, 4 * band * width, 39, 10);
@@ -500,6 +645,13 @@ function roundabout(a) {
     box('#142850', X - 10, 251, 20, 75, 10);
     box('#fffce3', X - 6, 254, 12, 69, 6);
     label(balanced(a) ? 'Perfect spin' : a.rpm < zone ? 'Hold to spin' : 'Let go', 0, 233, 34);
+    if (next(a)) {
+      const ratio = clamp(a.inside / teaGoal(a));
+      box('#192c56', -width * 0.75, 336, width * 1.5, 21, 10);
+      if (ratio)
+        box(ratio >= 1 ? '#52ff9b' : '#ffd64d', -width * 0.75 + 3, 339, (width * 1.5 - 6) * ratio, 15, 7);
+      label(ratio >= 1 ? 'Ready!' : 'Fill the meter', 0, 392, 25);
+    }
     // Cup interior, rim and hand wheel rotate independently.
     oval('#c45467', 0, 1030, W * 1.32, 370);
     oval('#ffcb51', 0, 1038, W * 1.32, 370);
@@ -536,13 +688,18 @@ function roundabout(a) {
     sprite(5, 0, 0, horse);
     c.restore();
     if (a.step < turns) {
-      const dt = when(a.step) - t;
+      const dt = until(a);
       const x = px + (dt * (W + D * 0.58)) / 1.65 + drift(a) * 56;
-      const y = 393 + 17 * sin(t * 3);
+      const y = (next(a).high ? 393 : 527) + 11 * sin(t * 3);
       orb(x, y, 95, '#fff7a2');
       sprite(11, x, y, 95);
       sparkle(c, x + 20, y - 22, 14 + 7 * sin(t * 6), 'white');
-      if (dt < 0.64 && dt > 0.18 && !a.y) label('Jump!', px, 297, 36);
+      if (dt < 1.6 && !a.y) {
+        const ready = dt < (next(a).high ? 0.69 : 0.53) && dt > 0.11;
+        label(next(a).high ? 'Hold jump' : 'Tap jump', px, 298, 34, ready ? '#64ffa0' : '#fffde9');
+        line('#172751', 12, px - 64, 319, px + 64, 319);
+        line(ready ? '#64ffa0' : '#fffadd', 8, px - 64, 319, px - 64 + 128 * clamp(1 - dt / 1.6), 319);
+      }
     }
   }
 }
@@ -554,13 +711,44 @@ export function render(ctx, a, w, h) {
   c.translate(w / 2, 0);
   c.scale(h / 900, h / 900);
   if (a.id === 0) canyon(a);
-  else if (a.id === 1 || a.id === 2) sailing(a);
+  else if (a.id === 1) flight(a);
+  else if (a.id === 2) broadside(a);
   else if (a.id === 4) manor(a);
   else roundabout(a);
+  if (a.night && a.id !== 1 && a.id !== 4) {
+    c.fillStyle = '#33146b2b';
+    c.fillRect(-W, 0, 2 * W, 900);
+  }
+  if (a.act === 2) {
+    for (let i = 0; i < 41; i++) {
+      const u = (i * 0.631 + a.t * (0.32 + 0.017 * (i % 8))) % 1;
+      const side = i % 2 ? 1 : -1;
+      if (a.id < 2) {
+        const x = (0.53 + 0.45 * u) * W * side,
+          y = 450 + sin(34 * i) * 380 * u;
+        line(i % 3 ? '#fffcca70' : '#b1feff9e', 3, x, y, x * 1.08, 450 + (y - 450) * 1.08);
+      } else {
+        sparkle(
+          c,
+          side * (0.35 + 0.65 * Math.abs(sin(i * 1.2 + a.t * 0.5))) * W,
+          u * 900,
+          4 + 6 * Math.abs(sin(i + a.t * 2)),
+          i % 2 ? '#fffacc' : '#ffd071',
+        );
+      }
+    }
+  }
+  const since = a.t - a.stageTime;
+  if (since < 1.75 && since > 0.27 && !a.feedback && until(a) > 1.55) {
+    c.save();
+    c.globalAlpha = clamp((1.75 - since) * 3) * clamp((since - 0.27) * 5);
+    label(acts[a.id][a.act], 0, a.id === 3 ? 514 : 411, Math.min(54, W * 0.19), '#ffec96');
+    c.restore();
+  }
   if (a.feedback) {
-    const k = 1 - a.feedback / 0.6;
+    const k = 1 - a.feedback / 0.63;
     c.globalAlpha = clamp(2 - 2 * k);
-    const y = a.id === 3 ? 435 : 260;
+    const y = a.id === 3 ? 492 : 266;
     if (a.good) {
       for (let i = 0; i < 15; i++) {
         const phi = (tau * i) / 15,
@@ -574,41 +762,79 @@ export function render(ctx, a, w, h) {
         );
       }
     }
-    label(a.good ? '+1' : 'Miss', 0, y - k * 43, 45, a.good ? '#ffe55a' : '#ffeae6');
+    label(
+      a.good ? (a.combo > 1 ? a.combo + ' streak!' : '+1') : 'Miss',
+      0,
+      y - k * 43,
+      45,
+      a.good ? '#ffe55a' : '#ffeae6',
+    );
   }
   c.restore();
 }
 
-export function fireworks(ctx, t, w, h) {
+export function fireworks(ctx, show, w, h) {
   c = ctx;
+  const t = show.t;
   c.save();
-  c.fillStyle = 'rgba(10,13,81,' + clamp(t * 0.65, 0, 0.68) + ')';
+  c.fillStyle = 'rgba(10,13,81,' + clamp(t * 0.78, 0, 0.66) + ')';
   c.fillRect(0, 0, w, h);
   c.globalCompositeOperation = 'lighter';
-  for (let j = 0; j < 31; j++) {
-    const age = t - j * 0.305;
-    if (age < 0 || age > 2.55) continue;
-    const x = w * (0.5 + 0.34 * sin(j * 7.3)),
-      y = h * (0.28 + 0.14 * cos(j * 13.3));
-    if (age < 0.5) {
-      line('#ffe59bae', 3, x, y + (1 - age * 2) * 0.53 * h, x, y + (1 - age * 2) * 0.53 * h + 33);
-      continue;
-    }
-    const p = (age - 0.5) / 2;
-    const r = (1 - (1 - p) ** 3) * Math.min(w * 0.37, h * (0.21 + 0.058 * cos(j * 18)));
-    const color = ['#ffb829', '#fa5080', '#25b5ff', '#82ff99'][j % 4];
+  const target = (i) => [w * (0.5 + 0.245 * sin(i * 7.3)), h * (0.39 + 0.108 * cos(i * 13.3))];
+  const radius = Math.min(w * 0.098, h * 0.087);
+  // Each well-timed launch scatters a second trail. End with a fan
+  // whose size is set by the player's performance.
+  const finale =
+    t > 17.55
+      ? Array.from({ length: show.hits }, (_, i) => ({ at: 17.65 + i * 0.13, index: i + 10 }))
+      : [];
+  for (const { at, index } of [...show.bursts, ...finale]) {
+    const age = t - at;
+    if (age < 0 || age > 2.88) continue;
+    const [x, y] = target(index);
+    const p = age / 2.88;
+    const r = (1 - (1 - p) ** 4) * Math.min(w * 0.39, h * (0.255 + 0.08 * cos(index * 18)));
+    const color = ['#ffb829', '#fa5080', '#25b5ff', '#82ff99'][index % 4];
     c.globalAlpha = 1 - p;
     orb(x, y, h * 0.16, color + '70');
-    for (let i = 0; i < 74; i++) {
-      const k = r * (0.7 + 0.28 * cos(i * 337)),
-        a = (tau * i) / 74;
+    for (let j = 0; j < 24; j++) {
+      const a = (tau * j) / 24 + 0.43;
+      const k = r * (0.5 + 0.06 * sin(12.1 * j));
+      const u = x + k * cos(a),
+        v = y + k * sin(a) + 65 * p * p;
+      line('#ffd87cb3', 1.8, u, v, u - k * cos(a) * 0.45, v - k * sin(a) * 0.45);
+      sparkle(c, u, v, 5, '#fff3bf');
+    }
+    for (let i = 0; i < 86; i++) {
+      const a = (tau * i) / 86;
+      const k = r * (0.73 + 0.24 * cos(a * (index % 2 ? 5 : 8)));
       const X = x + k * cos(a),
-        Y = y + k * sin(a) + 120 * p * p;
-      const len = (1 - p) * k * 0.4;
-      line(color, 2.2, X, Y, X - len * cos(a), Y - len * sin(a));
-      oval(color, X - 0.66 * len * cos(a), Y - 0.66 * len * sin(a) + 13 * p, 1.8);
-      sparkle(c, X, Y, 6 + 4 * sin(i + 33 * t), '#fff4a7');
+        Y = y + k * sin(a) + 116 * p * p;
+      line(color, 2.7, X, Y, X - k * cos(a) * 0.32, Y - k * sin(a) * 0.32);
+      sparkle(c, X, Y, 5 + 4 * sin(i + 33 * t), '#fff5c6');
     }
   }
+  c.globalAlpha = 1;
+  c.globalCompositeOperation = 'source-over';
+  const left = beats[show.step] - t;
+  if (!show.locked && left < 1.2) {
+    const [x, y] = target(show.step);
+    const hit = Math.abs(left) < 0.29;
+    for (const size of [1, 1 + left * 1.35]) {
+      c.beginPath();
+      c.arc(x, y, radius * size, 0, tau);
+      c.strokeStyle = '#192543';
+      c.lineWidth = 9;
+      c.stroke();
+      c.strokeStyle = size === 1 ? '#ffdc65' : hit ? '#6affad' : '#faf8ff';
+      c.lineWidth = 5;
+      c.stroke();
+    }
+    sprite(11, x, y, radius * 1.25);
+  }
+  label(show.hits + ' / 10', w / 2, h * 0.69, Math.max(23, h * 0.048), '#ffec91');
+  if (t < 1.8) label('Match the rings', w / 2, h * 0.56, Math.min(w * 0.08, h * 0.06));
+  else if (show.locked && left < 0.76 && show.bursts.at(-1)?.index !== show.step)
+    label('Too soon!', w / 2, h * 0.58, h * 0.042);
   c.restore();
 }
