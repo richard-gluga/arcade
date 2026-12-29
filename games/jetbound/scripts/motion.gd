@@ -40,11 +40,11 @@ func sun_guard(p: Vector2):
 	var radius := 77 + 4 * sin(phase * 2)
 	halo(p, 131, Color("ffc521aa"))
 	dot(p, radius, Color("ffce382c"))
-	draw_arc(p, radius, 0, TAU, 60, Color("f8780c"), 7, true)
-	draw_arc(p, radius, 0, TAU, 60, WHITE, 3, true)
+	draw_arc(p, radius, 0, TAU, 60, Color("f8780c"), 7, aa)
+	draw_arc(p, radius, 0, TAU, 60, WHITE, 3, aa)
 	for j in 3:
 		var a := phase + j * TAU / 3
-		draw_arc(p, radius - 7, a - 1.28, a, 17, GOLD, 6, true)
+		draw_arc(p, radius - 7, a - 1.28, a, 17, GOLD, 6, aa)
 		var star := p + Vector2.from_angle(a) * radius
 		halo(star, 36, Color("ffbc00"))
 		glint(star, 23, Color("e76f0d"), -0.14)
@@ -94,7 +94,7 @@ func box_pop(p: Vector2, f: float, kind: int):
 	var fade := 1.0 - f
 	var radius := 44 + 111 * (1 - fade * fade)
 	halo(p, 157 * fade, Color(tint, fade))
-	draw_arc(p, radius, 0, TAU, 48, Color(tint, fade * fade), 9, true)
+	draw_arc(p, radius, 0, TAU, 48, Color(tint, fade * fade), 9, aa)
 	for i in 12:
 		var a := Vector2.from_angle(i * TAU / 12 + 0.2)
 		var q := p + a * radius * (0.8 + 0.15 * (i % 3)) + Vector2(0, 192 * f * f - 138 * f)
@@ -171,9 +171,9 @@ func wake():
 		bright.append(Color(0.93, 1, 1, alpha))
 		hot.append(Color(1, 0.56 + 0.43 * fade, 0.12, alpha))
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), wake_indices[steps], points, colors)
-	draw_polyline_colors(edges, bright, 4 + rush * 4, true)
-	draw_polyline_colors(gold, hot, 5 + rush * 2, true)
-	draw_polyline_colors(mint, bright, 2.5, true)
+	draw_polyline_colors(edges, bright, 4 + rush * 4, aa)
+	draw_polyline_colors(gold, hot, 5 + rush * 2, aa)
+	draw_polyline_colors(mint, bright, 2.5, aa)
 	for i in 7:
 		var phase := fposmod(r.time * 3.2 + i * 0.381, 1.0)
 		var slot := phase * steps
@@ -199,8 +199,8 @@ func wheel_light():
 		var fade := (8 - i) / 8.0
 		var a := start + r.facing * tail * i / 8.0
 		var b := a + r.facing * tail / 8.0
-		draw_arc(center, ring.y, a, b, 5, Color(1, 0.82, 0.05, fade * 0.72), 15 * fade, true)
-		draw_arc(center, ring.y, a, b, 5, Color(1, 1, 0.97, fade), 5, true)
+		draw_arc(center, ring.y, a, b, 5, Color(1, 0.82, 0.05, fade * 0.72), 15 * fade, aa)
+		draw_arc(center, ring.y, a, b, 5, Color(1, 1, 0.97, fade), 5, aa)
 	halo(contact, 65, Color("fff08ec2"))
 	glint(contact, 18 + 3 * sin(r.time * 28), Color.WHITE, r.angle, 1.57)
 
@@ -220,8 +220,8 @@ func spin_light(p: Vector2, spin: float):
 		var angle := phase + i * PI
 		var radius := 49.0 + 3 * sin(phase * 1.6 + i) + r.charge * 13
 		var color := Color("ffb419") if i == 0 else Color("16eaff")
-		draw_arc(p, radius, angle, angle + 1.82, 20, color, 7.0, true)
-		draw_arc(p, radius, angle + 1.2, angle + 2.27, 15, WHITE, 3.5, true)
+		draw_arc(p, radius, angle, angle + 1.82, 20, color, 7.0, aa)
+		draw_arc(p, radius, angle + 1.2, angle + 2.27, 15, WHITE, 3.5, aa)
 		var tip := p + Vector2.from_angle(angle + 1.76) * radius
 		glint(tip, 10 + r.charge * 6, Color.WHITE, 0.3)
 
@@ -262,7 +262,7 @@ func star_pop(p: Vector2, f: float, seed_time: float):
 	if f < 0.48:
 		halo(p, 90 * fade, Color(1, 0.83, 0.18, 0.85 * fade))
 		glint(p, 39 * (1 - f * 2), Color.WHITE, f, 1.45)
-		draw_arc(p, 12 + radius, 0, TAU, 24, Color(1, 0.98, 0.6, 0.95 - f * 1.9), 3, true)
+		draw_arc(p, 12 + radius, 0, TAU, 24, Color(1, 0.98, 0.6, 0.95 - f * 1.9), 3, aa)
 	for i in 5:
 		var offset := Vector2.from_angle(seed_time * 14 + i * TAU / 5) * radius * (0.77 + i * 0.14)
 		var at := p + offset - Vector2(0, f * 44)
@@ -279,8 +279,8 @@ func shock(p: Vector2, f: float, k: float):
 	if heat > 0:
 		halo(p, 150 * k * heat, Color("fff58d"))
 		var radius := (190 - heat * heat * 129) * k
-		draw_arc(p, radius, 0, TAU, 64, Color(1, 0.85, 0.22, heat), heat * 8, true)
-		draw_arc(p, radius + 7, 0, TAU, 64, Color(1, 1, 1, heat), 3, true)
+		draw_arc(p, radius, 0, TAU, 64, Color(1, 0.85, 0.22, heat), heat * 8, aa)
+		draw_arc(p, radius + 7, 0, TAU, 64, Color(1, 1, 1, heat), 3, aa)
 		for i in 16:
 			var dir := Vector2.from_angle(i * TAU / 16 + sin(i * 3.6) * 0.1) * k
 			var side := dir.orthogonal() * (5 + 19 * heat)
@@ -330,7 +330,7 @@ func salute(p: Vector2, f: float):
 	var fade := 1 - f
 	var radius := 18 + 120 * (1 - fade * fade)
 	halo(p, 155 * fade, Color("65ffef"))
-	draw_arc(p, radius, 0, TAU, 48, Color(0.4, 1, 1, fade * fade), 4, true)
+	draw_arc(p, radius, 0, TAU, 48, Color(0.4, 1, 1, fade * fade), 4, aa)
 	for i in 14:
 		var at := p + Vector2.from_angle(i * TAU / 14 - f * 0.29) * radius * (1 + 0.25 * (i % 2))
 		glint(at, fade * 22, GOLD if i % 2 else Color("42ffe5"), f * 2)
@@ -347,7 +347,7 @@ func final_flare(p: Vector2, f: float):
 		var q := p + Vector2.from_angle(a) * (37 + 128 * f + 18 * cos(i * 7)) - Vector2(0, 112 * f * f)
 		var r0 := (54 + sin(i * 15) * 18) * fade
 		halo(q, r0 * 1.6, Color("ff8b24"))
-		draw_arc(q, r0 * 0.65, a - 0.95, a + 1.51, 21, Color(1, 0.93, 0.47, fade), r0 * 0.35, true)
+		draw_arc(q, r0 * 0.65, a - 0.95, a + 1.51, 21, Color(1, 0.93, 0.47, fade), r0 * 0.35, aa)
 		glint(q, r0 * 0.67, Color.WHITE, a + f)
 	halo(p, 142 * core, Color("fff9a9"))
 	glint(p, 149 * core, Color("ffdc35"), -0.61 + f, 0.88)

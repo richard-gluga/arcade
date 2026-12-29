@@ -7,6 +7,7 @@ var tick := 0
 var index := 0
 var issues := 0
 const IDS = [1, 22, 10, 31, 36, 40]
+const MODES = ["Full", "Light", "Auto"]
 
 
 func _initialize():
@@ -26,7 +27,7 @@ func begin():
 
 func prepare():
 	var id: int = IDS[index % IDS.size()]
-	g.book.settings.simple = index >= IDS.size()
+	g.book.settings.scenery = MODES[index / IDS.size()]
 	g.launch(id, false)
 	var r := g.race
 	for i in 37000:
@@ -51,15 +52,13 @@ func _physics_process(dt):
 	g.queue_scene()
 	g.score.follow(g.race)
 	if tick == 354:
-		print(
-			"Act ", g.race.act, " light ", g.book.settings.simple, " ", g.stats_label(), " track ", g.score.current
-		)
+		print("Act ", g.race.act, " ", g.scenery_mode(), " -> ", g.stats_label(), " track ", g.score.current)
 		if g.frame_times.size() < 1 or not g.score.deck[g.score.now].playing or g.race.recover > 0:
 			issues += 1
 		tick = -1
 		g.open_page("pause")
 		index += 1
-		if index == 2 * IDS.size():
+		if index == MODES.size() * IDS.size():
 			print("Desktop issues ", issues)
 			g.active = false
 			finish.call_deferred()

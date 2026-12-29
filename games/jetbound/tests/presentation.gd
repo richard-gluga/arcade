@@ -33,9 +33,10 @@ func begin():
 	root.add_child(g)
 	g.set_physics_process(false)
 	g.active = false
-	g.book.settings.simple = OS.has_environment("LIGHT")
-	g.book.settings.quiet = g.book.settings.simple
-	g.hud.large = g.book.settings.simple
+	var light := OS.has_environment("LIGHT")
+	g.book.settings.scenery = "Light" if light else "Full"
+	g.book.settings.quiet = light
+	g.hud.large = light
 	g.mode = "Story"
 	var quick := OS.has_environment("QUICK")
 	for id in range(21, 31):

@@ -8,7 +8,7 @@ const MINT = Color("41ffe1")
 
 
 func panel(x: float, y: float, w: float, h: float, c: Color):
-	polygon([Vector2(x + 12, y), Vector2(x + w, y), Vector2(x + w - 12, y + h), Vector2(x, y + h)], c)
+	draw_primitive([Vector2(x + 12, y), Vector2(x + w, y), Vector2(x + w - 12, y + h), Vector2(x, y + h)], [c], [])
 
 
 func stamp(t: float) -> String:

@@ -3,6 +3,7 @@ extends RefCounted
 # The old profile is always read-only. New slots are committed independently.
 const Race = preload("res://scripts/race.gd")
 const J = Race.Journey
+const SCENERY = ["Full", "Auto", "Light"]
 var root := "user://jetbound3-"
 var slot := 1
 var data: Dictionary
@@ -47,7 +48,7 @@ func _init():
 		"rumble": true,
 		"contrast": false,
 		"assist": false,
-		"simple": false,
+		"scenery": "Auto" if OS.has_feature("android") else "Full",
 		"stats": false,
 		"big": false,
 		"binds": {},
@@ -145,6 +146,12 @@ func load_settings():
 	var src := fetch(root + "controls")
 	if not src:
 		src = fetch(root + "controls.bak")
+	# Keep an explicit Light choice from 3.1.0. Its default Off setting
+	# inherits the platform default so existing handhelds get Auto too.
+	if src.get("scenery") not in SCENERY:
+		src.erase("scenery")
+		if src.get("simple", false):
+			src.scenery = "Light"
 	for key in settings:
 		if typeof(src.get(key)) == typeof(settings[key]):
 			settings[key] = src[key]

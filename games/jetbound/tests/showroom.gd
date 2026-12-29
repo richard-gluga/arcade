@@ -90,7 +90,7 @@ func begin():
 		for j in 461:
 			Play.advance(g.race, 2)
 		await shot("courier" + str(i))
-	g.book.settings.simple = true
+	g.book.settings.scenery = "Light"
 	g.book.settings.quiet = true
 	g.book.settings.contrast = false
 	g.book.data.hero = 0

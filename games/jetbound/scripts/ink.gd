@@ -7,7 +7,6 @@ const F = preload("res://art/NotoSansDisplay-BlackItalic.ttf")
 const SMALL = preload("res://art/NotoSansDisplay-Bold.ttf")
 const STAR = preload("res://art/sun.svg")
 var aa := true
-var debug_fast := false
 
 
 func sprite(tex: Texture2D, at: Vector2, size: Vector2, tint := Color.WHITE):
@@ -15,10 +14,16 @@ func sprite(tex: Texture2D, at: Vector2, size: Vector2, tint := Color.WHITE):
 
 
 func line(points: PackedVector2Array, color: Color, width: float):
+	if points.size() == 2:
+		draw_line(points[0], points[1], color, width, aa)
+		return
 	draw_polyline(points, color, width, aa)
 
 
 func polygon(points: PackedVector2Array, color: Color):
+	if points.size() == 3:
+		draw_primitive(points, [color], [])
+		return
 	draw_colored_polygon(points, color)
 
 
@@ -49,7 +54,12 @@ func glint(p: Vector2, radius: float, tint: Color, turn := 0.0, aspect := 0.74):
 	var u := a * aspect
 	var h := a * 0.15
 	var v := b * 0.16
-	polygon([p + u, p + h + v, p + b, p - h + v, p - u, p - h - v, p - b, p + h - v], tint)
+	# The four convex tips share the same batch, including across a burst.
+	var colors := PackedColorArray([tint])
+	draw_primitive([p, p + h - v, p + u, p + h + v], colors, [])
+	draw_primitive([p, p + h + v, p + b, p - h + v], colors, [])
+	draw_primitive([p, p - h + v, p - u, p - h - v], colors, [])
+	draw_primitive([p, p - h - v, p - b, p + h - v], colors, [])
 
 
 const SKILLS = preload("res://art/skills.svg")

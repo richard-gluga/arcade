@@ -2,13 +2,13 @@
 
 Gale Ray steals the sunstone that lights an island beacon. Pip, a courier on rocket skates, races across the Sunward Isles to get it back. Two short flashes change the chase into a search for Gale’s missing child. Jetbound 3.1 has 30 Story acts across ten islands, ten star flights and two hidden worlds with five acts each.
 
-[Download the RG477V test build](../../build/dist/jetbound-rg477v-release.apk) · [3.1 changes and verification](POLISH.md) · [Watch the 3.0 preview](../../build/dist/jetbound-preview/deluxe/Jetbound.mp4) · [Gameplay gallery](../../build/dist/jetbound-preview/deluxe/index.html) · [Modes, unlocks and tests](DELUXE.md) · [Source](../../build/dist/jetbound-source.zip)
+[Download Jetbound for RG477V](https://opensloparcade.com/g/jetbound/) · [Performance checks](#rg477v-performance-checks) · [3.1 changes and verification](POLISH.md) · [Watch the 3.0 preview](../../build/dist/jetbound-preview/deluxe/Jetbound.mp4) · [Gameplay gallery](../../build/dist/jetbound-preview/deluxe/index.html) · [Modes, unlocks and tests](DELUXE.md) · [Source](../../build/dist/jetbound-source.zip)
 
 ![Jetbound home screen](../../build/dist/jetbound-preview/deluxe/home.png)
 
 **Earlier editions**
 
-[Watch all nine new levels](../../build/dist/jetbound-preview/Two-Flashes-Home.mp4) · [Gameplay gallery](../../build/dist/jetbound-preview/campaign/index.html) · [Level 1 routes](../../build/dist/jetbound-preview/Routes.mp4) · [RG477V testing APK](../../build/dist/jetbound-rg477v-release.apk) · [Opening](../../build/dist/jetbound-preview/Opening.mp4) · [Title](../../build/dist/jetbound-preview/opening/1280x960/title.png) · [Art notes](ART.md)
+[Watch all nine new levels](../../build/dist/jetbound-preview/Two-Flashes-Home.mp4) · [Gameplay gallery](../../build/dist/jetbound-preview/campaign/index.html) · [Level 1 routes](../../build/dist/jetbound-preview/Routes.mp4) · [Opening](../../build/dist/jetbound-preview/Opening.mp4) · [Title](../../build/dist/jetbound-preview/opening/1280x960/title.png) · [Art notes](ART.md)
 
 **Building a new act?** Open the [illustrated guide and editable brief](../../build/dist/jetbound-level-guide.html) or read the [Markdown guide](LEVEL_DESIGN.md) for measured jump distances, a worked three-way split and the playtest checklist.
 
@@ -16,7 +16,11 @@ Gale Ray steals the sunstone that lights an island beacon. Pip, a courier on roc
 
 ## Play
 
-From the arcade root, run `./games/jetbound/run.sh` with Godot 4.8 (interactive launches default to fast local debug-playtest settings: `--rendering-method gl_compatibility --disable-vsync -- --quality=debug`, reaching ~50–56 FPS on `virgl` vs ~22 FPS on Vulkan `llvmpipe`; pass `./games/jetbound/run.sh --full` for shipping Vulkan Mobile settings). The opening runs for about ten seconds, then waits at the animated title. Press **Start** or **Jump**, or tap the screen, to skip to the title. Use the same controls at the title to open the main menu. Android Back skips the story and exits from the title.
+From the arcade root, run `./games/jetbound/run.sh` with Godot 4.8 for desktop OpenGL and Light scenery. Use `./games/jetbound/run.sh --full --quality=auto` to try the Android scenery policy with Vulkan Mobile. Replace `auto` with `full` or `light` to hold one level for the session.
+
+**On the RG477V** open **Pause → Options → Scenery**. Android defaults to **Auto**. Try **Light** to reduce drawing from the start, or **Full** to keep every decoration. An existing Light preference is preserved. Enable **Frame stats**, resume play and pause again to see the active level and recent engine update times.
+
+The opening runs for about ten seconds, then waits at the animated title. Press **Start** or **Jump**, or tap the screen, to skip to the title. Use the same controls at the title to open the main menu. Android Back skips the story and exits from the title.
 
 A new run opens at Kite Cove. The clock, moving platforms and enemy patrols start together on the first direction along the course, Jump or Down. A saved run opens paused so you can get your bearings. Race to the finish banner, then press Jump to advance.
 
@@ -133,7 +137,7 @@ From the arcade root, run `python3 games/jetbound/tests/level_guide.py` with the
 
 ## Implementation and checks
 
-See [the current test commands](DELUXE.md#developer-checks) for all 40 acts. Godot Mobile on Vulkan uses native 2D with full or light scenery and no MSAA or 2D HDR. The goal is 60 FPS (16.67 ms). Movement takes a fixed 120 steps per second. The course uses smooth elevation curves, tangential gravity and a speed threshold for loop entry. The [act registry](scripts/journey.gd) selects the original pair in `scripts/course.gd` or the location in `scripts/levels`. Matching scripts in `scripts/sets` draw each new world. The movement code in `scripts/race.gd` is shared by the player and test replays.
+See [the current test commands](DELUXE.md#developer-checks) for all 40 acts. Godot Mobile on Vulkan uses native 2D with Full, Light or Auto scenery and no MSAA or 2D HDR. The goal is 60 FPS (16.67 ms). Movement takes a fixed 120 steps per second. The course uses smooth elevation curves, tangential gravity and a speed threshold for loop entry. The [act registry](scripts/journey.gd) selects the original pair in `scripts/course.gd` or the location in `scripts/levels`. Matching scripts in `scripts/sets` draw each new world. The movement code in `scripts/race.gd` is shared by the player and test replays.
 
 The following commands cover the earlier versions and compatibility tests. Run from the arcade root. Set `LEVEL` to 2 through 10 to focus the balance checks on one pair. Omit it to test the entire expansion.
 
@@ -228,11 +232,51 @@ Edge-on confetti could collapse into a zero-width polygon. The HUD now skips tho
 
 The automated pilot cleared both acts without retries, took all seven loops, reached eight floating islands and defeated Gale Ray. The tests cover variable jumps, charged launches, damage, water falls, controller event mappings, focus loss, Back, pause, save and restoration during a loop. They also check that all nine burst types occur, that the trail and burst lifetimes stay bounded, and that respawn and restore clear old effects. These inputs are simulated.
 
+## RG477V performance checks
+
+**29 December 2026 · Jetbound 3.1.1**. Slow ordinary play was reported on the RG477V. Earlier checks covered packaging and desktop rendering. The 60 FPS target still needs a measured handheld run.
+
+The original renderer rebuilt about 80 textured ground strips per frame at 1280 × 960. It also drew individual antialiased outlines for hanging leaves and tessellated small circles for spray and flowers. Version 3.1.1 reuses 512-unit ground meshes for the current course, batches small shapes and uses a shared disc texture. The grass line follows the same 16-unit samples and leaves the same gaps. Kite Cove and Sun Strait now check nearby sunstones each tick, including stones already moving under Magnet.
+
+Android requests a 60 FPS ceiling and keeps the 120 Hz simulation. Auto starts each act at Full and evaluates roughly 450 ms of gameplay at a time. It switches to Light if the mean exceeds 18.5 ms or at least a quarter of the intervals exceed 20 ms. Each interval counts for up to 50 ms in this decision. The change lasts until the next act or a manual selection. Light thins foliage, removes decorative drift and water glints, and simplifies line smoothing and arcs. Both tiers keep native resolution, parallax, hazards, pickups, the runner and HUD.
+
+### Desktop comparison
+
+Compared 3.1.0 at `d68a0e6` with the 3.1.1 working tree on Linux, Godot 4.8 stable 6b1d9928d, Vulkan Mobile, Mesa llvmpipe LLVM 22.1.2. This is software rendering. The [replay](tests/render_budget.gd) advances two pilot ticks per draw, warms up for 14 frames and measures 120 intervals per sample at 1280 × 960 with VSync disabled and audio playback off. Each row gives median canvas draw calls, mean update FPS, frame intervals and the count and longest streak above 16.67 ms. Auto ended on Light in all three samples.
+
+| Build | Scenery | Scene | Draw calls | FPS | Median / p99 / worst (ms) | Misses / streak |
+| --- | --- | --- | ---: | ---: | --- | --- |
+| 3.1.0 | Full | Kite Cove run | 799 | 24.2 | 40.24 / 73.71 / 96.70 | 120 / 120 |
+| 3.1.1 | Full | Kite Cove run | 232 | 48.5 | 19.68 / 33.61 / 35.24 | 96 / 17 |
+| 3.1.1 | Auto | Kite Cove run | 153 | 56.5 | 17.23 / 29.26 / 29.82 | 66 / 10 |
+| 3.1.0 | Light | Kite Cove run | 505 | 28.6 | 34.39 / 66.45 / 68.92 | 120 / 120 |
+| 3.1.1 | Light | Kite Cove run | 152 | 59.6 | 16.53 / 26.69 / 27.37 | 58 / 7 |
+| 3.1.0 | Full | First loop | 948 | 22.6 | 43.90 / 60.98 / 73.27 | 120 / 120 |
+| 3.1.1 | Full | First loop | 288 | 41.1 | 22.91 / 39.38 / 43.96 | 109 / 36 |
+| 3.1.1 | Auto | First loop | 181 | 48.5 | 20.36 / 33.99 / 34.50 | 102 / 19 |
+| 3.1.0 | Light | First loop | 643 | 26.2 | 37.19 / 62.78 / 82.82 | 120 / 120 |
+| 3.1.1 | Light | First loop | 181 | 51.5 | 18.45 / 33.01 / 33.73 | 96 / 17 |
+| 3.1.0 | Full | Silk Dragon | 1,264 | 18.1 | 53.66 / 83.72 / 83.91 | 120 / 120 |
+| 3.1.1 | Full | Silk Dragon | 417 | 39.5 | 23.80 / 52.61 / 60.33 | 112 / 32 |
+| 3.1.1 | Auto | Silk Dragon | 280 | 42.8 | 22.69 / 42.23 / 44.23 | 105 / 22 |
+| 3.1.0 | Light | Silk Dragon | 892 | 21.7 | 45.78 / 72.06 / 74.00 | 120 / 120 |
+| 3.1.1 | Light | Silk Dragon | 276 | 56.8 | 17.04 / 29.75 / 30.25 | 73 / 15 |
+
+At 1280 × 960 and 1920 × 1080, reviewed separate HUD captures of the run, drone impact, inverted loop, water crossing with Magnet and Silk Dragon hit at Full, Light and Auto. At both sizes Auto showed Full on the opening frame and Light in the four later views. Both banks, the inverted runner, power timers and boss cue remained readable. Checked Pause and Options using exported resources on desktop.
+
+The normal-clock [desktop replay](tests/desktop.gd) with dummy audio completed all 18 samples on an isolated X display. An earlier desktop session stopped collecting intervals during the Light pass. The repeat sampled Kite Cove, Mill Heart, Sky Fair, Sky Dock, Sea Glass and Light House at all three settings. Auto selected Light in all six with 37.6–57.6 updates per second. These short runs include scene and audio transitions. Desktop timings vary with host load and cannot predict Mali performance.
+
+```bash
+./games/jetbound/run.sh --resolution 1280x960 --disable-vsync --audio-driver Dummy --script tests/render_budget.gd
+./games/jetbound/run.sh --resolution 1280x960 --disable-vsync --audio-driver Dummy --script tests/desktop.gd
+for size in 1280x960 1920x1080; do
+  CAPTURE_DIR="/tmp/jetbound-$size" ./games/jetbound/run.sh --resolution "$size" --disable-vsync --audio-driver Dummy --script tests/render_budget.gd
+done
+```
+
 ## Android build
 
-Package `com.richard.arcade.jetbound`, version 3.1.0 (code 4), arm64-v8a, landscape, immersive fullscreen. The debug and optimized testing APKs use the workspace's Android debug certificate. Keep this signing choice for local testing only. The signing certificate matches the 3.0.0 test build. [Optimized test APK](../../build/dist/jetbound-rg477v-release.apk) · [SHA-256](../../build/dist/jetbound-rg477v-release.apk.sha256) · [Source](../../build/dist/jetbound-source.zip)
+Version 3.1.1 (code 5), arm64-v8a, landscape, immersive fullscreen. The [RG477V download](https://opensloparcade.com/g/jetbound/) uses the same package and development certificate as 3.1.0 for in-place updates. Verified the release engine, signature, offline permissions and 16 KB ZIP alignment. The exported scripts passed 1,269 console checks on desktop with the test harness supplied separately.
 
-The workspace verifies the signature and ARM64 libraries. Both APKs passed 16 KB native library alignment checks. The Android resource inspector warns about the template's separate themed icon path. Godot embeds that adaptive icon in `icon.xml`, whose foreground, background and monochrome entries were checked.
-
-**RG477V measurements are pending.** No handheld was connected. Installation, the physical 4.7-inch screen, built-in controls, audio latency, sleep and wake, external display, sustained FPS and thermals need device checks. Follow the [performance guide](../../dev_notes/RG477V_PERFORMANCE.md) with a cold start, varied routes and repeated boss sweeps after 10–15 minutes. Check 60 Hz and 120 Hz separately, record power and fan settings, then measure docked mode independently.
+**RG477V measurements are pending.** No handheld was connected. For a repeatable comparison, enable Frame stats, run through the first Kite Cove loop, then pause. Record the active scenery and update timings for Full, Light and Auto. Installation, the physical 4.7-inch screen, built-in controls, audio latency, sleep and wake, external display, sustained FPS and thermals need device checks. Follow the [performance guide](../../dev_notes/RG477V_PERFORMANCE.md) with a cold start, varied routes and repeated boss sweeps after 10–15 minutes. Check 60 Hz and 120 Hz separately, record power and fan settings, then measure docked mode independently.
 

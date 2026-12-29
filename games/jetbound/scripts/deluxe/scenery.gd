@@ -41,7 +41,7 @@ func begin():
 	var progress: float = r.pos.x / r.course.finish
 	if r.act > 20:
 		v.draw_rect(Rect2(Vector2.ZERO, v.size), Color(tint, 0.06 + 0.05 * sin(progress * 7.0)))
-	if r.run.quiet or r.run.get("simple", false):
+	if r.run.quiet or v.light_scenery:
 		return
 	if z in [3, 4, 5, 6, 7, 8, 9, 11, 12]:
 		for i in 37:
@@ -88,7 +88,7 @@ func details():
 	var c = r.course
 	# Cliff ledges, hanging roots, drain outlets and riveted service hatches.
 	for i in range(floori((origin.x - 140) / 394), ceili((origin.x + v.size.x + 140) / 394)):
-		if r.run.get("simple", false):
+		if v.light_scenery:
 			break
 		var x := i * 394 + 52 * sin(i)
 		if c.water(x) or c.water(x + 69) or c.water(x - 69):
@@ -111,11 +111,16 @@ func details():
 						var u := f + d * j / 4
 						var y := 62 + j * h * 0.25
 						var sign_x := -1 if j % 2 else 1
-						poly(
-							[u, y, u + 22 * sign_x, y - 6, u + 17 * sign_x, y + 14, u, y + 20],
-							Color("43b84c") if z != 7 else gold,
-							3
-						)
+						# Two quads keep the dark rim without stroking a
+						# separate antialiased polyline for every leaf.
+						var a := Vector2(u, y)
+						var b := Vector2(u + 22 * sign_x, y - 6)
+						var c1 := Vector2(u + 17 * sign_x, y + 14)
+						var e := Vector2(u, y + 20)
+						var pad := Vector2(1.5 * sign_x, 2)
+						var side := Vector2(1.5 * sign_x, -2)
+						v.draw_primitive([a - pad, b + side, c1 + pad, e - side], [ink], [])
+						v.draw_primitive([a + pad, b - side, c1 - pad, e + side], [Color("43b84c") if z != 7 else gold], [])
 			if i % 4 == 0:
 				spark(0, 55, 11, tint)
 		else:
@@ -127,7 +132,7 @@ func details():
 				stud(k * 45, 76, 0.75)
 		reset()
 	# The near plane always stays below the skates.
-	if not r.run.quiet and not r.arena and not r.run.get("simple", false):
+	if not r.run.quiet and not r.arena and not v.light_scenery:
 		var dx := float(r.cam.x) * 1.28
 		for i in range(floori(dx / 1150.0) - 1, ceili((dx + v.size.x) / 1150.0) + 1):
 			var px := i * 1150 - dx

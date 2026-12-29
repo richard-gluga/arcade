@@ -591,10 +591,12 @@ func collect_stones():
 	var magnet := powers.has(Power.MAGNET)
 	var reach := 365.0 if magnet else 60.0
 	var bucket: Array = course.nearby.get(floori(center.x / 512), [])
-	# A magnet pull can straddle a cell change. Custom test courses may
-	# also replace the stone list after construction.
-	var indices = course.stones.size() if not course.stage else bucket
-	if course.stage and not pulled.is_empty():
+	# The two original acts have no stage script, but their Deluxe layouts
+	# have the same spatial index. Classic test courses can replace the list.
+	var indexed := course.deluxe or course.stage != null
+	var indices = bucket if indexed else course.stones.size()
+	# A magnet pull can outlive its power or cross a cell boundary.
+	if indexed and not pulled.is_empty():
 		indices = bucket.duplicate()
 		for idx in pulled:
 			if not bucket.has(idx):

@@ -12,6 +12,7 @@ const EAR = preload("res://art/ear.svg")
 const BOOT = preload("res://art/boot.svg")
 const CRAWLER = preload("res://art/crawler.svg")
 const PAD = preload("res://art/pad.svg")
+const DISC = preload("res://art/disc.tres")
 const CORAL = Color("ff3829")
 const TEAL = Color("00e8ff")
 
@@ -22,9 +23,27 @@ var span := Vector2i(-1, -1)
 var on_screen: Array = []
 var backdrop: Texture2D
 var ground: Texture2D = BANK
+const BANK_CHUNK := 512
+const BANK_STEP := 16
+var banks: Dictionary[int, ArrayMesh] = {}
+var light_scenery := false:
+	set(value):
+		light_scenery = value
+		aa = not value
+
+
+func dot(p: Vector2, radius: float, color: Color):
+	# A shared feathered disc batches the small circles in flowers, spray
+	# and rivets. Keep large silhouettes and the separate HUD sharp.
+	if radius > 44:
+		super.dot(p, radius, color)
+	elif radius > 0:
+		sprite(DISC, p, Vector2.ONE * (2.0 * radius / 0.96), color)
 
 
 func set_course():
+	banks.clear()
+	light_scenery = false
 	world = null
 	ground = BANK
 	backdrop = null
@@ -60,7 +79,7 @@ func _draw():
 		if r.run.contrast:
 			draw_rect(Rect2(Vector2.ZERO, size), Color("0818418a"))
 	bank()
-	if not detail or not r.run.get("simple", false):
+	if not light_scenery:
 		if world:
 			world.drift()
 		else:
@@ -87,10 +106,12 @@ func sky():
 	)
 	sprite(SKY if r.act == 1 else DUSK, at, Vector2(h * 2, h))
 	skylight(at, h)
-	if not debug_fast:
+	if not light_scenery:
 		glints(at.y + h * (0.16 if evening else 0.14), r.cam.x, size.x)
 	for i in 4:
 		var x := fposmod(i * 711 - r.cam.x * 0.19 + r.time * 48, 2860) - 200
+		if x < -16 or x > size.x + 78:
+			continue
 		var y := 205 + sin(i * 13.0) * 85 + cos(r.time + i) * 17
 		for j in 3:
 			var p := Vector2(x - j * 31, y + abs(j - 1) * 17)
@@ -165,6 +186,34 @@ func mill(p: Vector2, k: float, i: int):
 	draw_set_transform(Vector2.ZERO)
 
 
+# The wheel path is static. Reuse a mesh per visible stretch of coast, leaving
+# the same 16-unit holes for water. Cache empty stretches too.
+func build_bank(start: int) -> ArrayMesh:
+	var vertices := PackedVector2Array()
+	var uv := PackedVector2Array()
+	var faces := PackedInt32Array()
+	for x in range(start, start + BANK_CHUNK + BANK_STEP, BANK_STEP):
+		var a := Vector2(x, r.course.floor_y(x))
+		var u := x / 1024.0
+		var i := vertices.size()
+		vertices.append(a)
+		vertices.append(a + Vector2(0, 1024))
+		uv.append(Vector2(u, 0.0006))
+		uv.append(Vector2(u, 0.9994))
+		if x < start + BANK_CHUNK and not r.course.water(x):
+			faces.append_array([i, i + 2, i + 3, i, i + 3, i + 1])
+	if faces.is_empty():
+		return null
+	var channels := []
+	channels.resize(Mesh.ARRAY_MAX)
+	channels[Mesh.ARRAY_VERTEX] = vertices
+	channels[Mesh.ARRAY_TEX_UV] = uv
+	channels[Mesh.ARRAY_INDEX] = faces
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, channels)
+	return mesh
+
+
 func bank():
 	var terrain := r.course
 	for i in terrain.loops.size():
@@ -178,7 +227,7 @@ func bank():
 		var x := 107 + i * 261 + sin(i * 8.0) * 101
 		if i == 1 or i % 4 == 3 or terrain.water(x) or crowded(x):
 			continue
-		if detail and r.run.get("simple", false) and i % 2:
+		if light_scenery and i % 2:
 			continue
 		var p := Vector2(x, terrain.floor_y(x) + 11) - origin
 		var k := 0.93 + cos(i * 1.74) * 0.32
@@ -190,26 +239,18 @@ func bank():
 		garden(p, k, i, terrain.slope(x) * 0.37)
 		if i % 3 == 0 and i >= 0 and not r.arena:
 			butterfly(p + Vector2(54, -129) * k, i, absf(x - r.pos.x))
-	# The same height function feeds wheels, enemy feet and the texture strip.
-	var start := floori(origin.x / 16) * 16
-	for x in range(start, start + int(size.x) + 32, 16):
-		if terrain.water(x):
+	var start := floori(origin.x / BANK_CHUNK) * BANK_CHUNK
+	for x in range(start, ceili(origin.x + size.x), BANK_CHUNK):
+		if not banks.has(x):
+			banks[x] = build_bank(x)
+		var mesh := banks[x]
+		if not mesh:
 			continue
-		var a := Vector2(x, terrain.floor_y(x)) - origin
-		var b := Vector2(x + 16, terrain.floor_y(x + 16)) - origin
-		var u := x / 1024.0
-		var v := (x + 16) / 1024.0
-		var drop := Vector2(0, 1024)
-		draw_polygon(
-			[a, b, b + drop, a + drop],
-			[sunlight],
-			[Vector2(u, 0.0006), Vector2(v, 0.0006), Vector2(v, 0.9994), Vector2(u, 0.9994)],
-			ground
-		)
-		if a.y + 1024 < size.y or b.y + 1024 < size.y:
-			polygon([a + drop, b + drop, b + drop * 2, a + drop * 2], Color("0c1834"))
+		draw_mesh(mesh, ground, Transform2D(0, -origin), sunlight)
+		if mesh.get_aabb().position.y + 1024 < origin.y + size.y:
+			draw_mesh(mesh, null, Transform2D(0, Vector2(0, 1024) - origin), Color("0c1834"))
 
-	if (world and not world.grass) or debug_fast:
+	if (world and not world.grass) or light_scenery:
 		return
 	# Loose tufts flutter on the edge and bend away from passing skates.
 	for i in range(floori(origin.x / 106) - 1, ceili((origin.x + size.x) / 106) + 1):
@@ -267,7 +308,10 @@ func objects():
 	for i in c.bots.size():
 		if r.broken.has(i):
 			continue
-		if world and not visible_x(c.bots[i].x, 550):
+		var bot := c.bots[i]
+		if world and not visible_x(bot.x, 550):
+			continue
+		if not c.stage and not visible_x(bot.x, 350 + absf(bot.y)):
 			continue
 		var p := c.bot_pos(i, r.time) - origin
 		if p.x < -350 or p.x > size.x + 350:

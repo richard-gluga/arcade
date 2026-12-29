@@ -7,6 +7,7 @@ const MODES = ["Story", "Arcade", "Time Attack", "Practice", "Hard", "Challenge"
 const CREW = ["Pip", "Gale", "Dot"]
 const ACTIONS = ["left", "right", "up", "down", "jump", "trick", "pause"]
 const RUSH = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 35, 40]
+const OPTION_KEYS = ["music", "sfx", "rumble", "shake", "quiet", "contrast", "big", "assist", "scenery", "stats"]
 const OP = [
 	"Music",
 	"Effects",
@@ -16,7 +17,7 @@ const OP = [
 	"High contrast",
 	"Large HUD",
 	"Assist",
-	"Light scenery",
+	"Scenery",
 	"Frame stats",
 	"Remap controls",
 	"Back"
@@ -63,17 +64,52 @@ var frozen := false
 var boss_reveal := 0.0
 var frame_times: Array[float] = []
 var stamp_usec := 0
+var scenery_override := ""
+var window_ms := 0.0
+var window_frames := 0
+var slow_frames := 0
+
+
+func scenery_mode() -> String:
+	return scenery_override if scenery_override else book.settings.scenery
+
+
+func reset_window():
+	stamp_usec = 0
+	window_ms = 0
+	window_frames = 0
+	slow_frames = 0
+
+
+func sample_scenery(ms: float):
+	# A single compilation or save hitch should not decide the whole act.
+	# Hold the reduced tier until the next course to avoid visible cycling
+	# when a capped 60 Hz display cannot show how much headroom remains.
+	window_ms += minf(ms, 50.0)
+	window_frames += 1
+	slow_frames += int(ms > 20.0)
+	if window_ms < 450 or window_frames < 4:
+		return
+	if window_ms / window_frames > 18.5 or slow_frames * 4 >= window_frames:
+		view.light_scenery = true
+	reset_window()
 
 
 func _process(_delta: float):
-	if page != "play" or frozen or not book.settings.stats:
-		stamp_usec = 0
+	if page != "play" or frozen:
+		return
+	var adapt := not view.light_scenery and scenery_mode() == "Auto"
+	if not adapt and not book.settings.stats:
 		return
 	var now := Time.get_ticks_usec()
 	if stamp_usec:
-		frame_times.append(float(now - stamp_usec) / 1000.0)
-		if frame_times.size() > 600:
-			frame_times.pop_front()
+		var ms := float(now - stamp_usec) / 1000.0
+		if adapt:
+			sample_scenery(ms)
+		if book.settings.stats:
+			frame_times.append(ms)
+			if frame_times.size() > 600:
+				frame_times.pop_front()
 	stamp_usec = now
 
 
@@ -82,25 +118,34 @@ func stats_label() -> String:
 		return "Frame stats    •    Run an act to sample"
 	var sorted := frame_times.duplicate()
 	sorted.sort()
+	var elapsed := 0.0
+	for ms in sorted:
+		elapsed += ms
 	return (
-		"Last %d frames    /    median %.1f ms    /    p95 %.1f ms    /    peak %.1f ms"
-		% [sorted.size(), sorted[sorted.size() / 2], sorted[int(sorted.size() * 0.95)], sorted.back()]
+		"%s    /    %.1f FPS    /    %d frames    /    median %.1f ms    /    p99 %.1f ms    /    peak %.1f ms"
+		% [
+			"Light" if view.light_scenery else "Full",
+			1000.0 * sorted.size() / maxf(elapsed, 0.001),
+			sorted.size(), sorted[sorted.size() / 2], sorted[int(sorted.size() * 0.99)], sorted.back()
+		]
 	)
 
 
 var tab := 0
 var testing := false
-var debug_fast := false
 var _old_profile := "user://jetbound-routes.save"
 
 
 func _ready():
 	managed = true
 	for arg in OS.get_cmdline_user_args():
-		if arg in ["--quality=debug", "--quality=fast", "--quality=light"]:
-			debug_fast = true
-			view.debug_fast = true
-			view.aa = false
+		match arg:
+			"--quality=debug", "--quality=fast", "--quality=light":
+				scenery_override = "Light"
+			"--quality=full", "--quality=ultra":
+				scenery_override = "Full"
+			"--quality=auto":
+				scenery_override = "Auto"
 	flight.strike = play_cue
 	var muted := headless_test
 	headless_test = true
@@ -128,7 +173,10 @@ func _ready():
 		opening.night = book.data.theme == 1
 	else:
 		open_page("home")
-	if not headless_test and not testing and OS.get_name() == "Linux" and DisplayServer.window_get_vsync_mode() == DisplayServer.VSYNC_DISABLED:
+	var uncapped_linux := (
+		OS.get_name() == "Linux" and DisplayServer.window_get_vsync_mode() == DisplayServer.VSYNC_DISABLED
+	)
+	if not headless_test and not testing and (OS.has_feature("android") or uncapped_linux):
 		Engine.max_fps = 60
 
 
@@ -247,6 +295,7 @@ func _input(event):
 
 
 func open_page(dest: String, index := 0):
+	reset_window()
 	bind_index = -1
 	hold_time = 0.0
 	hold_ready = false
@@ -345,11 +394,12 @@ func items() -> Array:
 			return ["Next", "Retry", "Map", "Home"]
 		"settings":
 			var a := OP.duplicate()
-			for i in 10:
-				var value = book.settings[[
-					"music", "sfx", "rumble", "shake", "quiet", "contrast", "big", "assist", "simple", "stats"
-				][i]]
-				a[i] += "     " + (str(value) if i < 2 else ("On" if value else "Off"))
+			for i in OPTION_KEYS.size():
+				var value = book.settings[OPTION_KEYS[i]]
+				if OPTION_KEYS[i] == "scenery":
+					a[i] += "     " + scenery_mode()
+				else:
+					a[i] += "     " + (str(value) if i < 2 else ("On" if value else "Off"))
 			return a
 		"dress":
 			return [
@@ -450,9 +500,8 @@ func appearance(fresh: bool):
 	a["skates"] = book.data.skates
 	a["shake"] = book.settings.shake
 	a.quiet = book.settings.quiet
-	a["simple"] = book.settings.simple or debug_fast
-	view.debug_fast = debug_fast and a["simple"]
-	view.aa = not view.debug_fast
+	if scenery_mode() != "Auto":
+		view.light_scenery = scenery_mode() == "Light"
 	a.contrast = book.settings.contrast
 	a.assist = book.settings.assist and mode in ["Story", "Practice", "Arcade"]
 	if a.assist:
@@ -625,14 +674,16 @@ func do_back():
 
 
 func change_option(dir: int):
-	var key: String = ["music", "sfx", "rumble", "shake", "quiet", "contrast", "big", "assist", "simple", "stats"][cursor]
-	if key == "simple" and debug_fast:
-		debug_fast = false
-		view.debug_fast = false
-		view.aa = true
+	var key: String = OPTION_KEYS[cursor]
 	var opt := book.settings
 	if cursor < 2:
 		opt[key] = clampi(opt[key] + dir, 0, 10)
+	elif key == "scenery":
+		var index := Journal.SCENERY.find(scenery_mode())
+		scenery_override = ""
+		opt.scenery = Journal.SCENERY[posmod(index + dir, Journal.SCENERY.size())]
+		view.light_scenery = opt.scenery == "Light"
+		frame_times.clear()
 	else:
 		opt[key] = not opt[key]
 	score.balance(players)

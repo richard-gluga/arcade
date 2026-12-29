@@ -77,7 +77,7 @@ func arch(p: Vector2, l: Vector2, i: int):
 		var b := a.rotated(TAU / 48)
 		v.polygon([a * 265, a * 344, b * 344, b * 265], rose if n % 2 else orange)
 		v.polygon([a * 338, b * 338, a * 273], white if n % 2 else Color("ffbd67"))
-		v.draw_line(a * 249, a * 354, ink, 4, true)
+		v.draw_line(a * 249, a * 354, ink, 4, v.aa)
 	hoop(0, 0, 254, gold, 12)
 	for j in [-1, 1]:
 		lamp(p + Vector2(j * 404, -229) * z, z * 1.15)

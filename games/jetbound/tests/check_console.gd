@@ -19,6 +19,68 @@ func expect(ok: bool, note: String):
 		issues += 1
 
 
+func scenery_checks():
+	var prefs := Shell.Journal.new()
+	prefs.root = g.book.root + "legacy-"
+	prefs.write(prefs.root + "controls", {"simple": true})
+	prefs.load_settings()
+	expect(prefs.settings.scenery == "Light", "preserve the previous Light setting")
+	g.mode = "Arcade"
+	g.scenery_override = "Auto"
+	g.launch(1, false)
+	g.open_page("play")
+	var view := g.view
+	# Solid start, a partial water crossing and a fully submerged chunk.
+	for x in [0, 8704, 18432]:
+		view.banks[x] = view.build_bank(x)
+	expect(view.banks[0] != null and view.banks[8704] != null and view.banks[18432] == null, "coast gaps")
+	var before := g.race.snapshot().duplicate(true)
+	g.sample_scenery(180)
+	for i in 27:
+		g.sample_scenery(1000.0 / 60)
+	expect(not g.view.light_scenery, "isolated hitch keeps Full")
+	g.open_page("pause")
+	expect(g.window_frames == 0 and g.stamp_usec == 0, "pause resets frame timing")
+	g.open_page("play")
+	for i in 20:
+		g.sample_scenery(25)
+	expect(g.view.light_scenery and not g.view.aa, "Auto reduces work without Frame stats")
+	expect(g.race.snapshot() == before, "quality change leaves run and save intact")
+	g.open_page("settings", 8)
+	g.change_option(1)
+	expect(g.items()[8].ends_with("Light") and g.view.light_scenery, "manual Light")
+	g.change_option(1)
+	expect(g.items()[8].ends_with("Full") and g.view.aa, "manual Full")
+	g.change_option(1)
+	g.launch(2, false)
+	expect(view.banks.is_empty(), "new course discards previous coast")
+	expect(g.scenery_mode() == "Auto" and not g.view.light_scenery, "new act retries Full")
+	for i in 28:
+		g.sample_scenery(25 if i % 4 == 0 else 14)
+	expect(g.view.light_scenery, "frequent dropped frames with a low average")
+
+
+func pickup_checks():
+	for id in [1, 2]:
+		var indexed := Race.new(id, true)
+		var reference := Race.new(id)
+		# Deluxe crates move a few stones. Give the classic full scan the
+		# very same positions and compare on both sides of each boundary.
+		reference.course.stones = indexed.course.stones.duplicate()
+		for x in range(512, int(indexed.course.finish), 512):
+			for race in [indexed, reference]:
+				race.pos = Vector2(x - 1, race.course.floor_y(x) - 29)
+				race.powers[Race.Power.MAGNET] = 1.0
+				race.collect_stones()
+				race.powers.clear()
+				race.pos.x += 2
+				race.collect_stones()
+			expect(
+				indexed.pulled == reference.pulled and indexed.collected.keys() == reference.collected.keys(),
+				"Magnet at act %d cell %d" % [id, x]
+			)
+
+
 func fly(n: int):
 	var f := g.flight
 	g.start_flight(n, true)
@@ -184,6 +246,8 @@ func run():
 		var act := Race.new(id, true)
 		for box in act.course.boxes:
 			expect(box.kind >= 0 and box.kind < 10, "box")
+	scenery_checks()
+	pickup_checks()
 	g.active = false
 	print("Console checks ", tests, "   Issues ", issues)
 	quit(int(issues > 0))

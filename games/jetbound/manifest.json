@@ -4,7 +4,7 @@
   "title": "Jetbound",
   "tagline": "High-momentum rocket-skate platformer across twelve painted island worlds.",
   "description": "Race across the Sunward Isles on rocket skates as courier Pip to recover a stolen beacon sunstone and uncover the mystery of Two Flashes Home. Includes 30 Story acts across ten islands, ten star flights, two hidden worlds, multi-route level design, and original world scores.",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "created_at": "2026-12-24T02:57:17Z",
   "license": "MIT",
   "authors": [
@@ -30,7 +30,7 @@
         "4:3",
         "16:9"
       ],
-      "notes": "Signed arm64-v8a APK verified and desktop 1280x960 + 1920x1080 full-quality scenes reviewed; physical RG477V run pending."
+      "notes": "Auto scenery targets 60 FPS. Slow gameplay reported on 3.1.0. Sustained RG477V frame pacing on 3.1.1 awaits measurement."
     },
     {
       "profile": "android-arm64",

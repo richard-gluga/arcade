@@ -106,14 +106,14 @@ func poly(coords: Array, color: Color, edge := 0.0):
 	var pts := PackedVector2Array()
 	for n in range(0, coords.size(), 2):
 		pts.append(Vector2(coords[n], coords[n + 1]))
-	v.draw_colored_polygon(pts, color)
+	v.polygon(pts, color)
 	if edge > 0:
 		pts.append(pts[0])
 		v.line(pts, ink, edge)
 
 
 func hoop(x: float, y: float, rad: float, col: Color, width: float, start := 0.0, end := TAU):
-	v.draw_arc(Vector2(x, y), rad, start, end, maxi(12, int(rad * (0.26 if v.debug_fast else 0.48))), col, width, v.aa)
+	v.draw_arc(Vector2(x, y), rad, start, end, maxi(12, int(rad * (0.48 if v.aa else 0.26))), col, width, v.aa)
 
 
 func spark(x: float, y: float, k: float, col: Color):

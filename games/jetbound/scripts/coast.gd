@@ -374,11 +374,11 @@ func skylight(at: Vector2, h: float):
 		var tint := Color(1, 1, 0.83, 0.20 + sin(i + tide_time * 0.73) * 0.07)
 		var fade := Color(tint, 0)
 		var w := 65 + 38 * cos(i * 2.41)
-		draw_polygon(
-			[source - edge * 11, source + edge * 11, far + edge * w, far - edge * w], [tint, tint, fade, fade]
+		draw_primitive(
+			[source - edge * 11, source + edge * 11, far + edge * w, far - edge * w], [tint, tint, fade, fade], []
 		)
 		var ray := far + edge * (w + 19)
-		draw_polygon([source + edge * 15, source + edge * 21, ray + edge * 8, ray], [tint, tint, fade, fade])
+		draw_primitive([source + edge * 15, source + edge * 21, ray + edge * 8, ray], [tint, tint, fade, fade], [])
 
 
 # Windborne petals pass behind the runner and the course markers. Their
