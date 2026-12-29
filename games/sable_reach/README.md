@@ -1,0 +1,283 @@
+# Sable Reach
+
+**The Pale Meridian · 0.4.0 · Open Slop Arcade**
+
+A beacon that went dark generations ago is sending a pulse. Trace a lost fleet across six regions, recover its vaults and decide who should hear the beacon. Trade cargo between stars, tow lifeboats, hunt aces or lead a bomber wing against the dreadnought.
+
+[Gameplay clip](store/trailer.mp4) · [Design and visual brief](PLAN.md) · [First jump](#the-pale-meridian)
+
+![Shrike approaching Ilex Exchange](store/screen_1.webp)
+
+Sable Reach is an offline, single-player orbital sandbox. It has 49 systems, six flyable ships, a six-chapter expedition and an open-ended career. The home system retains the Lantern rescue, two markets, eight chart locations, eight replayable sorties and six travel encounters. The 48 outer systems use seeded layouts, shared activity types, regional models and individual discovery notes. Exploration is orbital and jumps switch systems. There are no surface landings.
+
+## Play
+
+Use Godot 4.8 from the arcade root. Start the desktop playtest with `./games/sable_reach/run.sh`. Use `./games/sable_reach/run.sh --full` for the Vulkan Mobile renderer. Add `-- --fresh` for an isolated flight that ignores and preserves the local profile. The Android build uses the physical controller. Face-button names below refer to positions on the diamond.
+
+| Action | RG477V | Keyboard |
+| --- | --- | --- |
+| Begin, resume, confirm or interact | South | Enter |
+| Pitch and yaw, navigate menus | Left stick or D-pad | WASD or arrows |
+| Strafe vertically and horizontally | Right stick | IJKL |
+| Guns, mining and work beam | R2 | Space |
+| Tap after gold lock for a missile | R1 | F |
+| Boost | L1 | Shift |
+| Brake and turn tighter | L2 | Ctrl |
+| Tap to cycle, hold to face a target | North | T |
+| Open chart or current mission orders | West | Tab or M |
+| Switch between chart and Dispatch | Left or right on pad | Left or right arrow |
+| Toggle automatic flight, back, launch from port | East | C or Backspace |
+| Switch cockpit and chase cameras | Select | V |
+| Toggle cruise drive | L3 | G |
+| Activate hull ability | R3 | Q |
+| Change dock tabs | Left or right on pad | Left or right arrow |
+| Pause, controls and options | Start | Esc or P |
+
+The ship flies forward at 62 m/s in the Shrike. Use the brake to hover. The left stick has a 0.15 radial deadzone, a soft centre and a fast outer turn. The D-pad gives full deflection. Digital triggers activate at 0.32. Start opens the flight manual, pitch inversion, steering sensitivity, graphics and music options.
+
+**Try a drifting attack.** Hold L1 until you pass 100 m/s. Turn hard and release L1. For almost a second the ship carries on along its old path while you aim across it. Double-tap L2 within 0.31 seconds for a 180° reversal costing 18 boost. Skim a rock at speed for 16 boost or sidestep a seeker at the last moment for 29. In a Shrike, point the right stick and click it for an immediate dodge. A neutral click moves right.
+
+## The Pale Meridian
+
+**First jump.** In free flight, press **West, then left** or **Tab, then left**. Pick Ilex and confirm with South or Enter. Jumping is free. The first eight destinations are open from the start. Select Tethra at the top of any region to return home. You can jump away from the opening skirmish. Finish a local job or cancel it through orders first. Dispatch and the active Lantern rescue also require resolution before jumping.
+
+**First vault.** In Ilex, open the local chart with West. Mine a seam at the Lode, map the Array and complete the Dash. You can substitute the lifeboat tow or blockade for any of those. After three different successes, a seventh destination appears. Open it for a regional relic. Try the same route in Fallow for a flying trial or go to Pyre for a battle. Two recovered vaults in a region unlock the next chapter. You can finish the entire six-chapter search without a kill.
+
+| Control | RG477V | Keyboard |
+| --- | --- | --- |
+| Browse regions in atlas or log | L1 / R1 | Shift / F |
+| Open contracts and story log from atlas | North | T |
+| Locate the highlighted contract in the atlas | South | Enter |
+| Track a signal or reread notes on an outer chart | North | T |
+| Turn toward a tracked signal | Hold North | Hold T |
+| Catalogue within 250 m | South | Enter |
+| Cancel tracking | East | C |
+| View orders or withdraw from a job | West | Tab |
+| Workshop at any dock | North | T |
+
+### What to do at each star
+
+Plot a course, then press South or Enter within range to start. The Lode uses the mining beam directly.
+
+| Site | Flight task |
+| --- | --- |
+| Harbour | Repair, buy local freight and equipment or rebuild the port after finding its vault. |
+| Lode | Extract nickel or opal with a timed release. Each successful extraction also gives alloy. |
+| Array | Track three moving echoes with the work beam. Mapping an orbit supplies research data. |
+| Lifeboat | Boost to the gold port marker. Offset your course to avoid proximity mines. The tether has its own integrity and time limit. |
+| Watch | Engage the blockade. Lead the targets, clear the whole wing and stay within 2.9 km of the marker. |
+| Dash | Cross five to eight gates in order. Each gate restores 24 boost. A personal best adds 120 CR. |
+| Vault | Charge five mint seals, defeat a warden and escorts, or race eight gates. A wrong seal costs two seconds. Watch for a double missile salvo when the warden sheds its armour. |
+
+A new field site grants an extra data unit and reputation. Repeat jobs pay 48% of the base credit award and keep giving materials. Ore sales and extraction have their own rates. Free flight continues after the story. The final choice in **Workshop → Meridian** is permanent. Refuge increases interstellar sale prices by 35% of base value and vault pay by 20%. Citadel adds 20 hull to every ship.
+
+![Taking a lifeboat through the minefield](store/screen_4.webp)
+
+### Uncharted signals
+
+Every outer system has a discovery away from the marked routes. On the local chart, press North or T. Watch the bearing and distance. Hold North to turn, then release it and boost or cruise. The drive slows as you approach. Press South within 250 m to record the find for 650 CR, 3 data, 2 alloy and 1 reputation. A dot beside a star marks a recorded signal. The chart lets you reread its field note. Each of the 48 notes pays once.
+
+Find three signals in a region for the first mastery bonus. Find all eight to double that bonus. The corresponding ship benefits whenever you fly it.
+
+| Region | Discovery | First mastery bonus | Vault relic |
+| --- | --- | --- | --- |
+| Ember Gulf | Sun forge | Shrike side kick restores 18 boost | Fireheart vents heat and restores boost on kills |
+| Glass Sea | Crystal helix | Wayfarer turret lasts 4 s longer | Ice mirror doubles shield recovery |
+| Viridian Shoals | Sailback | Osprey afterburner lasts 1 s longer | Wild seed repairs 6 hull per kill |
+| Rust March | Generation ark | Bastion torpedo deals 80 more damage | Long arm adds 32% gun range |
+| Violet Veil | Dark lens | Wraith ambush gains another 2× base damage | Quiet star cuts ability cooldowns by 30% |
+| Pale Meridian | Solar garden | Hive drone fire rate increases 25% | Dawn engine cuts boost consumption by 40% |
+
+### Equipment and trade
+
+- **Research** costs credits, alloy and data. Six levels each improve hull, shields, gun damage, cooling, boost efficiency, missiles, cargo capacity and survey tools. All 48 levels apply across the fleet.
+- **Relic socket** cycles through recovered relics. The first vault in each region grants its relic. Opening all 48 unlocks a combined relic.
+- **Threat level** is voluntary. The first vault unlocks level one. Further levels open at 4, 8, 12 and 16 vaults. Each step raises base field pay by 45% and tightens deadlines or strengthens opponents. Return to zero at a workshop.
+- **Freight** sells automatically at another star's harbour. The Cargo tab shows the best unlocked buyer. With freight aboard, the atlas quotes the selected destination. Local demand shifts every three interstellar sales. For 2,400 CR and 6 alloy, rebuilding a harbour adds solar wings, extra traffic and a 45% base-value premium on imports.
+- **Guild contracts** are always active. Fulfil one to earn the posted credits, 2 alloy and 1 data. A replacement appears immediately. Every four completions earn one rank, up to five. Each Cartographer rank speeds the beam by 7%, Lifeline adds 8% of base value on interstellar sales and Vanguard adds 3% gun damage.
+
+The atlas uses a fixed layout per star. System jumps switch local space. Home patrols and ore depletion wait for your return. Outer deposits refresh on re-entry. The pilot keeps ship damage, cargo, chapter progress, records and upgrades. The galaxy runs offline without daily resets.
+
+## Dispatch
+
+In flight, press **West, then right** or **Tab, then right**. Choose a job and press South or Enter. Clearing the opening patrol also offers a lead into Break the line. Finish active work or the Lantern rescue before launching a sortie. West during a job shows orders and an option to withdraw.
+
+| Job | How to play |
+| --- | --- |
+| Break the line | Clear three scouts. Destroy the uplink in 12 seconds to prevent reinforcements. Catch the courier in 30 seconds. Bank the bounty or stake it on a duel for double. A lost duel costs the whole stake. |
+| Rival bounty | Press North or T on this row to pick an ace. Stop them escaping, then finish their wing. Earn 720 CR plus a medal bonus and learn their weapon tech. |
+| Cinder sprint | Fly ten gates in order. Each gate restores 18 boost. Beat your best time to replace your local ghost. Circle back and cross a missed gate from the starting side. |
+| Needle flight | Centre the ship through eight narrow gates. A hit costs five accuracy points. |
+| Blitz | Score kills in 60 seconds. Clearing a wave supplies two missiles and up to 32 shield. |
+| Last stand | Survive escalating waves. Press South in a four-second break or extract via orders after a completed wave. Each wave pays 155 CR. A tow keeps the wave record and forfeits the pay. |
+| Cold freight | Deliver coolant through six gates. Speed preserves the cargo. Impacts spoil it. |
+| Dreadnought | Earn 9 reputation and defeat any rival to unlock the assault. Victory pays 2,600 CR plus the medal bonus. |
+
+Bronze, Silver, Gold and Ace are worth one to four points. The best medal in each row counts toward unlocks. A successful run pays 40 CR per point earned on that run. Equip the Sunset livery at one point, Ember jets at three and Gold canopy at six. Ten points unlock Overclock, which gives 48% more damage for 32% more heat per shot. Use **Custom** at either dock to equip one weapon modification and toggle individual cosmetics.
+
+### Rival tactics
+
+An ace below one-third health makes a break for it. Finish the chase in 14 seconds and stay within 1,350 m. Escaped aces return with tougher armour and extra help. Watch for a shadow on your next long crossing. Defeated aces also refit for a rematch.
+
+| Ace | Watch for | Recovered tech |
+| --- | --- | --- |
+| Vex | Gets behind you. Reverse and strafe to keep the nose on target. | Arc lightning chains hits to a second ship. |
+| Mother Nine | Three drones and repeated lock jamming. Save missiles for a clear lock. | Tractor beam slows the target and delays its guns. |
+| Undertaker | Long-range fire that disrupts engines. Close between volleys. | Piercing shot does extra damage to aces and ship systems. |
+| Ashfall | The guards absorb part of the damage. Clear them first. | Proximity mines drop behind you as you fire. |
+
+### Assault route
+
+Clear the fighter screen and silence both swivelling deck guns. Fly level beneath the upper deck on the open side. Fire on the two blue relays from inside the trench. Back out and intercept the fighters attacking the bomber wing. When the orange reactor opens, destroy it, then boost beyond 1,250 m in 16 seconds. Watch for flying armour plates.
+
+![Inside the trench facing a shield relay](store/screen_3.webp)
+
+### On the way home
+
+Long plotted flights can pick up a signal. Press South to inspect it or keep flying. At a **Black box SOS** or **Navy cache**, get within 117 m and press South before the 24-second timer expires. Caches can award weapon tech. Fight a **Pirate toll** or pay one freight crate to skip up to 9.2 km. **Civilian escort** gives you 28 seconds to save a transport. Take three gates through a **Rift shortcut** to skip up to 18 km. A **Silent shadow** matches your speed before revealing a rival.
+
+Sorties and detours take place in a separate battle area near Aurelia. The sector's contacts and patrol clock wait while you fly. Returning restores your departure position and plotted route, with any shortcut applied. Incoming shots clear at the transition. Hull damage and spent ammunition carry over. Return to a port to repair and reload.
+
+## First flights
+
+- **Fight at Tethra.** Hold North to bring a raider into view. Steer the crosshair onto the small mint lead circle and fire in bursts. Dodge when the brackets turn gold. Rocks stop shots. Fill the gold lock ring and tap R1 for a missile. The cockpit scope shows relative bearings with short stems for height. Clearing the lane earns 400 CR and 4 reputation. Freighters move in until the next patrol arrives 270 flight seconds later from another direction.
+- **Fly to Aurelia.** West opens the chart and pauses the action. Choose Lumen Quay and confirm. Plotted flight turns, accelerates to as much as 2,300 m/s and brakes on arrival. Steer, strafe, brake, boost or press East to take over. L3 engages cruise on a manual heading. Brake or boost to cut cruise. The flight boundary is 98 km from the origin.
+- **Answer the Mayday.** Approaching within 1,150 m of Lantern starts a 95-second rescue. Protect the moving freighter from both attackers before its hull fails. Saving Lantern earns 410 CR and 4 reputation plus the two bounties. It also raises the price Vesper pays for fuel. If Lantern is lost, Lumen urgently needs water.
+- **Mine the Cinder Belt.** Brake within 350 m and aim at a marked seam. Hold R2, then release in the mint band. Nickel has a broad early window. Gold-marked opal needs a longer charge and tighter timing. Overloading forces a retry. Seams recover separately after 135–190 flight seconds. A launch preserves depletion.
+- **Find the Kestrel.** At Tethra Buoy, press South to steady the ship. Track each of three moving diamonds with the beam for 0.76 seconds to earn 215 CR and 2 reputation. Cut the two clamps at the wreck. Broadcasting the log pays 125 CR, 4 reputation and a permanent 14 CR mineral premium. A private sale pays 460 CR and 1 reputation. The choice is permanent.
+- **Follow the signal.** The buoy and recorder together reveal Choir Vault. Let the plotted course line you up, release it with East and fly through the three rings in order. Replot to line up a missed ring. The beacon pays 820 CR and 6 reputation. Approach the refuge with two free cargo bays to pick up the survivors. Bringing them to either port earns another 680 CR and 3 reputation.
+
+![Investigating a dark lens near Parhelion](store/screen_6.webp)
+
+## Trade and refit
+
+Start with 80 CR. Dock to sell minerals and any freight from the other port. Repairs and rearming are free. Deliveries and mineral sales earn reputation. Use the Cargo tab to buy one crate at a time. Selling at the point of origin is disabled.
+
+| Cargo | Buy or extract | Sell | Changed price |
+| --- | --- | --- | --- |
+| Water cells | 42 CR at Vesper | 112 CR at Lumen | 160 if Lantern is lost |
+| Helium fuel | 74 CR at Lumen | 146 CR at Vesper | 189 if Lantern survives |
+| Nickel | Cinder Belt | 65 CR at Vesper, 95 at Lumen | +14 for a public log |
+| Opal | Cinder Belt | 130 CR at Vesper, 160 at Lumen | +14 for a public log |
+
+| Item | CR | Reputation | Fitting |
+| --- | ---: | ---: | --- |
+| Twin pulse | Included | 0 | Balanced volleys, 640 m |
+| Rail lance | 530 | 2 | Fast projectile, 935 m |
+| Flux repeaters | 710 | 4 | Rapid fire, 455 m |
+| Shield array | 360 | 0 | +45 shield |
+| Vector jets | 420 | 0 | Longer and faster boost |
+| Heat sink | 510 | 3 | 32% less heat per volley |
+| Core drill | 460 | 2 | Wider mining windows and double yield |
+| Cargo pods | 580 | 4 | +3 cargo bays, 10% slower turns |
+
+| Hull | CR | Rep | Hull / shield | Bays / missiles / utility slots | R3 or Q |
+| --- | ---: | ---: | --- | --- | --- |
+| Shrike | Included | 0 | 100 / 60 | 4 / 5 / 1 | Directional side kick |
+| Wayfarer | 2,180 | 9 | 155 / 90 | 8 / 8 / 2 | Auto turret for 9 seconds |
+| Bastion | 3,000 | 12 | 175 / 85 | 3 / 12 / 2 | Heavy homing torpedo within 1.3 km |
+| Osprey | 3,950 | 19 | 85 / 50 | 2 / 10 / 1 | Afterburner for 3.4 seconds |
+| Wraith | 4,200 | 17 | 80 / 65 | 3 / 4 / 1 | Cloak for 6 seconds. Fire while cloaked for a quadruple-damage shot. |
+| Hive | 5,800 | 23 | 188 / 95 | 6 / 6 / 2 | Three attack drones for 11 seconds |
+
+The Yard sells the Wayfarer and Osprey. Fleet sells the Bastion, Wraith and Hive. Installing a utility when full stores the oldest one. Owned gear and hulls can be switched for free. Select the active purchased hull to return to the Shrike. A refit cannot strand cargo.
+
+## Consequences and saves
+
+A tow returns you to the closer port. It costs your cargo and 12% of your balance, rounded up and bounded to 35–280 CR or your remaining credits if lower. A rescue pod returns to the refuge. You retain purchases, reputation, survey progress, depleted seams and the outcome of the distress call.
+
+One local profile lives at `user://sable.json`. Flight saves on key events, purchases, launch, pause, focus loss, suspension, close and every 12 seconds in flight. Shots, enemy positions, the convoy timer, incomplete scans, camera, active job, rival history, medal records and best race ghost survive a reload. Saving flushes a temporary file before replacing the previous snapshot. Saves from 0.1, 0.2 and 0.3 import on first load. A completed 0.1 wreck counts as a public log. Owned shield and jet modules fill available slots in that order, and surplus modules go into storage. A fresh desktop sandbox uses `-- --fresh` and leaves the profile alone.
+
+## Production notes
+
+- The initial playable 0.4 shot framed the Shrike between Ilex's volcanic limb and the port. The first review prompted new segmented port silhouettes, civilian traffic and folding solar panels. The next pass moved the tow into view and added a visible cable. The camera keeps the ship in frame in the outer showroom. Each region has a port geometry and light colour. Each system chooses a body type, rings, a moon, a distant giant, a course and a discovery location from a stable seed. The dark lens combines a shadow sphere, bright rim and inclined flowing disc. A mint sonar arc guides tracking.
+- `scripts/atlas.gd` owns the galaxy layout, guilds, trade and research. `frontier.gd` runs the local jobs and jump transitions. `horizon.gd` reuses the same planet, moon, port, rock, gate, mine and traffic instances between jumps. `outposts.gd` builds the station variants and six discovery meshes. `echoes.gd` holds the 48 field notes. The home sector and original sortie arena remain separate. Saving retains the current position, active challenge, trade origin, field notes, unlocked chapters, port investment, guilds, equipment and final choice.
+
+- The carrier pass started with the approach, a gun emplacement and a relay under the deck in a playable HUD view. Graphite split keels frame ceramic armour and warm windows. Blue conduits lead to protected relays. The exposed core pulses orange. Early firing tests led to dimmer deck lights and an explicit requirement to get inside the trench. The three new hulls use broad orange bomber pods, a purple swept wing and an armoured drone carrier silhouette. The ghost is translucent mint. Flight instructions, power cooldown and wing health stay at display resolution.
+- `scripts/sortie.gd` manages departure, records and courses. `operations.gd` runs timed jobs and rivals, `dreadnought.gd` handles collision and assault phases, and `drive.gd` handles manoeuvres, abilities and weapon tech. `fleet_models.gd` and `fleet.gd` build and animate the ship sections, battery mounts, gates, wing and fragments. The escape uses the same trajectories for 26 flying plates in simulation and rendering.
+
+- The 0.2 art pass began with a playable patrol and a close-range salvo in chase and cockpit views. The lead cue now uses the gun direction in both views. The canopy frames the ship-relative radar, with the flight instruments at screen resolution. Eight rock meshes, hull panel seams, hot debris and coloured blast light add depth. Rotating gantries identify the ports, solar sails distinguish Lumen and three pearl crescents mark the hidden refuge. The last gate activates civilian traffic. The sky over Aurelia uses a tilted ring plane and banded cloud shader.
+- `scripts/gunnery.gd` solves projectile intercepts and collision. `sector.gd` tracks the rescue, discovery and resource state. `traffic.gd` moves the civilian and escort models on local schedules. Ambient traffic is decorative. The Lantern rescue has its own damage and survival simulation.
+
+- The design plan came first. The first art gate used the playable Shrike, bandits, HUD, planet and rocks at launch and in a close salvo. Reviewing a smaller image led to stronger red brackets, moving the waypoint off the target and a clearer missile prompt. A rear-facing view exposed a seam in the sky. Matching the periodic wave at the back fixed it. The dock preview camera now keeps both wing tips inside the frame. The busier exchange prompted differentiated attack patterns and heat management.
+- `scripts/flight.gd` simulates the local sector at 120 ticks per second. `port.gd` owns progression and prices. `space.gd` presents the world, `hud.gd` projects the fire, impacts and instruments. The fixed physics rate is independent of the 60 FPS rendering target.
+- The full-size HUD uses a central 1280 × 960 safe area. Vertical view is fixed on TV. A wider viewport reveals extra space on the sides. The game uses Godot Mobile, backface culling, one merged hull surface per ship, sector-based MultiMesh rocks, baked textures and a static sky. Auto evaluates frame times over roughly 450 ms. It reduces 3D scale from 100% through 85% to 70%, with fewer dust streaks. It needs six good seconds to increase detail. HUD, aim, shots and impacts stay at display resolution. MSAA is fixed on startup. Full or Ultra pins full scale and 2× MSAA. Minimum starts at 70% with MSAA off. Software Vulkan in Auto skips MSAA.
+- Artwork and implementation were developed with Codex. The interceptor, hauler, raiders, station, salvage ship, satellite and terrain use original geometry in `scripts/models.gd`. The emblem is an original SVG. The panorama, globe and rock textures were generated from seeded, warped value noise using NumPy and Pillow. All three are included in the project. The panorama and Tethra globe use ASTC on Android and BPTC on desktop. The sky samples the base level. The globe and grayscale surface detail use mipmaps.
+- The sound bank is synthesized once on startup and reused. Sound generated the original score for a brief of a steady 100 BPM analog sequencer, plucked strings, sustained low bass, floating pads, orchestral horns and a restrained percussion build for dangerous orbital exploration. The 72-second take was trimmed to 58 seconds, faded and encoded to looping Vorbis.
+- Bundled fonts are Rajdhani Bold ([license](art/Rajdhani-OFL.txt)) and Noto Sans Display Bold ([license](art/OFL.txt)), from the arcade's existing open font assets. First-party code and assets follow the arcade's MIT license. No network, ads, paid content or analytics.
+
+
+## Reproduce the checks
+
+Run from the repository root.
+
+```bash
+(
+  set -eo pipefail
+  scratch=$(mktemp -d)
+  trap 'rm -rf -- "$scratch"' EXIT
+  export XDG_DATA_HOME="$scratch" XDG_CONFIG_HOME="$scratch/config" SABLE_TEST_ROOT="$scratch"
+  mkdir -p "$XDG_CONFIG_HOME"
+  ./games/sable_reach/run.sh --headless --audio-driver Dummy --import
+  for suite in check routes dispatch atlas_routes expedition
+  do
+    ./games/sable_reach/run.sh --headless --audio-driver Dummy --script "res://tests/$suite.gd" 2>&1 | tee "$scratch/report"
+    if grep -Eq 'SCRIPT ERROR|^ERROR:' "$scratch/report" ; then exit 1 ; fi
+  done
+)
+./games/sable_reach/run.sh --headless --audio-driver Dummy --script res://tests/balance.gd
+./games/sable_reach/run.sh --debug --resolution 1280x960 --audio-driver Dummy --script res://tests/profile.gd -- --patrol
+./games/sable_reach/run.sh --debug --resolution 1280x960 --audio-driver Dummy --script res://tests/profile.gd -- --frontier
+export CAPTURE_DIR="$PWD/build/dist/_captures/sable_reach"
+./games/sable_reach/run.sh --full --quality=full --resolution 1280x960 --audio-driver Dummy --script res://tests/review.gd -- --scenes --orbit
+./games/sable_reach/run.sh --full --quality=full --resolution 1280x960 --audio-driver Dummy --script res://tests/siege_view.gd
+./games/sable_reach/run.sh --full --quality=full --resolution 1280x960 --audio-driver Dummy --script res://tests/atlas_view.gd
+./build/record_trailer.sh sable_reach --seconds 15 --size 960x720 --bitrate 3200 -- --rendering-method gl_compatibility -- --demo --quality=debug
+./build/build_apk.sh sable_reach --release --clean-cache
+python3 ./build/validate_repo.py sable_reach
+python3 ./build/validate_repo.py
+python3 ./build/build_catalog.py
+```
+
+Use `--quality=auto` and `--quality=minimum` for the other capture sets and `--resolution 1920x1080` for TV framing. The review freezes physics while Auto reacts to the initial scene in real time, then positions the same subjects at that tier. It converts HDR readbacks to sRGB. The timed pilots run separately with live simulation and no capture. These scripts isolate player progress.
+
+### Development report · 2026-12-28
+
+Build 0.4.0, Godot 4.8 stable on Linux. The flight tests run in an isolated user directory. Controller events are simulated. Gameplay timings use simulated flight time and exclude menus. The automated pilot uses precise stick inputs.
+
+| Gameplay check | Result |
+| --- | --- |
+| Outer navigation | 336/336 entry-to-site approaches across 48 systems at a 30 Hz test step. The slowest took 59.2 s. The first test caught a double stopping offset before slipstream vaults. The campaign test caught a last gate inside a planet. The layout now leaves clearance. A 120 Hz pilot finished all 48 local races and all 16 slipstream vault courses in the starting Shrike at base threat. |
+| Peaceful expedition | A fresh Shrike pilot mined, mapped, raced and unlocked two vaults in each region. Reached all six chapters with zero kills in 2,142.7 s of simulated flight at 120 Hz. Reloaded during events and at chapter breaks, bought upgrades with earnings and returned to the original patrol. This automated timing omits menus, reading and retries. |
+| Frontier jobs | Completed the tow, blockade, warden, cipher and slipstream trials. Checked tow expiration, rescue, returning from Dispatch, trade in both directions, port investment and research caps. Tracked all 48 signals, verified both mastery levels and rejected duplicate rewards. |
+| Simulated controls | Tested entry into the atlas, a locked jump, locating a guild contract, leaving Tethra, tracking and cancelling an unknown signal, researching plating and committing to Citadel only once. |
+| Starting career | Began with 80 CR in a Shrike. Cleared the patrol, Cinder sprint, Needle flight, Cold freight, Break the line and Vex. Reached 3,877 CR, 14 reputation and 18 medal points by 134.7 s. Purchased the Bastion and rail lance, reloaded at port and beat the dreadnought at 206.9 s without a tow. |
+| Dispatch and detours | Completed all eight jobs and six detours with an in-flight save and restore. Flew the assault from its normal launch in 74.3 s with a pre-equipped Bastion and rail lance. Four rival wins took 15.8–25.1 s with a Shrike. |
+| Outcomes | Checked the missed uplink, banking and doubling, repeat payout protection, rival escape and return, lost bomber wing, blast tow, protected relays, persistent ghost, ship abilities, tech, drift, reversal, skim and seeker dodge. |
+| Opening patrol | Holding locate, guns and missile got one kill in 65 s with zero missiles fired. A pilot steering to lead, dodging and tapping on lock cleared all three in 8.22 s and used all five missiles. A separate run saved Lantern. |
+| Navigation | Passed all 56 directed approaches between eight sites at a 30 Hz test step with enemies off. Slowest took 46.5 s. Active flight uses 120 Hz. |
+| Civilian career | Surveyed Tethra, broadcast the recorder, flew the rings, delivered the crew and traded four water crates. Bought the Wayfarer after 182.7 s. The fixture aligns the work beam directly. |
+| State and controls | Passed cover, heat, collision, resource depletion, both recorder choices and convoy outcomes, towing, 0.1, 0.2 and 0.3 save migration, gear capacity, digital triggers, chart, Dispatch navigation, launch, R3, withdrawal, camera, docking, suspend and Android back checks. |
+
+| Desktop view | Renderer and settings | Views inspected |
+| --- | --- | --- |
+| 1280 × 960 and 1920 × 1080 | Vulkan Mobile, Mesa llvmpipe, Full at native 3D with 2× MSAA | Ilex approach, lifeboat tow, cockpit race, cipher lock, warden and dark lens with HUD. Also checked the atlas, local chart, cargo, workshop and field notes at 16:9. Checked the title, home patrol, chart and dreadnought approach at 4:3. |
+| Both sizes | Vulkan Mobile, llvmpipe, Auto reached 70%, Minimum pinned 70%, MSAA off | Compared the same six flight scenes. The 896 × 672 and 1344 × 756 internal buffers soften distant ships. Markers and instruments stay at output resolution. Repeated TV Auto after window focus loss paused two shots. |
+| 1280 × 960 | OpenGL Compatibility, Mesa virgl on Radeon 780M, Debug, 100% scale, no MSAA | Initial Ilex flight and port close-up, six regional skies, six types of uncharted discovery, mining, survey, tow, blockade, cockpit course, cipher, warden, atlas, log, workshop, ending and dock preview. |
+| 960 × 720 | OpenGL Compatibility, desktop Debug | Reviewed the patrol, jump, cockpit course, warden and lens in the [15-second trailer](store/trailer.mp4). The reel cuts between staged starts. Store stills use the in-game renderer. |
+
+Desktop update intervals include scheduler waits and the 60 FPS cap. Each pass warms up for one simulated second and records 9.2 real seconds without captures. Patrol uses the starting Shrike and switches to the cockpit at 4.25 s and back at 8.5 s. Frontier measures Pyre's warden and escorts in a Bastion with a rail lance. A strict miss counts any interval over 1/60 second. The pause screen reports up to 600 intervals.
+
+| Debug at 1280 × 960 | Samples | Mean FPS | Median ms | p99 ms | Worst ms | Misses | Longest run |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Patrol, initial batch | 551 | 60.0 | 16.7 | 17.4 | 34.5 | 279 | 6 |
+| Patrol | 551 | 60.0 | 16.7 | 20.5 | 36.7 | 273 | 4 |
+| Patrol repeat | 552 | 60.0 | 16.6 | 19.9 | 29.3 | 264 | 6 |
+| Frontier | 552 | 60.0 | 16.7 | 17.5 | 30.1 | 284 | 4 |
+| Frontier repeat | 552 | 60.0 | 16.7 | 17.3 | 17.4 | 272 | 4 |
+
+The initial benchmark batch stopped after the first measurement. Both pairs completed on rerun. The longest patrol interval occurred near the first cockpit switch. Desktop timings describe engine updates. Handheld presentation timing requires a physical test.
+
+The Android builder produced `build/dist/sable_reach-rg477v-debug.apk` with debug signing because no release keystore was configured. The signed arm64 build reports version 0.4.0 and Android version code 4. Signature, archive integrity, SHA-256, ASTC textures and packaged font licenses passed inspection. The tested APK has SHA-256 `9eeb59ec3191faa7cdce2a5e526221b9d88c49555169da00637de064ff0d61a6`. Godot replaces the adaptive launcher XML with its themed version. Android AAPT2 reports a remaining reference to the unused template name. The packed adaptive icon has background, foreground and monochrome resources.
+
+**Physical RG477V verification is pending.** Check controller feel and vibration, 4.7-inch text and markers, sleep and resume, first-use shader hitches, audio latency and presentation timing at 60 and 120 Hz. Compare the same patrol and carrier battle cold and after 15 minutes, recording power and fan settings, then repeat over USB-C. The FPS target is 60.

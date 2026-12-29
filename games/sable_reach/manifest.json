@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "sable_reach",
+  "title": "Sable Reach",
+  "tagline": "Trace a lost fleet through 49 star systems. Hunt aces, tow lifeboats and unlock ancient vaults.",
+  "description": "A beacon that went dark generations ago is calling again. Jump from the docks of Tethra into six regions in search of a lost fleet. Follow an uncharted signal to a drifting ark, trade rare cargo across the stars, fly a rescue through a minefield or fight the warden of a sealed vault. Rebuild ports, research permanent upgrades and master six ships. Take on guild contracts, race a ghost and lead a bomber wing against a dreadnought. The galaxy stays open after the final choice. Play offline with local saves.",
+  "version": "0.4.0",
+  "created_at": "2026-12-28T10:05:00Z",
+  "license": "MIT",
+  "authors": ["Open Slop Arcade"],
+  "tier": "sandbox",
+  "store_theme": "orbit",
+  "engine": {"type": "godot", "version": "4.8", "entry": "project.godot", "renderer": "mobile"},
+  "platforms": ["android", "linux-x86_64"],
+  "devices": [
+    {"profile": "rg477v", "status": "supported", "fps_target": 60, "aspect_ratios": ["4:3", "16:9"], "notes": "Desktop previews at 1280x960 and 1920x1080. Physical RG477V testing pending."},
+    {"profile": "linux-desktop", "status": "supported", "fps_target": 60, "aspect_ratios": ["4:3", "16:9"]}
+  ],
+  "controls": {"primary": "gamepad", "supported": ["gamepad", "keyboard"], "players": {"min": 1, "max": 1, "modes": ["solo"]}},
+  "categories": ["simulation", "shooter", "adventure"],
+  "tags": ["3d", "space-flight", "dogfighting", "space-exploration", "mining", "sci-fi", "offline", "trading"],
+  "monetization": {"price_usd": 0, "ads": false, "iap": false, "dlc": false},
+  "permissions": {"network": false},
+  "ai_disclosure": {
+    "tools": ["Codex", "Sound"],
+    "scope": ["code", "shaders", "2d-art", "3d-models", "music", "sfx", "level-design", "writing", "testing"],
+    "prompts_doc": "README.md",
+    "notes": "Codex developed the flight systems, handmade procedural models, texture generation, interface, synthesized effects and tests. Sound generated the original instrumental score."
+  },
+  "media": {
+    "icon": "art/icon.svg",
+    "cover": "store/cover.webp",
+    "screenshots": ["store/screen_1.webp", "store/screen_2.webp", "store/screen_3.webp", "store/screen_4.webp", "store/screen_5.webp", "store/screen_6.webp", "store/screen_7.webp", "store/screen_8.webp"],
+    "trailer": "store/trailer.mp4"
+  },
+  "testing": {"run_command": "./games/sable_reach/run.sh", "check_command": "./games/sable_reach/run.sh --headless --import && ./games/sable_reach/run.sh --headless --audio-driver Dummy --script res://tests/routes.gd"}
+}
