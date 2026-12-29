@@ -4,6 +4,13 @@ extends RefCounted
 # echo count and fittings live in the normal career snapshot.
 enum { OFF, WRECK, VESPER, SIGNAL, INTERCEPT, BUOY, REPLY, HOME, REFIT }
 const KNOCKS = [.24,.61,.98]
+const DISPATCH = 4
+const HEADINGS = [
+	["The Kestrel","STORY","Cut the clamps and recover the route to the missing crew."],
+	["Cinder Belt","MINING","Mine ore. Dock at Vesper to sell it automatically."],
+	["Patrol Lane","BOUNTIES","Hunt two raiders. Each kill pays credits immediately."],
+	["Ilex Exchange","EXPLORATION","Track the unknown signal at Ilex to find a hidden planet."],
+	["Dispatch","PAID JOBS","Compare races, bounties and deliveries before you sign up."]]
 var phase := OFF
 var elapsed := 0.
 

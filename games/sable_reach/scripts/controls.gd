@@ -1,5 +1,10 @@
 extends RefCounted
 
+# Godot 4.8's Android input handler reports KEYCODE_BUTTON_L2/R2 here
+# when a pad sends digital buttons instead of the standard trigger axes.
+const ANDROID_L2 := 15
+const ANDROID_R2 := 16
+
 static func button(action: String, keys: Array, pad: int, axis:=-1, sign_value:=1., deadzone:=.15):
 	InputMap.add_action(action,deadzone)
 	for code in keys:
@@ -8,18 +13,20 @@ static func button(action: String, keys: Array, pad: int, axis:=-1, sign_value:=
 		InputMap.action_add_event(action,k)
 	if pad>=0:
 		var b := InputEventJoypadButton.new()
+		b.device = -1
 		b.button_index = pad
 		InputMap.action_add_event(action,b)
 	if axis>=0:
 		var stick := InputEventJoypadMotion.new()
+		stick.device = -1
 		stick.axis = axis
 		stick.axis_value = sign_value
 		InputMap.action_add_event(action,stick)
 
-static func setup():
+static func setup(android := OS.has_feature("android")):
 	if InputMap.has_action("sr_fire"): return
-	button("sr_fire",[KEY_SPACE],-1,JOY_AXIS_TRIGGER_RIGHT,1.,.32)
-	button("sr_brake",[KEY_CTRL],-1,JOY_AXIS_TRIGGER_LEFT,1.,.32)
+	button("sr_fire",[KEY_SPACE],ANDROID_R2 if android else -1,JOY_AXIS_TRIGGER_RIGHT,1.,.32)
+	button("sr_brake",[KEY_CTRL],ANDROID_L2 if android else -1,JOY_AXIS_TRIGGER_LEFT,1.,.32)
 	button("sr_boost",[KEY_SHIFT],JOY_BUTTON_LEFT_SHOULDER)
 	button("sr_missile",[KEY_F],JOY_BUTTON_RIGHT_SHOULDER)
 	button("sr_use",[KEY_ENTER,KEY_KP_ENTER],JOY_BUTTON_A)

@@ -2,7 +2,35 @@
 
 An independent pilot works a failed evacuation corridor. The fleet pays for clean kills. The station needs ore, wreck coordinates and a working weather buoy. Those incentives collide on the same flight path. The long game is to give the pilot enough influence over the corridor to decide which ports survive.
 
-**Build status · 0.5.0.** [Three Knocks](#first-light--opening-flight) introduces the lost crew and takes a pilot through the first paid flight. [The Pale Meridian](#04--the-pale-meridian) opens 48 new systems around the home sector and carrier assault. The galaxy uses fixed seeds with authored regions, signal logs and six chapters. The [flight manual and test report](README.md) cover the current controls, economy, locations and measurements. The early tuning targets below describe the original prototype.
+**Build status · 0.6.4.** [Open Channel](README.md#open-channel) adds a persistent radio log and a rescue crew. [Enemy Intel](README.md#enemy-intel) covers 20 mobile enemies and the Dreadnought. [Three Knocks](#first-light--opening-flight) introduces the lost crew and takes a pilot through the first paid flight, refit and choice of contract. [The Pale Meridian](#04--the-pale-meridian) opens 48 systems around the home sector and carrier assault. [The Veil](README.md#the-veil) adds 48 hidden planetary orbits, a second atlas layer and long-term fleet upgrades. The [flight manual and test report](README.md) cover the current controls, economy, locations and measurements. The early tuning targets below describe the original prototype.
+
+## 0.6.3 · Open Channel
+
+Carry the three knocks from the first flight into the lives of the people at the other end of the radio. In quiet flight let the player see the sender, a short line and its reply. Use the top strip between the ship instruments, well above the gunsight. Leave jobs, threats, navigation and urgent transmissions in charge. Start with the Kestrel recorder over the bright home planet and check a crowded fight before adding more exchanges.
+
+Keep the navy cut corners, mint transmission bars, gold selection and existing fonts. Frame a slowly turning 3D subject from the encounter beside the saved exchanges. Reuse actual flight geometry. Hold type at native resolution inside the central 1280 × 960 on both screens. Check flight, dock, discovery and the longest message in Full, Auto and Minimum, targeting 60 FPS on the handheld.
+
+## 0.6.2 · Hostile fleet
+
+Read the incoming hull first, its illuminated weapon second and the lead circle third. Start with an Ember Gulf Warden framed against a bright planet in a real chase view. Give Furnace two furnace stacks, a split prow and bands of incandescent armour. Test the dark underside against the sky before building the fleet. Give each attack a recognisable firing pattern and a movement cue. Keep the existing warm key light, dark outlines and upright flight instruments.
+
+Build original geometry with the game's hull tools. Use broad gaps and distinct profiles in plan and from the side. Keep one opaque mesh per ship and reuse a model across members of its class. A close inspection view in Pause shows what each class does and how to counter it. Check silhouettes and HUD prompts at 1280 × 960 and 1920 × 1080 in Full, Auto and Minimum. Preserve native HUD resolution at every tier and target 60 FPS on the handheld.
+
+## 0.6.1 · Combat balance
+
+Preserve early victories and let experienced pilots feel the benefit of returning in a better hull. Increase late pressure through enemy aim, volley timing and a capped armour response to offensive gear. Keep defensive investments fully effective. Avoid increasing ordinary bounty difficulty after losses. Compare the same encounters before and after upgrades, including a pilot that makes slower, imperfect corrections.
+
+Reserve the six strongholds for pilots who want to push their ships. Fix their opposition at each Threat level so a refit makes a measurable difference. Keep the artefact and main story accessible independently. Show a plain-language risk assessment before entry. Put the warning on a dark panel above the chart button, open the ring clear of the reticle at launch and show a countdown when the sentries fall.
+
+## 0.6 · The Veil
+
+**Discovery.** Each of the 48 existing signal logs opens a passage. Keep the destination name secret until the pilot finds the source. Reward returning pilots for discoveries they already made. Offer a direct crossing from the log and let the pilot choose any unlocked route in the atlas. The new vaults leave the six original chapters and their ending intact.
+
+**Flight.** Reuse the active orbit renderer and seed each local layout separately. Show the glow of buried structures on the planetary limb. In the first Ashwake flight, check that the rotating brass astrolabe and its mint timing arc clear the chase hull. Use the regional colours on both the map and the Forge. Keep local effects visible on the chart and end them when leaving orbit.
+
+**Progression.** Let a named job or two alternatives reveal the artefact. A patient pilot can align each ring without a timer. Pay an extra prism for precision. Weave the mystery of the lit house through 48 memories. Make the first find useful immediately. Let vaults and repeatable hunts strengthen it. Give the pilot a guaranteed path to each rare weapon and a choice of combat styles in Custom. Recognise large collections with two original ships, ability mastery, another equipment slot and missile replenishment.
+
+**Checks.** Fly all 336 charted approaches and 64 courses in the new layer. Check each signal, astrolabe and weapon, cross back home, reload in orbit and migrate a partly explored galaxy. Compare the two hull silhouettes, flight, combat, chart and Forge at both aspect ratios. Measure sustained performance on the handheld separately.
 
 ## What has to feel good first
 
@@ -30,6 +58,8 @@ The first build targets A–C and the development checks for D. Only orbital exp
 A transmission from a missing ship should feel like a person trying to get through. Open on the wreck of the Kestrel, watch the signal reach Vesper, then put the pilot alongside the buoy. Move the camera past the existing hulls in real 3D. Three taps on the hull repeat in the signal display, in the sound effects and in the three playable echoes. Give every line a manual advance and a skip. Keep the first exchange about the people on the other end of the radio.
 
 In flight, show one action at a time. Start with one moving target and a stopped ship. Teach the lead circle, boost, work beam and chart before putting a price on the lost crew's route. Keep normal controls and payouts. During the lesson, Mira can steady the ship and help track a target. Let the pilot see what their first two jobs buy and choose where to go next. Leave the existing opening patrol available for free flight.
+
+At Vesper, keep the first payday above the ship preview. Show the bounty, survey pay, shield change and money left before purchase. Leave the Kestrel selected for the story and offer Dispatch alongside the four destinations. Use the regular job board with pay in amber and the in-flight shortcut in mint. Keep the ship docked until the pilot accepts a job.
 
 Use the central 1280 × 960 area for the radio transcript and instruments. Keep the centre free of long captions during combat. Use the existing Rajdhani and Noto faces, amber objectives, mint signals and squared navigation marks. At 16:9 the extra width belongs to the planet and debris. Reuse existing meshes, lights and sky. The signal and tutorial remain at native resolution even when Auto lowers the internal resolution. Compare the Kestrel, the intercept, the buoy and refitting on the way to the 60 FPS target.
 

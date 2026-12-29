@@ -1,4 +1,5 @@
 extends Control
+const Contacts = preload("res://scripts/contacts.gd")
 const Sim = preload("res://scripts/flight.gd")
 const Space = preload("res://scripts/space.gd")
 const HEAD = preload("res://art/Rajdhani-Bold.ttf")
@@ -56,17 +57,21 @@ func bar(p: Vector2, w: float, value: float, color: Color):
 	draw_rect(Rect2(p,Vector2(w*clampf(value,0,1),8)),color)
 
 var opening := preload("res://scripts/opening_ui.gd").new()
+var radio_ui := preload("res://scripts/radio_ui.gd").new()
 
 func _draw():
 	if not cam: return
 	mid = size*.5
+	if game.mode=="radio":
+		radio_ui.archive(self)
+		return
 	if game.mode=="opening":
 		opening.transmission(self)
 		return
 	if game.mode=="heading":
 		opening.heading(self)
 		return
-	if game.mode in ["echo","atlas","journal","chapter","workshop","ending","activity"] or (game.mode=="chart" and f.outer()):
+	if game.mode in ["echo","atlas","journal","chapter","workshop","forge","ending","activity"] or (game.mode=="chart" and f.outer()):
 		atlas_ui.menu(self)
 		return
 	if game.mode=="title":
@@ -88,12 +93,16 @@ func _draw():
 	if game.mode=="pause":
 		pause_screen()
 		return
+	if game.mode=="intel":
+		enemy_intel()
+		return
 	dust()
 	if not f.cockpit: exhaust()
 	effects()
 	if f.cockpit: canopy.paint(self)
 	instruments()
 	flight_info()
+	radio_ui.on_air(self)
 
 func dust():
 	for i in [60,110,170][world.detail]:
@@ -174,6 +183,9 @@ func effects():
 				light(end,23,bolt)
 			continue
 		var col := GOLD if s.id>=0 else RED
+		if s.has("pattern"):
+			col=Contacts.SHADES[s.pattern]
+			if s.pattern in [2,4,5]: draw_arc(p,9.,0,TAU,16,col,2.,true)
 		var tail := cam.unproject_position(s.p-s.v*.075)
 		var length := (tail-p).limit_length(60)
 		light(p,32,col)
@@ -256,14 +268,14 @@ func instruments():
 		draw_arc(q,10.,0,TAU,20,INK,5.,true)
 		draw_arc(q,10.,0,TAU,20,CYAN,2.6,true)
 		if warn: label("EVADE",actual-Vector2(0,62),22,GOLD,1)
-	for i in 4:
+	for i in (0 if f.galaxy.d.event.kind=="tune" else 4):
 		var dir := Vector2.from_angle(i*PI/2)
 		line(mid+dir*19,mid+dir*31,CYAN,2.5)
 		draw_arc(mid,23,i*PI/2+.23,(i+1)*PI/2-.23,10,PALE,1.6,true)
 		if f.hit>0:
 			var diag := dir.rotated(PI/4)
 			line(mid+diag*10,mid+diag*19,GOLD,3)
-	draw_circle(mid,3,Color.WHITE)
+	if f.galaxy.d.event.kind!="tune": draw_circle(mid,3,Color.WHITE)
 	if f.heat>0:
 		var col := RED if f.overheated or f.heat>80 else GOLD
 		draw_arc(mid,54,.94,2.20,32,INK,6,true)
@@ -292,7 +304,11 @@ func instruments():
 	label("%02d  MSL"%f.missiles,Vector2(right-16,832),23,GOLD,2)
 	if f.target>=0 and f.enemies[f.target].p.distance_to(f.pos)<1800:
 		var e: Dictionary = f.enemies[f.target]
-		label(e.get("tag",Sim.CALLSIGNS[f.target]),Vector2(right-281,878),23,RED)
+		var callsign: String=e.get("tag",Sim.CALLSIGNS[f.target])
+		if e.get("role","") in ["guard","warden"]:
+			callsign=Contacts.NAMES[Contacts.identify(f,f.target)].to_upper()
+			if e.role=="guard": callsign+=" %02d"%(f.target+1)
+		label(callsign,Vector2(right-281,878),23,RED)
 		label("%d m"%f.pos.distance_to(e.p),Vector2(right-16,878),24,PALE,2)
 		bar(Vector2(right-281,894),264,e.hp/e.get("maximum",Sim.ENEMY_HP[f.target]),RED)
 	else: label("CLEAR",Vector2(right-281,888),25,CYAN)
@@ -315,7 +331,7 @@ func draw_echo():
 	var col := CYAN if f.aligned() else GOLD
 	for i in 4:
 		line(q+Vector2.from_angle(i*PI/2)*17,q+Vector2.from_angle((i+1)*PI/2)*17,col,3.)
-	draw_arc(q,34,-PI*.5,-PI*.5+TAU*minf(1,f.trace/.76),40,CYAN,4.,true)
+	draw_arc(q,34,-PI*.5,-PI*.5+TAU*minf(1,f.trace/Sim.TRACE_TIME),40,CYAN,4.,true)
 	label("ECHO %d / 3"%(1+f.scan) if f.work==2 else "CLAMP %d / 2"%(1+f.clamps),q-Vector2(0,46),23,col,1)
 
 func flight_info():
@@ -356,8 +372,17 @@ func flight_info():
 	var rock := f.pos.distance_to(f.belt_pos())<420.
 	if f.outer() and action>=0:
 		help=name+"    /    "+["DOCK & SELL","","SCAN ORBIT","TOW TO PORT","BREAK BLOCKADE","START RUN","OPEN VAULT"][action]
+		if f.galaxy.combat_site(action):
+			panel(mid.x-233,mid.y+279,466,153)
+			var elite:=action==6 and f.galaxy.stronghold(f.galaxy.current())
+			if elite: help=name+"    /    ATTACK STRONGHOLD"
+			var warning:=f.combat_rating()<f.galaxy.recommended(action)
+			var note:=f.galaxy.risk(f,action)
+			if warning: note+="    /    Refit and return"
+			elif elite: note+="    /    Hit sentries first"
+			label(note,mid+Vector2(0,317),23,RED if warning else GOLD,1)
 	elif f.work>=0:
-		help = key("SPACE","R2")+"   Hold on diamond     "+key("C","EAST")+"   Exit"
+		help = key("SPACE / F","R2 / R1")+"   Hold on diamond     "+key("C","EAST")+"   Exit"
 		draw_echo()
 	elif action==7:
 		if f.pilot.evac=="waiting": help = name+"   /   LOAD RESCUE POD    +680 CR"
@@ -462,9 +487,11 @@ func title():
 	var a := Vector2(x+5,723)
 	entry(a,406,"RESUME" if game.has_save or f.lesson.phase else "BEGIN STORY",key("ENTER","SOUTH"),true)
 	label("OPEN SLOP ARCADE",Vector2(x+5,856),22,MUTED)
-	if not game.has_save and not f.lesson.phase: label(key("C","EAST")+"    Free flight",Vector2(x+5,818),24,CYAN)
+	if not game.has_save and not f.lesson.phase:
+		label("Guided first flight",Vector2(x+5,695),28,PALE)
+		label(key("C","EAST")+"    Free flight",Vector2(x+5,818),24,CYAN)
 	elif not game.sandbox and not f.lesson.phase: label(key("TAB","WEST")+"    Practice first flight",Vector2(x+5,818),24,CYAN)
-	label("0.5   /   MERIDIAN",Vector2(mid.x+537,856),22,PALE,2)
+	label(ProjectSettings.get_setting("application/config/version")+"   /   MERIDIAN",Vector2(mid.x+537,856),22,PALE,2)
 
 func chart():
 	backdrop()
@@ -499,7 +526,8 @@ func chart():
 		["Distress call","Defend the freighter from two raiders.","The clock starts on approach."],
 		["Choir Vault","Fly through three rings by hand.","Restore the evacuation beacon."]]
 	var info: Array = hints[game.cursor]
-	if game.cursor==2 and f.pilot.charted: info = ["Echoes recorded","Survey complete. Check the Kestrel.",""]
+	if f.lesson.phase: info = ["Return to Vesper","Dock to repair and spend your credits.","The Kestrel can wait until launch."]
+	elif game.cursor==2 and f.pilot.charted: info = ["Echoes recorded","Survey complete. Check the Kestrel.",""]
 	if game.cursor==3 and f.pilot.stripped: info = ["Recorder recovered","Log "+("broadcast to the fleet" if f.pilot.recorder=="public" else "sold to a broker"),"Check the Tethra Buoy."]
 	if game.cursor in [2,3] and f.known_sites()==8: info[2] = "Choir Vault unlocked."
 	if game.cursor==4 and f.safe_time>0: info = ["Lane secured","Escorted traffic for %d more seconds."%ceili(f.safe_time),""]
@@ -532,6 +560,7 @@ func choice():
 
 func dock():
 	if f.lesson.phase: opening.dock(self)
+	else: radio_ui.dock(self)
 	var x := mid.x-569.
 	var p := f.pilot
 	var page: int = game.page
@@ -544,9 +573,12 @@ func dock():
 		var selected: bool=game.DOCK_ORDER[i]==page
 		label(["YARD","FLEET","KITS","CUSTOM","CARGO"][i],at,23,GOLD if selected else MUTED)
 		if selected: line(at+Vector2(0,12),at+Vector2(75,12),GOLD,3.)
-	entry(Vector2(x+12,282),519,"Launch",p.HULLS[p.ship],game.cursor==0)
+	var departure := "Next job" if f.lesson.phase else "Launch"
+	entry(Vector2(x+12,282),519,departure,p.HULLS[p.ship],game.cursor==0)
 	if page==4:
+		label("%d / 6 Veil blueprints    /    Hunt for tech"%f.galaxy.d.tech.count(f.galaxy.Veil.HUNT_LIMIT),Vector2(x+17,627),23,GOLD)
 		label("%d medal points   /   Overclock at 10"%f.op.stars(),Vector2(x+17,665),23,CYAN)
+	if page==3: label("%s    /    COMBAT RATING %d"%[p.HULLS[p.ship],f.combat_rating()],Vector2(x+1125,681),23,CYAN,2)
 	var desc := "Repairs complete   /   %d missiles ready"%p.magazine()
 	for j in range(1,game.DOCK_ROWS[page].size()):
 		var id: int = game.DOCK_ROWS[page][j]
@@ -575,14 +607,17 @@ func dock():
 		var tag := "%d CR"%p.PRICE[id]
 		if id in p.owned:
 			tag = "FITTED" if p.active(id) else "EQUIP"
-			if id in [5,9,10,11,12]: tag = "SWAP HULL"
+			if id>0 and id in p.HULL_ITEM: tag = "SWAP HULL"
 			elif id>=3 and p.active(id): tag = "REMOVE"
 		elif p.rep<p.RANK[id]: tag = "%d REP    %d CR"%[p.RANK[id],p.PRICE[id]]
-		var swap: bool = id in [5,9,10,11,12] and p.active(id)
+		elif id>=13:
+			tag=p.hull_requirement(id)
+			if tag=="": tag="CLAIM"
+		var swap: bool = id>0 and id in p.HULL_ITEM and p.active(id)
 		var item: String = "Shrike" if swap else p.ITEMS[id]
 		entry(row,519,item,tag,game.cursor==j)
 		if game.cursor==j:
-			desc = "Agile fighter   /   4 bays, one utility slot and side kick" if swap else p.INFO[id]
+			desc = "Agile fighter   /   4 bays and directional side kick" if swap else p.INFO[id]
 	label("%d REP    /    %s"%[p.rep,p.rank_name()],Vector2(x+18,717),24,GOLD)
 	label("SLOTS    %d / %d"%[p.fitted.size(),p.slots()],Vector2(x+527,717),24,MUTED,2)
 	var kits := PackedStringArray()
@@ -590,7 +625,6 @@ func dock():
 	label("   +   ".join(kits) if kits.size() else "NO UTILITIES FITTED",Vector2(x+1125,723),24,CYAN,2)
 	panel(x-18,775,1170,101)
 	label(desc,Vector2(x+12,815),25,PALE,0,BODY)
-	var departure := "Finish practice" if game.practice else "Launch"
 	label(key("LEFT / RIGHT","PAD L / R")+"    Tabs      "+key("ENTER","SOUTH")+"    Select      "+key("C","EAST")+"    "+departure,Vector2(x+12,855),23,GOLD)
 	label(key("T","NORTH")+"    Workshop",Vector2(x+1124,854),24,CYAN,2)
 
@@ -620,10 +654,44 @@ func pause_screen():
 		label(key(keys[i],pad[i]),Vector2(x+532,211+i*40),24,CYAN)
 		label(actions[i],Vector2(x+720,211+i*40),23,PALE,0,BODY)
 	label(key("ESC","START")+"    Resume",Vector2(x,679),27,GOLD)
+	label(key("T","NORTH")+"    Enemy intel",Vector2(x+234,679),27,GOLD)
+	label(radio_ui.shortcut(self),Vector2(x+1085,792),26,CYAN,2)
 	label("Release boost into a turn to drift. Double-tap brake to reverse.",Vector2(x,708),23,CYAN)
 	label("Rescue costs cargo and 12% of credits (35 to 280 CR, capped at your balance).",Vector2(x,751),23,MUTED,0,BODY)
 	label(game.stats,Vector2(x,836),23,MUTED)
-	label("3D   %d%%"%roundi(100.*get_viewport().scaling_3d_scale),Vector2(x+1088,836),23,CYAN,2)
+
+func enemy_intel():
+	var index: int=game.cursor
+	var group:=Contacts.group(index)
+	var first: int=Contacts.STARTS[group]
+	var count: int=Contacts.STARTS[group+1]-first
+	var x:=mid.x-590.
+	panel(x,49,1180,115)
+	label("ENEMY INTEL",Vector2(x+26,121),47)
+	for i in Contacts.GROUPS.size():
+		var at:=Vector2(x+380+174*i,117)
+		label(Contacts.GROUPS[i].to_upper(),at,26,GOLD if i==group else MUTED,1)
+		if i==group: line(at+Vector2(-64,15),at+Vector2(64,15),GOLD,3.)
+	panel(x,186,417,642)
+	label("CONTACTS",Vector2(x+25,245),30,CYAN)
+	label("%02d / %02d"%[index-first+1,count],Vector2(x+387,245),24,MUTED,2)
+	for i in count:
+		entry(Vector2(x+22,273+74*i),370,Contacts.NAMES[first+i],"%02d"%(first+i+1),index==first+i)
+	label(key("UP / DOWN","PAD UP / DOWN")+"    Inspect",Vector2(x+26,788),25,PALE)
+	var at:=Vector2(x+817,428)
+	for side in [-1,1]:
+		for height in [-1,1]:
+			var corner:=at+Vector2(337*side,222*height)
+			line(corner,corner-Vector2(side*23,0),CYAN,2.)
+			line(corner,corner-Vector2(0,height*23),CYAN,2.)
+	panel(x+445,682,735,146)
+	label(Contacts.NAMES[index].to_upper(),Vector2(x+469,730),36,GOLD)
+	label(Contacts.ROLES[index].to_upper(),Vector2(x+1150,728),25,CYAN,2)
+	for i in 2: label(Contacts.TACTICS[index][i],Vector2(x+469,774+i*34),24,PALE if i==0 else CYAN,0,BODY)
+	panel(x,853,1180,64)
+	label(key("LEFT / RIGHT","PAD L / R")+"    Group",Vector2(x+26,894),26,GOLD)
+	label(key("ENTER","SOUTH")+("    Hold view" if game.rotating else "    Rotate"),Vector2(x+592,894),26,PALE,1)
+	label(key("C","EAST")+"    Back",Vector2(x+1150,894),26,CYAN,2)
 
 func operation_info():
 	var op=f.op
@@ -673,14 +741,17 @@ func dispatch():
 	backdrop()
 	panel(x-27,57,1194,846)
 	label("DISPATCH",Vector2(x+11,135),56)
-	label("‹   Chart      /      Galaxy   ›",Vector2(x+383,129),26,CYAN)
+	label("FIRST FLIGHT    /    PAID JOBS" if f.docked else "‹   Chart      /      Galaxy   ›",Vector2(x+383,129),26,CYAN)
 	label("%d REP    /    %d PTS"%[f.pilot.rep,op.stars()],Vector2(x+1125,131),27,GOLD,2)
 	for i in op.JOBS.size():
 		var info: String=op.MEDALS[op.record.medals[i]].to_upper()
 		if i==7 and not op.unlocked(f): info="LOCKED"
 		entry(Vector2(x+10,178+i*73),490,op.JOBS[i],info,i==id)
 	label(op.JOBS[id].to_upper(),Vector2(a,224),44,GOLD)
-	for i in 3: label(op.DETAILS[id][i],Vector2(a,279+40*i),24,PALE,0,BODY)
+	var details: Array = op.DETAILS[id]
+	if id==2 and op.record.ghost.is_empty():
+		details = ["Fly through ten hoops in order.","Hold "+key("SHIFT","L1")+" to boost on straights.","Finish to record your first ghost."]
+	for i in 3: label(details[i],Vector2(a,279+40*i),24,PALE,0,BODY)
 	if id==1:
 		label(op.RIVALS[rival]+"    /    "+key("T","NORTH")+"   Cycle",Vector2(a,431),29,CYAN)
 		label(op.BIOS[rival],Vector2(a,472),25)
@@ -695,12 +766,17 @@ func dispatch():
 		var pos:=Vector2(a+(i%2)*250,628+int(i/2.)*58)
 		label(op.MEDALS[i+1],pos,25,GOLD if op.record.medals[id]>i else PALE)
 		label(op.grade(id,op.GOALS[id][i]),pos+Vector2(106,0),25,CYAN)
-	var action:=key("ENTER","SOUTH")+"    Launch sortie"
+	label(op.pay_terms(id),Vector2(a,749),27,GOLD)
+	label("Medal bonus up to %d CR"%(4*op.MEDAL_PAY),Vector2(a,785),23,CYAN)
+	var action:=key("ENTER","SOUTH")+("    Finish practice" if game.practice else "    Accept and launch")
 	if not op.can_begin(f): action="Finish current work or rescue first"
 	elif id==7 and not op.unlocked(f): action="Requires 9 REP and one rival victory"
 	label(action,Vector2(x+12,820),27,GOLD)
-	label(key("TAB","WEST")+"    Close",Vector2(x+1124,819),25,PALE,2)
-	label("Each medal adds 1–4 points. Equip rewards in the Custom tab at either port.",Vector2(x+12,867),21,MUTED)
+	label(key("C","EAST")+"    Back" if f.docked else key("TAB","WEST")+"    Close",Vector2(x+1124,819),25,PALE,2)
+	if f.docked:
+		label("In flight, press "+key("TAB","WEST")+" then RIGHT for jobs. During a job, "+key("TAB","WEST")+" shows orders.",Vector2(x+12,867),24,CYAN)
+	else:
+		label("Medals add 1–4 points. Equip rewards in the Custom tab at either port.",Vector2(x+12,867),22,MUTED)
 
 func decision():
 	backdrop()
@@ -737,4 +813,7 @@ func decision():
 	label(title_text.to_upper(),Vector2(x,278),48,GOLD)
 	for i in lines.size(): label(lines[i],Vector2(x,349+i*49),26,CYAN if i==2 else PALE,0,BODY)
 	for i in buttons.size(): entry(Vector2(x,488+i*68),886,buttons[i],"",i==game.cursor)
+	if game.mode=="report":
+		label("In flight, "+key("TAB","WEST")+" opens the chart. Plot a port to refit or press RIGHT for jobs.",Vector2(x,666),24,PALE)
+		label(radio_ui.shortcut(self),Vector2(x+885,732),25,CYAN,2)
 	label(key("ENTER","SOUTH")+"   Confirm",Vector2(x,732),25,GOLD)

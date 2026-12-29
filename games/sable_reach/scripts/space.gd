@@ -8,7 +8,11 @@ var horizon := preload("res://scripts/horizon.gd").new()
 var camera := Camera3D.new()
 var ship: MeshInstance3D
 var foes := []
-var enemy_mesh: Mesh
+var shield: MeshInstance3D
+var carrier_display:=Node3D.new()
+const Contacts=preload("res://scripts/contacts.gd")
+var hostiles: Array
+var radio_models: Dictionary
 var liveries := []
 var sim: Sim
 var meshes := Models.new()
@@ -37,10 +41,12 @@ func setup(f: Sim):
 	landmarks()
 	add_child(traffic)
 	traffic.setup(f,meshes)
-	var pirate := meshes.raider()
-	enemy_mesh=pirate
+	var hangar:=preload("res://scripts/hostile_models.gd").new()
+	hostiles=hangar.roster()
+	shield=mesh(hangar.aegis(),Vector3.ZERO)
+	shield.reparent(self)
 	for e in f.enemies:
-		foes.append(mesh(pirate,e.p))
+		foes.append(mesh(hostiles[0],e.p))
 		foes[-1].reparent(self)
 	var field := {}
 	for a in (Sim.new().rocks if f.outer() else f.rocks):
@@ -51,7 +57,17 @@ func setup(f: Sim):
 	for i in 8: stones.append(meshes.rock(721+i*3))
 	add_child(fleet)
 	fleet.setup(f,hulls,stones)
+	add_child(carrier_display)
 	horizon.setup(self,stones)
+	radio_models={
+		"buoy":horizon.array.mesh,"kestrel":hulls[1],"choir":traffic.refuge.mesh,
+		"shuttle":fleet.tender,"porchlight":traffic.ferry.mesh,"port":port.mesh,"yard":hulls[2],
+		"vex":hostiles[Contacts.VEX],"mother":hostiles[Contacts.MOTHER],
+		"undertaker":hostiles[Contacts.UNDERTAKER],"ashfall":hostiles[Contacts.ASHFALL],
+		"core":fleet.nodes[2].mesh,"dial":horizon.dial.mesh,"shrine":horizon.shrine.mesh,
+		"sun":horizon.exhibits[0],"helix":horizon.exhibits[1],"sail":horizon.exhibits[2],
+		"ark":horizon.exhibits[3],"garden":horizon.exhibits[5],"escort":hulls[0],
+		"kite":hulls[6],"eclipse":hulls[7],"sentry":hostiles[Contacts.SENTRY],"corona":hostiles[Contacts.CORONA]}
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 602
 	for key in field:
@@ -153,23 +169,28 @@ func update_view(dt: float):
 	var rumble: float=f.drive.kick+f.flash*.43
 	camera.position += f.basis*Vector3(sin(f.time*69.),cos(f.time*77.),0.)*rumble*.63
 	camera.fov = lerpf(camera.fov,82. if f.vel.length()>265 else (75. if f.boost or f.drive.burning(f) or f.drive.drift>0 else 65.),1.-exp(-dt*5.))
+	shield.visible=false
+	carrier_display.visible=false
 	for i in foes.size():
 		var e: Dictionary = f.enemies[i]
-		foes[i].visible = e.hp>0 and e.v.length_squared()>.001
+		foes[i].visible = e.hp>0 and e.get("role","") not in Contacts.HARDPOINTS
 		if not foes[i].visible: continue
-		var role: String=e.get("role","")
-		var scale_factor: float=2.1*Sim.GRADES[i]
-		foes[i].mesh=enemy_mesh
-		if role=="warden":
-			foes[i].mesh=liveries[5]
-			scale_factor=3.3
-		elif role=="ace":
-			foes[i].mesh=liveries[[2,5,4,3][f.op.m.ace]]
-			scale_factor=3.
-		elif role in ["runner","relay","shadow"]: foes[i].mesh=hulls[1]
-		elif role=="drone": scale_factor=1.25
-		var up:=Vector3.UP if absf(e.v.normalized().y)<.995 else Vector3.BACK
-		foes[i].transform = Transform3D(Basis.looking_at(e.v,up).rotated(e.v.normalized(),.52*sin(f.time*2+i)).scaled(Vector3.ONE*scale_factor),e.p)
+		var kind:=Contacts.identify(f,i)
+		if foes[i].mesh!=hostiles[kind]: foes[i].mesh=hostiles[kind]
+		if kind>=Contacts.FURNACE and f.galaxy.sentries(f)>0:
+			shield.visible=true
+			shield.transform=Transform3D(f.basis*Basis(Vector3.BACK,-f.time*.82),e.p)
+		var aim: Vector3=e.v
+		var roll:=.52*sin(f.time*2+i)
+		if kind in [Contacts.CORONA,Contacts.ORCHID,Contacts.SENTRY,Contacts.MOTHER,Contacts.RELAY]:
+			aim=f.pos-e.p
+			roll=f.time*(.7 if kind==Contacts.CORONA else .33)
+		elif kind in [Contacts.BASTILLE,Contacts.FURNACE,Contacts.MAUL]:
+			roll*=.36
+		if aim.is_zero_approx(): aim=Vector3.BACK
+		var axis:=aim.normalized()
+		var up:=Vector3.UP if absf(axis.y)<.995 else Vector3.BACK
+		foes[i].transform=Transform3D(Basis.looking_at(axis,up).rotated(axis,roll).scaled(Vector3.ONE*Contacts.size(kind)),e.p)
 
 var port: MeshInstance3D
 var hulls := []
@@ -179,7 +200,7 @@ var preview_time := 0.
 func landmarks():
 	hulls = [ship.mesh,meshes.freighter(),meshes.osprey()]
 	var builder:=preload("res://scripts/fleet_models.gd").new()
-	for kind in [3,4,5]: hulls.append(builder.special(kind))
+	for kind in [3,4,5,6,7]: hulls.append(builder.special(kind))
 	for hull in hulls:
 		var copy: ArrayMesh=hull.duplicate()
 		var paint: ShaderMaterial=hull.surface_get_material(0).duplicate()
@@ -206,8 +227,88 @@ func landmarks():
 		node.rotation = Vector3(1.,p.x,2.)
 		veins.append(node)
 
+const INTEL_CENTRE:=Vector2(227.,52.)
+const INTEL_HALF:=Vector2(321.,213.)
+var display_scales:={}
+
+# Fit a complete revolution inside the four edges of the HUD window. A
+# vertex sweeps a circle about local Y, so its maximum projection onto a
+# plane is its height contribution plus the projected radius of that circle.
+func display_scale(shape: Mesh,tilt: Basis,focal: float) -> float:
+	var points:=shape.get_faces()
+	var center:=shape.get_aabb().get_center()
+	var fit:=INF
+	for edge in [Vector2.UP,Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT]:
+		var margin: float=edge.abs().dot(INTEL_HALF)
+		var normal:=Vector3(edge.x,edge.y,(edge.dot(INTEL_CENTRE)+margin)/focal)
+		var local: Vector3=tilt.transposed()*normal
+		var radial:=Vector2(local.x,local.z).length()
+		var reach:=0.
+		for point in points:
+			var p: Vector3=point-center
+			reach=maxf(reach,local.y*p.y+radial*Vector2(p.x,p.z).length())
+		fit=minf(fit,margin*21./(focal*reach))
+	return fit
+
+# Share the assault's intact sections and hardpoints. The live fleet can be
+# in any phase, including the breakup, when the player opens the manual.
+func assemble_carrier():
+	for part in fleet.sections+fleet.batteries+fleet.nodes.slice(0,2):
+		var piece:=MeshInstance3D.new()
+		piece.mesh=part.mesh
+		if part in fleet.batteries:
+			piece.position=sim.op.MOUNTS[fleet.batteries.find(part)]-Vector3.UP*13.
+		elif part in fleet.nodes:
+			piece.position=sim.op.MOUNTS[2+fleet.nodes.find(part)]
+		carrier_display.add_child(piece)
+
+func showroom(dt: float):
+	# Reuse the hangar's display node. Never move a contact in the simulation.
+	preview_time+=dt
+	home.visible=false
+	shield.visible=false
+	horizon.visible=false
+	fleet.visible=false
+	traffic.visible=false
+	for foe in foes: foe.visible=false
+	RenderingServer.global_shader_parameter_set("pulse",Vector4.ZERO)
+	camera.fov=48.
+	camera.transform=Transform3D.IDENTITY
+	carrier_display.visible=false
+	ship.visible=true
+	ship.transparency=0.
+
+func radio_scene(dt: float, model: String):
+	showroom(dt)
+	ship.mesh=radio_models[model]
+	var bounds:=ship.mesh.get_aabb()
+	var centre:=Vector3(4.61,3.47,-21.)
+	var pose:=Basis.looking_at(-centre)*Basis(Vector3.BACK,.12)*Basis(Vector3.RIGHT,-.34)*Basis(Vector3.UP,.86+preview_time*.32)
+	pose=pose.scaled(Vector3.ONE*5.05/bounds.size.length())
+	ship.transform=Transform3D(pose,centre-pose*bounds.get_center())
+
+func inspect_ship(dt: float, kind: int):
+	showroom(dt)
+	var focal:=480./tan(deg_to_rad(camera.fov*.5))
+	var offset:=Vector3(INTEL_CENTRE.x,INTEL_CENTRE.y,-focal)*(21./focal)
+	var tilt:=Basis.looking_at(-offset)*Basis(Vector3.BACK,.1)*Basis(Vector3.RIGHT,-.42)
+	var pose:=tilt*Basis(Vector3.UP,.64+preview_time*.57)
+	carrier_display.visible=kind==Contacts.DREADNOUGHT
+	ship.visible=not carrier_display.visible
+	if carrier_display.visible:
+		if not carrier_display.get_child_count(): assemble_carrier()
+		carrier_display.transform=Transform3D((pose*Basis(Vector3.UP,PI)).scaled(Vector3.ONE*.0096),offset)
+		return
+	ship.transparency=0.
+	ship.mesh=hostiles[kind]
+	if not display_scales.has(kind): display_scales[kind]=display_scale(ship.mesh,tilt,focal)
+	pose=pose.scaled(Vector3.ONE*display_scales[kind])
+	ship.transform=Transform3D(pose,offset-pose*ship.mesh.get_aabb().get_center())
+
 func preview(dt: float, title: bool, hull_id: int):
 	preview_time += dt
+	shield.visible=false
+	carrier_display.visible=false
 	if sim.outer():
 		horizon.update(sim)
 	home.visible = not sim.outer()
@@ -238,6 +339,7 @@ func transmission(phase: int, t: float):
 	update_view(0.)
 	camera.fov = 46.
 	ship.visible = false
+	shield.visible=false
 	for foe in foes: foe.visible = false
 	var point: Vector3
 	var offset: Vector3

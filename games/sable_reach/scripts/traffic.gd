@@ -3,6 +3,7 @@ extends Node3D
 # Deterministic local schedules use sector time. Ships carry on without the pilot.
 var ships := []
 var distress: MeshInstance3D
+var ferry: MeshInstance3D
 var debris := []
 var gates := []
 var refuge: MeshInstance3D
@@ -23,6 +24,7 @@ func setup(f,m):
 	for i in 11:
 		ships.append(instance(guard if i in [1,4,8,10] else hauler,Vector3.ZERO))
 	distress = instance(hauler,f.SOS)
+	ferry=instance(m.porchlight(),f.PORT)
 	refuge = instance(m.refuge(),f.REFUGE)
 	for i in 4: tenders.append(instance(hauler,f.REFUGE))
 	var frame: Mesh = m.gate()
@@ -51,6 +53,13 @@ func scatter(center: Vector3):
 		piece.ttl = .95+.1*(i%5)
 
 func update(f,dt: float):
+	var port: Vector3=f.QUAY if f.story.base=="lumen" else f.PORT
+	ferry.visible=f.story.base!="" and port.distance_squared_to(f.pos)<3400.*3400.
+	if ferry.visible:
+		var angle: float=f.time*.12
+		var path:=Vector3(cos(angle)*247.,sin(angle*2.)*35.+80.,sin(angle)*214.)
+		var course:=Vector3(-sin(angle)*247.,cos(angle*2.)*70.,cos(angle)*214.)
+		ferry.transform=Transform3D(Basis.looking_at(course),port+path)
 	for i in ships.size():
 		var ship: MeshInstance3D = ships[i]
 		var outer := i>=6

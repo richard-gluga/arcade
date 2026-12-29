@@ -1,9 +1,16 @@
 extends "res://scripts/dreadnought.gd"
 
 const Gunnery = preload("res://scripts/gunnery.gd")
+const Contacts = preload("res://scripts/contacts.gd")
 
 func begin(f,id: int) -> bool:
 	if id<0 or id>=14 or not can_begin(f) or (id==7 and not unlocked(f)): return false
+	# Only an accepted first contract ends guidance. Save the departure in
+	# open space so the normal debrief returns to the patrol outside Vesper.
+	if f.docked:
+		if id>=JOBS.size(): return false
+		f.lesson.finish(f)
+		f.launch()
 	save_departure(f,id)
 	record.trail = false
 	match id:
@@ -43,7 +50,10 @@ func duel(f,index: int):
 	phase(f,"duel","Intercept "+RIVALS[index]+" before escape",100.)
 	m.ace=index
 	record.meet[index]+=1
-	var grudges: int = mini(4,record.escapes[index]+record.wins[index])
+	# An escaped rival can ambush you with a wingman. Retrying the bounty
+	# itself only ramps up after victories, never from a string of losses.
+	var ambush: bool=job()==13 and record.escapes[index]>0
+	var grudges: int = mini(4,maxi(record.wins[index],int(ambush)))
 	var at: Vector3 = f.pos-f.basis.z*(665 if index==2 else 450)
 	if solid(at): at = ARENA+Vector3(0,140,-390)
 	spawn(f,0,at,"ace",565.+grudges*60.+(190 if index==3 else 0),RIVALS[index])
@@ -54,7 +64,7 @@ func duel(f,index: int):
 		spawn(f,i+1,wing,"drone" if drone else "guard",86. if drone else 177.,"DRONE" if drone else "RETINUE")
 	f.cycle()
 	var speech: String = ["I will be on your six.","You cannot lock what you cannot see.","Engines first. Then the cockpit.","My pilots will finish this."][index]
-	if grudges: speech = "I remember you. My wing is ready."
+	if grudges or record.escapes[index]: speech = "I remember you. My wing is ready."
 	f.comm(RIVALS[index]+"   /   "+speech)
 
 func bank(f,double: bool):
@@ -91,8 +101,17 @@ func fly_enemy(f,i: int,dt: float):
 		e.p+=e.v*dt
 		return
 	if not stationary:
-		var course := n*clampf((d-237.)/205.,-1.,1.)+side*(.51+.3*sin(m.clock+i))+Vector3.UP*(.24*cos(m.clock*.87+i))
+		var range_goal:=237.
 		var speed := 73. if rival<0 else 98.
+		if e.role=="guard" and not ally:
+			match Contacts.identify(f,i):
+				Contacts.LANCER: range_goal=423.
+				Contacts.MANTIS:
+					range_goal=132.
+					speed=103.
+				Contacts.MAUL: speed=61.
+				Contacts.VIPER: range_goal=338.
+		var course := n*clampf((d-range_goal)/205.,-1.,1.)+side*(.51+.3*sin(m.clock+i))+Vector3.UP*(.24*cos(m.clock*.87+i))
 		if rival==0: course = (f.pos+f.basis.z*95.-e.p).normalized()+side*.45
 		if rival==2: course = n*clampf((d-583.)/155.,-1.,1.)+side*.39
 		if rival==3: speed = 65.
@@ -114,13 +133,21 @@ func fly_enemy(f,i: int,dt: float):
 	if e.role in ["node","runner"] or (f.drive.cloaked(f) and not ally): return
 	var range_m := 1050. if rival==2 or stationary else 695.
 	if d>range_m: return
+	# Let players bank between waves. Pressure grows after the initial
+	# qualifying waves, then plateaus to preserve readable dodge windows.
+	var pressure:=0.
+	if job()==5: pressure=clampf((m.waves-2.)/8.,0.,1.)
+	elif rival>=0: pressure=minf(1.,record.wins[rival]*.25)
 	if e.reload<=0:
-		var speed := 395. if rival==2 else 265.
+		var speed := (395. if rival==2 else 265.)+50.*pressure
 		var lead := Gunnery.lead(delta,motion*.78,speed)+side*sin(5.*m.clock+i)*4.
-		f.shots.append({"p":e.p+n*(24. if stationary else 5.),"v":lead.normalized()*speed,"life":3.7,
-			"id":-5 if ally else -1,"snare":rival==2})
+		if not ally and e.role=="guard" and e.salvo==2:
+			Contacts.guard_shot(f,Contacts.identify(f,i),e.p+n*5.,lead,speed,10.+pressure*7.)
+		else:
+			f.shots.append({"p":e.p+n*(24. if stationary else 5.),"v":lead.normalized()*speed,"life":3.7,
+				"id":-5 if ally else -1,"snare":rival==2,"damage":10.+pressure*7.})
 		e.salvo = (e.salvo+1)%3
-		e.reload = (.34 if e.salvo else (2.3 if rival>=0 or stationary else 3.45))
+		e.reload = (.34 if e.salvo else (2.3 if rival>=0 or stationary else 3.45)*(1.-.25*pressure))
 		f.cue.emit("enemy")
 	if (rival>=0 or e.role=="turret" or (i==0 and job()==5)) and e.seeker<=0 and d>155.:
 		e.seeker=6.
@@ -172,7 +199,7 @@ func tick(f,old: Vector3,dt: float):
 				m.order="Break the remaining wing"
 				return
 			if boss.hp<=0:
-				finish(f,true,RIVALS[m.ace]+" defeated",m.clock,m.bank*2 if m.risk else 720)
+				finish(f,true,RIVALS[m.ace]+" defeated",m.clock,m.bank*2 if m.risk else REWARDS[1])
 				return
 			if m.ace==1:
 				m.jam_in-=dt
@@ -192,7 +219,7 @@ func tick(f,old: Vector3,dt: float):
 				finish(f,false,RIVALS[m.ace]+" escaped to refit")
 		"blitz","survival":
 			if job()==4 and m.left<=0:
-				finish(f,m.kills>0,"Time expired",m.kills,m.kills*58)
+				finish(f,m.kills>0,"Time expired",m.kills,m.kills*KILL_PAY)
 			elif clear:
 				if m.pause<=0:
 					m.waves+=1

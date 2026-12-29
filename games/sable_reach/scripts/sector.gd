@@ -20,7 +20,9 @@ const REACH = [177.,180.,158.,148.,145.,201.,210.,134.]
 const STEP = 1.0 / 120.0
 const ENEMY_HP = [145.,190.,230.,155.,175.]
 const REWARDS = [105,135,160,165,185]
-const CALLSIGNS = ["TALON","MANTIS","LANCER","FANG","VIPER"]
+const SURVEY_PAY = 215
+const TRACE_TIME = .76
+const CALLSIGNS = ["TALON","MANTIS","LANCER","MAUL","VIPER"]
 const GRADES = [1.,1.12,1.23,1.05,1.15]
 const SEAMS = [BELT+Vector3(5,17,0),BELT+Vector3(-69,-36,47),BELT+Vector3(63,-24,-8),
 	BELT+Vector3(2,-55,-60),BELT+Vector3(-95,50,-25),BELT+Vector3(118,35,43)]
@@ -29,6 +31,7 @@ const GATES = [VAULT,VAULT+Vector3(-56,24,-252),VAULT+Vector3(18,-25,-510)]
 const Port = preload("res://scripts/port.gd")
 var pilot := Port.new()
 var galaxy := pilot.atlas
+var story := preload("res://scripts/radio.gd").new()
 var pos := Vector3.ZERO
 var basis := Basis.IDENTITY
 var vel := Vector3.FORWARD*47.
@@ -149,7 +152,9 @@ func extract(dt: float,fire: bool) -> bool:
 			say("OVERLOAD   /   RELEASE TO RETRY")
 			drill = -1
 	elif pressure>=window(i).x and pressure<=window(i).y:
-		var amount := mini(2 if 7 in pilot.fitted else 1,pilot.capacity()-pilot.used())
+		var yield_per_seam:=2 if 7 in pilot.fitted else 1
+		if galaxy.deep() and galaxy.zone()==2: yield_per_seam+=1
+		var amount := mini(yield_per_seam,pilot.capacity()-pilot.used())
 		pilot.cargo += amount
 		if RARE[i]: pilot.crystals += amount
 		seams[i] = 0.
@@ -192,7 +197,7 @@ func operate(dt: float, fire: bool):
 	if work<0: return
 	if aligned() and fire:
 		trace += dt*(1.+galaxy.level(7)*.12+.07*galaxy.rank(0))
-		if trace>=.76:
+		if trace>=TRACE_TIME:
 			trace = 0.
 			dirty = true
 			cue.emit("ui")
@@ -201,7 +206,7 @@ func operate(dt: float, fire: bool):
 				if scan==3:
 					pilot.charted = true
 					work = -1
-					payout(215,2,"SURVEY")
+					payout(SURVEY_PAY,2,"SURVEY")
 					comm("MIRA   /   Choir fix confirmed." if pilot.stripped else "MIRA   /   The other half is on the Kestrel.")
 			else:
 				burst(work_point(),false)
@@ -266,16 +271,24 @@ func local_threat() -> bool:
 func update_sector(dt: float):
 	air_time -= dt
 	chatter -= dt
-	if chatter<=0 and air_time<=0:
+	if chatter<=0 and air_time<=0 and story.pending.is_empty():
 		var lines := ["VESPER   /   Escorts crossing the belt.",
 			"LANTERN   /   Mayday near Aurelia. Check chart.",
 			"MIRA   /   A signal leaked from Tethra Buoy.",
 			"QUAY   /   Buying water. Fuel ready to ship.",
 			"KESTREL   /   ...recorder still transmitting..."]
-		if pilot.convoy!="waiting": lines[1] = "VESPER   /   The freighter lane has changed."
-		if pilot.evac=="home": lines[4] = "MIRA   /   The Kestrel crew is home. Thank you."
+		if pilot.convoy=="active": lines[1]="LANTERN   /   Stay close. We’re losing pressure."
+		elif pilot.convoy=="saved": lines[1]="LANTERN   /   Tanks full. Fuel bound for Vesper."
+		elif pilot.convoy=="lost":
+			lines[1]="QUAY   /   Fly wide of the Lantern wreck."
+			lines[3]="QUAY   /   Paying 160 CR a crate for water."
+		if pilot.evac=="home": lines[4] = "MIRA   /   Grandad’s taking the night watch."
 		elif pilot.stripped: lines[4] = "MIRA   /   Kestrel recorder secured."
-		if pilot.charted: lines[2] = "MIRA   /   Atmospheric survey on file."
+		if pilot.charted: lines[2] = "MIRA   /   Tethra Buoy is clear. No jamming."
+		if galaxy.d.ending==1: lines[0]="REFUGE   /   Visiting traders, use the blue berths."
+		if galaxy.d.ending==2: lines[0]="CITADEL   /   Patrol flight, form up on the ferry."
+		if story.base=="vesper": lines.append("PORCHLIGHT   /   Vesper, I’m bringing a miner home.")
+		if story.base=="lumen": lines.append("PORCHLIGHT   /   Lumen, leave a berth for the injured.")
 		comm(lines[transmission%lines.size()])
 		transmission += 1
 		chatter = 36.

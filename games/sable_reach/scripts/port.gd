@@ -1,10 +1,10 @@
 extends RefCounted
 
-# IDs are shared by saves and the shipyard. Only one utility fits in a fighter.
+# IDs are shared by saves and the shipyard.
 const ITEMS = ["Twin pulse","Rail lance","Flux repeaters","Shield array","Vector jets","Wayfarer",
-	"Heat sink","Core drill","Cargo pods","Osprey","Bastion","Wraith","Hive"]
-const PRICE = [0,530,710,360,420,2180,510,460,580,3950,3000,4200,5800]
-const RANK = [0,2,4,0,0,9,3,2,4,19,12,17,23]
+	"Heat sink","Core drill","Cargo pods","Osprey","Bastion","Wraith","Hive","Kite","Eclipse"]
+const PRICE = [0,530,710,360,420,2180,510,460,580,3950,3000,4200,5800,0,0]
+const RANK = [0,2,4,0,0,9,3,2,4,19,12,17,23,0,0]
 const INFO = [
 	"Balanced volleys   /   640 m   /   485 m/s",
 	"Precision penetrator   /   935 m   /   850 m/s",
@@ -18,7 +18,9 @@ const INFO = [
 	"Interceptor   /   10 missiles, +30% turn and afterburner",
 	"Bomber   /   175 hull, 85 shield, heavy homing torpedo",
 	"Stealth   /   80 hull, 65 shield, cloak and ambush",
-	"Carrier   /   188 hull, 95 shield, three attack drones"
+	"Carrier   /   188 hull, 95 shield, three attack drones",
+	"Scout   /   Arc pulse hits nearby ships and refills boost",
+	"Gunship   /   Overdrive cools guns and nearly doubles fire rate"
 ]
 const GUNS = ["TWIN PULSE","RAIL LANCE","REPEATERS"]
 const DAMAGE = [10.,49.,8.]
@@ -27,18 +29,20 @@ const DELAY = [.143,.48,.071]
 const RANGE = [640.,935.,455.]
 const SPEED = [485.,850.,550.]
 const COLORS = [Color("6cfff1"),Color("ffd762"),Color("abaaFF")]
-const HULLS = ["SHRIKE","WAYFARER","OSPREY","BASTION","WRAITH","HIVE"]
-const HULL_ITEM = [0,5,9,10,11,12]
+const HULLS = ["SHRIKE","WAYFARER","OSPREY","BASTION","WRAITH","HIVE","KITE","ECLIPSE"]
+const HULL_ITEM = [0,5,9,10,11,12,13,14]
 const GOODS = ["Water cells","Helium fuel"]
 const COST = [42,74]
 const PORT_NAMES = ["Vesper Port","Lumen Quay"]
+const STARTING_CREDITS = 80
+const SHIELD_GAIN = 45
 
 var atlas := preload("res://scripts/frontier.gd").new()
 var mod := 0
 var paint := false
 var jets := false
 var trim := false
-var credits := 80
+var credits := STARTING_CREDITS
 var kills := 0
 var cargo := 0
 var charted := false
@@ -59,14 +63,31 @@ var convoy := "waiting"
 var deliveries := 0
 var losses := 0
 
-func armor() -> float: return [100.,155.,85.,175.,80.,188.][ship]+18.*atlas.level(0)+20.*int(atlas.d.ending==2)
-func slots() -> int: return 2 if ship in [1,3,5] else 1
-func capacity() -> int: return [4,8,2,3,3,6][ship]+(3 if 8 in fitted else 0)+atlas.level(6)
+func armor() -> float: return [100.,155.,85.,175.,80.,188.,118.,210.][ship]+18.*atlas.level(0)+20.*int(atlas.d.ending==2)+4.*atlas.power[2]
+func slots() -> int: return (2 if ship in [1,3,5,6,7] else 1)+int(atlas.ascended>=24)
+func capacity() -> int: return [4,8,2,3,3,6,5,4][ship]+(3 if 8 in fitted else 0)+atlas.level(6)
 func used() -> int: return cargo+freight+(2 if evac=="aboard" else 0)
-func magazine() -> int: return [5,8,10,12,4,6][ship]+2*atlas.level(5)
-func shields() -> float: return [60.,90.,50.,85.,65.,95.][ship]+(45. if 3 in fitted else 0.)+12.*atlas.level(1)
-func gun_range() -> float: return RANGE[weapon]*(1.32 if atlas.relic(4) else 1.)
-func rate() -> float: return [1.,.84,1.3,.82,1.18,.78][ship]*(.9 if 8 in fitted else 1.)
+func magazine() -> int: return [5,8,10,12,4,6,7,12][ship]+2*atlas.level(5)
+func shields() -> float: return [60.,90.,50.,85.,65.,95.,80.,125.][ship]+(SHIELD_GAIN if 3 in fitted else 0)+12.*atlas.level(1)+3.*atlas.power[1]
+func gun_range() -> float: return RANGE[weapon]*(1.32 if atlas.relic(4) else 1.)*(1.+.02*atlas.power[3])
+func rate() -> float: return [1.,.84,1.3,.82,1.18,.78,1.34,1.03][ship]*(.9 if 8 in fitted else 1.)
+func gun_multiplier() -> float:
+	return (1.+.08*atlas.level(2)+.03*atlas.rank(2))*(1.+.02*atlas.power[0])
+
+# Estimate sustained fire, including a share of the hull power's output.
+# Cargo, defence, unspent credits and unrelated research never raise opposition.
+func firepower() -> float:
+	var guns: float=DAMAGE[weapon]/DELAY[weapon]*gun_multiplier()
+	if mod==5: guns*=1.48
+	elif mod in [1,3,4,6,9,11]: guns*=1.16
+	if ship==7: guns*=1.35
+	return guns+[0.,17.,0.,31.,18.,42.,26.,0.][ship]
+
+# A fraction of the extra firepower goes into tougher enemy armour, capped
+# even at full mastery. A shield purchase is always a pure survival gain.
+func opposition() -> float:
+	return clampf((firepower()-110.)/360.,0.,1.)
+
 func rank_name() -> String:
 	if rep>=19: return "ACE"
 	if rep>=9: return "CAPTAIN"
@@ -130,17 +151,26 @@ func rescue() -> int:
 
 func active(item: int) -> bool:
 	if item<3: return weapon==item
-	if item in [5,9,10,11,12]: return HULL_ITEM[ship]==item
+	if item in HULL_ITEM: return HULL_ITEM[ship]==item
 	return item in fitted
+
+func hull_requirement(item: int) -> String:
+	if item==13 and atlas.finds<3: return "Find %d more artefacts"%(3-atlas.finds)
+	if item==14:
+		if atlas.finds<12: return "Find %d more artefacts"%(12-atlas.finds)
+		if atlas.ascended<3: return "Forge %d more Mythics"%(3-atlas.ascended)
+	return ""
 
 func trade(item: int) -> String:
 	if item<0 or item>=ITEMS.size(): return "Invalid item"
+	if hull_requirement(item)!="": return hull_requirement(item)
 	if item not in owned:
 		if rep<RANK[item]: return "Earn %d more reputation"%(RANK[item]-rep)
 		if credits<PRICE[item]: return "Need %d more credits"%(PRICE[item]-credits)
 	var previous := fitted.duplicate()
 	var hull_before := ship
-	if item in [5,9,10,11,12]:
+	var hull_item := item>0 and item in HULL_ITEM
+	if hull_item:
 		ship = 0 if active(item) else HULL_ITEM.find(item)
 		while fitted.size()>slots(): fitted.pop_front()
 	elif item>=3:
@@ -156,5 +186,5 @@ func trade(item: int) -> String:
 		credits -= PRICE[item]
 		owned.append(item)
 	if item<3: weapon = item
-	if item in [5,9,10,11,12]: return HULLS[ship]+" ready for launch"
+	if hull_item: return HULLS[ship]+" ready for launch"
 	return ITEMS[item]+(" equipped" if active(item) else " stored")

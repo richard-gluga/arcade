@@ -3,6 +3,7 @@ render_mode unshaded;
 uniform sampler2D geology : repeat_enable,filter_linear_mipmap;
 uniform float seed = .2;
 uniform int climate = 0;
+uniform vec3 veil = vec3(0.);
 varying vec3 sphere;
 void vertex() { sphere = normalize(VERTEX); }
 void fragment(){
@@ -52,6 +53,18 @@ void fragment(){
 		surface=mix(surface,vec3(.96,.94,1.),.78*smoothstep(.58,.83,cloud));
 		c=mix(vec3(.019,.026,.081)+.084*surface,surface,day);
 		if(climate==5) c+=vec3(1.,.66,.25)*(1.-day)*fissure*smoothstep(.52,.76,grit);
+	}
+	if (veil.g>0.) {
+		// A luminous sea floods the night side. Contour bands bend with
+		// the planet's own topography instead of the camera.
+		float shelf=rock+.12*sin(13.*n.y+4.*large+seed);
+		float wave=abs(fract(shelf*7.+n.y*2.4)-.5);
+		float ridges=(1.-smoothstep(.007,.065,wave))*smoothstep(.33,.62,mid);
+		float ink=smoothstep(.4,.59,shelf);
+		vec3 dark=vec3(.022,.016,.093)+veil*(.032+.14*grit);
+		c=mix(dark,mix(c,veil*rock,.36),day*(.36+.64*ink));
+		c+=veil*(.69*ridges+.36*ink*(1.-day)+.38*fissure);
+		air=veil;
 	}
 	c+=air*(.2*day+.74*pow(edge,3.))*day+vec3(1.,.88,.74)*pow(edge,14.);
 	ALBEDO=OUTPUT_IS_SRGB ? c : pow(max(c,vec3(0.)),vec3(2.2));

@@ -36,6 +36,24 @@ func harbour(kind: int,tint: Color) -> Mesh:
 		arc_segment(a,a+.18,25,29,14.,tint if i%4==0 else METAL,i%4==0)
 	return finish()
 
+func astrolabe() -> Mesh:
+	begin()
+	for i in 36:
+		var a:=TAU*i/36.
+		arc_segment(a,a+.159,25.,29.,4.,DARK)
+		arc_segment(a,a+.142,26.,27.,4.5,GOLD,true)
+		arc_segment(a+.012,a+.132,30.,31.,2.,WHITE)
+		if i%6==0:
+			arc_segment(a-.024,a+.18,29.,36.,5.,METAL)
+			arc_segment(a+.025,a+.13,31.,34.,5.6,ICE,true)
+			arc_segment(a+.036,a+.116,16.,25.,2.4,WHITE)
+	for i in 8:
+		var p:=Vector3(cos(TAU*i/8.),sin(TAU*i/8.),0.)*9.
+		var q:=p.rotated(Vector3.BACK,TAU/8.)
+		tri(p,q,Vector3.BACK*16.,GOLD if i%2 else ICE,true)
+		tri(q,p,Vector3.FORWARD*16.,WHITE,true)
+	return finish()
+
 func charge() -> Mesh:
 	begin()
 	box(0,0,0,11,11,11,DARK)
