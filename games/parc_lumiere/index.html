@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#163061" />
+    <title>Parc Lumière • Paris</title>
+    <link rel="icon" href="icon.svg" />
+    <link rel="preload" href="art/park.webp" as="image" />
+    <link rel="stylesheet" href="park.css" />
+    <script type="module" src="game.js"></script>
+  </head>
+  <body>
+    <svg width="0" height="0" aria-hidden="true" class="defs">
+      <symbol id="pause" viewBox="0 0 24 24">
+        <rect x="4" y="3" width="6" height="18" rx="2" />
+        <rect x="14" y="3" width="6" height="18" rx="2" />
+      </symbol>
+      <symbol id="speaker" viewBox="0 0 24 24">
+        <path d="M3 8h4l6-5v18l-6-5H3a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2" />
+        <path
+          d="M16 8Q20 12 16 16M19 4Q26 12 19 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2.4"
+        />
+      </symbol>
+      <symbol id="muted" viewBox="0 0 24 24">
+        <path d="M3 8h4l6-5v18l-6-5H3a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2" />
+        <path d="M16 9l6 6m-6 0l6-6" stroke="currentColor" stroke-linecap="round" stroke-width="2.6" />
+      </symbol>
+      <symbol id="next" viewBox="0 0 24 24">
+        <path
+          d="M8 4l8 8-8 8"
+          stroke="currentColor"
+          stroke-width="4"
+          fill="none"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="check" viewBox="0 0 24 24">
+        <path
+          d="M4 13l5 5L20 6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24">
+        <path d="M5 5l14 14M5 19L19 5" stroke="currentColor" stroke-linecap="round" stroke-width="4" />
+      </symbol>
+    </svg>
+    <main>
+      <div id="world">
+        <div id="park">
+          <img
+            src="art/park.webp"
+            alt="Paris skyline, a pink château and six attractions around the plaza"
+            draggable="false"
+          />
+        </div>
+        <canvas id="scene"></canvas>
+        <nav id="signs" aria-label="Attractions">
+          <button class="paper" id="choose">
+            Choose a ride <svg><use href="#next" /></svg>
+          </button>
+        </nav>
+      </div>
+      <header>
+        <img id="logo" src="art/logo.webp" alt="Parc Lumière, Paris" draggable="false" />
+        <div id="rideName"></div>
+        <div id="stats" class="enamel" aria-label="Visitor condition"></div>
+        <div class="tools">
+          <button id="sound" class="enamel round" aria-label="Mute sound">
+            <svg><use href="#speaker" /></svg>
+          </button>
+          <button id="menu" class="enamel round" aria-label="Pause and help">
+            <svg><use href="#pause" /></svg>
+          </button>
+        </div>
+      </header>
+      <footer>
+        <button id="pass" class="enamel"><i class="art a6"></i>Ride Pass <span>0/6</span></button>
+        <button class="enamel pan" id="west" aria-label="Look left">
+          <svg><use href="#next" /></svg>
+        </button>
+        <button class="enamel pan" id="east" aria-label="Look right">
+          <svg><use href="#next" /></svg>
+        </button>
+        <button id="cafe" class="enamel"><i class="art a7"></i>Take a Break</button>
+      </footer>
+      <section id="controls" hidden></section>
+      <div id="shade" hidden>
+        <section role="dialog" aria-modal="true" aria-labelledby="title" id="card"></section>
+      </div>
+    </main>
+  </body>
+</html>
