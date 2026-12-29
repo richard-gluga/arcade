@@ -1,21 +1,28 @@
-import { board, canRide, condition, duration, finish, flavors, rest, tick } from './visit.js';
+import { board, finish, tick, turns, threshold, acts, showTick } from './visit.js';
+import {
+  timeText,
+  weather,
+  dayCount,
+  feature,
+  fresh,
+  loadVisit,
+  tomorrow,
+  cost,
+  spin,
+  canRide,
+  condition,
+  rest,
+  flavors,
+  goods,
+  equip,
+  errand,
+} from './day.js';
+import { places, distance, route, move, castle, friends } from './promenade.js';
+import { pin, people, light, season } from './daylight.js';
 import { render, fireworks } from './scenes.js';
 import { unlock, fx, silence, rush } from './audio.js';
 import { createProgressStorage } from '../../sdk/arcade-sdk.js';
-import {
-  rides,
-  clamp,
-  fresh,
-  valid,
-  icon,
-  symbol,
-  medal,
-  plaza,
-  route,
-  visitor,
-  animatePark,
-  count,
-} from './park.js';
+import { rides, clamp, icon, symbol, medal, plaza, animatePark, count } from './park.js';
 
 const $ = (s) => document.querySelector(s);
 const main = $('main'),
@@ -25,7 +32,7 @@ const storage = createProgressStorage({ gameId: 'parc_lumiere', keys: ['visit'] 
 let state = fresh();
 try {
   const saved = JSON.parse(storage.getItem('visit'));
-  if (valid(saved)) state = saved;
+  state = loadVisit(saved);
 } catch {}
 function save() {
   storage.setItem('visit', JSON.stringify(state));
@@ -57,6 +64,9 @@ function hud() {
     el.querySelector('small').textContent = v;
     el.querySelector('.track div').style.width = v + '%';
   });
+  $('#journal').ariaLabel =
+    'Park journal, day ' + state.day + ', ' + timeText(state) + ', ' + state.tickets + ' tickets';
+  $('#journal').innerHTML = 'Day ' + state.day + ' · ' + timeText(state) + ' ' + pin(7) + state.tickets;
   $('#pass span').textContent = count(state) + '/6';
   signs.forEach((b, i) => {
     const done = state.best[i] > 0;
@@ -81,17 +91,38 @@ let pos = [...plaza],
   going = null,
   face = 1,
   clock = 0;
+let hintUntil = 0,
+  walking = false,
+  zoom = 0,
+  start = null,
+  moving = false,
+  target = null;
 function layout() {
-  left = clamp(w / 2 - pan * sx, w - 1586 * sx, 0);
-  $('#choose').hidden = !!path.length || Math.abs(pan - 793) > 60;
-  $('#park').style.transform = 'translate(' + left + 'px,' + top + 'px)';
-  signs.forEach((b, i) => {
-    const [x, y] = rides[i].sign;
-    const onScreen = left + x * sx;
-    b.style.left = onScreen + 'px';
-    b.style.top = top + y * scale + 'px';
-    b.tabIndex = onScreen < 0 || onScreen > w ? -1 : 0;
-  });
+  const sky = $('#stats').getBoundingClientRect().bottom - main.getBoundingClientRect().top + 6;
+  const base = clamp(w / 1530, (h - sky) / 992, (h - sky) / 840);
+  scale = base + (Math.max(h / 465, w / 948) - base) * zoom;
+  sx = Math.max(w / 1586, scale);
+  top = sky + zoom * (clamp(h * 0.56 - pos[1] * scale, h - 992 * scale, 0) - sky);
+  left = clamp(w / 2 - (pan * (1 - zoom) + pos[0] * zoom) * sx, w - 1586 * sx, 0);
+  $('#park').style.cssText =
+    'width:' +
+    1586 * sx +
+    'px;height:' +
+    992 * scale +
+    'px;transform:translate(' +
+    left +
+    'px,' +
+    top +
+    'px)';
+  if (!walking)
+    signs.forEach((b, i) => {
+      const [x, y] = rides[i].sign,
+        X = left + x * sx;
+      const yLimit = h - Math.max(72, Math.min(h * 0.146, 160));
+      b.style.left = X + 'px';
+      b.style.top = (i >= 4 && w / h > 1.2 ? Math.min(yLimit, top + y * scale) : top + y * scale) + 'px';
+      b.tabIndex = X < 0 || X > w ? -1 : 0;
+    });
 }
 function resize() {
   w = main.clientWidth;
@@ -106,14 +137,6 @@ function resize() {
   }
   canvas.style.width = w + 'px';
   canvas.style.height = h + 'px';
-  const sky = $('#stats').getBoundingClientRect().bottom - main.getBoundingClientRect().top + 6;
-  top = sky;
-  scale = clamp(w / 1530, (h - top) / 992, (h - top) / 840);
-
-  sx = Math.max(w / 1586, scale);
-  scale = Math.max(scale, (h - top) / 992);
-  $('#park').style.width = 1586 * sx + 'px';
-  $('#park').style.height = 992 * scale + 'px';
   layout();
   if (ride && back) {
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -121,52 +144,152 @@ function resize() {
   }
 }
 new ResizeObserver(resize).observe(main);
+function stop() {
+  path = [];
+  going = null;
+  moving = false;
+  start = null;
+}
+function explore(on) {
+  stop();
+  walking = on;
+  hintUntil = on ? clock + 4.2 : 0;
+  main.classList.toggle('walking', on);
+  $('#explore').innerHTML = (on ? 'Park map' : 'Explore on foot') + symbol('next');
+  panGoal = on ? pos[0] : 793;
+  if (!on) target = null;
+  if (!on) $('#near').hidden = true;
+}
 function visit(i) {
-  if (going !== null || ride || show !== null) return;
+  if (ride || show !== null) return;
   close();
+  if (i >= 6 && !walking) explore(true);
   fx(430, 690);
   going = i;
-  panGoal = rides[i].gate[0];
-  path = route(here, i);
+  panGoal = places[i][0];
+  path = route(pos, places[i]);
   if (!path.length) arrive();
 }
-function walk(dt) {
-  if (!path.length) return;
-  const [x, y] = path[0],
-    dx = x - pos[0],
-    dy = y - pos[1],
-    d = Math.hypot(dx, dy);
-  if (Math.abs(dx) > 1) face = Math.sign(dx);
-  const speed = dt * 618;
-  if (speed >= d) {
-    pos = [...path.shift()];
-    if (!path.length) arrive();
-  } else {
-    pos[0] += (dx / d) * speed;
-    pos[1] += (dy / d) * speed;
+function nearby() {
+  let best = 80,
+    index = null;
+  places.forEach((p, i) => {
+    const d = distance(pos, p);
+    if (d < best) {
+      best = d;
+      index = i;
+    }
+  });
+  if (index !== target || $('#near').hidden) {
+    target = index;
+    $('#near').hidden = index === null;
+    if (index !== null)
+      $('#near').innerHTML =
+        index < 6
+          ? 'Ride ' + rides[index].name
+          : index === 10
+            ? 'Château'
+            : pin(index - 6) + (index === 9 ? 'Souvenir shop' : 'Talk to ' + friends[index - 6].name);
   }
 }
-let start;
+function walk(dt) {
+  const x = Number(keys.has('r')) - Number(keys.has('l')),
+    y = Number(keys.has('d')) - Number(keys.has('u'));
+  moving = !!path.length || !!(x || y);
+  if (x || y) {
+    if (!walking) explore(true);
+    stop();
+    moving = true;
+    const speed = (dt * 242) / Math.hypot(x, y);
+    if (x) face = x;
+    pos = move(pos, x * speed, y * speed);
+  } else if (path.length) {
+    const p = path[0],
+      d = distance(p, pos),
+      speed = dt * (walking ? 337 : 610);
+    if (Math.abs(p[0] - pos[0]) > 1) face = Math.sign(p[0] - pos[0]);
+    if (speed >= d) {
+      pos = [...path.shift()];
+      if (!path.length && going !== null) arrive();
+    } else pos = pos.map((v, i) => v + ((p[i] - v) * speed) / d);
+  }
+  const hideHint = !walking || clock >= hintUntil || distance(pos, plaza) > 52;
+  if ($('#hint').hidden !== hideHint) $('#hint').hidden = hideHint;
+  if (!walking) return;
+  nearby();
+  if (!back)
+    state.errands.forEach((stage, i) => {
+      if (stage === 1 && distance(pos, friends[i].item) < 49) {
+        errand(state, i, 1);
+        stop();
+        save();
+        fx(620, 1520, 0.45);
+        dialog(
+          pin(i + 4) +
+            title('Found it!', friends[i].what) +
+            '<p>Bring the news to ' +
+            friends[i].name +
+            ' for 3 tickets and 8 courage.</p>',
+          [
+            ['Walk to ' + friends[i].name, () => visit(i + 6)],
+            ['Keep exploring', close, 'paper'],
+          ],
+        );
+      }
+    });
+}
+function at(e) {
+  return [(e.offsetX - left) / sx, (e.offsetY - top) / scale];
+}
 canvas.onpointerdown = (e) => {
-  if (!ride && show === null) start = [e.clientX, e.clientY, pan];
+  if (ride || show !== null) {
+    latch = true;
+    touches.set(e.pointerId, 'go');
+    canvas.setPointerCapture(e.pointerId);
+    return;
+  }
+  start = [e.clientX, e.clientY, pan];
+  canvas.setPointerCapture(e.pointerId);
 };
 canvas.onpointermove = (e) => {
-  if (start && Math.abs(e.clientX - start[0]) > 5)
-    pan = panGoal = clamp(start[2] + (start[0] - e.clientX) / scale, 0, 1586);
+  if (start && !walking && Math.abs(e.clientX - start[0]) > 5)
+    pan = panGoal = clamp(start[2] + (start[0] - e.clientX) / sx, 0, 1586);
+  if (start && walking && Math.hypot(start[0] - e.clientX, start[1] - e.clientY) > 9) {
+    going = null;
+    path = route(pos, at(e));
+  }
 };
 canvas.onpointerup = (e) => {
   if (!start) return;
-  const moved = Math.abs(start[0] - e.clientX);
+  const moved = Math.hypot(start[0] - e.clientX, start[1] - e.clientY);
   start = null;
-  if (moved > 8) return;
-  const x = (e.offsetX - left) / sx,
-    y = (e.offsetY - top) / scale;
-  const i = rides.findIndex(({ area: [a, b, d, f] }) => x > a && y > b && x < d && y < f);
-  if (i >= 0) visit(i);
-  else if (x > 600 && x < 980 && y < 480) pass();
+  if (moved > 9) return;
+  const [x, y] = at(e);
+  const item = friends.findIndex((f, i) => state.errands[i] === 1 && distance([x, y + 16], f.item) < 49);
+  if (item >= 0) {
+    if (!walking) explore(true);
+    going = null;
+    path = route(pos, friends[item].item);
+    return;
+  }
+  const friend = friends.findIndex((f) => distance([x, y + 30], f.pos) < Math.max(42, 18 / sx));
+  if (friend >= 0) return visit(6 + friend);
+  if (distance([x, y], castle) < 45 || (!walking && x > 600 && x < 980 && y < 330)) return visit(10);
+  const i = rides.findIndex(
+    ({ area: [a, b, d, f], gate }) => distance([x, y], gate) < 37 || (x > a && y > b && x < d && y < f),
+  );
+  if (i >= 0) return visit(i);
+  if (!walking) explore(true);
+  going = null;
+  path = route(pos, [x, y]);
 };
-canvas.onpointercancel = () => {
+canvas.onlostpointercapture = (e) => {
   start = null;
+  touches.delete(e.pointerId);
+};
+$('#explore').onclick = () => explore(!walking);
+$('#near').onclick = () => {
+  if (target !== null) visit(target);
 };
 $('#west').onclick = () => (panGoal = clamp(pan - 445, 320, 1266));
 $('#east').onclick = () => (panGoal = clamp(pan + 445, 320, 1266));
@@ -179,7 +302,8 @@ let ride = null,
   focused = null;
 const keys = new Set(),
   touches = new Map();
-const actions = ['Lean', 'Steer', 'Steer', 'Hold to spin', 'Snap photo', 'Jump'];
+let latch = false;
+const actions = ['Duck', '', 'Fire', 'Hold to spin', 'Snap photo', 'Jump'];
 const control = $('#controls'),
   score = $('#rideName');
 const title = (sub, name) => '<div class="eyebrow">' + sub + '</div><h1 id="title">' + name + '</h1>';
@@ -194,6 +318,7 @@ function dialog(body, buttons, exit = close) {
     const b = document.createElement('button');
     b.className = style;
     b.innerHTML = name;
+    b.disabled = !fn;
     b.onclick = fn;
     $('#card').append(b);
   }
@@ -214,86 +339,215 @@ function close() {
   clearInput();
   back = null;
 }
+const tickets = () => pin(7) + ' ' + state.tickets;
+function refresh() {
+  save();
+  hud();
+  fx(550, 980, 0.29);
+}
 function arrive() {
-  here = going;
-  going = null;
+  const i = going;
+  stop();
+  if (i === 10) return pass();
+  if (i === 9) return shop();
+  if (i >= 6) return talk(i - 6);
+  here = i;
   preview();
 }
+function talk(i) {
+  const f = friends[i],
+    step = state.errands[i];
+  const prize = step === 2;
+  if (step === 0 || prize) {
+    errand(state, i, step);
+    refresh();
+  }
+  const done = state.errands[i] === 3;
+  dialog(
+    pin(i) +
+      title(f.role, f.name) +
+      '<p>' +
+      (done ? f.thanks : f.hint) +
+      '</p>' +
+      (done
+        ? '<p class="earned">' + (prize ? '+3 tickets · +8 courage' : 'Errand complete') + '</p>'
+        : '<p>' + pin(4 + i) + ' Find the ' + f.what + ' on foot</p>'),
+    [
+      [done ? 'Keep exploring' : 'I’ll look for it', close],
+      ['Park journal', journal, 'paper'],
+    ],
+  );
+}
+function shop() {
+  dialog(
+    pin(3) +
+      title('Rémi’s stall · ' + state.tickets + ' tickets', 'Souvenir shop') +
+      '<p>Earn tickets on rides and errands. Carry one charm at a time.</p>',
+    goods
+      .map((g, i) => [
+        pin(8 + i) +
+          '<span>' +
+          g.name +
+          ' · ' +
+          (state.charm === i ? 'Put away' : state.owned[i] ? 'Equip' : g.price + ' tickets') +
+          '<small>' +
+          g.detail +
+          '</small></span>',
+        state.owned[i] || state.tickets >= g.price
+          ? () => {
+              equip(state, i);
+              refresh();
+              shop();
+            }
+          : null,
+        state.charm === i ? 'primary' : 'paper',
+      ])
+      .concat([['Park journal', journal, 'paper']]),
+  );
+}
+function journal() {
+  const goal = feature(state);
+  const jobs = friends
+    .slice(0, 3)
+    .map((f, i) => [
+      pin(i) +
+        '<span>' +
+        f.name +
+        '<small>' +
+        ['Meet the ' + f.role.toLowerCase(), 'Find the ' + f.what, 'Return for 3 tickets', 'Completed ✓'][
+          state.errands[i]
+        ] +
+        '</small></span>',
+      () => visit(i + 6),
+      'paper',
+    ]);
+  dialog(
+    title('Day ' + state.day + ' · ' + timeText(state) + ' · ' + weather(state), 'Park journal') +
+      '<p class="earn">' +
+      tickets() +
+      ' tickets · ' +
+      state.owned.filter(Boolean).length +
+      '/4 souvenirs</p>' +
+      '<p class="letter">' +
+      (state.featured
+        ? 'Featured ride complete ✓'
+        : 'Earn 2 stars on ' + rides[goal].name + ' for 4 extra tickets.') +
+      '<br>' +
+      dayCount(state) +
+      '/6 stamps today · ' +
+      (state.today === 63 ? 'Day challenge complete ✓' : 'Collect all six today for 6 extra tickets.') +
+      '</p>' +
+      '<p class="compact">Best streak ' +
+      state.record +
+      ' · Perfect days ' +
+      state.festival +
+      (state.showBest ? ' · Fireworks ' + state.showBest + '/10' : '') +
+      '</p>',
+    [
+      [
+        state.time > 21 ? 'Start a new day' : 'Visit ' + rides[goal].name,
+        () => (state.time > 21 ? newDay() : visit(goal)),
+      ],
+      [pin(3) + ' Souvenir shop', () => visit(9), 'paper'],
+      ...jobs,
+      ['Visit the café', () => cafe(), 'paper'],
+    ],
+  );
+}
 function preview() {
-  const r = rides[here];
-  const input = oldPad.size ? 'Gamepad' : navigator.maxTouchPoints ? 'Touch' : 'Keyboard';
-  const cue =
-    here < 3
-      ? ['D-pad or stick', 'Hold an arrow', '← → or A / D']
-      : ['Lower face button', 'Tap the ride button', 'Space or Enter'];
+  const r = rides[here],
+    padMode = oldPad.size > 0,
+    touch = navigator.maxTouchPoints > 0;
+  const steer = padMode ? 'Stick' : touch ? 'Arrows' : '← → or A / D';
+  const action = padMode ? 'Lower button' : touch ? 'Tap the screen' : 'Space';
+  const cue = here === 0 ? steer + ' + ' + action : here === 1 ? steer : action;
   const detail =
     '<p>' +
     r.how +
     '</p><p class="cue">' +
-    cue[['Gamepad', 'Touch', 'Keyboard'].indexOf(input)] +
-    '</p><div class="cost">' +
+    cue +
+    ' · 8 of 14 for a stamp</p><div class="cost">' +
     icon(8) +
     ' −' +
-    r.cost +
+    cost(state, here) +
     ' ' +
     icon(10) +
     ' +' +
-    r.spin +
-    '</div><p>' +
+    spin(state, here) +
+    ' · 90 min</div><p>' +
     condition(state, here) +
     '</p>';
-  dialog(medal(here) + title(r.kind, r.name) + detail, [
-    canRide(state, here)
-      ? ['Board ride ' + symbol('next'), launch]
-      : [icon(7) + ' Take a break', () => cafe(true)],
-  ]);
+  dialog(
+    medal(here) +
+      title(r.kind + (here === feature(state) && !state.featured ? ' · Featured' : ''), r.name) +
+      detail,
+    [
+      canRide(state, here)
+        ? ['Board ride ' + symbol('next'), launch]
+        : state.time > 21
+          ? ['Start a new day', () => newDay(true)]
+          : [icon(7) + ' Take a break', () => cafe(true)],
+    ],
+  );
 }
 function pass() {
-  if (going !== null) return;
   const grid = rides
     .map((r, i) => '<button class="paper">' + medal(i) + r.name + stars(state.best[i]) + '</button>')
     .join('');
-  const done = count(state);
+  const done = count(state),
+    total = state.best.reduce((x, y) => x + y, 0);
   dialog(
-    title('Paris · ' + done + ' of 6 stamps', 'Ride Pass') +
+    title(done + '/6 stamps · ' + total + '/18 stars', 'Ride Pass') +
       '<div class="grid">' +
       grid +
       '</div>' +
-      (done < 6 ? '<p>Ride all six attractions to light up the château with fireworks.</p>' : ''),
-    done === 6 ? [[icon(11) + ' Watch fireworks', finale]] : [],
+      (done < 6
+        ? '<p>Score 8, 11 or 13 hits for 1, 2 or 3 stars. Collect six stamps to launch the château fireworks.</p>'
+        : ''),
+    [
+      ...(done === 6 ? [[icon(11) + ' Château fireworks', encore]] : []),
+      ['Park journal', journal, 'paper'],
+    ],
   );
-  document.querySelectorAll('.grid button').forEach((b, i) => {
-    b.onclick = () => visit(i);
-  });
+  document.querySelectorAll('.grid button').forEach((b, i) => (b.onclick = () => visit(i)));
+}
+function newDay(retry = false) {
+  dialog(
+    icon(11) +
+      title('Day ' + state.day + ' · ' + dayCount(state) + '/6 today', 'Come back tomorrow?') +
+      '<p>Start at 09:00 with full stamina and no dizziness. The daily challenge resets. Keep your pass, errands, tickets and souvenirs.</p>',
+    [
+      [
+        'Start day ' + (state.day + 1),
+        () => {
+          tomorrow(state);
+          refresh();
+          if (retry) preview();
+          else journal();
+        },
+      ],
+      ['Stay today', close, 'paper'],
+    ],
+  );
 }
 function cafe(retry = false) {
+  const options = flavors.map((f, i) => [
+    '<span>' + f.title + ' · ' + f.time * 30 + ' min<small>' + f.effect + '</small></span>',
+    state.time + f.time <= 24
+      ? () => {
+          rest(state, i);
+          refresh();
+          if (retry) preview();
+          else close();
+        }
+      : null,
+    'paper',
+  ]);
   dialog(
-    icon(7) + title('Café du Parc', 'Take a Break'),
-    flavors.map((f, i) => [
-      '<span>' + f.title + '<small>' + f.effect + '</small></span>',
-      () => {
-        rest(state, i);
-        save();
-        hud();
-        fx(550, 980, 0.32);
-        if (retry) preview();
-        else
-          dialog(
-            icon(7) +
-              title('Café du Parc', 'Refreshed!') +
-              '<div class="cost">' +
-              icon(8) +
-              state.stamina +
-              icon(9) +
-              state.courage +
-              icon(10) +
-              state.dizzy +
-              '</div>',
-            [['Back to the park', close]],
-          );
-      },
-      'paper',
-    ]),
+    icon(7) +
+      title('Day ' + state.day + ' · ' + timeText(state), 'Café du Parc') +
+      '<p>Last boarding at 19:30. Exploring on foot takes no park time.</p>',
+    [...options, ['Start a new day', () => newDay(retry)]],
   );
 }
 function pause() {
@@ -312,12 +566,15 @@ function pause() {
   save();
   const help = ride
     ? rides[ride.id].how
-    : 'Pick a ride or use the arrows and Enter. Collect six stamps for fireworks and aim for three stars on each ride.';
-  const info = ride
-    ? ''
-    : '<p>Stamina affects reaction speed. Courage widens your timing window. Dizziness makes aiming harder. Take a break to recover.</p>';
+    : show
+      ? 'Launch when the circles meet.'
+      : 'Tap a path or walk with arrows, WASD or a stick. Press Space to interact. M opens your pass, J your journal and C the café.';
+  const info =
+    ride || show
+      ? ''
+      : '<p>Find guests with a gold ! and earn tickets. Courage widens timing windows. Fatigue slows you down and dizziness adds sway.</p>';
   const actions = [['Resume', pause]];
-  if (ride || show !== null)
+  if (ride || show)
     actions.push([
       'Return to park',
       () => {
@@ -327,43 +584,66 @@ function pause() {
       'paper',
     ]);
   else
-    actions.push([
-      'Ride Pass',
-      () => {
-        pause();
-        pass();
-      },
-      'paper',
-    ]);
+    actions.push(
+      [
+        'Ride Pass',
+        () => {
+          pause();
+          pass();
+        },
+        'paper',
+      ],
+      [
+        'Park journal',
+        () => {
+          pause();
+          journal();
+        },
+        'paper',
+      ],
+    );
   dialog(title('Parc Lumière', 'Paused') + '<p>' + help + '</p>' + info, actions, pause);
 }
-function launch() {
-  if (!canRide(state, here)) return;
-  close();
-  ride = board(state, here);
-  main.classList.add('riding');
+const arrowButton = (key, name) =>
+  '<button class="round enamel" data-key="' +
+  key +
+  '" aria-label="' +
+  name +
+  '">' +
+  symbol('next') +
+  '</button>';
+function controls(label, arrows) {
   control.hidden = false;
-  score.innerHTML =
-    '<b>' +
-    rides[here].name +
-    '</b><div>' +
-    icon(11) +
-    ' <span>0 / 10</span></div><div class="progress"></div>';
   control.innerHTML =
-    here < 3
-      ? '<button class="round enamel" data-key="l" aria-label="Left">' +
-        symbol('next') +
-        '</button><button class="round enamel" data-key="r" aria-label="Right">' +
-        symbol('next') +
-        '</button>'
-      : '<button class="primary" data-key="go">' + actions[here] + '</button>';
+    (arrows ? arrowButton('l', 'Left') : '') +
+    (label ? '<button class="primary" data-key="go">' + label + '</button>' : '') +
+    (arrows ? arrowButton('r', 'Right') : '');
   for (const b of control.querySelectorAll('button')) {
     b.onpointerdown = (e) => {
       b.setPointerCapture(e.pointerId);
       touches.set(e.pointerId, b.dataset.key);
+      if (b.dataset.key === 'go') latch = true;
     };
     b.onlostpointercapture = (e) => touches.delete(e.pointerId);
   }
+}
+function launch() {
+  if (!canRide(state, here)) return;
+  close();
+  stop();
+  ride = board(state, here);
+  main.classList.add('riding');
+  score.innerHTML =
+    '<b>' +
+    rides[here].name +
+    '</b><div class="stage">' +
+    acts[here][0] +
+    '</div><div>' +
+    icon(11) +
+    ' <span>0 / ' +
+    turns +
+    '</span></div><div class="progress"></div>';
+  controls(actions[here], here < 2);
   fx(180, 710, 0.44, 0.19, 'triangle');
   resize();
 }
@@ -379,13 +659,12 @@ function toMap() {
 }
 function result() {
   const first = count(state) < 6;
-  const n = finish(state, ride);
-  const total = count(state);
+  const out = finish(state, ride),
+    total = count(state);
   save();
   hud();
   rush(null);
-  fx(620, 1270, 0.44);
-  const next = (here + 1) % 6;
+  fx(out.stars ? 620 : 340, out.stars ? 1270 : 190, 0.44);
   const buttons = [
     ['Back to the park', toMap],
     [
@@ -397,24 +676,33 @@ function result() {
       'paper',
     ],
   ];
-  if (total === 6) buttons.unshift(['Watch fireworks', finale]);
-  else if (!canRide(state, next))
-    buttons.splice(1, 0, [
-      icon(7) + ' Take a break',
-      () => {
-        toMap();
-        cafe();
-      },
-      'paper',
-    ]);
+  if (total === 6 && first) buttons.unshift(['Château fireworks', encore]);
+  const tip = out.stars
+    ? ['', 'Stamp earned!', 'Great ride!', 'Spectacular!'][out.stars]
+    : threshold + ' hits needed for a stamp';
   dialog(
     title(total === 6 && first ? 'Ride pass complete!' : total + ' / 6 stamps', rides[here].name) +
-      stars(n) +
+      stars(out.stars) +
       '<p>' +
       ride.hits +
-      ' / 10 hits · ' +
-      ['', 'Nice ride!', 'Great ride!', 'Spectacular!'][n] +
+      ' / ' +
+      turns +
+      ' hits · ' +
+      tip +
       '</p>' +
+      '<p class="earn">' +
+      pin(7) +
+      ' +' +
+      out.tickets +
+      ' tickets · Best streak ' +
+      ride.chain +
+      '</p>' +
+      (out.bonus || out.sweep
+        ? '<p class="earned">' +
+          (out.bonus ? 'Featured ride +4 ' : '') +
+          (out.sweep ? 'Perfect day +6' : '') +
+          '</p>'
+        : '') +
       '<div class="cost">' +
       icon(8) +
       state.stamina +
@@ -427,14 +715,30 @@ function result() {
     toMap,
   );
 }
+function encore() {
+  dialog(
+    icon(11) +
+      title('Six stamps · Bonus attraction', 'Château fireworks') +
+      '<p>Tap or press Space as the shrinking ring meets the gold circle. Launch seven fireworks to earn 3 tickets. Best show ' +
+      state.showBest +
+      '/10.</p>',
+    [['Light the sky', finale]],
+    toMap,
+  );
+}
 function finale() {
   toMap();
+  explore(false);
+  zoom = 0;
   panGoal = pan = 793;
   layout();
   main.classList.add('finale');
-  show = 0;
+  show = { t: 0, step: 0, hits: 0, bursts: [], locked: false, held: false };
+  controls('Launch', false);
 }
+
 function clearInput() {
+  latch = false;
   keys.clear();
   touches.clear();
   start = null;
@@ -442,41 +746,34 @@ function clearInput() {
   focused = null;
 }
 function choose(key) {
-  const options = back
-    ? [...$('#card').querySelectorAll('button')]
-    : [...signs, $('#pass'), $('#cafe'), $('#sound'), $('#menu')];
-  const active = options.indexOf(focused || document.activeElement);
+  const options = [...$('#card').querySelectorAll('button:enabled')];
+  const index = options.indexOf(focused || document.activeElement);
   if (key === 'go') {
-    (options[active] || options[0])?.click();
+    (options[index] || options[0])?.click();
     return;
   }
-  const row =
-    (back && $('.grid') && getComputedStyle($('.grid')).gridTemplateColumns.split(' ').length) || 2;
+  const row = $('.grid') ? getComputedStyle($('.grid')).gridTemplateColumns.split(' ').length : 1;
   const delta = { l: -1, r: 1, u: -row, d: row }[key];
-  let index = active < 0 ? 0 : active + delta;
-  if (back && !$('.grid')) index = active < 0 ? 0 : active + Math.sign(delta);
-  if (focused) focused.classList.remove('selected');
-  focused = options[(index + options.length) % options.length];
+  focused?.classList.remove('selected');
+  focused = options[index < 0 ? 0 : (index + delta + options.length) % options.length];
   focused.classList.add('selected');
-  if (!back && signs.includes(focused)) panGoal = rides[signs.indexOf(focused)].sign[0];
-  if (back) focused.scrollIntoView({ block: 'nearest' });
+  focused.scrollIntoView({ block: 'nearest' });
 }
 function press(key) {
-  if (key === 'pause') {
-    pause();
-    return;
-  }
-  if (key === 'pass' && !back && !ride && show === null) {
-    pass();
-    return;
+  if (key === 'pause') return pause();
+  if (!back && !ride && show === null) {
+    if (key === 'journal') return journal();
+    if (key === 'pass') return pass();
+    if (key === 'explore') return explore(!walking);
+    if (key === 'cafe') return cafe();
+    if (key === 'go') return walking ? (target !== null ? visit(target) : journal()) : pass();
   }
   if (!['l', 'r', 'u', 'd', 'go'].includes(key)) return;
-  if (ride && !back) {
-    keys.add(key);
-    return;
-  }
-  if ((going === null && show === null) || back) choose(key);
+  if (back) return choose(key);
+  keys.add(key);
+  if (key === 'go' || key === 'u') latch = true;
 }
+
 function activate() {
   if (!played) {
     unlock(state.mute);
@@ -497,20 +794,34 @@ const bindings = {
   KeyP: 'pause',
   Escape: 'pause',
   KeyM: 'pass',
+  KeyJ: 'journal',
+  KeyE: 'explore',
+  KeyC: 'cafe',
 };
+let tabbed = false;
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Tab') {
+    tabbed = true;
     clearInput();
     return;
   }
   const k = bindings[e.code];
   if (!k || e.metaKey || e.altKey || e.ctrlKey) return;
-  if (k === 'go' && !focused && document.activeElement?.matches('.tools button:focus-visible')) {
+  if (
+    k === 'go' &&
+    tabbed &&
+    !focused &&
+    !control.contains(document.activeElement) &&
+    document.activeElement?.matches('button:focus-visible') &&
+    document.activeElement.offsetWidth &&
+    !document.activeElement.closest('[inert]')
+  ) {
     if (!e.repeat) document.activeElement.click();
     e.preventDefault();
     return;
   }
   e.preventDefault();
+  tabbed = false;
   activate();
   if (!e.repeat) press(k);
 });
@@ -518,6 +829,7 @@ document.addEventListener('keyup', (e) => keys.delete(bindings[e.code]));
 document.addEventListener(
   'pointerdown',
   () => {
+    tabbed = false;
     activate();
     if (focused) focused.classList.remove('selected');
     focused = null;
@@ -542,6 +854,9 @@ function pad() {
   if (axis(1) > 0.24 || down(13)) now.add('d');
   if (down(0) || down(5)) now.add('go');
   if (down(9) || down(1)) now.add('pause');
+  if (down(2)) now.add('explore');
+  if (down(4)) now.add('journal');
+  if (down(8)) now.add('cafe');
   if (down(3)) now.add('pass');
   for (const k of oldPad) if (!now.has(k)) keys.delete(k);
   for (const k of now)
@@ -559,7 +874,7 @@ $('#sound').onclick = () => {
   hud();
 };
 $('#pass').onclick = pass;
-$('#choose').onclick = pass;
+$('#journal').onclick = journal;
 $('#cafe').onclick = () => cafe();
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
@@ -571,18 +886,23 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('blur', () => {
   clearInput();
-  if (ride && !back) pause();
+  if ((ride || show !== null) && !back) pause();
 });
-function driving(dt) {
-  const controlKeys = [...touches.values()];
-  const down = (k) => keys.has(k) || controlKeys.includes(k);
-  const go = down('go') || down('u');
-  const dir = Number(down('r')) - Number(down('l'));
+function inputs() {
+  const down = (k) => keys.has(k) || [...touches.values()].includes(k);
+  const go = down('go') || down('u') || latch;
+  latch = false;
   for (const b of control.children)
     b.classList.toggle('held', b.dataset.key === 'go' ? go : down(b.dataset.key));
-  const start = ride.step;
-  if (!ride.held && go && ride.id === 4 && !ride.flash) fx(1200, 80, 0.11, 0.12, 'triangle');
+  return [Number(down('r')) - Number(down('l')), go];
+}
+function driving(dt) {
+  const [dir, go] = inputs();
+  const start = ride.step,
+    act = ride.act;
+  if (!ride.held && go && ride.id === 4 && !ride.locked) fx(1200, 80, 0.11, 0.12, 'triangle');
   if (!ride.held && go && ride.id === 5 && ride.y === 0) fx(240, 880, 0.23);
+  if (!ride.held && go && ride.id === 2 && !ride.shot) fx(160, 40, 0.37, 0.42, 'triangle');
   let ended = false;
   while (dt > 0) {
     const step = Math.min(1 / 120, dt);
@@ -590,19 +910,50 @@ function driving(dt) {
     dt -= step;
   }
   if (ride.step !== start) {
-    if (ride.good) fx(740, 1280, 0.25);
+    if (ride.good) fx(670 + 35 * ride.combo, 1280 + 40 * ride.combo, 0.25);
     else fx(173, 91, 0.28, 0.12, 'triangle');
-    score.querySelector('span').textContent = ride.hits + ' / 10';
+    score.querySelector('span').textContent = ride.hits + ' / ' + turns;
   }
+  if (act !== ride.act) score.querySelector('.stage').textContent = acts[ride.id][ride.act];
   rush(ride);
-  score.querySelector('.progress').style.transform = 'scaleX(' + clamp(ride.t / duration) + ')';
+  score.querySelector('.progress').style.transform = 'scaleX(' + clamp(ride.t / ride.duration) + ')';
   render(c, ride, w, h);
   if (ended) result();
 }
-
+function fireworksRound(dt) {
+  const hits = show.hits,
+    ended = showTick(show, dt, inputs()[1]);
+  fireworks(c, show, w, h);
+  if (hits !== show.hits) fx(155, 38, 0.58, 0.45, 'triangle');
+  if (
+    show.t >= 17.65 &&
+    show.t < 17.65 + show.hits * 0.13 &&
+    Math.floor((show.t - 17.65) / 0.26) !== Math.floor((show.t - dt - 17.65) / 0.26)
+  )
+    fx(173, 35, 0.55, 0.35, 'triangle');
+  if (!ended) return;
+  state.showBest = Math.max(show.hits, state.showBest);
+  if (show.hits >= 7) state.tickets += 3;
+  save();
+  hud();
+  dialog(
+    icon(11) +
+      title('Six stamps · ' + state.best.reduce((x, y) => x + y, 0) + '/18 stars', 'Merci, Paris!') +
+      '<p>' +
+      show.hits +
+      '/10 launches · ' +
+      (show.hits >= 7 ? '+3 tickets' : 'Launch 7 to earn 3 tickets') +
+      '</p>',
+    [
+      ['Keep exploring', toMap],
+      ['Play again', finale, 'paper'],
+    ],
+    toMap,
+  );
+}
 let last = 0;
 function frame(stamp) {
-  const dt = Math.min(0.065, (stamp - last) / 1000);
+  const dt = clamp((stamp - last) / 1000, 0, 0.08);
   last = stamp;
   pad();
   if (!back && w && h && !document.hidden) {
@@ -610,9 +961,11 @@ function frame(stamp) {
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (ride) driving(dt);
     else {
-      walk(dt);
-      if (Math.abs(panGoal - pan) > 0.1 || start) {
-        pan += (panGoal - pan) * Math.min(1, dt * 7);
+      if (!show) walk(dt);
+      const delta = Number(walking) - zoom;
+      if (Math.abs(panGoal - pan) > 0.1 || start || delta || (moving && walking)) {
+        pan += (panGoal - pan) * Math.min(1, dt * 8);
+        zoom = Math.abs(delta) < 0.001 ? Number(walking) : zoom + delta * Math.min(1, dt * 9);
         layout();
       }
       c.clearRect(0, 0, w, h);
@@ -620,38 +973,17 @@ function frame(stamp) {
       c.translate(left, top);
       c.scale(sx, scale);
       animatePark(c, clock);
-      c.translate(...pos);
-      c.scale(scale / sx, 1);
-      visitor(c, 0, 0, clock, !!path.length, face);
+      light(c, state, clock);
+      people(c, state, pos, clock, moving, face, path, zoom, scale / sx);
       c.restore();
-      if (show !== null) {
-        const prev = show;
-        show += dt;
-        fireworks(c, show, w, h);
-        if (show < 9.8 && Math.floor((show - 0.5) / 0.59) > Math.floor((prev - 0.5) / 0.59))
-          fx(120, 40, 0.52, 0.34, 'triangle');
-        if (show > 11.35) {
-          const total = state.best.reduce((x, y) => x + y, 0);
-          dialog(
-            icon(11) +
-              title('Six stamps · ' + total + ' / 18 stars', 'Merci, Paris!') +
-              '<p>' +
-              (total === 18
-                ? 'Every ride has three stars!'
-                : 'Your pass is full. Ride again to improve your stars.') +
-              '</p>',
-            [
-              ['Keep exploring', toMap],
-              ['Watch again', finale, 'paper'],
-            ],
-            toMap,
-          );
-        }
-      }
+      if (show) fireworksRound(dt);
+      else season(c, state, clock, w, h);
     }
   }
   requestAnimationFrame(frame);
 }
+
+explore(false);
 hud();
 resize();
 requestAnimationFrame(frame);
