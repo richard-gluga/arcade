@@ -1,3 +1,5 @@
+import { aurora, mirror, art } from './fair.js';
+import { finales } from './campaign.js';
 import { sparkle, clamp } from './park.js';
 import {
   aim,
@@ -35,7 +37,7 @@ function sprite(id, x, y, w, h = w) {
   const img = id < 12 ? icons : props,
     cols = id < 12 ? 4 : 3,
     n = id % 12;
-  if (!img.naturalWidth) return;
+  if (!img.width) return;
   const u = img.naturalWidth / cols,
     v = img.naturalHeight / (cols === 4 ? 3 : 2);
   c.drawImage(
@@ -102,7 +104,7 @@ function label(msg, x, y, size, color = '#fffbeb') {
 function view(img, x = 0, y = 0, bank = 0, zoom = 1) {
   c.fillStyle = '#16264b';
   c.fillRect(-W, 0, 2 * W, 900);
-  if (!img.naturalWidth) return;
+  if (!img.width) return;
   const rot = Math.abs(bank);
   const h =
     Math.max(
@@ -134,10 +136,12 @@ function canyon(a) {
     power = clamp(0.6 + t * 0.22) * clamp((a.duration + 0.4 - t) * 0.65);
   const lean = aim(a),
     d = t * 11 + t * t * 0.21 - 2.7 * sin(t * 1.62);
-  const trackX = (z) => 9 * sin(z * 0.066) + 3 * cos(z * 0.12);
-  const trackY = (z) => 6 * sin(z * 0.093 + 1) + 2 * cos(z * 0.16);
-  const dx = 0.594 * cos(d * 0.066) - 0.36 * sin(d * 0.12),
-    dy = 0.558 * cos(d * 0.093 + 1) - 0.32 * sin(d * 0.16);
+  const bend = a.path === 1 ? -1 : a.path === 2 ? 1.17 : 1;
+  const drop = a.path === 2 ? 1.22 : a.path === 1 ? 1.12 : 1;
+  const trackX = (z) => bend * 9 * sin(z * 0.066) + 3 * cos(z * 0.12);
+  const trackY = (z) => drop * 6 * sin(z * 0.093 + 1) + 2 * cos(z * 0.16);
+  const dx = bend * 0.594 * cos(d * 0.066) - 0.36 * sin(d * 0.12),
+    dy = drop * 0.558 * cos(d * 0.093 + 1) - 0.32 * sin(d * 0.16);
   // Look towards the track ahead so it stays in view over a sharp crest.
   const look = (trackY(d + 14) - trackY(d)) / 14;
   const pitch = look * 142;
@@ -154,7 +158,7 @@ function canyon(a) {
       p,
     };
   };
-  view(backs[0], -dx * 94, pitch * 0.7 - a.duck * 35, bank);
+  view(a.path === 2 && aurora.width > 300 ? aurora : backs[0], -dx * 94, pitch * 0.7 - a.duck * 35, bank);
   c.save();
   c.translate(0, 450);
   c.rotate(bank);
@@ -183,7 +187,11 @@ function canyon(a) {
     const f = project(n + 1),
       p = project(n),
       k = p.p;
-    if (n % 23 === 0) {
+    if (a.path === 2 && n % 19 === 0) {
+      const x = p.x + (n % 2 ? 1 : -1) * 9 * k;
+      if (Math.abs(x) < W + 4 * k) art(c, 8, x, p.y - 9 * k, k * 8);
+    }
+    if (a.path !== 2 && n % 23 === 0) {
       const side = n % 2 ? 1 : -1,
         s = side * (17 + (n % 7));
       const x = p.x + s * k,
@@ -219,7 +227,7 @@ function canyon(a) {
         oval('#ffdc98', p.x + s * 2.18 * k, p.y - 0.07 * k, 0.065 * k, 0.035 * k);
       }
     }
-    if (n % 17 === 0) {
+    if (a.path !== 2 && n % 17 === 0) {
       const s = n % 2 ? 1 : -1;
       const x = p.x + s * 4.35 * k,
         base = p.y + 0.9 * k;
@@ -491,7 +499,13 @@ function flight(a) {
 
 function manor(a) {
   const t = a.t;
-  view(backs[4], 10 * sin(t), 0, 0.012 * sin(t * 1.1), 1 + (0.55 * t) / a.duration);
+  view(
+    a.secret && mirror.width > 300 ? mirror : backs[4],
+    10 * sin(t),
+    0,
+    0.012 * sin(t * 1.1),
+    1 + (0.55 * t) / a.duration,
+  );
   for (let i = 0; i < 5; i++) {
     const p = (i / 5 + t * 0.13) % 1,
       k = 0.65 / (1.09 - p);
@@ -532,6 +546,8 @@ function manor(a) {
     c.globalAlpha = clamp(1.55 - Math.abs(obj.dt));
     orb(0, 0, size, '#29ffffcc');
     sprite(4, 0, 0, size);
+    if (!a.secret && [3, 7].includes(a.step)) drawPin(c, 4, size * 0.13, size * 0.22, size * 0.45);
+    if (a.secret) art(c, 15, 0, -size * 0.4, size * 0.36);
     c.restore();
   }
   const match = !a.locked && framed(a);
@@ -641,6 +657,8 @@ function roundabout(a) {
     box('#132752', -width - 9, 258, 2 * width + 18, 62, 28);
     box('#f7995f', -width, 269, 2 * width, 39, 18);
     box('#32df99', width * (2 * (zone - band) - 1), 269, 4 * band * width, 39, 10);
+    line('#ffc31c', 9, width * 0.68, 264, width * 0.68, 311);
+    sparkle(c, width * 0.68, 256, 14, '#ffdf54');
     const X = (2 * a.rpm - 1) * width;
     box('#142850', X - 10, 251, 20, 75, 10);
     box('#fffce3', X - 6, 254, 12, 69, 6);
@@ -715,6 +733,15 @@ export function render(ctx, a, w, h) {
   else if (a.id === 2) broadside(a);
   else if (a.id === 4) manor(a);
   else roundabout(a);
+  if (a.id === 3) {
+    label(
+      'Bonus +' + Math.min(4, Math.floor(a.overdrive / 2)),
+      0,
+      686,
+      30,
+      a.rpm > 0.84 ? '#ffc420' : '#fff6d4',
+    );
+  }
   if (a.night && a.id !== 1 && a.id !== 4) {
     c.fillStyle = '#33146b2b';
     c.fillRect(-W, 0, 2 * W, 900);
@@ -742,7 +769,13 @@ export function render(ctx, a, w, h) {
   if (since < 1.75 && since > 0.27 && !a.feedback && until(a) > 1.55) {
     c.save();
     c.globalAlpha = clamp((1.75 - since) * 3) * clamp((since - 0.27) * 5);
-    label(acts[a.id][a.act], 0, a.id === 3 ? 514 : 411, Math.min(54, W * 0.19), '#ffec96');
+    label(
+      a.secret ? 'Hidden gallery' : a.id === 0 && a.path === 2 ? 'Aurora Run' : acts[a.id][a.act],
+      0,
+      a.id === 3 ? 514 : 411,
+      Math.min(54, W * 0.19),
+      '#ffec96',
+    );
     c.restore();
   }
   if (a.feedback) {
@@ -779,6 +812,38 @@ export function fireworks(ctx, show, w, h) {
   c.save();
   c.fillStyle = 'rgba(10,13,81,' + clamp(t * 0.78, 0, 0.66) + ')';
   c.fillRect(0, 0, w, h);
+  if (show.ending === 1) {
+    for (let i = 0; i < 6; i++)
+      art(
+        c,
+        i % 2 ? 1 : 2,
+        w * (((i / 6 + t * 0.076) % 1.25) - 0.12),
+        h * 0.74 + sin(t * 4 + i) * 5,
+        Math.min(w * 0.18, h * 0.16),
+      );
+  }
+  if (show.ending === 2) {
+    for (let i = 0; i < 58; i++) {
+      const x = (w * i) / 57,
+        y = h * (0.18 + 0.07 * sin(i * 0.16 + t));
+      const g = c.createLinearGradient(0, y, 0, y + h * 0.5);
+      g.addColorStop(0, '#6cffe74a');
+      g.addColorStop(1, '#3773f700');
+      c.fillStyle = g;
+      c.fillRect(x, y, w / 55, h * 0.5);
+    }
+  }
+  if (show.ending === 3) {
+    for (let i = 0; i < 12; i++)
+      art(
+        c,
+        9,
+        w * (0.5 + 0.42 * cos(t * 0.2 + (tau * i) / 12)),
+        h * (0.45 + 0.29 * sin(t * 0.2 + (tau * i) / 12)),
+        h * 0.064,
+      );
+    if (t > 17) art(c, 15, w / 2, h * 0.4, Math.min(w * 0.6, h * 0.3) * clamp(t - 17));
+  }
   c.globalCompositeOperation = 'lighter';
   const target = (i) => [w * (0.5 + 0.245 * sin(i * 7.3)), h * (0.39 + 0.108 * cos(i * 13.3))];
   const radius = Math.min(w * 0.098, h * 0.087);
@@ -794,7 +859,7 @@ export function fireworks(ctx, show, w, h) {
     const [x, y] = target(index);
     const p = age / 2.88;
     const r = (1 - (1 - p) ** 4) * Math.min(w * 0.39, h * (0.255 + 0.08 * cos(index * 18)));
-    const color = ['#ffb829', '#fa5080', '#25b5ff', '#82ff99'][index % 4];
+    const color = finales[show.ending || 0].colors[index % 4];
     c.globalAlpha = 1 - p;
     orb(x, y, h * 0.16, color + '70');
     for (let j = 0; j < 24; j++) {

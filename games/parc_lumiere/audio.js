@@ -59,10 +59,18 @@ export function fx(from, to, len = 0.16, volume = 0.16, type = 'sine') {
 }
 export function rush(a) {
   if (!ctx) return;
-  const speed = a ? [0.42, 0.26, 0.19, 0.08, 0.14, 0.06][a.id] : 0;
+  const speed = a?.fair
+    ? a.held
+      ? 0.29
+      : 0.11
+    : a?.braking
+      ? 0.15
+      : a
+        ? [0.42, 0.26, 0.19, 0.08, 0.14, 0.06][a.id]
+        : 0;
   const amount = a ? 1 + Math.sin(a.t * 2.7) * 0.26 : 0;
   const t = ctx.currentTime;
   wind.gain.setTargetAtTime(speed * amount, t, 0.15);
-  filter.frequency.setTargetAtTime((a?.id === 4 ? 210 : 580) * amount + 100, t, 0.16);
-  music.volume = a?.id === 4 ? 0.04 : a?.id < 3 ? 0.13 : 0.29;
+  filter.frequency.setTargetAtTime((a?.fair ? 390 : a?.id === 4 ? 210 : 580) * amount + 100, t, 0.16);
+  music.volume = a?.fair ? 0.24 : a?.id === 4 ? 0.04 : a?.id < 3 ? 0.13 : 0.29;
 }

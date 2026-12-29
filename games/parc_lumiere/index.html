@@ -70,6 +70,7 @@
         <img id="logo" src="art/logo.webp" alt="Parc Lumière, Paris" draggable="false" />
         <div id="rideName"></div>
         <div id="stats" class="enamel" aria-label="Visitor condition"></div>
+        <button class="enamel" id="headline"></button>
         <button id="journal" title="Park journal" class="enamel"></button>
         <div class="tools">
           <button id="sound" class="enamel round" aria-label="Mute sound">
@@ -80,7 +81,10 @@
           </button>
         </div>
       </header>
-      <div id="hint" hidden>Tap paths or walk with arrows. Look for gold ! marks.</div>
+      <div id="hint" hidden>Tap paths or drag to steer. Look for gold ! marks.</div>
+      <div class="enamel" id="chase" hidden>
+        <svg><use href="#next" /></svg><span></span>
+      </div>
       <footer>
         <button id="pass" class="enamel"><i class="art a6"></i><b>Ride Pass</b> <span>0/6</span></button>
         <button id="explore" class="paper">Explore on foot</button>
@@ -91,6 +95,7 @@
         <button class="enamel pan" id="east" aria-label="Look right">
           <svg><use href="#next" /></svg>
         </button>
+        <button id="festival" class="enamel"><i class="fete"></i>Festival</button>
         <button id="cafe" class="enamel"><i class="art a7"></i>Take a Break</button>
       </footer>
       <section id="controls" hidden></section>
