@@ -2,6 +2,7 @@ extends SceneTree
 
 ## 12-Circuit World Tour, Multi-Resolution & Multi-Quality Visual Review Harness for SOLSTICE GP
 ## Modes (via env REVIEW_MODE):
+## - "menus": Career, free play, both shops, pack, chase, pause and results.
 ## - "all" (default): Captures World Tour Circuit Select, ALL 12 Tracks active gameplay with HUD visible,
 ##   4-tier quality comparison, Pause Visor, and Grand Prix Cup Championship Standings.
 ## - "widescreen": Captures matched 16:9 (1920x1080) gameplay & World Tour Circuit Select views.
@@ -88,7 +89,54 @@ func run_captures() -> void:
 	game.set_process(false)
 	game.apply_quality_override("ultra")
 
-	if review_mode == "overhaul":
+	if review_mode == "menus":
+		game.prefs["mode"] = RaceSim.Mode.CAREER
+		game.open_track_select()
+		await snap("01_career")
+		game.hud.select_row = 8
+		game.hud.selected_league = 4
+		game.preview_career_event_in_selector(game.hud.get_highlighted_career_event_id())
+		game.launch_from_track_select()
+		await snap("02_locked")
+		game.hud.selected_mode = RaceSim.Mode.ARCADE_GP
+		game.hud.select_row = 0
+		game.preview_track_in_selector(0)
+		await snap("03_tour")
+		game.open_dealership()
+		game.hud.dealership_index = 7
+		game._sync_dealership_preview_car()
+		game.purchase_or_select_dealership_car(true)
+		await snap("04_dealer")
+		game.open_garage()
+		await snap("05_tuning")
+		game.hud.garage_row = 4
+		game._adjust_garage_row(1)
+		await snap("06_paint")
+		game.close_garage()
+		game.start_career_event(0)
+		InputSetup.using_joypad = true
+		game.prefs["nintendo_glyphs"] = true
+		for tick in range(120 * 135):
+			Pilot.step_player(game.sim, true)
+			sim_time += RaceSim.FIXED_DT
+			game._consume_feedback_events()
+			if tick % 2 == 0 and tick <= 120 * 19:
+				game.world_view.sync_scene(game.sim, RaceSim.FIXED_DT * 2.0, sim_time)
+			if tick == 120 * 6 or tick == 120 * 19:
+				var scene := "pack" if tick == 120 * 6 else "chase"
+				for tier in ["ultra", "arcade", "saver", "fast", "auto"]:
+					game.apply_quality_override(tier)
+					await snap(scene + "_" + tier)
+				game.apply_quality_override("ultra")
+			if tick == 120 * 19:
+				game.set_paused(true)
+				game.hud.pause_index = 12
+				await snap("07_pause")
+				game.set_paused(false)
+			if game.sim.race_finished:
+				break
+		await snap("08_results")
+	elif review_mode == "overhaul":
 		InputSetup.using_joypad = true
 		game.prefs["nintendo_glyphs"] = true
 		game.career["credits"] = 34500

@@ -1102,8 +1102,8 @@ func _sync_garage_scene(delta: float, time_sec: float) -> void:
 
 	# Frame rotating Turntable & Supercar 100% unobstructed inside the left showcase stage!
 	var bob := sin(time_sec * 0.9) * 0.04
-	var cam_p := Vector3(1.82, 1.84 + bob, 7.35)
-	var look_p := Vector3(1.82, 0.44, 0.0)
+	var cam_p := Vector3(2.64, 2.60 + bob, 10.55)
+	var look_p := Vector3(2.64, 0.38, 0.0)
 	camera.fov = 44.0
 	camera.look_at_from_position(cam_p, look_p, Vector3.UP)
 	_cam_initialized = false
@@ -1132,8 +1132,8 @@ func _sync_dealership_scene(delta: float, time_sec: float) -> void:
 			(fmi_v as MeshInstance3D).visible = false
 
 	var bob := sin(time_sec * 0.85) * 0.04
-	var cam_p := Vector3(1.82, 1.80 + bob, 7.35)
-	var look_p := Vector3(1.82, 0.42, 0.0)
+	var cam_p := Vector3(2.64, 2.56 + bob, 10.55)
+	var look_p := Vector3(2.64, 0.38, 0.0)
 	camera.fov = 44.0
 	camera.look_at_from_position(cam_p, look_p, Vector3.UP)
 	_cam_initialized = false

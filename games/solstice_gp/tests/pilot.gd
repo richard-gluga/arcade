@@ -15,7 +15,7 @@ static func step_player(sim: RaceSim, enable_drifts: bool = true) -> void:
 		return
 
 	var track := sim.track
-	var look_near := track.sample_at_s(c.s + maxf(15.0, c.speed * 0.40))
+	var look_near := track.sample_at_s(c.s + maxf(15.0, c.speed * 0.48))
 	var look_mid := track.sample_at_s(c.s + maxf(30.0, c.speed * 0.78))
 	var look_far := track.sample_at_s(c.s + maxf(48.0, c.speed * 1.12))
 
@@ -25,7 +25,7 @@ static func step_player(sim: RaceSim, enable_drifts: bool = true) -> void:
 	var hw := float(look_near["half_width"])
 
 	# 1. Racing Line Target + Clean Overtake Offset around Slower AI Rivals Ahead
-	var apex_target := clampf(curv_near * 330.0, -1.0, 1.0) * (hw - 1.85)
+	var apex_target := clampf(curv_near * 245.0, -1.0, 1.0) * (hw - 3.2)
 	var overtake_bias := 0.0
 	for other in sim.cars:
 		if other == c or other.eliminated:
@@ -57,17 +57,17 @@ static func step_player(sim: RaceSim, enable_drifts: bool = true) -> void:
 		var desired_yaw := clampf(lat_err * 0.070, -0.45, 0.45) + curv_near * 5.8
 		var yaw_err := desired_yaw - c.rel_yaw
 		var dir := c.drift_dir
-		if absf(curv_near) < 0.0032 and absf(curv_mid) < 0.0035 and c.get_drift_tier() >= 1:
+		if curv_near * dir < 0.0045 and (c.get_drift_tier() >= 1 or curv_mid * dir < 0.0 or c.surface == CarPhysics.SURFACE_OFFTRACK):
 			# Corner is opening up -> counter-steer / straighten to cash in Drift-Nitro boost!
 			steer = -dir * 0.72
 			drift_btn = false
 			throttle = 1.0
 		else:
 			# Positive steer_into tightens drift arc; negative widens drift arc
-			var steer_into := clampf(yaw_err * dir * 3.2, -0.50, 1.0)
+			var steer_into := clampf(yaw_err * dir * 3.2, -0.75, 1.0)
 			steer = clampf(dir * steer_into, -1.0, 1.0)
 			drift_btn = true
-			throttle = 0.95 if c.speed <= safe_spd + 7.5 else 0.35
+			throttle = 1.0 if c.speed <= safe_spd + 6.0 else 0.35
 			if c.speed > safe_spd + 12.0:
 				brake = 0.35
 	else:
@@ -85,7 +85,7 @@ static func step_player(sim: RaceSim, enable_drifts: bool = true) -> void:
 			brake = 0.0
 
 		# Initiate intentional power-slide drift entering medium/tight bends (Turn 1, Esses, Sunset Hairpin)
-		if enable_drifts and absf(curv_near) > 0.0088 and c.speed > 28.5 and c.speed < safe_spd + 9.0 and absf(c.lateral) < hw - 0.8:
+		if enable_drifts and absf(curv_near) > 0.014 and c.speed > 28.5 and c.speed < safe_spd + 9.0 and absf(c.lateral) < hw - 0.8:
 			var turn_dir := signf(curv_near)
 			steer = turn_dir * maxf(0.68, absf(steer))
 			drift_btn = true
