@@ -116,6 +116,8 @@ test('14 successful actions and planned breaks can sweep all six in a single day
   }
   assert.equal(count(s), 6);
   assert.equal(s.festival, 1);
+  assert.ok(s.time <= 24);
+  s.time = 24;
   assert.equal(canRide(s, 1), false);
   const old = { ...s };
   tomorrow(s);
@@ -170,7 +172,7 @@ test('timed fireworks reward deliberate launches', () => {
 });
 test('old stamps carry forward and malformed saves reset safely', () => {
   const s = { version: 1, stamina: 71, courage: 60, dizzy: 27, best: [1, 0, 2, 1, 0, 3], mute: true };
-  assert.deepEqual(loadVisit(s), { ...fresh(), ...s, version: 2 });
+  assert.deepEqual(loadVisit(s), { ...fresh(), ...s, version: 3 });
   for (const bad of [
     null,
     {},

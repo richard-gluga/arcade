@@ -10,7 +10,7 @@ export const rides = [
     spin: 24,
     nerve: 55,
     kind: 'Mine train',
-    how: 'Lean into the turns. Hold the matching arrow until the circle fills. Hold Duck under low beams.',
+    how: 'Lean into the turns. Hold the matching arrow until the circle fills. Duck under beams. Use the brake for seven seconds of slow motion.',
   },
   {
     name: 'Star Voyage',
@@ -46,7 +46,7 @@ export const rides = [
     spin: 37,
     nerve: 20,
     kind: 'Spinning cups',
-    how: 'Hold to spin faster, release to slow down. Fill each meter by staying in the moving green zone.',
+    how: 'Hold to spin faster, release to slow down. Fill the meter in green. Spin past the gold mark for bonus tickets and extra dizziness.',
   },
   {
     name: 'Moonlit Manor',
@@ -58,7 +58,7 @@ export const rides = [
     spin: 8,
     nerve: 50,
     kind: 'Ghost train',
-    how: 'Snap ghosts in the green frame. Wait for bats to fly past. One photo per ghost!',
+    how: 'Snap ghosts in the green frame. Skip bats. Catch a key ghost to open the hidden gallery.',
   },
   {
     name: 'Carousel',
@@ -81,7 +81,7 @@ export const medal = (i) =>
 
 export const plaza = [795, 605];
 
-export function visitor(c, x, y, t, moving, face, guest = -1) {
+export function visitor(c, x, y, t, moving, face, guest = -1, gold = false, joy = false) {
   const stride = moving ? Math.sin(t * 22) : 0;
   const bob = moving ? Math.abs(stride) * 5 : Math.sin(t * 3) * 1.3;
   c.save();
@@ -107,7 +107,7 @@ export function visitor(c, x, y, t, moving, face, guest = -1) {
     c.lineCap = 'round';
     c.stroke();
   }
-  const dark = '#512039';
+  const dark = gold ? '#742d10' : '#512039';
   oval(5, 0, 30, 9, '#5c2b3866');
   if (!moving) {
     c.strokeStyle = '#fffecc';
@@ -129,15 +129,16 @@ export function visitor(c, x, y, t, moving, face, guest = -1) {
     oval(bx, by, 16, 20, g, '#fff3d7');
     oval(bx - 7, by - 8, 3, 5, '#fff8df');
   }
-  const shirt = guest < 0 ? '#ffb929' : ['#3da2cb', '#cd538c', '#8cbc49', '#785ba7'][guest % 4];
+  const shirt =
+    guest < 0 ? (gold ? '#f2951a' : '#ffb929') : ['#3da2cb', '#cd538c', '#8cbc49', '#785ba7'][guest % 4];
   for (let side of [-1, 1]) {
     const dx = (7 + stride * 7) * side,
       dy = -6 - Math.max(0, side * stride * 9);
     stroke(6 * side, -16, dx, dy, '#254387', 10);
     oval(dx, dy, 6.3, 4.6, '#773e39', '#331d3d');
     oval(dx, dy - 1, 4.6, 2.9, '#fff6da');
-    stroke(11 * side, -32, 18 * side, -25 + stride * side * 5, '#bb5117', 8);
-    oval(18 * side, -25 + stride * side * 5, 4, 4.6, '#ffc190', dark);
+    stroke(11 * side, -32, 18 * side, (joy ? -51 : -25) + stride * side * 5, '#bb5117', 8);
+    oval(18 * side, (joy ? -51 : -25) + stride * side * 5, 4, 4.6, '#ffc190', dark);
   }
   oval(0, -26, 14, 15, shirt, dark);
   oval(1, -23, 9, 10, '#ffda43');
@@ -159,6 +160,12 @@ export function visitor(c, x, y, t, moving, face, guest = -1) {
     oval(-1, -64, 21, 12, guest % 3 ? '#7e4333' : '#ebb25a', dark);
     c.restore();
     return;
+  }
+  if (gold) {
+    oval(1, -64, 24, 10, '#ff9f17', dark);
+    oval(1, -69, 21, 10, '#ffe15a');
+    oval(1, -69, 9, 7, '#fff7b0');
+    return c.restore();
   }
   oval(-1, -65, 22, 13, '#c80939', dark);
   oval(-3, -68, 20, 10, '#fa2443');

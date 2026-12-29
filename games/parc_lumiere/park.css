@@ -951,3 +951,237 @@ p {
     font-size: 0.86em;
   }
 }
+.fete {
+  display: inline-block;
+  background: url(art/fete.webp) no-repeat;
+  background-size: 400% 400%;
+  height: 1em;
+  width: 1em;
+  flex: none;
+  vertical-align: middle;
+  filter: drop-shadow(0 0.045em 0.035em #28183a4a);
+}
+#card > .fete {
+  font-size: 4.1em;
+}
+#card button .fete {
+  font-size: 2em;
+}
+.fete + span {
+  text-align: left;
+}
+#festival .fete {
+  position: absolute;
+  font-size: 3.2em;
+  left: -0.25em;
+  top: -0.14em;
+  background-position: 66.6667% 0;
+}
+#shade[data-venue] {
+  background-color: #22153460;
+  background-image: linear-gradient(#16153824, #110d3347), url(art/venues.webp);
+  background-size: 202% 202%;
+}
+#shade[data-venue='1'] {
+  background-position: 100% 0;
+}
+#shade[data-venue='2'] {
+  background-position: 0 100%;
+}
+#shade[data-venue='3'] {
+  background-position: 100% 100%;
+}
+#shade[data-venue='4'] {
+  background-image: url(art/sky.webp);
+  background-size: cover;
+  background-position: center;
+}
+@media (max-aspect-ratio: 1/1) {
+  #festival {
+    position: absolute;
+    bottom: calc(100% + 1em);
+    right: 0;
+  }
+  #explore {
+    left: 0;
+    translate: none;
+  }
+  .walking #festival {
+    display: none;
+  }
+}
+#headline {
+  position: absolute;
+  right: 0;
+  top: 7.28rem;
+  font:
+    900 0.77em/1.12 Nunito,
+    sans-serif;
+  color: #162d54;
+  text-shadow: none;
+  background: linear-gradient(#fffbd8, #ffcb64);
+  padding: 0.6em 0.95em;
+}
+#journal {
+  right: 0;
+  top: 4rem;
+}
+#festival {
+  background: linear-gradient(#d64c68, #941c46);
+}
+#festival .fete {
+  font-size: 2.85em;
+}
+.wait {
+  position: absolute;
+  top: 100%;
+  font-size: 0.67em;
+  left: 50%;
+  translate: -50%;
+  padding: 0.28em 0.68em;
+  background: #1b315e;
+  color: #ffffdb;
+  border-radius: 0 0 1em 1em;
+  text-shadow: none;
+}
+#chase {
+  position: absolute;
+  bottom: 5%;
+  left: 50%;
+  translate: -50%;
+  padding: 0.6em 0.9em;
+  display: flex;
+  gap: 0.6em;
+  white-space: nowrap;
+  align-items: center;
+  pointer-events: none;
+}
+#chase svg {
+  width: 2em;
+  height: 2em;
+  color: var(--gold);
+}
+.hunting footer,
+.hunting #journal,
+.hunting #headline,
+.riding #headline,
+.finale #headline,
+.walking #headline {
+  display: none;
+}
+#speeds {
+  display: flex;
+  gap: 0.37em;
+  margin: 0.8em 0;
+}
+#speeds button {
+  flex: 1;
+  padding: 0.65em 0.15em 0.45em;
+  display: block;
+  border-radius: 0.92em;
+  font-size: 0.95em;
+}
+#speeds button[aria-pressed='true'] {
+  background: linear-gradient(#3374c2, #20428f);
+  color: white;
+  text-shadow: none;
+}
+#speeds button[aria-pressed='true'] small {
+  color: #ffe79f;
+}
+#controls .brake {
+  background: linear-gradient(#d65632, #af283c);
+}
+#controls:has(.brake) {
+  gap: 0.4em;
+}
+#controls:has(.brake) button.primary {
+  padding: 0.55em 0.8em;
+  font-size: 1.16em;
+}
+@media (max-aspect-ratio: 1/1) {
+  #journal {
+    top: calc(100% + 0.65rem);
+  }
+  #headline {
+    top: calc(100% + 3.85rem);
+  }
+  footer button {
+    font-size: 1em;
+  }
+}
+@media (max-width: 650px) and (max-aspect-ratio: 1/1) {
+  #headline {
+    top: calc(100% + 0.65rem);
+    left: 0;
+    right: auto;
+    max-width: 51%;
+    height: 2.42rem;
+    font-size: 0.8em;
+    padding: 0.24em 0.5em;
+  }
+  #festival {
+    bottom: calc(100% + 0.62em);
+  }
+  #controls:has(.brake) {
+    right: 2%;
+    left: 2%;
+    gap: 0.16em;
+  }
+  #controls:has(.brake) button.primary {
+    padding: 0.85em 0.55em;
+    font-size: 1em;
+  }
+}
+@media (max-height: 510px) {
+  #card > .fete {
+    font-size: 2.6em;
+  }
+  #card button .fete {
+    font-size: 1.55em;
+  }
+  #card:has(#speeds) {
+    width: min(40em, 95%);
+    padding: 0.65em 1em;
+  }
+  #card:has(#speeds) .medal {
+    font-size: 1.65em;
+  }
+  #card:has(#speeds) h1 {
+    font-size: 1.4em;
+  }
+  #speeds {
+    margin: 0.38em auto;
+    max-width: 28em;
+  }
+  #speeds button {
+    padding: 0.34em 0.19em;
+    display: flex;
+    flex-direction: row;
+    gap: 0.4em;
+  }
+  #card #speeds small {
+    margin: 0;
+  }
+  #journal {
+    top: 3.5rem;
+  }
+  #headline {
+    top: 3.55rem;
+    right: 12rem;
+    font-size: 0.78em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #card {
+    animation: none;
+  }
+  button,
+  .track div {
+    transition: none;
+  }
+}
+#shade[data-venue='5'] {
+  background-image: url(art/dreams.webp);
+  background-position: 100% 100%;
+}

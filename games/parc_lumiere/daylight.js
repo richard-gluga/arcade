@@ -1,3 +1,6 @@
+import { moodPose } from './trail.js';
+import { art } from './fair.js';
+import { raining } from './campaign.js';
 import { clamp, sparkle, visitor } from './park.js';
 import { friends, guest } from './promenade.js';
 const atlas = new Image();
@@ -65,6 +68,17 @@ export function light(c, state, t) {
   sky.addColorStop(0.7, '#ffb65722');
   c.fillStyle = sky;
   c.fillRect(-2000, -1500, 6000, 4000);
+  if (state.time >= 13 && state.time < 19) {
+    const x = 500 + state.time * 13,
+      y = 70;
+    const sunset = c.createRadialGradient(x, y, 8, x, y, 590);
+    sunset.addColorStop(0, '#fff9c2');
+    sunset.addColorStop(0.2, '#ffaf4488');
+    sunset.addColorStop(0.74, '#fa60552a');
+    sunset.addColorStop(1, '#f1485a00');
+    c.fillStyle = sunset;
+    c.fillRect(0, -400, 1586, 1190);
+  }
   const dusk = clamp((state.time - 13) / 7);
   c.globalAlpha = dusk;
   c.fillStyle = '#0b125993';
@@ -83,8 +97,12 @@ export function light(c, state, t) {
   c.restore();
 }
 export function season(c, s, t, w, h) {
-  const kind = (s.day - 1) % 4;
+  const kind = raining(s) ? 2 : [0, 1, 0, 3][(s.day - 1) % 4];
   if (!kind) return;
+  if (kind === 2) {
+    c.fillStyle = '#192a5542';
+    c.fillRect(0, 0, w, h);
+  }
   c.save();
   c.fillStyle = ['', '#ffdee7df', '#cdf8ff9c', '#ffd55aba'][kind];
   for (let i = 0; i < (kind === 2 ? 89 : 36); i++) {
@@ -100,7 +118,7 @@ export function season(c, s, t, w, h) {
   }
   c.restore();
 }
-export function people(c, state, pos, t, moving, face, path, zoom, aspect) {
+export function people(c, state, pos, t, moving, face, path, zoom, aspect, mood, cheer) {
   for (let i = 0; i < 12; i++) {
     const [x, y, f] = guest(i, t);
     c.save();
@@ -157,7 +175,9 @@ export function people(c, state, pos, t, moving, face, path, zoom, aspect) {
   c.save();
   c.translate(...pos);
   c.scale(aspect, 1);
-  visitor(c, 0, 0, t, moving, face);
+  moodPose(c, state, t, mood, cheer);
+  visitor(c, 0, 0, t, moving, face, -1, state.gold, cheer > 0);
+  if (state.gold) art(c, 15, 0, -83, 39);
   if (state.charm >= 0) drawPin(c, 8 + state.charm, face * 31, -24 + 3 * Math.sin(t * 3), 29);
   c.restore();
 }
