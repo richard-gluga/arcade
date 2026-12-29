@@ -1699,6 +1699,7 @@ func _unhandled_input(event: InputEvent) -> void:
 							purchase_or_equip_garage_row(true)
 					else:
 						hud.garage_row = idx
+						hud.garage_notice = ""
 						_pending_buy_garage_key = ""
 						hud.preview_paint_id = int(career.get("paint_id", 0))
 						hud.preview_underglow_id = int(career.get("underglow_id", 0))
@@ -1807,6 +1808,7 @@ func _handle_garage_input(event: InputEvent) -> void:
 		world_view.garage_yaw = fposmod(world_view.garage_yaw + 0.55, TAU)
 	elif event.is_action_pressed("menu_up"):
 		hud.garage_row = posmod(hud.garage_row - 1, 8)
+		hud.garage_notice = ""
 		_pending_buy_garage_key = ""
 		hud.preview_paint_id = int(career.get("paint_id", 0))
 		hud.preview_underglow_id = int(career.get("underglow_id", 0))
@@ -1814,6 +1816,7 @@ func _handle_garage_input(event: InputEvent) -> void:
 		audio.trigger_event({"type": "menu_tick"})
 	elif event.is_action_pressed("menu_down"):
 		hud.garage_row = posmod(hud.garage_row + 1, 8)
+		hud.garage_notice = ""
 		_pending_buy_garage_key = ""
 		hud.preview_paint_id = int(career.get("paint_id", 0))
 		hud.preview_underglow_id = int(career.get("underglow_id", 0))

@@ -72,6 +72,7 @@ var brake_input: float = 0.0
 var drift_input: bool = false
 
 var steer_filtered: float = 0.0
+var throttle_env: float = 0.0
 var brake_env: float = 0.0
 var yaw_rate: float = 0.0
 
@@ -194,6 +195,7 @@ func reset_on_grid(track: TrackData, grid_slot: int, total_cars: int) -> void:
 	speed = 0.0
 
 	steer_filtered = 0.0
+	throttle_env = 0.0
 	brake_env = 0.0
 	yaw_rate = 0.0
 	is_drifting = false
@@ -326,11 +328,14 @@ func step(dt: float, track: TrackData, race_live: bool) -> Dictionary:
 		grip_mult = clampf(0.68 + _car_offtrack_resilience * 0.24 + float(upg_chassis) * 0.035, 0.62, 0.96)
 
 	# 2. Smooth Digital-Friendly Steering & Progressive Threshold Brake Envelope
-	var steer_rate := (9.6 if absf(steer_input) > absf(steer_filtered) else 13.8) * _steer_rate_mult
+	var steer_rate := (6.4 if absf(steer_input) > absf(steer_filtered) else 10.5) * _steer_rate_mult
 	steer_filtered = move_toward(steer_filtered, clampf(steer_input, -1.0, 1.0), steer_rate * dt)
 
+	# A digital trigger takes up the driveline progressively, but lifts quickly.
+	var pedal := clampf(throttle_input, 0.0, 1.0)
+	throttle_env = move_toward(throttle_env, pedal, dt * (5.0 if pedal > throttle_env else 12.0))
 	if brake_input > 0.01:
-		brake_env = move_toward(brake_env, brake_input, dt * 9.5)
+		brake_env = move_toward(brake_env, brake_input, dt * 7.0)
 	else:
 		brake_env = move_toward(brake_env, 0.0, dt * 16.0)
 
@@ -345,34 +350,32 @@ func step(dt: float, track: TrackData, race_live: bool) -> Dictionary:
 		top_spd += (BOOST_EXTRA_SPEED + _nitro_speed_bonus) * boost_power
 
 	var accel := 0.0
-	if throttle_input > 0.02 and brake_env < 0.55:
+	if throttle_env > 0.0 and brake_env < 0.55:
 		if speed < -0.35:
-			# Instant Reverse -> Forward launch recovery so backing out of a barrier never feels sluggish!
-			accel += throttle_input * (28.5 * _brake_mult)
+			accel += pedal * 29.0 * _brake_mult
 		else:
-			var spd_ratio := clampf(speed / maxf(top_spd, 1.0), 0.0, 1.15)
-			# Strong low/mid-gear mechanical pull + twin-cam top-end powerband right up to 6th-gear redline
-			var torque_curve := 1.0 - pow(clampf(spd_ratio, 0.0, 1.0), 2.15) * 0.56
-			if speed > top_spd:
-				torque_curve = -0.35
-			else:
-				var gear_mech := 1.0 + float(maxi(0, 4 - gear)) * 0.026
-				var shift_feel := 0.68 if shift_pop_timer > 0.105 else (1.08 if shift_pop_timer > 0.045 else 1.0)
-				torque_curve *= gear_mech * shift_feel
-			accel += throttle_input * (17.2 * _torque_mult) * torque_curve
+			# Tractive effort tapers in the tall gears. Ease out the last bit
+			# of drive near redline so a draft ending doesn't hit a hard brake.
+			var ratio := clampf(speed / top_spd, 0.0, 1.03)
+			var drive := 9.1 * _torque_mult * (1.0 - 0.36 * ratio * ratio)
+			var shift_mult := 0.40 if shift_pop_timer > 0.065 else 1.0
+			var limiter := 1.0 - smoothstep(0.99, 1.018, ratio)
+			var corner_load := clampf(absf(yaw_rate * speed) / (24.8 * _aero_grip_mult), 0.0, 1.0)
+			var traction := grip_mult * (1.0 - 0.21 * corner_load * corner_load)
+			accel += throttle_env * drive * shift_mult * limiter * traction
 
 	if boost_timer > 0.0:
-		accel += (11.8 + float(upg_nitro) * 0.95) * boost_power
+		accel += (10.2 + float(upg_nitro) * 0.90) * boost_power
 
 	if brake_env > 0.01:
 		if speed > 1.2:
-			accel -= brake_env * (27.5 * _brake_mult) * (0.85 + 0.15 * grip_mult)
+			accel -= brake_env * (19.5 * _brake_mult) * (0.85 + 0.15 * grip_mult)
 		else:
 			accel -= brake_env * 9.5
 
 	# Aerodynamic drag, engine-braking on lift-off, hill gravity & off-track turf scrub
-	var aero_drag := (0.00148 * _drag_mult) * speed * absf(speed)
-	var rolling_drag := (3.4 if throttle_input < 0.05 else 0.75) * signf(speed) if absf(speed) > 0.2 else 0.0
+	var aero_drag := (0.00088 * _drag_mult) * speed * absf(speed)
+	var rolling_drag := (0.58 + 1.65 * (1.0 - throttle_env)) * signf(speed) if absf(speed) > 0.2 else 0.0
 	var hill_accel := -slope * 9.2
 	accel += hill_accel - aero_drag - rolling_drag
 
@@ -409,7 +412,7 @@ func step(dt: float, track: TrackData, race_live: bool) -> Dictionary:
 	rpm = lerpf(rpm, target_rpm, clampf(dt * 16.0, 0.0, 1.0))
 
 	# 4. Longitudinal Weight Transfer -> Front Turn-In Bite + Controlled Arcade Drift State Machine!
-	var front_bite := 1.0 + clampf(-accel / 32.0, -0.10, 0.24) # Lift-off / trail-brake shifts load to front tires!
+	var front_bite := 1.0 + clampf(body_pitch * 6.0, -0.10, 0.19) # Lift-off / trail-brake shifts load to front tires!
 
 	if not is_drifting:
 		# Check Drift Initiation: Drift button OR Brake-Tap while steering at speed >= 26 m/s (94 km/h)
@@ -431,7 +434,9 @@ func step(dt: float, track: TrackData, race_live: bool) -> Dictionary:
 		drift_slip = lerpf(drift_slip, target_slip, clampf(dt * 7.5, 0.0, 1.0))
 
 		# Base drift arc carves smoothly; steering into drift tightens radius, counter-steering widens exit!
-		var drift_lat_accel := (19.8 + steer_into * 10.6) * grip_mult * (1.0 + float(upg_aero) * 0.04)
+		# The higher-grip cars retain some cornering advantage in a slide.
+		var drift_grip := 1.0 + float(upg_aero) * 0.04 + maxf(0.0, _car_grip_mult - 1.05) * 0.6
+		var drift_lat_accel := (19.8 + steer_into * 10.6) * grip_mult * drift_grip
 		var target_omega := drift_dir * (drift_lat_accel / maxf(speed, 13.0)) + bank_assist_omega
 		yaw_rate = lerpf(yaw_rate, target_omega, clampf(dt * 9.0, 0.0, 1.0))
 
@@ -485,7 +490,7 @@ func step(dt: float, track: TrackData, race_live: bool) -> Dictionary:
 		var max_omega := minf(low_spd_turn, lat_g_cap)
 		var dir_sign := -1.0 if speed < -0.2 else 1.0
 		var target_omega_g := steer_filtered * max_omega * dir_sign + (bank_assist_omega if speed > 5.0 else 0.0)
-		yaw_rate = lerpf(yaw_rate, target_omega_g, clampf(dt * 12.0, 0.0, 1.0))
+		yaw_rate = lerpf(yaw_rate, target_omega_g, clampf(dt * 9.0, 0.0, 1.0))
 
 	# 5. Frenet Track-Ribbon Integration (Inside Apex = Shorter Arc via `1 - curv * lateral`!)
 	var arc_factor := clampf(1.0 - curv * lateral, 0.38, 1.85)
@@ -510,8 +515,8 @@ func step(dt: float, track: TrackData, race_live: bool) -> Dictionary:
 		if into_wall > 0.0:
 			# One-time normal-component impact momentum loss proportional to collision angle
 			if into_wall > 0.045:
-				speed *= clampf(1.0 - impact_sin * 0.36, 0.60, 0.992)
-			rel_yaw = -wall_side * 0.032
+				speed *= clampf(1.0 - impact_sin * (0.28 + 0.36 * impact_sin), 0.30, 0.995)
+			rel_yaw = -wall_side * (0.028 + impact_sin * 0.14)
 		# Continuous frame-rate-independent rail-scrape friction along the barrier
 		var pressing_into := 1.15 if (steer_filtered * wall_side > 0.10) else 0.55
 		speed = move_toward(speed, 0.0, (9.0 + absf(speed) * 0.16) * pressing_into * dt)
@@ -533,10 +538,10 @@ func step(dt: float, track: TrackData, race_live: bool) -> Dictionary:
 	# 8. Visible 3D Suspension Roll, Brake Dive, Turbo Squat & Counter-Steering Front Wheels!
 	var lat_g_est := yaw_rate * speed
 	var target_roll := clampf(lat_g_est * 0.0046 * _roll_stiff_mult, -0.115, 0.115)
-	body_roll = lerpf(body_roll, target_roll, clampf(dt * 10.5, 0.0, 1.0))
+	body_roll = lerpf(body_roll, target_roll, clampf(dt * 7.2, 0.0, 1.0))
 
-	var target_pitch := clampf(-accel * 0.0018, -0.045, 0.055)
-	body_pitch = lerpf(body_pitch, target_pitch, clampf(dt * 9.5, 0.0, 1.0))
+	var target_pitch := clampf(-accel * 0.0026 + wall_hit_impulse * 0.026, -0.045, 0.060)
+	body_pitch = lerpf(body_pitch, target_pitch, clampf(dt * 7.5, 0.0, 1.0))
 
 	if surface == SURFACE_KERB and absf(speed) > 8.0:
 		kerb_bounce = sin(total_distance * 2.4) * 0.032
@@ -618,6 +623,8 @@ func snapshot() -> Dictionary:
 	return {
 		"s": s, "td": total_distance, "lat": lateral, "ry": rel_yaw, "spd": speed,
 		"sf": steer_filtered, "be": brake_env, "yr": yaw_rate,
+		"throttle": throttle_env, "pitch": body_pitch, "roll": body_roll,
+		"shift": shift_pop_timer, "shift_cd": _shift_cd, "wall": wall_hit_impulse,
 		"dr": is_drifting, "dd": drift_dir, "ds": drift_slip, "dc": drift_charge,
 		"bt": boost_timer, "bp": boost_power, "gear": gear, "rpm": rpm,
 		"lap": lap, "cp": checkpoints_mask, "clt": current_lap_time,
@@ -641,6 +648,12 @@ func restore(data: Dictionary, track: TrackData) -> void:
 	speed = float(data.get("spd", speed))
 	steer_filtered = float(data.get("sf", 0.0))
 	brake_env = float(data.get("be", 0.0))
+	throttle_env = float(data.get("throttle", 0.0))
+	body_pitch = float(data.get("pitch", 0.0))
+	body_roll = float(data.get("roll", 0.0))
+	shift_pop_timer = float(data.get("shift", 0.0))
+	_shift_cd = float(data.get("shift_cd", 0.0))
+	wall_hit_impulse = float(data.get("wall", 0.0))
 	yaw_rate = float(data.get("yr", 0.0))
 	is_drifting = bool(data.get("dr", false))
 	drift_dir = float(data.get("dd", 0.0))

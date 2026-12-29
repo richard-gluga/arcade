@@ -170,8 +170,8 @@ func get_live_medal_rank() -> int:
 
 static func difficulty_pace_mult(diff_id: int) -> float:
 	match clampi(diff_id, 0, 2):
-		0: return 0.955
-		2: return 1.026
+		0: return 0.92
+		2: return 1.045
 		_: return 1.000
 
 
@@ -259,7 +259,7 @@ func setup_race(
 		player.apply_upgrade_levels(player_upgrades, player_paint_id, player_underglow_id)
 		player.best_lap_time = saved_best_lap
 		if mode == Mode.TIME_TRIAL or (mode == Mode.CAREER and event_format == CareerData.EventFormat.TIME_ATTACK):
-			var fly_kmh := snappedf(clampf((player.base_top_speed + player._top_speed_bonus) * 3.6 * 0.78, 165.0, 238.0), 5.0)
+			var fly_kmh := snappedf(clampf((CarPhysics.BASE_TOP_SPEED + player._top_speed_bonus) * 3.6 * 0.78, 165.0, 238.0), 5.0)
 			rolling_start_kmh = fly_kmh
 			player.setup_rolling_start(track, 0.0, 0.0, fly_kmh)
 		else:
@@ -593,7 +593,7 @@ func _handle_player_events(ev: Dictionary) -> void:
 
 
 func _drive_ai_controller(c: CarPhysics, base_pace: float) -> void:
-	var look_near := track.sample_at_s(c.s + maxf(14.0, c.speed * 0.42))
+	var look_near := track.sample_at_s(c.s + maxf(14.0, c.speed * 0.47))
 	var look_far := track.sample_at_s(c.s + maxf(34.0, c.speed * 0.95))
 	var curv_near := float(look_near["curvature"])
 	var curv_far := float(look_far["curvature"])
@@ -609,7 +609,7 @@ func _drive_ai_controller(c: CarPhysics, base_pace: float) -> void:
 		return
 
 	# Shift toward inside apex (+hw for right turn curv > 0, -hw for left turn curv < 0)
-	var apex_target := clampf(curv_near * 340.0, -1.0, 1.0) * (hw - 2.1)
+	var apex_target := clampf(curv_near * 290.0, -1.0, 1.0) * (hw - 2.8)
 	var blended_lane := lerpf(c.ai_preferred_lane, apex_target, clampf(absf(curv_near) * 110.0, 0.0, 0.92))
 
 	# Traffic Awareness & Slipstream Overtaking: detect slower car / braking player ahead & pull out to pass!
@@ -645,13 +645,13 @@ func _drive_ai_controller(c: CarPhysics, base_pace: float) -> void:
 	if event_format != CareerData.EventFormat.OVERTAKE_CHALLENGE and player != null and not c.is_player and not player.finished:
 		var gap := player.total_distance - c.total_distance
 		var max_rb_pace := 1.045 if ai_difficulty == 2 else (0.985 if ai_difficulty == 0 else 1.02)
-		pace = clampf(base_pace + clampf(gap * 0.00055, -0.045, 0.065), 0.80, max_rb_pace)
+		pace = clampf(base_pace + clampf(gap * 0.00030, -0.018, 0.040), 0.80, max_rb_pace)
 
 	var max_corner_k := maxf(absf(curv_near), absf(curv_far) * 0.92)
 	var ai_top := (CarPhysics.BASE_TOP_SPEED + c._top_speed_bonus + 4.0) * pace
 	var safe_spd := ai_top
 	if max_corner_k > 0.0035:
-		var ai_lat_g := 22.5 * c._aero_grip_mult
+		var ai_lat_g := 23.5 * c._aero_grip_mult
 		safe_spd = minf(safe_spd, sqrt(ai_lat_g / max_corner_k) * pace)
 
 	# Modulate speed if still boxed in directly behind a slower car so AI doesn't plow blindly like a train!
@@ -665,11 +665,14 @@ func _drive_ai_controller(c: CarPhysics, base_pace: float) -> void:
 		c.throttle_input = 0.35
 		c.brake_input = 0.0
 	else:
-		c.throttle_input = pace
+		c.throttle_input = minf(pace, 1.0)
 		c.brake_input = 0.0
 
 	# Ridge-Racer Flair: Track-adaptive curvature threshold so AI rivals power-slide signature hairpins on all 12 circuits!
+	# Pro drivers start the slide earlier to build boost on the exit.
 	var slide_enter_k := clampf(track.peak_curvature * 0.80, 0.028, 0.058)
+	if ai_difficulty == 2:
+		slide_enter_k *= 0.80
 	var slide_exit_k := slide_enter_k * 0.55
 	var want_ai_slide := (not c.is_player) and (blocker == null) and (c.surface == CarPhysics.SURFACE_TARMAC) and (c.speed > 27.0) and (absf(curv_near) > slide_enter_k)
 	if c.is_drifting:
@@ -756,13 +759,17 @@ func _resolve_car_collisions() -> void:
 						leader.finish_place = _finished_counter
 					if trailer.speed > leader.speed:
 						var impact_dv := trailer.speed - leader.speed
-						var avg := (leader.speed + trailer.speed) * 0.5
-						leader.speed = minf(leader.speed + 2.0, avg + 1.1)
-						trailer.speed = maxf(0.0, avg - (1.8 + minf(1.2, impact_dv * 0.12)))
-					if (a.is_player or b.is_player) and a._bump_sfx_cd <= 0.0 and b._bump_sfx_cd <= 0.0:
-						a._bump_sfx_cd = 0.26
-						b._bump_sfx_cd = 0.26
-						frame_events.append({"type": "car_bump", "strength": 0.45})
+						# Separate with low restitution. Scale feedback with closing speed.
+						var impulse := impact_dv * 0.56
+						leader.speed += impulse
+						trailer.speed -= impulse
+						var strength := clampf(impact_dv / 18.0, 0.0, 1.0)
+						leader.bump_impulse = maxf(leader.bump_impulse, strength)
+						trailer.bump_impulse = maxf(trailer.bump_impulse, strength)
+						if strength > 0.10 and (a.is_player or b.is_player) and a._bump_sfx_cd <= 0.0 and b._bump_sfx_cd <= 0.0:
+							a._bump_sfx_cd = 0.26
+							b._bump_sfx_cd = 0.26
+							frame_events.append({"type": "car_bump", "strength": strength})
 
 
 func _update_ghost_pose() -> void:

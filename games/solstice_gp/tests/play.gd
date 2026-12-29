@@ -31,6 +31,7 @@ func run_all() -> void:
 	var all_tracks := _test_all_12_tracks_and_meshes(art)
 	var track0: TrackData = all_tracks[0]
 	_test_powertrain_and_braking(track0)
+	_test_starter_handling(track0)
 	_test_weight_transfer_turn_in(track0)
 	_test_drift_and_nitro_boost(track0)
 	_test_surfaces_and_wall_deflection(track0)
@@ -100,7 +101,7 @@ func _test_powertrain_and_braking(track: TrackData) -> void:
 	var max_spd := 0.0
 	var max_gear := 1
 	var saw_upshift := false
-	for tick in range(120 * 14):
+	for tick in range(120 * 20):
 		car.s = track.start_s
 		car.lateral = 0.0
 		car.rel_yaw = 0.0
@@ -116,7 +117,7 @@ func _test_powertrain_and_braking(track: TrackData) -> void:
 		max_gear = maxi(max_gear, car.gear)
 
 	print("  0-100 km/h: %.2fs | Natural Top Speed: %.1f km/h (Gear %d)" % [t_100, max_spd * 3.6, max_gear])
-	check(t_100 > 1.4 and t_100 < 3.6, "0-100 km/h acceleration feels brisk (%.2fs)" % t_100)
+	check(t_100 > 3.3 and t_100 < 4.2, "Reference car progressive 0-100 km/h launch (%.2fs)" % t_100)
 	check(max_gear == 6 and saw_upshift, "Reaches 6th gear with upshift events")
 	check(max_spd > 63.0 and max_spd < 70.5, "Natural top speed ~230-250 km/h (got %.1f km/h)" % (max_spd * 3.6))
 
@@ -134,6 +135,43 @@ func _test_powertrain_and_braking(track: TrackData) -> void:
 			break
 	check(stop_ticks > 120 and stop_ticks < 360, "200-0 km/h braking stops in %.2fs" % (float(stop_ticks) * RaceSim.FIXED_DT))
 	check(max_dive_pitch > 0.015, "Visible forward suspension nose-dive under braking (%.3f rad)" % max_dive_pitch)
+
+
+func _test_starter_handling(track: TrackData) -> void:
+	var car := CarPhysics.new()
+	car.apply_car_model(CarCatalog.STARTER_CAR_ID)
+	car.reset_on_grid(track, 0, 1)
+	car.throttle_input = 1.0
+	var sprint := 0.0
+	var near_top := 0.0
+	for tick in range(120 * 18):
+		car.s = track.start_s
+		car.lateral = 0.0
+		car.rel_yaw = 0.0
+		car.step(RaceSim.FIXED_DT, track, true)
+		if tick == 5:
+			check(car.throttle_env > 0.0 and car.throttle_env < 0.5, "Digital throttle engages progressively")
+			var restored := CarPhysics.new()
+			restored.restore(car.snapshot(), track)
+			check(restored.throttle_env == car.throttle_env and restored.body_pitch == car.body_pitch,
+				"Suspended launch preserves throttle and weight transfer")
+		if sprint == 0.0 and car.speed * 3.6 >= 100.0:
+			sprint = (tick + 1) * RaceSim.FIXED_DT
+		if car.speed >= car.base_top_speed * 0.95:
+			near_top = (tick + 1) * RaceSim.FIXED_DT
+			break
+	print("  Stock #86 to 100 km/h %.2fs, to 95%% of top speed %.2fs" % [sprint, near_top])
+	check(sprint > 3.5 and sprint < 4.5, "Stock starter launch stays controllable")
+	check(near_top > 11.0 and near_top < 15.0, "Top speed requires a long straight")
+	var impact_speeds: Array[float] = []
+	for angle in [0.05, 0.72]:
+		car.reset_on_grid(track, 0, 1)
+		car.speed = 55.0
+		car.lateral = float(track.sample_at_s(car.s)["half_width"]) + TrackData.APRON_EXTRA
+		car.rel_yaw = angle
+		car.step(RaceSim.FIXED_DT, track, true)
+		impact_speeds.append(car.speed)
+	check(impact_speeds[0] > 50.0 and impact_speeds[1] < 38.0, "A hard impact costs more speed than brushing the rail")
 
 
 func _test_weight_transfer_turn_in(track: TrackData) -> void:
@@ -472,7 +510,7 @@ func _test_upgrade_physics_and_3d_visuals(track: TrackData, art: PixelArt3D) -> 
 	var t100_works := -1.0
 	var max_stock := 0.0
 	var max_works := 0.0
-	for tick in range(120 * 14):
+	for tick in range(120 * 20):
 		for pair in [[stock, false], [works, true]]:
 			var c: CarPhysics = pair[0]
 			c.s = track.start_s; c.lateral = 0.0; c.rel_yaw = 0.0
@@ -573,10 +611,23 @@ func _test_career_economy_and_garage_shop() -> void:
 	check(not game.launch_from_track_select() and not game.hud.select_notice.is_empty(),
 		"Attempting to launch locked Clubman League event displays medal requirement")
 
+	game.hud.selected_league = 0
+	game.hud.select_row = 1
+	game.hud.select_row = 8
+	check(game.hud.get_highlighted_career_event_id() == 1 and game.hud.get_highlighted_track_id() == 3,
+		"Race button retains the chosen event and preview track")
+	game.hud.selected_mode = RaceSim.Mode.ARCADE_GP
+	game.hud.selected_cup = 2
+	game.hud.select_row = 0
+	game.hud.select_row = 5
+	check(game.hud.get_highlighted_track_id() == 8, "Changing machines retains free-play circuit")
+
 	# 2. Win both Sunday Cups (Event 0 Harbor Breeze & Event 1 Lagoon Sprint) to earn Credits & unlock Clubman League!
 	for ev_id in [0, 1]:
 		game.start_career_event(ev_id)
 		check(game.sim.total_laps == 2, "Sunday Cup Event %d uses breezy 2-lap GT Sunday Cup format" % ev_id)
+		if ev_id == 0:
+			check(game.sim.cars[0].ai_pace > 0.96, "Sunday Cup leader runs close to full pace")
 		for _t in range(120 * 160):
 			Pilot.step_player(game.sim, true)
 			game._consume_feedback_events()
@@ -937,7 +988,7 @@ func _test_car_dealership_8_cars_and_builds(track: TrackData, art: PixelArt3D) -
 	car_lm.apply_car_model(7)
 	car_lm.reset_on_grid(track, 0, 1)
 
-	for _tick in range(120 * 13):
+	for _tick in range(120 * 20):
 		for c in [car_86, car_awd, car_v8, car_lm]:
 			c.s = track.start_s; c.lateral = 0.0; c.rel_yaw = 0.0
 			c.throttle_input = 1.0; c.brake_input = 0.0; c.steer_input = 0.0
@@ -1538,7 +1589,7 @@ func _test_critical_reviewer_overhaul_regressions(all_tracks: Array[TrackData], 
 
 	# 7b. Mid-Race Pause -> GT Career Hall -> Browse Other Leagues/Events -> Cancel Restores Exact Active Race!
 	game.start_career_event(0)
-	for _t in range(120 * 14):
+	for _t in range(120 * 20):
 		Pilot.step_player(game.sim, true)
 		game._consume_feedback_events()
 	var active_dist := game.sim.player.total_distance

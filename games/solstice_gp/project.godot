@@ -2,6 +2,7 @@ config_version=5
 
 [application]
 config/name="Solstice GP"
+config/version="1.5.0"
 config/description="Vibrant 80s-retro 3D drift arcade racing for Anbernic RG477V"
 config/features=PackedStringArray("4.8", "Mobile")
 run/main_scene="res://main.tscn"
