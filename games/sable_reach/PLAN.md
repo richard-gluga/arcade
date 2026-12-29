@@ -2,7 +2,7 @@
 
 An independent pilot works a failed evacuation corridor. The fleet pays for clean kills. The station needs ore, wreck coordinates and a working weather buoy. Those incentives collide on the same flight path. The long game is to give the pilot enough influence over the corridor to decide which ports survive.
 
-**Build status · 0.4.0.** [The Pale Meridian](#04--the-pale-meridian) opens 48 new systems around the home sector and carrier assault. The galaxy uses fixed seeds with authored regions, signal logs and six chapters. The [flight manual and test report](README.md) cover the current controls, economy, locations and measurements. The early tuning targets below describe the original prototype.
+**Build status · 0.5.0.** [Three Knocks](#first-light--opening-flight) introduces the lost crew and takes a pilot through the first paid flight. [The Pale Meridian](#04--the-pale-meridian) opens 48 new systems around the home sector and carrier assault. The galaxy uses fixed seeds with authored regions, signal logs and six chapters. The [flight manual and test report](README.md) cover the current controls, economy, locations and measurements. The early tuning targets below describe the original prototype.
 
 ## What has to feel good first
 
@@ -24,6 +24,14 @@ An independent pilot works a failed evacuation corridor. The fleet pays for clea
 | G · Expansion | More regions, ship classes and hull-specific fittings, persistent markets, derelict interiors, orbital descents, optional landings, multi-stage fleet battles. | Each region needs a unique navigation challenge, earning route, skyline and narrative consequence. Budget the densest battle on the smaller handheld before scaling up. |
 
 The first build targets A–C and the development checks for D. Only orbital exploration belongs in this pass. Future story, surface play and sector travel remain open until an actual handheld flight review.
+
+## First light · opening flight
+
+A transmission from a missing ship should feel like a person trying to get through. Open on the wreck of the Kestrel, watch the signal reach Vesper, then put the pilot alongside the buoy. Move the camera past the existing hulls in real 3D. Three taps on the hull repeat in the signal display, in the sound effects and in the three playable echoes. Give every line a manual advance and a skip. Keep the first exchange about the people on the other end of the radio.
+
+In flight, show one action at a time. Start with one moving target and a stopped ship. Teach the lead circle, boost, work beam and chart before putting a price on the lost crew's route. Keep normal controls and payouts. During the lesson, Mira can steady the ship and help track a target. Let the pilot see what their first two jobs buy and choose where to go next. Leave the existing opening patrol available for free flight.
+
+Use the central 1280 × 960 area for the radio transcript and instruments. Keep the centre free of long captions during combat. Use the existing Rajdhani and Noto faces, amber objectives, mint signals and squared navigation marks. At 16:9 the extra width belongs to the planet and debris. Reuse existing meshes, lights and sky. The signal and tutorial remain at native resolution even when Auto lowers the internal resolution. Compare the Kestrel, the intercept, the buoy and refitting on the way to the 60 FPS target.
 
 ## First sortie
 

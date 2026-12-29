@@ -1,5 +1,6 @@
 extends "res://scripts/sector.gd"
 
+var lesson := preload("res://scripts/first_flight.gd").new()
 var op := preload("res://scripts/operations.gd").new()
 var drive := preload("res://scripts/drive.gd").new()
 const Gunnery = preload("res://scripts/gunnery.gd")
@@ -107,7 +108,7 @@ func clear_line(a: Vector3,b: Vector3) -> bool:
 	return true
 
 func step(dt: float, stick: Vector2, strafe: Vector2, braking: bool, burn: bool, shoot: bool, missile: bool):
-	if docked or op.stage()=="stake": return
+	if docked or lesson.cinematic() or op.stage()=="stake": return
 	time += dt
 	galaxy.fold=maxf(0.,galaxy.fold-dt)
 	manual_target -= dt
@@ -122,9 +123,22 @@ func step(dt: float, stick: Vector2, strafe: Vector2, braking: bool, burn: bool,
 	if stick.length()>.13 or strafe.length()>.13 or braking or burn or focus: auto = false
 	if braking or burn or focus or shoot or missile: cruise = false
 	var old_pos := pos
-	drive.prepare(self,dt,stick,braking,burn)
-	move(dt,stick,strafe,braking,burn)
-	if not op.active() and not outer():
+	if lesson.phase:
+		# Flight school holds a safe position while reading, aiming or scanning.
+		# A boost is manual. The normal flight computer handles plotted routes.
+		var inbound := lesson.phase==lesson.BUOY and interaction()!=2 and work<0
+		var on_course := -basis.z.dot((site()-pos).normalized())>.94
+		var thrust := inbound and burn and on_course
+		var hold := not auto and not thrust
+		if lesson.phase==lesson.INTERCEPT: lesson.orbit(self)
+		if focus and stick.length()<.12:
+			align_to(lesson.aim(self).normalized(),dt*1.95)
+		move(dt,stick,Vector2.ZERO,hold,thrust)
+		if hold and work<0: vel = Vector3.ZERO
+	else:
+		drive.prepare(self,dt,stick,braking,burn)
+		move(dt,stick,strafe,braking,burn)
+	if not lesson.phase and not op.active() and not outer():
 		update_sector(dt)
 		op.transit(self)
 	else:
@@ -140,11 +154,12 @@ func step(dt: float, stick: Vector2, strafe: Vector2, braking: bool, burn: bool,
 	was_firing = shoot
 	missile_held = missile
 	for i in enemies.size():
-		if enemies[i].hp<=0: continue
+		if lesson.phase or enemies[i].hp<=0: continue
 		if op.active(): op.fly_enemy(self,i,dt)
 		elif outer(): galaxy.combat(self,i,dt)
 		else: fly_enemy(i,dt)
 	Gunnery.travel(self,dt)
+	if lesson.phase: lesson.tick(self,dt)
 	if hull<=0 and op.active(): op.finish(self,false,"Ship disabled")
 	elif op.active(): op.tick(self,old_pos,dt)
 	elif outer() and hull>0: galaxy.tick(self,old_pos,dt)
@@ -161,7 +176,7 @@ func move(dt: float, stick: Vector2, strafe: Vector2, braking: bool, burn: bool)
 	if galaxy.d.seeking and focus and stick.length()<.12:
 		align_to((galaxy.secret-pos).normalized(),dt*1.78)
 	elif auto: approach(dt)
-	elif focus and target>=0 and stick.length()<.12:
+	elif not lesson.phase and focus and target>=0 and stick.length()<.12:
 		# Turn just far enough to put the opponent on the glass. The pilot leads.
 		var dir: Vector3 = (enemies[target].p-pos).normalized()
 		align_to(dir,clampf((-basis.z).angle_to(dir)-.19,0.,dt*1.95))
@@ -316,7 +331,7 @@ func wound(i: int, amount: float):
 		if i==target:
 			target = -1
 			lock = 0.
-		if not op.active() and not outer() and i<3 and enemies[0].hp<=0 and enemies[1].hp<=0 and enemies[2].hp<=0:
+		if not lesson.phase and not op.active() and not outer() and i<3 and enemies[0].hp<=0 and enemies[1].hp<=0 and enemies[2].hp<=0:
 			safe_time = 270.
 			pilot.rep += 1
 			op.record.trail = true

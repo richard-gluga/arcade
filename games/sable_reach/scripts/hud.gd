@@ -55,9 +55,17 @@ func bar(p: Vector2, w: float, value: float, color: Color):
 	draw_rect(Rect2(p,Vector2(w,8)),Color("3d5365"))
 	draw_rect(Rect2(p,Vector2(w*clampf(value,0,1),8)),color)
 
+var opening := preload("res://scripts/opening_ui.gd").new()
+
 func _draw():
 	if not cam: return
 	mid = size*.5
+	if game.mode=="opening":
+		opening.transmission(self)
+		return
+	if game.mode=="heading":
+		opening.heading(self)
+		return
 	if game.mode in ["echo","atlas","journal","chapter","workshop","ending","activity"] or (game.mode=="chart" and f.outer()):
 		atlas_ui.menu(self)
 		return
@@ -210,7 +218,7 @@ func marker(at: Vector3,col: Color,nav: bool,selected: bool):
 	elif nav:
 		if (p-mid).length()<72: p.y -= 113.
 		else: p.y -= clampf(89000./f.pos.distance_to(at) if f.waypoint in [0,5,7] else 44.,44.,159.)
-		p.y = maxf(156,p.y)
+		p.y = maxf(222 if f.lesson.phase else 156,p.y)
 		for i in 4: line(p+Vector2.from_angle(i*PI/2)*11,p+Vector2.from_angle((i+1)*PI/2)*11,col,3)
 		label(f.place(f.waypoint).to_upper(),p+Vector2(0,-23),22,col,1)
 		label(distance(f.pos.distance_to(at)),p+Vector2(0,38),21,PALE,1)
@@ -231,7 +239,7 @@ func instruments():
 	var x := mid.x-604
 	var right := mid.x+604
 	var active_gate := f.waypoint==7 and f.gate<3 and f.pos.distance_to(f.site())<700
-	if not f.op.active() and not f.galaxy.busy() and not f.galaxy.d.seeking and f.work<0 and f.interaction()<0 and not (f.waypoint==1 and f.pos.distance_to(f.belt_pos())<330.) and not active_gate:
+	if f.lesson.phase!=f.lesson.INTERCEPT and not f.op.active() and not f.galaxy.busy() and not f.galaxy.d.seeking and f.work<0 and f.interaction()<0 and not (f.waypoint==1 and f.pos.distance_to(f.belt_pos())<330.) and not active_gate:
 		marker(f.site(),GOLD,true,true)
 	for i in f.enemies.size():
 		var e: Dictionary = f.enemies[i]
@@ -300,7 +308,21 @@ func key(kb: String, pad: String) -> String:
 func distance(m: float) -> String:
 	return "%.1f km"%(m*.001) if m>=1000 else "%d m"%m
 
+func draw_echo():
+	var q := cam.unproject_position(cam.position+f.work_point()-f.pos)
+	if cam.is_position_behind(f.work_point()): q = mid+Vector2(0,-300)
+	q = mid+(q-mid).clamp(Vector2(-500,-295),Vector2(500,295))
+	var col := CYAN if f.aligned() else GOLD
+	for i in 4:
+		line(q+Vector2.from_angle(i*PI/2)*17,q+Vector2.from_angle((i+1)*PI/2)*17,col,3.)
+	draw_arc(q,34,-PI*.5,-PI*.5+TAU*minf(1,f.trace/.76),40,CYAN,4.,true)
+	label("ECHO %d / 3"%(1+f.scan) if f.work==2 else "CLAMP %d / 2"%(1+f.clamps),q-Vector2(0,46),23,col,1)
+
 func flight_info():
+	if f.lesson.phase:
+		if f.work==2: draw_echo()
+		opening.flight(self)
+		return
 	var power: String=f.drive.POWER[f.pilot.ship].to_upper()
 	var power_label:=key("Q","R3")+"  "+power
 	if f.drive.power>0: power_label=power+"   %.1f"%f.drive.power
@@ -336,14 +358,7 @@ func flight_info():
 		help=name+"    /    "+["DOCK & SELL","","SCAN ORBIT","TOW TO PORT","BREAK BLOCKADE","START RUN","OPEN VAULT"][action]
 	elif f.work>=0:
 		help = key("SPACE","R2")+"   Hold on diamond     "+key("C","EAST")+"   Exit"
-		var q := cam.unproject_position(cam.position+f.work_point()-f.pos)
-		if cam.is_position_behind(f.work_point()): q = mid+Vector2(0,-300)
-		q = mid+(q-mid).clamp(Vector2(-500,-295),Vector2(500,295))
-		var col := CYAN if f.aligned() else GOLD
-		for i in 4:
-			line(q+Vector2.from_angle(i*PI/2)*17,q+Vector2.from_angle((i+1)*PI/2)*17,col,3.)
-		draw_arc(q,34,-PI*.5,-PI*.5+TAU*minf(1,f.trace/.76),40,CYAN,4.,true)
-		label("ECHO %d / 3"%(1+f.scan) if f.work==2 else "CLAMP %d / 2"%(1+f.clamps),q-Vector2(0,46),23,col,1)
+		draw_echo()
 	elif action==7:
 		if f.pilot.evac=="waiting": help = name+"   /   LOAD RESCUE POD    +680 CR"
 		elif f.pilot.evac=="aboard": help = "POD SECURE   /   RETURN TO EITHER PORT"
@@ -445,16 +460,18 @@ func title():
 		draw_string(HEAD,Vector2(x-7,383+i*141),["SABLE","REACH"][i],HORIZONTAL_ALIGNMENT_LEFT,-1,195,PALE if i==0 else GOLD)
 	label("F R O N T I E R    P A T R O L",Vector2(x+5,589),26,PALE)
 	var a := Vector2(x+5,723)
-	entry(a,406,"RESUME" if game.has_save else "BEGIN FLIGHT",key("ENTER","SOUTH"),true)
+	entry(a,406,"RESUME" if game.has_save or f.lesson.phase else "BEGIN STORY",key("ENTER","SOUTH"),true)
 	label("OPEN SLOP ARCADE",Vector2(x+5,856),22,MUTED)
-	label("0.4   /   MERIDIAN",Vector2(mid.x+537,856),22,PALE,2)
+	if not game.has_save and not f.lesson.phase: label(key("C","EAST")+"    Free flight",Vector2(x+5,818),24,CYAN)
+	elif not game.sandbox and not f.lesson.phase: label(key("TAB","WEST")+"    Practice first flight",Vector2(x+5,818),24,CYAN)
+	label("0.5   /   MERIDIAN",Vector2(mid.x+537,856),22,PALE,2)
 
 func chart():
 	backdrop()
 	var x := mid.x-570.
 	panel(x-27,57,1194,846)
 	label("NAVIGATION",Vector2(x+11,135),56)
-	label("‹   Galaxy      /      Dispatch   ›",Vector2(x+424,129),26,CYAN)
+	label("FIRST FLIGHT" if f.lesson.phase else "‹   Galaxy      /      Dispatch   ›",Vector2(x+424,129),26,CYAN)
 	label("%s   /   %d REP"%[f.pilot.rank_name(),f.pilot.rep],Vector2(x+1125,131),27,GOLD,2)
 	for i in f.known_sites():
 		entry(Vector2(x+10,178+i*73),490,Sim.NAMES[i],distance(f.pos.distance_to(f.destination(i))),game.cursor==i)
@@ -497,7 +514,9 @@ func chart():
 	label(key("ENTER","SOUTH")+"   Plot course",Vector2(x+14,844),28,GOLD)
 	label(key("TAB","WEST")+"   Close",Vector2(x+362,844),26)
 	label("Steer to take control",Vector2(x+1128,844),25,MUTED,2)
-	if f.known_sites()==7: label("Find Choir   /   Buoy + wreck",Vector2(x+24,739),24,CYAN)
+	if f.lesson.phase:
+		label(key("UP / DOWN","PAD UP / DOWN")+"    Select Vesper Port at the top, then "+key("ENTER","SOUTH")+" to plot.",Vector2(x+24,742),27,CYAN)
+	elif f.known_sites()==7: label("Find Choir   /   Buoy + wreck",Vector2(x+24,739),24,CYAN)
 
 func choice():
 	backdrop()
@@ -512,6 +531,7 @@ func choice():
 	label(key("ENTER","SOUTH")+"   Confirm permanent choice",Vector2(x,686),24,GOLD)
 
 func dock():
+	if f.lesson.phase: opening.dock(self)
 	var x := mid.x-569.
 	var p := f.pilot
 	var page: int = game.page
@@ -570,7 +590,8 @@ func dock():
 	label("   +   ".join(kits) if kits.size() else "NO UTILITIES FITTED",Vector2(x+1125,723),24,CYAN,2)
 	panel(x-18,775,1170,101)
 	label(desc,Vector2(x+12,815),25,PALE,0,BODY)
-	label(key("LEFT / RIGHT","PAD L / R")+"    Tabs      "+key("ENTER","SOUTH")+"    Select      "+key("C","EAST")+"    Launch",Vector2(x+12,855),23,GOLD)
+	var departure := "Finish practice" if game.practice else "Launch"
+	label(key("LEFT / RIGHT","PAD L / R")+"    Tabs      "+key("ENTER","SOUTH")+"    Select      "+key("C","EAST")+"    "+departure,Vector2(x+12,855),23,GOLD)
 	label(key("T","NORTH")+"    Workshop",Vector2(x+1124,854),24,CYAN,2)
 
 func pause_screen():
@@ -581,7 +602,14 @@ func pause_screen():
 	var choices := ["Resume","Invert pitch","Steering","Graphics","Music","Save & exit to title"]
 	var settings := ["","ON" if f.invert else "OFF","%d%%"%roundi(f.sensitivity*100),
 		game.quality.to_upper(),"ON" if game.profile.music else "OFF",""]
-	for i in choices.size(): entry(Vector2(x,201+72*i),460,choices[i],settings[i],game.cursor==i)
+	if f.lesson.phase:
+		choices.append("End guidance")
+		settings.append("")
+		if game.practice:
+			choices[5]="End practice"
+			choices.pop_back()
+			settings.pop_back()
+	for i in choices.size(): entry(Vector2(x,193+65*i),460,choices[i],settings[i],game.cursor==i)
 	label("FLIGHT MANUAL",Vector2(x+531,156),35,GOLD)
 	var keys := ["WASD","IJKL","SPACE","F","SHIFT / CTRL","T","TAB","ENTER","C","V","G"]
 	var pad := ["L STICK / PAD","R STICK","R2","R1","L1 / L2","NORTH","WEST","SOUTH","EAST","SELECT","L3"]

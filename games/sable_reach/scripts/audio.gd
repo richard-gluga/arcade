@@ -48,7 +48,7 @@ func _ready():
 		var voice := AudioStreamPlayer.new()
 		pool.append(voice)
 		add_child(voice)
-	samples = {"gun":sound(.18,935,64,.33),"missile":sound(.57,125,1660,.66),
+	samples = {"knock":sound(.21,170,42,.31),"gun":sound(.18,935,64,.33),"missile":sound(.57,125,1660,.66),
 		"enemy":sound(.19,310,88,.25),"blast":sound(.94,158,28,.81),
 		"impact":sound(.43,220,45,.79),"ui":sound(.086,530,870,.06),
 		"reward":sound(.36,498,1160,.12),"launch":sound(.67,36,284,.62)}
