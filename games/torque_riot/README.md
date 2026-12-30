@@ -142,7 +142,7 @@ The first glance in the garage should show each vehicle’s outline, its weapon 
 
 ## Play on desktop or handheld
 
-From the arcade root, run `./games/torque_riot/run.sh` with Godot 4.8. Add `--full` to preview the Android renderer at full detail. Use `./build/build_apk.sh torque_riot` for a local debug-signed arm64 APK. The game needs a controller on Android. It runs offline.
+From the arcade root, run `./games/torque_riot/run.sh` with Godot 4.8. Add `--full -- --quality=full` to preview the Android renderer at full detail. Use `./build/build_apk.sh torque_riot` for a local debug-signed arm64 APK. The game needs a controller on Android. It runs offline.
 
 | Action | RG477V caps | Keyboard |
 | --- | --- | --- |
@@ -186,7 +186,13 @@ OpenAI Sound generated an original instrumental. The brief called for energetic 
 Run these commands from the arcade root. The launcher imports assets on first use.
 
 ```sh
-./games/torque_riot/tests/check.sh
+(
+  export XDG_DATA_HOME="$(mktemp -d)"
+  for test in pilot drivers vehicles economy events fleet balance tracks campaign check
+  do
+    TRIAL=check ./games/torque_riot/run.sh --headless --script "res://tests/$test.gd" -- --pad --quality=performance || exit 1
+  done
+)
 ./games/torque_riot/run.sh -- --demo
 ./games/torque_riot/run.sh --headless --script tests/pace_check.gd
 CAPTURE_DIR="$PWD/build/dist/_captures/torque_riot/fleet" ./games/torque_riot/run.sh --resolution 1600x1200 --audio-driver Dummy --script tests/lineup.gd -- --quality=full

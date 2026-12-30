@@ -62,10 +62,6 @@ elif [[ "$force_full" != "1" && "$is_non_interactive" -eq 0 ]]; then
   use_debug_defaults=1
 fi
 
-if [[ "$force_full" == "1" && "$has_quality_arg" -eq 0 && "$is_non_interactive" -eq 0 ]]; then
-  user_args+=(--quality=full)
-fi
-
 if [[ "$use_debug_defaults" -eq 1 ]]; then
   if [[ "$has_render_method" -eq 0 && "${PLAYTEST_VULKAN:-0}" != "1" ]]; then
     engine_args=(--rendering-method gl_compatibility "${engine_args[@]}")

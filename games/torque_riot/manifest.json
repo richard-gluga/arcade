@@ -122,6 +122,6 @@
   },
   "testing": {
     "run_command": "./games/torque_riot/run.sh",
-    "check_command": "./games/torque_riot/tests/check.sh"
+    "check_command": "XDG_DATA_HOME=\"$(mktemp -d)\" ./games/torque_riot/run.sh --headless --script res://tests/check.gd -- --pad --quality=performance"
   }
 }

@@ -6,6 +6,10 @@ var game: Game
 var checks := 0
 
 func _initialize():
+	if FileAccess.file_exists(Game.SAVE):
+		push_error("Use an empty test profile to protect existing saves.")
+		quit(1)
+		return
 	call_deferred("run")
 
 func check(value: bool, message: String):
