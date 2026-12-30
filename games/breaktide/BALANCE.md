@@ -114,7 +114,7 @@ Also tested light and heavy specials in 0.3.1. The highest win rate for a single
 These commands describe the 0.3.1 roster with Godot 4.8. Each sample covered 396 matches then and covers 468 in 0.4.0. Use `--single` for individual rounds. Add `--csv` to get one line per match beginning with `bout,` followed by sample, level, left and right fighter IDs, left and right wins, draws, timeouts, frames and cumulative health difference. The report combines runs with disjoint sample indices.
 
 ```sh
-./tests/check.sh
+./run.sh --headless --audio-driver Dummy --script tests/check.gd
 godot --headless --script tests/balance.gd -- --first=0 --samples=24
 godot --headless --script tests/balance.gd -- --first=100 --samples=48 --csv
 for strength in 0 1 2; do

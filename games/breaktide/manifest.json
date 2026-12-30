@@ -108,6 +108,6 @@
   },
   "testing": {
     "run_command": "./games/breaktide/run.sh",
-    "check_command": "./games/breaktide/tests/check.sh"
+    "check_command": "./games/breaktide/run.sh --headless --audio-driver Dummy --script tests/check.gd"
   }
 }
