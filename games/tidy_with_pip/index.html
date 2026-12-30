@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffedca">
+  <title>Tidy Up with Pip · Open Slop Arcade</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main aria-label="Tidy Up with Pip">
+    <div id="play">
+      <canvas id="room" aria-hidden="true"></canvas>
+      <button id="sound" class="round" aria-label="Sound" aria-pressed="true">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M6 15h7L24 6q4-2 4 3v30q0 5-4 3L13 33H6q-4 0-4-4V19q0-4 4-4"/>
+          <g fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round">
+            <path id="waves" d="M34 16q7 8 0 16M40 10q12 14 0 28"/>
+            <path id="quiet" d="M34 18l11 12m0-12L34 30"/>
+          </g>
+        </svg>
+      </button>
+      <button id="pause" class="round" aria-label="Pause">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <rect x="9" y="5" width="11" height="38" rx="5"/>
+          <rect x="28" y="5" width="11" height="38" rx="5"/>
+        </svg>
+      </button>
+      <button class="round" id="house" aria-label="Visit Pip’s house">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M2 22L21 5Q24 2 27 5L46 22Q48 28 40 28V40Q40 44 36 44H29V29H19V44H11Q7 44 7 40V28Q-1 28 2 22"/></svg>
+      </button>
+      <button class="round" id="music" aria-label="Play cleanup song" aria-pressed="false">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 11L43 4V34C43 46 24 45 26 36Q27 29 37 30V16L19 20V38Q19 46 9 46C-4 46-1 30 13 32Z"/></svg>
+      </button>
+      <div id="stage">
+      <p id="cue" role="status"></p>
+      <button id="pip" aria-label="Ask Pip for help"><canvas></canvas></button>
+      <div id="activity"></div>
+      <div id="things" role="group" aria-label="Things on the rug"></div>
+      <div id="homes" role="group" aria-label="Where things belong"></div>
+      <svg id="guide" aria-hidden="true"><path/><path/></svg>
+      <div id="count" aria-hidden="true"></div>
+      <div id="reward" hidden><canvas></canvas></div>
+      <div id="finish" hidden>
+        <button class="action" id="try">My turn</button>
+      <button id="next" class="action" hidden>
+        <span>Next</span>
+        <svg viewBox="0 0 50 50" aria-hidden="true">
+          <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="9" d="M6 25h36M26 9l16 16-16 16"/>
+        </svg>
+      </button>
+      </div>
+      </div>
+      <section id="album" aria-label="Pip’s Happy Home" hidden></section>
+      <section id="mission" aria-label="Your turn at home" hidden></section>
+    </div>
+    <section id="break" aria-label="Paused" hidden>
+      <button class="action" id="resume">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 8q0-6 6-3l26 16q4 3 0 6L16 43q-6 3-6-3Z"/></svg>
+        Play
+      </button>
+    </section>
+  </main>
+</body>
+</html>
