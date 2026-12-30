@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "id": "breaktide",
+  "title": "Breaktide",
+  "tagline": "Challenge six trophy rivals and take Regent’s crown in a 19-fighter showdown.",
+  "description": "Take on five rivals in Tournament, then face Regent at Moonveil Keep. Retry a lost bout or continue from your last win. Beat the boss to play as Regent. Enter optional Trophy Trials to unlock six more fighters. Throw Crag, land a Surge on Luma or beat Hex in 20 seconds. Choose from eleven arenas for a six-button duel. Fight through a shower of sparks in Cinder Forge or under the northern lights on Aurora Pass. Catch a rival with Mako’s returning blade, break a guard with Brass or reverse a punch with Sumi. Chain jabs into launchers and spend a full gauge on a Surge. Pick both fighters for a first-to-two CPU duel or a shared-screen match. Practice with unlimited meter and a dummy that can guard or fight back.",
+  "version": "0.5.0",
+  "changelog": [
+    {
+      "version": "0.5.0",
+      "date": "2026-12-30",
+      "changes": [
+        "Unlock Zeph, Coral, Crag, Luma, Briar and Hex in six optional Tournament side battles.",
+        "Complete a different goal in each fight. Track it on the HUD, retry freely and jump straight into Practice with a new fighter.",
+        "Trophies and access to trials carry over between runs. Returning champions can challenge all six rivals immediately."
+      ]
+    },
+    {
+      "version": "0.4.0",
+      "date": "2026-12-30",
+      "changes": [
+        "Fight through six Tournament bouts with saved progress and unlimited retries.",
+        "Defeat Regent at Moonveil Keep to unlock the thirteenth fighter, his diving Undertow shot and four-hit King Tide."
+      ]
+    },
+    {
+      "version": "0.3.2",
+      "date": "2026-12-30",
+      "changes": [
+        "All twelve fighters have smoother strikes, throws and combos, with new trails and lighting for their special moves.",
+        "Read blocks, grabs and finishers at a glance. Follow returning blades and bouncing shots along their flight paths.",
+        "Quick throws and Surges register between frames. Double-taps during a hit freeze carry into the next tick."
+      ]
+    },
+    {
+      "version": "0.3.1",
+      "date": "2026-12-30",
+      "changes": [
+        "Rebalanced all twelve fighters, including Rook’s armor, Mako’s returning blade and Brass’s grab.",
+        "Dash forward to deflect ordinary shots. Escape repeated corner jabs and punish missed rising attacks.",
+        "Multi-hit specials build less meter and Surges no longer refill their own gauge."
+      ]
+    },
+    {
+      "version": "0.3.0",
+      "date": "2026-12-30",
+      "changes": [
+        "Ten new arenas join Lantern Quay, with animated scenery, weather and landing effects.",
+        "Preview the stages, choose at random or change locations from Pause without resetting the match."
+      ]
+    },
+    {
+      "version": "0.2.0",
+      "date": "2026-12-30",
+      "changes": [
+        "Mako, Brass, Peony, Volt, Sumi and Taiga join the roster with 24 new special moves and Surges.",
+        "See all twelve fighters on one selection screen and open the move list for a tip on your fighter."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "date": "2026-12-30",
+      "changes": [
+        "Fight as Flint, Rill, Rook, Nyx, Kite or Vex at Lantern Quay.",
+        "Play against three CPU levels, face a friend locally or practice with a configurable dummy."
+      ]
+    }
+  ],
+  "created_at": "2026-12-30T05:09:00Z",
+  "license": "MIT",
+  "authors": ["Open Slop Arcade"],
+  "tier": "sandbox",
+  "engine": {"type": "godot", "version": "4.8", "entry": "project.godot", "renderer": "mobile"},
+  "platforms": ["android", "linux-x86_64"],
+  "devices": [
+    {
+      "profile": "rg477v", "status": "supported", "fps_target": 60, "aspect_ratios": ["4:3","16:9"],
+      "notes": "Desktop layout and input simulation checked. Physical handheld testing pending."
+    },
+    {
+      "profile": "android-arm64", "status": "supported", "fps_target": 60, "aspect_ratios": ["4:3","16:9"],
+      "notes": "Requires an external gamepad or keyboard on touch-only devices."
+    },
+    {
+      "profile": "linux-desktop", "status": "supported", "fps_target": 60, "aspect_ratios": ["4:3","16:9"]
+    }
+  ],
+  "controls": {
+    "primary": "gamepad",
+    "supported": ["gamepad","keyboard"],
+    "players": {"min": 1, "max": 2, "modes": ["solo","shared-screen"]}
+  },
+  "categories": ["action","arcade"],
+  "tags": ["2d","fighting","versus","local-multiplayer","martial-arts","offline","anbernic-rg477v"],
+  "monetization": {"price_usd": 0, "ads": false, "iap": false, "dlc": false},
+  "permissions": {"network": false},
+  "ai_disclosure": {
+    "tools": ["OpenAI Codex","ImageGen","Sound"],
+    "scope": ["code","2d-art","sfx","music","level-design","writing","testing"],
+    "prompts_doc": "ARTWORK.md",
+    "notes": "Original stages and portraits, rigged cel artwork, combat, effects, instrumental music and tests."
+  },
+  "media": {
+    "icon": "art/icon.svg",
+    "cover": "store/cover.webp",
+    "screenshots": ["store/screen_1.webp","store/screen_2.webp","store/screen_3.webp","store/screen_4.webp","store/screen_5.webp","store/screen_6.webp","store/screen_7.webp","store/screen_8.webp"],
+    "trailer": "store/trailer.mp4"
+  },
+  "testing": {
+    "run_command": "./games/breaktide/run.sh",
+    "check_command": "./games/breaktide/tests/check.sh"
+  }
+}
