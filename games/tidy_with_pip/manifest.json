@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "id": "tidy_with_pip",
+  "title": "Tidy Up with Pip",
+  "tagline": "Play, count and tidy up seven rooms with Pip the wombat!",
+  "description": "Build a tower, draw a picture and have a picnic with Pip. Ten short activities for ages 3–4 teach children to sort by kind, colour, size and pattern. Tap or drag, count along and decorate Pip’s house. Includes spoken hints, a cleanup tune and optional little jobs to try at home. No reading or timers.",
+  "version": "2.0.0",
+  "created_at": "2026-12-30T10:41:00Z",
+  "changelog": [
+    {
+      "version": "2.0.0",
+      "date": "2026-12-30",
+      "changes": [
+        "Explore seven rooms with ten play-and-tidy activities, spoken counting, matching games and collectible decorations.",
+        "Join Pip for a cleanup tune and optional jobs at home. The game remembers unfinished activities."
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-12-30",
+      "changes": [
+        "Help Pip tidy up after playtime, dressing up and drawing with picture clues and spoken hints."
+      ]
+    }
+  ],
+  "authors": ["Open Slop Arcade"],
+  "license": "MIT",
+  "tier": "sandbox",
+  "engine": {
+    "type": "web-static",
+    "version": "es2022",
+    "entry": "index.html",
+    "renderer": "canvas2d"
+  },
+  "platforms": ["web"],
+  "devices": [
+    {
+      "profile": "web-desktop",
+      "status": "supported",
+      "fps_target": 60,
+      "aspect_ratios": ["4:3", "16:9", "responsive"],
+      "notes": "Mouse, keyboard or standard browser gamepad."
+    },
+    {
+      "profile": "web-mobile",
+      "status": "supported",
+      "fps_target": 60,
+      "aspect_ratios": ["4:3", "16:9", "9:16", "responsive"],
+      "notes": "Tap or drag in either orientation. Desktop touch previews only."
+    }
+  ],
+  "controls": {
+    "primary": "touch",
+    "supported": ["touch", "mouse", "keyboard", "gamepad"],
+    "players": {"min": 1, "max": 1, "modes": ["solo"]}
+  },
+  "categories": ["puzzle", "simulation"],
+  "tags": ["kids", "early-learning", "sorting", "clean-up", "cozy", "2d", "instant-play", "offline"],
+  "media": {
+    "icon": "store/icon.webp",
+    "cover": "store/cover.webp",
+    "screenshots": ["store/screen_1.webp", "store/screen_2.webp", "store/screen_3.webp", "store/screen_4.webp", "store/screen_5.webp"]
+  },
+  "monetization": {"price_usd": 0, "ads": false, "iap": false, "dlc": false},
+  "permissions": {"network": false},
+  "ai_disclosure": {
+    "tools": ["Codex", "OpenAI Sound"],
+    "scope": ["code", "2d-art", "sfx", "music", "level-design", "writing", "testing"],
+    "prompts_doc": "README.md",
+    "notes": "Codex helped create the game, Canvas artwork, prompts, sound effects and tests. OpenAI Sound generated the spoken prompts and original instrumental used for the tune and notes."
+  },
+  "testing": {
+    "run_command": "python3 -m http.server 8000 --bind 127.0.0.1",
+    "check_command": "node --test games/tidy_with_pip/tests/*.test.mjs"
+  }
+}
