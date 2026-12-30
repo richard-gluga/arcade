@@ -15,9 +15,17 @@ func setup():
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game.set_physics_process(false)
-	game.garage.age = 0.86
-	game.pad = false
+	game.profile.stars = 20
+	game.pad = true
+	game.profile.buttons = "RG477V"
 	frame = 0
+
+func showcase(driver: int, kart: int, paint: int):
+	var p = game.profile
+	p.driver = driver
+	p.kart = kart
+	p.paint = paint
+	game.garage.select(p)
 
 func drive():
 	var r = game.race
@@ -68,12 +76,15 @@ func _process(_dt):
 	if frame<0:
 		return false
 	match frame:
-		40: start(0,0,0)
-		210: start(3,2,2)
-		286: start(0,6,4,true)
-		380: start(8,5,1)
-		461: start(6,7,5)
-		570:
+		0: showcase(1,1,1)
+		27: showcase(3,3,5)
+		54: showcase(4,4,3)
+		81: start(0,0,0)
+		251: start(3,2,2)
+		327: start(0,6,4,true)
+		421: start(8,5,1)
+		502: start(6,7,5)
+		600:
 			game.sound.stop_all()
 			quit()
 	if game.race:

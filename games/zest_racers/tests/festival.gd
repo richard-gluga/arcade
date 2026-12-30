@@ -11,6 +11,7 @@ func check(value, reason):
 
 func _initialize():
 	items()
+	pickups()
 	skills()
 	events()
 	competition()
@@ -25,7 +26,15 @@ func items():
 		p.held = item
 		b.s = p.s+5
 		b.x = p.x
-		p.history = [Vector4(1,10,0.1,34)]
+		if item==Race.REWIND:
+			# Old saves can contain a position on the road before the fork.
+			p.s = r.track.cut.start+37
+			p.x = r.track.cut.lane
+			p.branch = true
+			p.history = [Vector4(1,p.s-60,0.1,34)]
+			p.route_history = [false]
+			p.spin = 0.5
+			p.jammed = 1.0
 		r.activate(0)
 		check(p.held<0,"consume "+str(item))
 		match item:
@@ -51,14 +60,19 @@ func items():
 			Race.SLOW:
 				check(b.slow>0,"slow")
 			Race.REWIND:
-				check(p.x==1 and p.s==10 and p.boost>2,"rewind")
+				check(p.branch and p.x==r.track.cut.lane and p.s==r.track.cut.start+37,"rewind preserves pass and route")
+				check(not p.spin and not p.jammed and p.boost>2,"rewind recovers in place")
 			Race.DISCO:
 				check(b.disco>0,"dance")
 			Race.PORTAL:
 				var s: float = r.objects[0].s
 				p.s = s
+				var rival_s: float = b.s
 				r.advance_objects(DT)
-				check(p.s>s+30 and b.s>s+30,"shared shortcut")
+				check(p.s==s and b.s==rival_s and p.boost>2 and b.boost>2,"shared boost without a jump")
+				p.gate_cd = 0
+				r.advance_objects(DT)
+				check(p.turbo_count==1 and b.turbo_count==1,"one boost per kart per gate")
 	var r := Race.new()
 	var p = r.cars[0]
 	r.spawn_object(1,Race.BEE,p.x,65,2.1)
@@ -66,12 +80,55 @@ func items():
 	r.advance_objects(DT)
 	check(p.warning>0,"rear threat")
 	r.order = [0,1,2,3,4,5]
-	var found := false
+	var seen := {}
 	for n in 200:
-		check(r.draw_item(0)!=Race.PORTAL,"leader bag")
-		if r.draw_item(5)==Race.PORTAL:
-			found = true
-	check(found,"comeback bag")
+		var state := r.rng.state
+		var item := r.draw_item(0)
+		r.rng.state = state
+		check(item==r.draw_item(5),"same roll for first and last")
+		seen[item] = true
+	check(seen.size()==Race.POWERS.size(),"full circuit item pool")
+
+func pickups():
+	var r := Race.new()
+	var c = r.cars[0]
+	c.s = r.track.gates[0]+0.1
+	c.x = 0.0
+	r.activate(0)
+	check(c.item_status=="NO ITEM" and r.events.is_empty(),"empty press")
+	r.collect(0,c.s-0.2)
+	var first: int = c.held
+	r.message(0,"LAP 2!")
+	check(first>=0 and c.item_status=="PICKED UP" and c.item_flash>0 and r.events==["pickup"],"one pickup cue survives lap message")
+	c.item_flash = 0.0
+	c.s = r.track.gates[1]+0.1
+	var seed_before := r.rng.state
+	r.collect(0,c.s-0.2)
+	check(c.held==first and c.item_status=="SLOT FULL" and r.cooldowns[4]==0 and r.rng.state==seed_before,"full slot leaves orange and RNG alone")
+	c.spin = 0.4
+	c.held = Race.CHICKEN
+	r.activate(0)
+	check(c.held==Race.CHICKEN and r.objects.is_empty(),"spin holds item")
+	c.spin = 0.0
+	r.activate(0)
+	check(c.held<0 and c.last_item==Race.CHICKEN and c.item_status=="FIRED","shot confirmation")
+	c.jump = 0.4
+	r.collect(0,c.s-0.2)
+	check(c.held<0,"jump misses orange")
+	c.jump = 0.0
+	r.collect(0,c.s-0.2)
+	check(c.held>=0 and c.item_status=="PICKED UP","new orange replaces shot confirmation")
+	r.activate(0)
+	r.collect(0,c.s-0.2)
+	check(c.held<0 and r.events.count("pickup")==2,"no duplicate pickup during cooldown")
+	var arena := Race.new(0,0,0,10,1,false,942,{"mode":Race.BATTLE})
+	c = arena.cars[0]
+	arena.activate(0,true)
+	check(c.item_status=="FIRED","battle ignores rear modifier")
+	c.x = arena.track.gates[0].x
+	c.s = arena.track.gates[0].y
+	arena.collect(0,c.s)
+	check(c.held>=0 and c.item_status=="PICKED UP" and arena.events.count("pickup")==1,"battle pickup feedback")
 
 func skills():
 	for i in 8:
@@ -129,6 +186,9 @@ func events():
 			for key in Race.TIMERS:
 				c[key] = 0.0
 			r.track.interact(r,0,c.s-0.1,DT)
+			check(c.s==z.s and c.x==pos.x,"zone moved kart "+r.track.NAMES[z.type])
+			if z.type==r.track.FALLS:
+				check(c.boost>2 and c.warp,"waterfall rewards driving through")
 			check(c.hit or c.jump or c.warp or (z.type==r.track.EXPRESS and c.boost>1.9),"zone "+r.track.NAMES[z.type])
 	var cut := Race.new(0,0,0,0,1,false,12,{"mode":Race.CUT})
 	cut.countdown = 0.0

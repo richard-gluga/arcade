@@ -42,10 +42,8 @@ func pickup(race,i: int):
 	for n in gates.size():
 		if race.cooldowns[n]<=0 and gates[n].distance_squared_to(Vector2(c.x,c.s))<11:
 			race.cooldowns[n] = 4.0
-			c.held = race.draw_item(i)
+			race.take_item(i)
 			c.wait = [2.65,1.65,0.88][race.difficulty]+0.12*(i%3) if i>=race.humans else 0.0
-			if i<race.humans:
-				race.events.append("pickup")
 			return
 
 func resolve(pos: Vector2, radius: float) -> Vector2:
@@ -87,7 +85,7 @@ func drive(race,i: int,dt: float,cmd: Array):
 		steer = 0
 	if c.disco:
 		steer += sin(race.time*14)
-	c.steer = move_toward(c.steer,steer,dt*(2.0 if c.ice else 7.0))
+	c.steer = race.steer_toward(i,steer,7.0,dt)
 	c.angle = wrapf(c.angle+dt*c.steer*(3.9 if cmd[3] else 2.65)*(stats[2]/1.29 if i<race.humans else 1.0),-PI,PI)
 	var heading := Vector2(sin(c.angle),cos(c.angle))
 	if c.boost:

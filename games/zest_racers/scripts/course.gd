@@ -16,7 +16,7 @@ var zones := []
 const Bypass = preload("res://scripts/shortcut.gd")
 var cut: Bypass
 enum {WAVE,DOLPHIN,FALLS,MELON,BRIDGE,DUST,JELLY,RIDE,RAFT,FISH,VENT,DUCK,ORBIT,SNOWBALL,ICE_SHEET,DRONE,HONEY,TAXI,EXPRESS}
-const NAMES = ["Wave","Dolphin","Falls cut","Melon","Drawbridge","Dust devil","Jelly road","Spinner","Cloud pad","Puffer","Eruption","Duck","Low gravity","Snowball","Ice sheet","Queen bee","Honey spill","Taxi","Fast lane"]
+const NAMES = ["Wave","Dolphin","Falls boost","Melon","Drawbridge","Dust devil","Jelly road","Spinner","Cloud pad","Puffer","Eruption","Duck","Low gravity","Snowball","Ice sheet","Queen bee","Honey spill","Taxi","Fast lane"]
 const GROUPS = [[WAVE,DOLPHIN,FALLS],[MELON,BRIDGE,DUST],[JELLY,RIDE,RAFT],[FISH,FISH,WAVE],[VENT,DUST,VENT],[DUCK,RIDE,DUCK],[ORBIT,ORBIT,ORBIT],[SNOWBALL,ICE_SHEET,SNOWBALL],[DRONE,HONEY,DRONE],[TAXI,EXPRESS,TAXI]]
 const WIDTHS = [3.7,2.35,3.4,3.2,4.0,2.9,4.2,2.6,3.65,2.9,3.8,3.8,5.2,3.1,4.1,3.0,3.6,3.4,3.0]
 
@@ -34,7 +34,7 @@ const RUNS = [
 	[[78,243,473,669,845,1106,1260], [[126,4],[168,0],[204,-4],[412,5],[574,-4],[708,4],[821,-4],[953,4],[1187,-4]], [[271,-4],[525,0],[862,-4],[1070,5]], [223,353,381,617,731,906,991,1044,1150,1290]]
 ]
 const TIPS = [
-	"Take the right waterfall for a 48 m warp",
+	"Take the right waterfall for a long boost",
 	"Cross a raised bridge on the left for turbo",
 	"Flip on jelly for a longer landing boost",
 	"Duck under a high puffer for a shield",
@@ -219,10 +219,9 @@ func interact(race,i: int,old: float,dt: float):
 			continue
 		match kind:
 			FALLS:
-				c.s += 48
 				c.warp = 0.53
 				c.immune = maxf(c.immune,1.4)
-				race.chain(i,"FALLS CUT!",1.35)
+				race.chain(i,"FALLS BOOST!",2.8)
 			JELLY,RAFT:
 				race.jump(i,1.44,4.6)
 				race.chain(i,"BOING!",0.75)
@@ -259,5 +258,4 @@ func interact(race,i: int,old: float,dt: float):
 					continue
 				if bridge:
 					c.splash = 1.35
-					c.x = -pos.x
 				race.message(i,NAMES[kind].to_upper()+"!")

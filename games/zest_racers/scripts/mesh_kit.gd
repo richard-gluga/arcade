@@ -4,6 +4,7 @@ var points := PackedVector3Array()
 var normals := PackedVector3Array()
 var colors := PackedColorArray()
 var indices := PackedInt32Array()
+var uv := PackedVector2Array()
 var frame := Transform3D.IDENTITY
 static var paint: StandardMaterial3D
 
@@ -76,9 +77,10 @@ func tube(a: Vector3, b: Vector3, r: float, color: Color, top := -1.0, sides := 
 		var na := (n+tilt).normalized()
 		if i<sides:
 			var k := points.size()
-			cell(k,6,true)
+			# Each end is a triangle fan. Skip the second, zero-area
+			# triangle where the two centre vertices coincide.
+			indices.append_array(PackedInt32Array([k+6,k+7,k+1,k+4,k+10,k+5]))
 			cell(k+2,6,true)
-			cell(k+4,6,true)
 		vertex(a,-axis,color)
 		vertex(a+n*r,-axis,color)
 		vertex(a+n*r,na,color)
@@ -93,6 +95,8 @@ func finish(parent: Node3D, shadows := true) -> MeshInstance3D:
 	data[Mesh.ARRAY_NORMAL] = normals
 	data[Mesh.ARRAY_COLOR] = colors
 	data[Mesh.ARRAY_INDEX] = indices
+	if not uv.is_empty():
+		data[Mesh.ARRAY_TEX_UV] = uv
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
 	if not paint:
@@ -108,3 +112,29 @@ func finish(parent: Node3D, shadows := true) -> MeshInstance3D:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(node)
 	return node
+
+# Cut a solid badge or fin from a silhouette in the local XY plane.
+func cutout(p: Vector3, outline: PackedVector2Array, depth: float, color: Color, rot := Basis.IDENTITY):
+	if Geometry2D.is_polygon_clockwise(outline):
+		outline.reverse()
+	var triangles := Geometry2D.triangulate_polygon(outline)
+	var normal: Vector3 = rot.z
+	var half := normal*depth*0.5
+	for side in [-1,1]:
+		var base := points.size()
+		for v in outline:
+			vertex(p+rot*Vector3(v.x,v.y,0)+side*half,side*normal,color)
+		for i in range(0,triangles.size(),3):
+			indices.append(base+triangles[i])
+			indices.append(base+triangles[i+(2 if side>0 else 1)])
+			indices.append(base+triangles[i+(1 if side>0 else 2)])
+	for i in outline.size():
+		var a := p+rot*Vector3(outline[i-1].x,outline[i-1].y,0)
+		var b := p+rot*Vector3(outline[i].x,outline[i].y,0)
+		quad(a-half,a+half,b+half,b-half,color)
+
+func star(p: Vector3, radius: float, color: Color, rot := Basis.IDENTITY):
+	var points_2d := PackedVector2Array()
+	for i in 10:
+		points_2d.append(Vector2.DOWN.rotated(i*PI/5)*radius*(0.51 if i%2 else 1.0))
+	cutout(p,points_2d,radius*0.32,color,rot)

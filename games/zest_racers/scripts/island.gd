@@ -1,4 +1,5 @@
 extends Node3D
+const Asphalt = preload("res://scripts/asphalt.gd")
 const Kit = preload("res://scripts/mesh_kit.gd")
 const WHITE = Color("fffadf")
 const CORAL = Color("ff394a")
@@ -29,8 +30,10 @@ func build(course):
 	add_child(overpass)
 	overpass.build(track)
 	var palm := palm_mesh()
+	var repeat: float = roundf(track.length/41.0)/track.length
 	for sector in range(0,ceili(track.length),48):
 		var k := Kit.new()
+		var road := Kit.new()
 		var trees := []
 		for i in range(sector,mini(sector+48,ceili(track.length)),2):
 			var a: Transform3D = track.pose(i)
@@ -41,13 +44,16 @@ func build(course):
 				for z in track.zones:
 					if z.type==track.BRIDGE and absf(i+1-z.s)<5:
 						bridge = true
-			strip(k,a,b,0.0 if bridge else -8.55,8.55,0,0,asphalt)
+			Asphalt.segment(road,a,b,i,minf(i+2,track.length),repeat,bridge,asphalt)
 			if i%12==0 and not bridge:
-				strip(k,a,b,-0.1,0.1,0.016,0.016,Color("a5a7bf"))
+				strip(k,a,b,-0.12,0.12,0.016,0.016,asphalt.lerp(WHITE,0.52))
 			for s in [-1,1]:
-				strip(k,a,b,s*7.98,s*8.26,0.014,0.014,WHITE)
-				strip(k,a,b,s*8.5,s*9.33,0.0,0.08,CORAL if checker else WHITE)
-				strip(k,a,b,s*9.33,s*15.5,0.08,0.08,turf)
+				strip(k,a,b,s*7.92,s*8.15,0.014,0.014,WHITE)
+				var rim := CORAL if checker else WHITE
+				strip(k,a,b,s*8.46,s*8.64,0.01,0.115,rim.darkened(0.16))
+				strip(k,a,b,s*8.64,s*9.28,0.115,0.115,rim)
+				strip(k,a,b,s*9.28,s*9.46,0.115,0.08,rim.darkened(0.29))
+				strip(k,a,b,s*9.46,s*15.5,0.08,0.08,turf if (i/6)%2 else turf.darkened(0.065))
 				strip(k,a,b,s*15.5,s*17.5,0.08,-0.6,turf.darkened(0.24))
 				strip(k,a,b,s*17.5,s*18.2,-0.6,-14,Color("ec9c57") if track.id<3 else terrain)
 				if s*track.cut.lane>0 and i>=track.cut.start-10 and i<track.cut.end+10:
@@ -56,16 +62,18 @@ func build(course):
 				var outer: bool = s*bend < -0.009
 				var wall: float = 1.0 if outer else 0.56
 				var tint := WHITE if (i/4)%2==0 else (SUN if outer else border)
-				strip(k,a,b,s*11.87,s*11.87,0.06,wall,tint)
+				strip(k,a,b,s*11.87,s*11.87,0.06,0.23,NAVY)
+				strip(k,a,b,s*11.87,s*11.87,0.23,wall,tint)
 				strip(k,a,b,s*11.87,s*12.41,wall,wall,tint)
 				if outer and i%12==0:
 					k.frame = track.pose(i,s*12.45)
 					k.box(Vector3(0,1.8,0),Vector3(0.19,3.4,0.18),NAVY)
 					k.frame.basis = k.frame.basis.rotated(k.frame.basis.y,-s*0.62)
-					k.box(Vector3(0,2.43,0),Vector3(3.65,2.04,0.19),NAVY,0.09)
+					k.box(Vector3(0,2.43,0),Vector3(3.68,2.16,0.19),WHITE,0.09)
+					k.box(Vector3(0,2.43,0.068),Vector3(3.48,1.96,0.12),NAVY)
 					for x in [-0.66,0.66]:
 						for y in [-1,1]:
-							k.box(Vector3(x,2.43+y*0.33,0.11),Vector3(1.16,0.43,0.06),LEMON,0,Basis(Vector3.FORWARD,-s*y*0.74))
+							k.box(Vector3(x,2.43+y*0.33,0.15),Vector3(1.16,0.43,0.06),LEMON,0,Basis(Vector3.FORWARD,-s*y*0.74))
 				if track.id==9:
 					strip(k,a,b,s*8.48,s*8.75,0.1,0.1,Color("ff26cd") if s>0 else MINT)
 					if i%12==0:
@@ -82,10 +90,15 @@ func build(course):
 					tree.basis = Basis(Vector3.UP,rng.randf()*TAU).scaled(Vector3.ONE*rng.randf_range(0.8,1.45))
 					trees.append(tree)
 				if i%6==0:
-					k.frame = track.pose(i,s*13.65)
-					k.oval(Vector3(0,0.17,0),Vector3(1.49,1.23,1.62),terrain,8,5)
-					k.oval(Vector3(-s,0.99,0.26),Vector3(0.78,0.79,0.9),turf.lightened(0.13),8,5)
-					k.oval(Vector3(-s*1.38,1.54,0.4),Vector3.ONE*0.3,SUN,8,6)
+					var bloom := sin(i*0.61+s)
+					k.frame = track.pose(i+1.4*bloom,s*(14.1+0.26*bloom))
+					k.oval(Vector3(0,0.17,0),Vector3(1.49,1.15+0.48*bloom,1.8),terrain,8,5)
+					k.oval(Vector3(-s*0.86,0.58,0.78),Vector3(0.81,0.84,1.1),turf,7,4)
+					if bloom>0:
+						for j in 3:
+							var p := Vector3(-s*1.12,1.42+bloom*0.29-j*0.22,0.9-j*0.48)
+							k.oval(p,Vector3.ONE*0.24,[WHITE,LEMON,CORAL][(i/6+j)%3],6,4)
+		road.finish(self,false).material_override = Asphalt.surface()
 		k.finish(self,false)
 		if not trees.is_empty():
 			var batch := MultiMesh.new()
@@ -180,15 +193,28 @@ func colored_branch(k,j):
 func coastal_palm(k):
 	for i in 6:
 		k.tube(Vector3(0.14*i,i,0),Vector3(0.14*(i+1),i+1.02,0),0.42-0.024*i,Color("b5614b") if i%2==0 else Color("db8954"),0.35-0.022*i,8)
-	for j in 9:
-		var rot := Basis(Vector3.UP,2.4*j)
-		var slope := 0.38 if j<5 else -0.36
-		var tip := Vector3(0.84,6.3,0)
-		var col := Color("00a36c") if j<5 else Color("5cda55")
-		k.oval(tip+rot*Vector3(1.14,0.12-slope,0),Vector3(1.43,0.245,0.7),col,8,5,rot*Basis(Vector3.FORWARD,slope))
-		k.oval(tip+rot*Vector3(2.72,-0.47-slope*2.58,0),Vector3(1.41,0.147,0.57),col,8,5,rot*Basis(Vector3.FORWARD,slope+0.45))
+	var crown := Vector3(0.84,6.15,0)
+	# Fold each frond down along the spine, with a darker underside.
+	for j in 10:
+		var rot := Basis(Vector3.UP,TAU*j/5.0+0.58*float(j>=5))
+		var col := Color("079f65") if j<5 else Color("77dc40")
+		var spine := crown
+		var width := rot*Vector3(0,-0.12,0.15)
+		for step in range(1,6):
+			var t := step*0.2
+			var end := crown+rot*Vector3(t*4.3,t*(3.9+sin(j)*0.34-5.6*t)+(1.85*t if j>=5 else 0.0),0)
+			var edge := rot*Vector3(-0.38,-0.39,0.82)*maxf(0.025,sin(t*PI))
+			for side in [-1,1]:
+				var flip := Vector3(1,1,side)
+				var a := spine+width*flip
+				var b := end+edge*flip
+				var face := col.lightened(0.15*t) if side>0 else col.darkened(0.14)
+				k.quad(spine,end,b,a,face if side>0 else col.darkened(0.24))
+				k.quad(a,b,end,spine,face if side<0 else col.darkened(0.24))
+			spine = end
+			width = edge
 		if j<3:
-			k.oval(tip+rot*Vector3(0.48,-0.65,0),Vector3.ONE*0.464,SUN,10,7)
+			k.oval(crown+rot*Vector3(0.46,-0.53,0),Vector3.ONE*0.43,SUN,8,5)
 
 func aurora_point(d: int,i: int) -> Vector3:
 	var angle := TAU*d/324
@@ -258,8 +284,11 @@ func scenery():
 				k.tube(p+Vector3.UP*size*0.96,p+Vector3.UP*size*1.86,r*0.7,turf,0,8)
 				continue
 			k.oval(p,Vector3(r,size,r),terrain,14,10)
+			var base := k.colors.size()
 			k.oval(p+Vector3(0,size*0.46,0),Vector3(r*0.934,size*0.73,r*0.942),turf,14,10)
-		var cloud := Vector3(0,rng.randf_range(29,84),263)
+			for n in range(base,k.colors.size()):
+				k.colors[n] = terrain.lerp(turf,smoothstep(0.12,1.1,(k.points[n].y-p.y)/size))
+		var cloud := Vector3(0,rng.randf_range(38,88),263)
 		if track.id==7:
 			var ribbon := [Color("00f9dd"),Color("6bfacc"),Color("5aa7e6"),Color("4560bf")]
 			for n in 18:
@@ -276,7 +305,11 @@ func scenery():
 			continue
 		for j in 6:
 			var r := rng.randf_range(10,18)
-			k.oval(cloud+Vector3(14*j-39,r*0.66,0),Vector3(r*1.38,r,r) if track.id!=6 else Vector3.ONE*2.1,Color("fffefa"),12,7)
+			var puff := r*(1.0-absf(j-2.5)*0.24)
+			var base := k.colors.size()
+			k.oval(cloud+Vector3(11*j-29,puff*0.83,0),Vector3(r,puff*1.15,r),WHITE,10,6)
+			for n in range(base,k.colors.size()):
+				k.colors[n] = Color("a9cbff").lerp(WHITE,smoothstep(-4.0,7.0,k.points[n].y-cloud.y))
 		k.finish(self,false)
 	if track.id>=3:
 		return
@@ -315,6 +348,19 @@ func scenery():
 			k.tube(Vector3(0,14+j*4,0),Vector3(0,18+j*4,0),6.2-j*0.46,CORAL if j%2==0 else WHITE,5.74-j*0.46,20)
 		k.tube(Vector3(0,38,0),Vector3(0,39.1,0),5.4,NAVY,-1,20)
 		k.tube(Vector3(0,39.1,0),Vector3(0,44,0),3.1,LEMON,-1,16)
+		k.tube(Vector3(0,43.5,0),Vector3(0,44.0,0),4.6,NAVY,-1,20)
+		k.tube(Vector3(0,38.8,0),Vector3(0,39.1,0),5.45,WHITE,-1,20)
+		for j in 16:
+			var d := Basis(Vector3.UP,j*TAU/16)*Vector3(5.06,0,0)
+			var top := d+Vector3.UP*40.48
+			k.tube(d+Vector3.UP*39,top,0.09,NAVY,-1,5)
+			k.tube(top,Basis(Vector3.UP,TAU/16)*top,0.14,NAVY,-1,6)
+			if j%4==0:
+				for level in [24,32]:
+					var dir := d.normalized()
+					var porthole: Vector3 = Vector3.UP*level+dir*(6.2-(level-14)*0.115)
+					k.tube(porthole-dir*0.38,porthole+dir*0.18,1.15,NAVY)
+					k.tube(porthole+dir*0.15,porthole+dir*0.24,0.8,MINT)
 		for j in 8:
 			var d := Basis(Vector3.UP,j*TAU/8)*Vector3(3,0,0)
 			k.tube(d+Vector3(0,39,0),d+Vector3(0,44,0),0.22,NAVY)
@@ -328,7 +374,12 @@ func gate():
 	for s in [-1,1]:
 		k.tube(Vector3(10*s,0,0),Vector3(10*s,9,0),0.57,BLUE)
 		k.tube(Vector3(10*s,0,0),Vector3(10*s,3,0),0.82,SUN)
-		k.oval(Vector3(10*s,9,0),Vector3.ONE*1.22,LEMON)
+		k.tube(Vector3(10*s,2.35,0),Vector3(10*s,2.78,0),0.84,WHITE)
+		k.tube(Vector3(10*s,6.6,0),Vector3(10*s,7,0),0.72,LEMON)
+		k.oval(Vector3(10*s,9,0),Vector3.ONE*1.34,SUN)
+		for j in [-1,1]:
+			k.oval(Vector3(10*s+0.65*j,10.33,0),Vector3(0.92,0.36,0.5),MINT,10,6,Basis(Vector3.BACK,j*0.52))
+	k.box(Vector3(0,8,0),Vector3(20,2.32,0.64),SUN,0.29)
 	k.box(Vector3(0,8,0),Vector3(20,2,0.73),NAVY,0.32)
 	for x in 32:
 		for y in 2:
@@ -365,12 +416,14 @@ func pickups():
 	k.finish(self,false)
 	var orb := Kit.new()
 	orb.oval(Vector3.ZERO,Vector3(0.86,0.8,0.86),SUN,16,12)
-	orb.oval(Vector3(-0.23,0.86,0),Vector3(0.48,0.19,0.28),Color("53ea43"),12,8,Basis(Vector3.FORWARD,0.49))
-	orb.tube(Vector3(0,0,-0.856),Vector3(0,0,0.856),0.59,WHITE,-1,18)
-	orb.tube(Vector3(0,0,-0.86),Vector3(0,0,0.86),0.505,LEMON,-1,18)
+	for side in [-1,1]:
+		orb.oval(Vector3(side*0.31,0.87,0),Vector3(0.46,0.17,0.27),Color("58eb36") if side<0 else MINT,10,6,Basis(Vector3.BACK,side*0.44))
+	orb.tube(Vector3(0,0,-0.836),Vector3(0,0,0.836),0.68,WHITE,-1,24)
+	orb.tube(Vector3(0,0,-0.862),Vector3(0,0,0.862),0.57,LEMON,-1,24)
 	for i in 4:
-		var r := Basis(Vector3.BACK,i*PI*0.5)
-		orb.box(r*Vector3(0,0.25,0),Vector3(0.05,0.51,1.73),WHITE,0,r)
+		var r := Basis(Vector3.BACK,i*PI*0.25)
+		orb.box(Vector3.ZERO,Vector3(0.061,1.17,1.742),WHITE,0,r)
+	orb.tube(Vector3(0,0,-0.88),Vector3(0,0,0.88),0.12,WHITE,-1,8)
 	var model := orb.finish(self)
 	for s in track.gates:
 		for x in [-5.4,0,5.4]:
