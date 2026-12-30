@@ -400,10 +400,14 @@ PYEOF
   local pkg_slug
   pkg_slug="$(echo "$slug" | tr '[:upper:]-' '[:lower:]_' | tr -cd 'a-z0-9_')"
   [[ "$pkg_slug" =~ ^[a-z] ]] || pkg_slug="game_${pkg_slug}"
-  local pkg_id="com.richard.arcade.${pkg_slug}"
+  local pkg_id="com.opensloparcade.${pkg_slug}"
+  local manifest_ver="0.1.0"
+  if [[ -f "$game_dir/manifest.json" ]]; then
+    manifest_ver="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$game_dir/manifest.json" 2>/dev/null || echo "0.1.0")"
+  fi
 
   if [[ ! -f "$presets_file" ]]; then
-    log "No export_presets.cfg found in $slug — generating RG477V arm64-v8a preset ($pkg_id)..." >&2
+    log "No export_presets.cfg found in $slug — generating RG477V arm64-v8a preset ($pkg_id v$manifest_ver)..." >&2
     cat >"$presets_file" <<EOF
 [preset.0]
 
@@ -433,6 +437,8 @@ architectures/armeabi-v7a=false
 architectures/arm64-v8a=true
 architectures/x86=false
 architectures/x86_64=false
+version/code=1
+version/name="$manifest_ver"
 package/unique_name="$pkg_id"
 package/name="$app_name"
 package/signed=true
@@ -475,6 +481,29 @@ build_single_game() {
   preset_info="$(ensure_android_export_preset "$game_dir" "$slug")" || err "No Android export preset found in $game_dir/export_presets.cfg"
   active_preset="${preset_info%%|*}"
   pkg_name="${preset_info#*|}"
+
+  if [[ -f "$game_dir/manifest.json" ]]; then
+    python3 - "$game_dir/manifest.json" "$game_dir/export_presets.cfg" "$build_mode" <<'PYEOF' || exit 1
+import configparser, json, sys
+mpath, eppath, mode = sys.argv[1:4]
+mver = json.load(open(mpath, encoding="utf-8")).get("version", "")
+cfg = configparser.ConfigParser(interpolation=None, delimiters=("=",))
+cfg.read(eppath, encoding="utf-8")
+for sec in cfg.sections():
+    if not sec.endswith(".options") and cfg.get(sec, "platform", fallback="").strip('"') == "Android":
+        opt = sec + ".options"
+        vname = cfg.get(opt, "version/name", fallback="").strip().strip('"')
+        vcode = cfg.get(opt, "version/code", fallback="").strip()
+        if vname != mver or not vcode.isdigit() or int(vcode) < 1:
+            msg = (f"export_presets.cfg has version/name='{vname}', version/code='{vcode}' "
+                   f"while manifest.json has version='{mver}' (must align for Obtainium updates)")
+            if mode == "release":
+                print(f"[ ERROR  ] {msg}", file=sys.stderr)
+                sys.exit(1)
+            print(f"[  WARN  ] {msg}", file=sys.stderr)
+        break
+PYEOF
+  fi
 
   mkdir -p "$DIST_DIR"
 
@@ -524,7 +553,13 @@ PYEOF
 
   # Verify APK cryptographic signature & arm64-v8a native payload
   local apksigner_bin="$ANDROID_SDK_DIR/build-tools/$BUILD_TOOLS_VER/apksigner"
+  local aapt2_bin="$ANDROID_SDK_DIR/build-tools/$BUILD_TOOLS_VER/aapt2"
   "$apksigner_bin" verify --v1-signing-enabled false "$out_apk" >/dev/null 2>&1 || "$apksigner_bin" verify "$out_apk"
+  if [[ -x "$aapt2_bin" ]]; then
+    local badging_pkg
+    badging_pkg="$("$aapt2_bin" dump badging "$out_apk" 2>/dev/null | head -n1 || true)"
+    [[ -z "$badging_pkg" ]] || log "APK Identity: $badging_pkg"
+  fi
 
   python3 - "$out_apk" <<'PYEOF'
 import sys, zipfile

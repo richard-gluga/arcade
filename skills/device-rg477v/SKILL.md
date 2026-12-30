@@ -2,7 +2,7 @@
 name: device-rg477v
 description: >-
   Complete hardware optimization, 4:3 + 16:9 display scaling, physical vertical
-  handheld ergonomics, digital L2/R2 trigger handling, Hall-effect stick
+  handheld ergonomics, controller prompts and bindings, digital L2/R2 trigger handling, Hall-effect stick
   deadzones, and APK deployment guide for the Anbernic RG477V
   (schemas/devices/rg477v.json). Activate whenever targeting or reviewing a
   game for the RG477V.
@@ -41,8 +41,10 @@ Record your chosen target in `manifest.json` (`devices[].fps_target`) and `READM
 3. **Hall-Effect Stick Deadzones (`0.14–0.25`):**
    - Zero drift allows responsive inner deadzones (`0.15` for smooth 3D steering/aiming; `0.22–0.25` for discrete 4-way menus/grids).
    - **Never** bind destructive instant actions (such as falling-block Hard Drop) to raw `Left Stick Up` where fast lateral sweeps can misfire.
-4. **Physical Diamond Positions + Keyboard Parity:**
-   - Anbernic's OS lets players toggle Nintendo (`B` South, `A` East) vs. Xbox (`A` South, `B` East) labels. Bind actions by physical position (`JOY_BUTTON_A` = South, `JOY_BUTTON_B` = East, `JOY_BUTTON_X` = West, `JOY_BUTTON_Y` = North) and always pair with desktop Linux keyboard bindings for `./games/<id>/run.sh`.
+4. **Match prompts to the handheld**
+   - Use the [button table and Android input notes](references/hardware-specs-and-controls.md#button-prompts) when binding actions. In bottom, right, left, top order, Godot reports `A B X Y` and the RG477V caps read **B A Y X**. Treat Godot names as positions. Show readable letters, **Start**, **Select** and the shoulder labels the player can find on the device. Dots or compass words alone are ambiguous.
+   - Start the RG477V build with handheld prompts before the first input. Support Xbox lettering for alternate layouts. When the OS mode is unknown, make the choice accessible by D-pad before confirmation and remember it. Keep desktop keyboard prompts available.
+   - Verify the prompts against actual bindings using the [controller tests](../test-and-profile/SKILL.md#controller-prompts). A desktop screenshot alone cannot verify a handheld mapping.
 5. **Optional Touch, Gyro & Haptics:**
    - Never force mid-action touch taps while thumbs are on physical controls.
    - Provide Pause menu toggles whenever using `Input.get_gyroscope()` or haptics (`15–45 ms` tactile pulses).
@@ -54,6 +56,7 @@ Record your chosen target in `manifest.json` (`devices[].fps_target`) and `READM
   ./build/build_apk.sh <id>
   ./build/build_apk.sh <id> --release
   ```
+- **Obtainium & Zero-Permission Android Compatibility:** Commit `games/<id>/export_presets.cfg` with `architectures/arm64-v8a=true`, zero network permissions (`permissions/internet` off), a globally unique `package/unique_name` (`com.opensloparcade.<id>` for new games; preserve established package IDs on existing games), `version/name` matching `manifest.json` `version`, and an integer `version/code >= 1` incremented on every game update. This lets handheld players track automatic updates and changelogs in Obtainium without granting any game APK `INTERNET` access.
 - Deploy over Wi-Fi 6E or USB-C `adb` once hardware is connected:
   ```bash
   ./build/build_apk.sh <id> --deploy <RG477V_IP>:<PORT> --launch

@@ -26,6 +26,12 @@
             "type": "string",
             "pattern": "^games/[a-z0-9_]+$"
           },
+          "updated_at": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "description": "ISO date (YYYY-MM-DD) of the latest game release from manifest.changelog[0].date."
+          },
           "web_play_url": {
             "type": "string",
             "description": "Sandboxed instant-play URL if 'web' is in manifest.platforms."
@@ -55,6 +61,22 @@
                 "size_bytes": {
                   "type": "integer",
                   "minimum": 1
+                },
+                "android_package": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){2,}$"
+                },
+                "version_code": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "version_name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "obtainium_url": {
+                  "type": "string"
                 }
               }
             }

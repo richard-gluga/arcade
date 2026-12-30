@@ -29,8 +29,9 @@ Before opening a Pull Request, confirm your game obeys all six rules:
    - Follow `build-godot-game` (for Godot 4.8+ games) or `build-web-game` (for pure HTML5/JS/WebGL games), plus target device skills such as `device-rg477v`.
 2. **Add Automated Headless Verification:**
    - Use `test-and-profile` for headless game-native tests. Keep custom host scripts local and leave existing launchers and host test scripts unchanged in community submissions.
-3. **Capture Store Media & Write `manifest.json`:**
+3. **Capture Store Media, Write `manifest.json` & Maintain Succinct `changelog`:**
    - Follow `create-manifest` to create `games/<id>/store/.gdignore`, capture `store/cover.webp` and `store/screen_1..3.webp` (including active gameplay with HUD visible), record `store/trailer.mp4` via `./build/record_trailer.sh <id>` (required whenever `"web"` is not in `platforms`), and author `games/<id>/manifest.json` (new community games start at `"tier": "sandbox"`).
+   - Every game must keep a succinct reverse-chronological `changelog` array in `manifest.json` (`changelog[0].version == version`). Whenever updating or remixing an existing game, bump `version` in `manifest.json` and prepend a concise `1–5` bullet entry at `changelog[0]`. For Android games, also commit `export_presets.cfg` with `version/name` aligned to `version`, `version/code` incremented, zero network permissions, and the established `package/unique_name` preserved for Obtainium upgrades (`validate_repo.py` blocks game updates that violate these checks).
 4. **Run All Local Pre-PR Gates from Repo Root:**
    ```bash
    # 1. Local manifest schema, trailer/screenshot & font-license check

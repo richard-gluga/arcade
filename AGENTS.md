@@ -13,8 +13,12 @@ Activate the corresponding workflow skill in [skills/](skills/README.md) (regist
 - **Instant-play web games:** [build-web-game](skills/build-web-game/SKILL.md)
 - **Anbernic RG477V & future hardware profiles:** [device-rg477v](skills/device-rg477v/SKILL.md) and [device-profiles](skills/device-profiles/SKILL.md) (`schemas/devices/*.json`)
 - **Headless tests, sRGB captures & profiling:** [test-and-profile](skills/test-and-profile/SKILL.md)
-- **Game manifests & `store/*.webp` media:** [create-manifest](skills/create-manifest/SKILL.md) ([schemas/game-manifest.schema.json](schemas/game-manifest.schema.json))
-- **Submitting or remixing games:** [submit-game](skills/submit-game/SKILL.md) — keep every game 100% free with zero ads/IAP/DLC/telemetry, commit source only (never `.apk`/`.wasm`/`.godot/`/keystores), bundle open font licenses, and pass `python3 ./build/validate_repo.py` before finishing.
+- **Game manifests & `store/*.webp` media:** [create-manifest](skills/create-manifest/SKILL.md) ([schemas/game-manifest.schema.json](schemas/game-manifest.schema.json)) — keep a succinct reverse-chronological `changelog` in every `manifest.json`, and bump `version` + prepend a `changelog` entry on every game update so the website shows accurate `"Last updated ..."` dates and release notes.
+- **Submitting or remixing games:** [submit-game](skills/submit-game/SKILL.md) — keep every game 100% free with zero ads/IAP/DLC/telemetry, commit source only (never `.apk`/`.wasm`/`.godot/`/keystores), bundle open font licenses, bump `version` + `changelog` when updating an existing game, and pass `python3 ./build/validate_repo.py` before finishing.
+
+## Live releases
+
+For “deploy this game live”, “publish the latest APK” or “put these changes on the website”, select the installed **Open Slop Arcade** deployment skill for `opensloparcade.com`. Resolve “this game” from the active game and its manifest. Keep local builds, device installs and submission requests separate from publishing. Confirm the live game page and the requested version before reporting success.
 
 ## Public credits
 
