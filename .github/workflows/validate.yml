@@ -23,4 +23,4 @@ jobs:
         with:
           python-version: "3.14"
       - run: "python3 -m pip install --only-binary=:all: --require-hashes -r trusted/.github/requirements.txt"
-      - run: python3 -I trusted/build/validate_repo.py --games-dir submission/games --base-games-dir trusted/games
+      - run: python3 -I trusted/build/validate_repo.py --games-dir submission/games
