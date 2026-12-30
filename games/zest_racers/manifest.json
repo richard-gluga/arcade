@@ -4,8 +4,46 @@
   "title": "Zest Racers",
   "tagline": "Fruit-island 3D kart racing festival with solo World Tour and local split-screen.",
   "description": "A vibrant cartoon kart racing festival for one or two local players. Customize drivers, karts, and colors in the garage, master drift boosts and hidden track shortcuts across the solo World Tour, battle in arena mode, or team up in two-player split-screen.",
-  "version": "3.0.1",
+  "version": "3.0.5",
   "changelog": [
+    {
+      "version": "3.0.5",
+      "date": "2026-12-30",
+      "changes": [
+        "All eight drivers have new faces, silhouettes and animated accessories, from Bunji’s floppy ear to Kip’s propeller.",
+        "Six new kart designs include a toothy Reef Jet, a winged Firefly and a Moon Bug with a satellite dish. The garage now rotates each kart.",
+        "Rivals choose different karts and paint on new grids. Local players can still match."
+      ]
+    },
+    {
+      "version": "3.0.4",
+      "date": "2026-12-30",
+      "changes": [
+        "Steering centres faster, small stick movements are gentler and the chase camera looks into bends.",
+        "Karts roll up ramps smoothly. Tyre trails match your drift charge and a clearer shield keeps the driver visible.",
+        "Refreshed kart paint, shadows, citrus pickups, road surfaces, scenery and arena markings."
+      ]
+    },
+    {
+      "version": "3.0.3",
+      "date": "2026-12-30",
+      "changes": [
+        "The item slot now confirms pickups, shows what the item does and tells you which button to tap. Driver skills have a separate recharge display.",
+        "Open Controls from the garage or pause menu. Switch between RG477V and Xbox button labels with the D-pad.",
+        "Added Android digital trigger support and fixed quick backward shots. The built-in controller drives P1 in split-screen."
+      ]
+    },
+    {
+      "version": "3.0.2",
+      "date": "2026-12-30",
+      "changes": [
+        "Rivals race at a fixed pace for their kart and difficulty. No hidden catch-up, rival or final-lap speed bonuses.",
+        "Portal Punch and the waterfall give sustained boosts. Rocket Rewind clears a crash without giving up ground.",
+        "Karts using Vanish stay visible as violet silhouettes on circuits.",
+        "Everyone gets the same item odds and can draft behind a moving kart.",
+        "Chain Reaction now needs a three-boost chain for bronze."
+      ]
+    },
     {
       "version": "3.0.1",
       "date": "2026-12-25",
@@ -106,7 +144,8 @@
     "tools": [
       "Gemini",
       "Antigravity",
-      "ImageGen"
+      "ImageGen",
+      "Codex"
     ],
     "scope": [
       "code",
@@ -118,7 +157,7 @@
       "level-design",
       "testing"
     ],
-    "notes": "Procedural 3D karts and island circuits, track postcards, festival audio, AI rubber-band balance tuning, and split-screen HUD generated with AI tools."
+    "notes": "AI tools helped create the procedural karts, circuits, postcards, festival audio and split-screen HUD, and test race pacing and fairness."
   },
   "media": {
     "icon": "art/icon.svg",

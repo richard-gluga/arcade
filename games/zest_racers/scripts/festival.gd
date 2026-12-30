@@ -242,6 +242,18 @@ func build_arena(track):
 				k.box(rot*Vector3(6*h-39,0.48,41.45),Vector3(6,1.14,0.9),PINK if h%2 else MILK,0,rot)
 			for h in 6:
 				k.box(rot*Vector3(0,0,7*h+6),Vector3(0.57,0.032,4.92),MINT,0,rot)
+	# Low-contrast inlaid court markings give a sense of speed and
+	# distance to the centre, even between stands and pieces of cover.
+	var bowl: bool = track.id==track.BOWL
+	var stripe := Color("829dc0") if bowl else Color("965aa1")
+	for i in 72:
+		var a := Basis(Vector3.UP,i*TAU/72)*Vector3.RIGHT
+		var b := Basis(Vector3.UP,(i+1)*TAU/72)*Vector3.RIGHT
+		var up := Vector3.UP*0.008
+		for ring in [9.6,10.35,27]:
+			k.quad(a*ring+up,b*ring+up,b*(ring+0.26)+up,a*(ring+0.26)+up,stripe)
+		if i%9:
+			k.quad(a*1.4+up,b*1.4+up,b*8.7+up,a*8.7+up,stripe)
 	for p in track.pillars:
 		var base := Vector3(p.x,0,-p.y)
 		k.tube(base,base+Vector3.UP*2.34,3,RED,-1,24)

@@ -14,7 +14,7 @@ const EVENTS = [
 	["Stopwatch",0,"time",[105,84,69],0,false,""],
 	["Fruit Fight",10,"hits",[1,4,8],0,false,""],
 	["Catch a Star",3,"medals",[1,2,3],0,false,""],
-	["Chain Reaction",1,"peak",[2,5,8],0,false,"Soda only"],
+	["Chain Reaction",1,"peak",[3,5,8],0,false,"Soda only"],
 	["Low Tide",0,"survive",[4,2,1],0,true,""],
 	["First Flight",6,"turbo_count",[7,17,32],0,false,""],
 	["Bay Champion",2,"place",[4,2,1],0,false,"Rival race"],

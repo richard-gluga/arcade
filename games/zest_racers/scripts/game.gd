@@ -11,8 +11,12 @@ var medal := 0
 var gift := ""
 var celebration := ""
 const League = preload("res://scripts/league.gd")
+const Controls = preload("res://scripts/controls.gd")
 const Duo = preload("res://scripts/duo.gd")
-var duo := Duo.new()
+var handheld := OS.has_feature("rg477v") or OS.has_feature("android")
+var android := OS.has_feature("android")
+var controls_open := false
+var duo := Duo.new(handheld,android)
 var page := 0
 var rival := -1
 var reward := ""
@@ -20,7 +24,7 @@ var winner
 var day := League.daily(Time.get_date_string_from_system(true))
 var pending_skill := false
 var pending_taunt := false
-const PAUSE_ITEMS = ["Resume","Restart race","Music","Effects","Quality","Garage"]
+const PAUSE_ITEMS = ["Resume","Restart race","Music","Effects","Quality","Controls","Garage"]
 var profile := {"driver":0,"kart":0,"paint":0,"mode":0,"track":0,"level":1,"music":true,"effects":2,"quality":"full","bests":{},
 	"medals":{},"tour_cursor":0,"reverse":false,
 	"wheel":0,"exhaust":0,"costume":0,"stars":0,"trophies":{},"ghosts":{},"daily":"","players":0,"arena":0,
@@ -45,50 +49,33 @@ var closing := false
 var autosave := 0.0
 var testing := false
 var pending_use := false
+var pending_rear := false
+var pressed_buttons := {}
 var mounted := false
 var quit_prompt := false
 
-func bind(action, keys, buttons, axis := -1, direction := 1.0, deadzone := 0.22):
-	if InputMap.has_action(action):
-		return
-	InputMap.add_action(action,deadzone)
-	for key in keys:
-		var k := InputEventKey.new()
-		k.physical_keycode = key
-		InputMap.action_add_event(action,k)
-	for button in buttons:
-		var b := InputEventJoypadButton.new()
-		b.button_index = button
-		InputMap.action_add_event(action,b)
-	if axis>=0:
-		var a := InputEventJoypadMotion.new()
-		a.axis = axis
-		a.axis_value = direction
-		InputMap.action_add_event(action,a)
+func prompt(action: String, player := -1, alt := false) -> String:
+	var controller := pad
+	if player>=0 and players()==2:
+		controller = duo.device(player)>=0
+	return Controls.prompt(action,controller,profile.buttons,handheld,maxi(0,player),alt)
 
-func controls():
-	bind("left",[KEY_A,KEY_LEFT],[JOY_BUTTON_DPAD_LEFT],JOY_AXIS_LEFT_X,-1.0,0.15)
-	bind("right",[KEY_D,KEY_RIGHT],[JOY_BUTTON_DPAD_RIGHT],JOY_AXIS_LEFT_X,1.0,0.15)
-	bind("up",[KEY_W,KEY_UP],[JOY_BUTTON_DPAD_UP],JOY_AXIS_LEFT_Y,-1.0)
-	bind("down",[KEY_S,KEY_DOWN],[JOY_BUTTON_DPAD_DOWN],JOY_AXIS_LEFT_Y)
-	bind("go",[KEY_W,KEY_UP,KEY_Z],[JOY_BUTTON_A,JOY_BUTTON_DPAD_UP],JOY_AXIS_TRIGGER_RIGHT,1.0,0.32)
-	bind("stop",[KEY_S,KEY_DOWN],[JOY_BUTTON_B,JOY_BUTTON_DPAD_DOWN],JOY_AXIS_TRIGGER_LEFT,1.0,0.32)
-	bind("page",[KEY_TAB],[JOY_BUTTON_RIGHT_SHOULDER])
-	bind("players",[KEY_F],[JOY_BUTTON_LEFT_SHOULDER])
-	bind("tour",[KEY_T],[JOY_BUTTON_Y])
-	bind("reverse_track",[KEY_G],[JOY_BUTTON_X])
-	bind("skill",[KEY_E],[JOY_BUTTON_Y])
-	bind("taunt",[KEY_Q],[JOY_BUTTON_RIGHT_STICK])
-	bind("slide",[KEY_SPACE,KEY_SHIFT],[JOY_BUTTON_RIGHT_SHOULDER])
-	bind("item",[KEY_X,KEY_C],[JOY_BUTTON_X,JOY_BUTTON_LEFT_SHOULDER])
-	bind("ok",[KEY_ENTER,KEY_KP_ENTER,KEY_Z],[JOY_BUTTON_A])
-	bind("cancel",[KEY_ESCAPE],[JOY_BUTTON_B,JOY_BUTTON_BACK])
-	bind("start",[KEY_P],[JOY_BUTTON_START])
-	bind("suspend",[KEY_ESCAPE],[JOY_BUTTON_BACK])
+func change_labels():
+	profile.buttons = "Xbox" if profile.buttons=="RG477V" else "RG477V"
+	save()
+
+func controller_change(_device: int, connected: bool):
+	pad = connected or handheld or not Input.get_connected_joypads().is_empty()
+	if not connected:
+		pressed_buttons.clear()
+		Controls.release_driving()
+		pause()
 
 func _ready():
 	get_tree().set_auto_accept_quit(false)
-	controls()
+	Controls.configure(android)
+	Input.joy_connection_changed.connect(controller_change)
+	profile.buttons = "RG477V" if handheld else "Xbox"
 	testing = "--test" in OS.get_cmdline_user_args()
 	var saved := {}
 	if not testing and FileAccess.file_exists(SAVE):
@@ -105,7 +92,9 @@ func _ready():
 		if arg.begins_with("--quality="):
 			quality = "full" if arg.get_slice("=",1) in ["full","ultra"] else "debug"
 	set_quality(quality)
-	pad = not Input.get_connected_joypads().is_empty()
+	if profile.buttons not in Controls.FACES:
+		profile.buttons = "RG477V" if handheld else "Xbox"
+	pad = handheld or not Input.get_connected_joypads().is_empty()
 	add_child(sound)
 	var layer := CanvasLayer.new()
 	layer.layer = -2
@@ -312,7 +301,7 @@ func start_race(data := {}):
 	if not data.is_empty():
 		race.restore(data)
 	winner = null
-	duo = Duo.new()
+	duo = Duo.new(handheld,android)
 	pending_skill = false
 	pending_taunt = false
 	world = World.new()
@@ -322,6 +311,7 @@ func start_race(data := {}):
 	hud.race = race
 	world.update(race)
 	pending_use = false
+	pending_rear = false
 	autosave = 0.0
 	save()
 
@@ -393,12 +383,16 @@ func pause():
 		mode = "pause"
 		cursor = 0
 		pending_use = false
+		pending_rear = false
 		pending_skill = false
 		pending_taunt = false
-		duo = Duo.new()
+		duo = Duo.new(handheld,android)
 		save()
 
 func back():
+	if controls_open:
+		controls_open = false
+		return
 	match mode:
 		"garage":
 			quit_prompt = not quit_prompt
@@ -419,6 +413,8 @@ func _notification(what):
 		return
 	match what:
 		NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_APPLICATION_FOCUS_OUT:
+			pressed_buttons.clear()
+			Controls.release_driving()
 			if mode=="race":
 				pause()
 			else:
@@ -441,17 +437,29 @@ func close_game():
 	get_tree().quit()
 
 func _input(event):
-	if event is InputEventKey and event.pressed:
-		pad = false
-	if event is InputEventJoypadButton and event.pressed:
-		pad = true
-	if mode=="race":
-		if race.humans==2:
-			duo.press(event)
-		else:
-			pending_use = pending_use or event.is_action_pressed("item")
-			pending_skill = pending_skill or event.is_action_pressed("skill")
-			pending_taunt = pending_taunt or event.is_action_pressed("taunt")
+	pad = Controls.uses_pad(event,pad)
+	if event is InputEventJoypadButton:
+		# Some pads send repeated down events while a button is held.
+		var button := Vector2i(event.device,event.button_index)
+		if not event.pressed:
+			pressed_buttons.erase(button)
+			return
+		if pressed_buttons.has(button):
+			return
+		pressed_buttons[button] = true
+	elif not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if mode!="race":
+		return
+	if race.humans==2:
+		duo.press(event)
+	else:
+		if event.is_action_pressed("item"):
+			pending_use = true
+			# A quick combination may be released before the physics step.
+			pending_rear = Input.is_action_pressed("stop")
+		pending_skill = pending_skill or event.is_action_pressed("skill")
+		pending_taunt = pending_taunt or event.is_action_pressed("taunt")
 
 func tapped(action):
 	return Input.is_action_just_pressed(action)
@@ -463,6 +471,15 @@ func menu_input():
 	var start: bool = tapped("start")
 	if x or y or ok or start or tapped("cancel"):
 		sound.cue("menu")
+	if controls_open:
+		if tapped("labels"):
+			change_labels()
+		elif ok or start or tapped("cancel") or tapped("help"):
+			controls_open = false
+		return
+	if tapped("help") and not quit_prompt and (mode=="garage" or (mode=="pause" and not pad)):
+		controls_open = true
+		return
 	if tapped("cancel"):
 		back()
 		return
@@ -495,7 +512,9 @@ func menu_input():
 				cursor = posmod(cursor+y,7)
 				while locked(cursor):
 					cursor = posmod(cursor+y,7)
-			if start or (ok and cursor==6):
+			if cursor==6 and tapped("labels"):
+				change_labels()
+			elif start or (ok and cursor==6):
 				start_race()
 			elif cursor<6 and not locked(cursor) and (x or ok):
 				var key = field(cursor)
@@ -537,6 +556,9 @@ func menu_input():
 						save()
 					5:
 						if ok:
+							controls_open = true
+					6:
+						if ok:
 							leave_race()
 		"result":
 			if celebration:
@@ -573,10 +595,12 @@ func _physics_process(dt):
 		var cmd = duo.read(0)
 		race.tick(dt,cmd[0],cmd[1],cmd[2],cmd[3],cmd[4],cmd[5],cmd[6],duo.read(1))
 	else:
-		race.tick(dt,Input.get_axis("left","right"),Input.is_action_pressed("go"),Input.is_action_pressed("stop"),Input.is_action_pressed("slide"),pending_use,pending_skill,pending_taunt)
+		var axis := Input.get_action_raw_strength("right")-Input.get_action_raw_strength("left")
+		race.tick(dt,Controls.steer(axis),Input.is_action_pressed("go"),pending_rear or Input.is_action_pressed("stop"),Input.is_action_pressed("slide"),pending_use,pending_skill,pending_taunt)
 	pending_skill = false
 	pending_taunt = false
 	pending_use = false
+	pending_rear = false
 	for event in race.events:
 		sound.cue(event)
 	race.events.clear()

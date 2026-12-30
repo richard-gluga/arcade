@@ -2,6 +2,7 @@ config_version=5
 
 [application]
 config/name="Zest Racers"
+config/version="3.0.5"
 run/max_fps=60
 config/description="A fruit island kart racing festival"
 config/features=PackedStringArray("4.8", "Mobile")

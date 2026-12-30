@@ -4,6 +4,12 @@ extends SceneTree
 var game
 var issues := 0
 const Game = preload("res://main.tscn")
+const Race = preload("res://scripts/race.gd")
+const SLOT = 3
+
+class SplitPad extends "res://scripts/duo.gd":
+	func device(i: int) -> int:
+		return assigned(i,[SLOT])
 
 func check(value, reason):
 	if not value:
@@ -28,16 +34,201 @@ func tap(code):
 	for i in 4:
 		await physics_frame
 
-func pad_tap(button):
+func button(code,pressed,slot := SLOT):
+	var ev := InputEventJoypadButton.new()
+	ev.device = slot
+	ev.button_index = code
+	ev.pressed = pressed
+	Input.parse_input_event(ev)
+	Input.flush_buffered_events()
+
+func axis(code,value):
+	var ev := InputEventJoypadMotion.new()
+	ev.device = SLOT
+	ev.axis = code
+	ev.axis_value = value
+	Input.parse_input_event(ev)
+	Input.flush_buffered_events()
+
+func pad_tap(code):
 	for pressed in [true,false]:
-		var ev := InputEventJoypadButton.new()
-		ev.button_index = button
-		ev.pressed = pressed
-		Input.parse_input_event(ev)
-		Input.flush_buffered_events()
+		button(code,pressed)
 		for i in 3:
 			await physics_frame
 		await process_frame
+
+func boot_handheld():
+	if game:
+		game.sound.stop_all()
+		game.free()
+		await process_frame
+	game = Game.instantiate()
+	game.handheld = true
+	game.android = true
+	root.add_child(game)
+	await process_frame
+
+func handheld():
+	await boot_handheld()
+	check(game.pad and game.prompt("ok")=="B" and game.prompt("help")=="Select","handheld before first input")
+	game.profile.erase("buttons")
+	game.profile.stars = 2
+	game.save()
+	await boot_handheld()
+	check(game.profile.stars==2 and game.profile.buttons=="RG477V","old profile gets handheld lettering")
+	for names in [["B","A","Y","X"],["A","B","X","Y"]]:
+		var labels := [game.prompt("ok"),game.prompt("cancel"),game.prompt("reverse_track"),game.prompt("tour")]
+		check(labels==names,"menu face prompts "+str(labels))
+		labels = [game.prompt("go",0,true),game.prompt("stop",0,true),game.prompt("item",0,true),game.prompt("skill")]
+		check(labels==names,"driving face prompts "+str(labels))
+		check([game.prompt("go"),game.prompt("stop"),game.prompt("slide"),game.prompt("item"),game.prompt("start"),game.prompt("taunt")]==["R2","L2","R1","L1","Start","R3"],"handheld shoulders and system buttons")
+		game.set_physics_process(false)
+		for pair in [[JOY_BUTTON_A,"go"],[JOY_BUTTON_B,"stop"],[JOY_BUTTON_X,"item"],[JOY_BUTTON_Y,"skill"]]:
+			button(pair[0],true)
+			check(Input.is_action_pressed(pair[1]),"pressed "+pair[1])
+			button(pair[0],false)
+			check(not Input.is_action_pressed(pair[1]),"released "+pair[1])
+		# Let the simultaneous face-button probe expire before using the menu.
+		await physics_frame
+		await physics_frame
+		game.set_physics_process(true)
+		await pad_tap(JOY_BUTTON_DPAD_RIGHT)
+		if names[0]=="B":
+			await boot_handheld()
+			check(game.profile.buttons=="Xbox","D-pad label change before confirm persists")
+	await tap(KEY_H)
+	check(game.controls_open and game.prompt("item")=="X" and game.prompt("go")=="W","keyboard guide")
+	axis(JOY_AXIS_LEFT_X,0.12)
+	axis(JOY_AXIS_TRIGGER_LEFT,0.15)
+	button(JOY_BUTTON_GUIDE,true)
+	button(JOY_BUTTON_GUIDE,false)
+	check(not game.pad,"drift and system button ignored")
+	axis(JOY_AXIS_LEFT_X,0.7)
+	for i in 4:
+		await physics_frame
+	check(game.pad and game.profile.buttons=="RG477V","stick restores pad hints without changing labels")
+	axis(JOY_AXIS_LEFT_X,0)
+	axis(JOY_AXIS_TRIGGER_LEFT,0)
+	await pad_tap(JOY_BUTTON_BACK)
+	check(not game.controls_open and not game.quit_prompt,"Select closes guide")
+	await pad_tap(JOY_BUTTON_BACK)
+	check(game.controls_open,"Select opens guide")
+	await pad_tap(JOY_BUTTON_A)
+	await pad_tap(JOY_BUTTON_RIGHT_SHOULDER)
+	check(game.page==1,"R1 style")
+	await pad_tap(JOY_BUTTON_LEFT_SHOULDER)
+	check(game.players()==2,"L1 players")
+	await pad_tap(JOY_BUTTON_LEFT_SHOULDER)
+	game.page = 0
+	await pad_tap(JOY_BUTTON_X)
+	check(game.profile.reverse,"Y changes direction")
+	await pad_tap(JOY_BUTTON_X)
+	await pad_tap(JOY_BUTTON_Y)
+	check(game.mode=="tour","X opens Tour")
+	await pad_tap(JOY_BUTTON_B)
+	check(game.mode=="garage","A returns to garage")
+	await pad_tap(JOY_BUTTON_A)
+	check(game.mode=="race","B launches")
+	await drive_handheld()
+	game.go_garage()
+	game.profile.stars = 0
+	game.profile.players = 0
+	game.profile.erase("buttons")
+	game.save()
+	game.sound.stop_all()
+	game.free()
+	await process_frame
+
+func drive_handheld():
+	var r = game.race
+	var c = r.cars[0]
+	r.countdown = 0
+	for test in [[JOY_AXIS_TRIGGER_RIGHT,16,"go"],[JOY_AXIS_TRIGGER_LEFT,15,"stop"]]:
+		axis(test[0],0.31)
+		check(not Input.is_action_pressed(test[2]),"trigger deadzone")
+		axis(test[0],0.33)
+		check(Input.is_action_pressed(test[2]),"trigger axis")
+		button(test[1],true)
+		axis(test[0],0)
+		check(Input.is_action_pressed(test[2]),"digital report held after axis release")
+		button(test[1],false)
+		check(not Input.is_action_pressed(test[2]),"both reports released")
+		button(test[1],true)
+		check(Input.is_action_pressed(test[2]),"Android digital trigger")
+		axis(test[0],1)
+		button(test[1],false)
+		check(Input.is_action_pressed(test[2]),"axis held after digital release")
+		axis(test[0],0)
+	button(16,true)
+	axis(JOY_AXIS_LEFT_X,-0.85)
+	for i in 12:
+		await physics_frame
+	check(c.speed>0 and c.steer<0,"R2 drives and left stick steering")
+	axis(JOY_AXIS_LEFT_X,0)
+	c.speed = 22
+	button(JOY_BUTTON_DPAD_RIGHT,true)
+	button(JOY_BUTTON_RIGHT_SHOULDER,true)
+	for i in 27:
+		await physics_frame
+	check(c.steer>0 and c.drift>0,"D-pad turn and R1 drift")
+	button(JOY_BUTTON_DPAD_RIGHT,false)
+	button(JOY_BUTTON_RIGHT_SHOULDER,false)
+	button(16,false)
+	var speed: float = c.speed
+	button(15,true)
+	for i in 6:
+		await physics_frame
+	check(c.speed<speed-0.9,"L2 brakes")
+	c.held = Race.ICE
+	button(JOY_BUTTON_LEFT_SHOULDER,true)
+	button(15,false)
+	for i in 3:
+		await physics_frame
+	check(c.held<0 and c.item_status=="FIRED BACK" and r.objects[0].speed<0,"quick L2 + L1 rear shot")
+	c.held = Race.GUARD
+	button(JOY_BUTTON_LEFT_SHOULDER,true)
+	for i in 4:
+		await physics_frame
+	check(c.held==Race.GUARD,"held item button cannot spend next pickup")
+	button(JOY_BUTTON_LEFT_SHOULDER,false)
+	await pad_tap(JOY_BUTTON_X)
+	check(c.guard>0 and c.held<0 and c.item_status=="USED","Y uses item")
+	await pad_tap(JOY_BUTTON_Y)
+	await pad_tap(JOY_BUTTON_RIGHT_STICK)
+	check(c.charge<1 and c.taunt>0,"X skill and R3 taunt")
+	await pad_tap(JOY_BUTTON_START)
+	await pad_tap(JOY_BUTTON_DPAD_UP)
+	await pad_tap(JOY_BUTTON_DPAD_UP)
+	await pad_tap(JOY_BUTTON_A)
+	check(game.mode=="pause" and game.controls_open,"pause controls")
+	await pad_tap(JOY_BUTTON_B)
+	await pad_tap(JOY_BUTTON_START)
+	c.held = Race.SODA
+	button(16,true)
+	button(JOY_BUTTON_LEFT_SHOULDER,true)
+	game._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	check(game.mode=="pause" and not Input.is_action_pressed("go") and not game.pending_use,"sleep clears gas and queued shot")
+	button(16,false)
+	button(JOY_BUTTON_LEFT_SHOULDER,false)
+	await pad_tap(JOY_BUTTON_START)
+	button(15,true)
+	game.controller_change(SLOT,false)
+	check(game.mode=="pause" and not Input.is_action_pressed("stop") and c.held==Race.SODA,"disconnect clears brake and pauses")
+	button(15,false)
+	game.go_garage()
+	game.profile.players = 1
+	game.start_race()
+	game.duo = SplitPad.new(true,true)
+	check(game.duo.assigned(0,[3,7])==3 and game.duo.assigned(1,[3,7])==7,"two controllers")
+	check(game.prompt("item",0)=="L1" and game.prompt("item",1)=="/","split prompts by device")
+	r = game.race
+	r.countdown = 0
+	r.cars[0].held = Race.GUARD
+	r.cars[1].held = Race.GUARD
+	button(16,true)
+	await pad_tap(JOY_BUTTON_LEFT_SHOULDER)
+	button(16,false)
+	check(r.cars[0].speed>0 and r.cars[0].guard and not r.cars[1].speed and not r.cars[1].guard,"built-in pad drives P1 only")
 
 func _initialize():
 	call_deferred("play")
@@ -47,8 +238,15 @@ func play():
 		printerr("Run via tests/check.sh for an isolated save")
 		quit(2)
 		return
+	await handheld()
 	game = Game.instantiate()
 	root.add_child(game)
+	button(15,true)
+	button(16,true)
+	check(not Input.is_action_pressed("go") and not Input.is_action_pressed("stop"),"digital fallback restricted to Android")
+	button(15,false)
+	button(16,false)
+	check(game.prompt("go")=="W" or game.prompt("go")=="RT","desktop prompts")
 	for i in 3:
 		await physics_frame
 	await tap(KEY_DOWN)
@@ -156,6 +354,27 @@ func play():
 	var a = game.race.cars[0]
 	var b = game.race.cars[1]
 	check(a.speed>1 and b.speed==0 and b.steer<0 and a.steer==0,"separate throttle and steering")
+	var gate: float = game.race.track.gates[0]
+	var start: float = a.s
+	a.s = gate+2
+	game.world.update(game.race)
+	var fruit = game.world.island.fruit[0]
+	check(fruit.visible and fruit.layers==4,"passed orange visible only to trailing camera")
+	game.race.spawn_object(0,Race.TWISTER,a.x,-54.0,4.0)
+	game.world.update(game.race)
+	check(game.world.pool[0].layers==4,"rear shot visible to trailing player without blocking driver")
+	game.race.objects.clear()
+	a.s = start
+	game.world.update(game.race)
+	check(fruit.visible and fruit.layers==6,"both players approaching fruit")
+	var opponent = game.race.cars[4]
+	opponent.invisible = 1.0
+	game.world.update(game.race)
+	var ghost = game.world.ghosts[4]
+	check(ghost!=null and ghost.visible and ghost.body.layers==6,"Vanish pass visible to both racers")
+	opponent.invisible = 0.0
+	game.world.update(game.race)
+	check(game.world.karts[4].visible and not ghost.visible,"Vanish returns to solid kart")
 	a.held = 0
 	b.held = 0
 	await tap(KEY_SLASH)

@@ -66,6 +66,9 @@ func background(bg):
 
 func _draw():
 	position = (get_viewport_rect().size - Vector2(1280,960))*0.5
+	if game.controls_open:
+		control_guide()
+		return
 	if game.mode=="tour":
 		tour()
 		return
@@ -115,7 +118,7 @@ func garage():
 	if game.page==0:
 		plate(649,36,562,64,INK)
 		plate(650,29,562,64,LEMON)
-		label(Vector2(922,74),("North" if game.pad else "T")+"    WORLD TOUR       %d / 60"%profile.medals.size(),35,INK,0,true)
+		label(Vector2(922,74),game.prompt("tour")+"    WORLD TOUR       %d / 60"%profile.medals.size(),35,INK,0,true)
 		arrow(Vector2(1170,61),1,INK)
 	else:
 		plate(684,29,494,64)
@@ -168,7 +171,12 @@ func garage():
 	arrow(Vector2(408,810),1,INK)
 	arrow(Vector2(427,810),1,INK)
 	plate(642,712,577,153,INK)
-	if game.page==0 and game.cursor==4 and not game.locked(4) and p.mode!=Race.BATTLE:
+	if hot:
+		label(Vector2(933,759),game.prompt("help")+"    CONTROLS",34,MINT,0,true)
+		label(Vector2(932,800),drive_keys(),26,PAPER,0,true,SANS)
+		var hint_key := "D-pad   ‹   Buttons   %s   ›"%game.profile.buttons if game.pad else "Arrow keys or WASD to drive"
+		label(Vector2(929,842),hint_key,26,LEMON,0,true,SANS)
+	elif game.page==0 and game.cursor==4 and not game.locked(4) and p.mode!=Race.BATTLE:
 		track_card(p.track)
 	elif game.page==0 and game.cursor==3 and game.cup():
 		var ids = Race.CUPS[p.mode]
@@ -204,16 +212,75 @@ func kart_stats(p):
 
 func garage_footer(profile):
 	var solo: bool = profile.mode in [Race.DAILY,Race.TRIAL]
-	var multi := "Solo only" if solo else ("L1   1P / 2P" if game.pad else "F   1P / 2P")
-	var flip := ""
-	if game.page==0 and game.reversible():
-		flip = "     West   Direction" if game.pad else "     G   Direction"
-	footer(("D-pad   Choose     R1   Style     "+multi+flip+"     Start   Race     East   Exit") if game.pad else ("Arrows   Choose     Tab   Style     "+multi+flip+"     P   Race     Esc   Exit"))
+	var multi: String = "Solo only" if solo else game.prompt("players")+"  1P / 2P"
+	var flip: String = "     "+game.prompt("reverse_track")+"  Direction" if game.page==0 and game.reversible() else ""
+	footer("%s  Choose     %s  Style     %s%s     %s  Controls     %s  Race     %s  Exit"%[
+		navigation(),game.prompt("page"),multi,flip,game.prompt("help"),game.prompt("start"),game.prompt("cancel")])
 	if game.quit_prompt:
 		dim()
 		plate(306,341,668,244)
 		label(Vector2(640,444),"LEAVE THE ISLANDS?",54,LEMON,0,true)
-		label(Vector2(640,526),"South   Quit       East   Back" if game.pad else "Enter   Quit       Esc   Back",33,PAPER,0,true)
+		label(Vector2(640,526),game.prompt("ok")+"   Quit       "+game.prompt("cancel")+"   Back",33,PAPER,0,true)
+
+func navigation() -> String:
+	return "D-pad" if game.pad else "Arrows"
+
+func drive_keys(i := -1) -> String:
+	var trial: bool = race.trial if race else game.profile.mode==Race.TRIAL
+	var battle: bool = race.arena if race else game.profile.mode==Race.BATTLE
+	var turn: String = game.prompt("slide",i)+("  Turn" if battle else "  Drift")
+	return "%s  Gas   %s  Brake   %s   %s"%[game.prompt("go",i),game.prompt("stop",i),
+		turn,game.prompt("skill",i)+"  Skill" if trial else game.prompt("item",i)+"  Item"]
+
+func control_guide():
+	dim()
+	plate(74,52,1132,810)
+	label(Vector2(640,142),"CONTROLS",66,LEMON,0,true)
+	if game.pad:
+		label(Vector2(640,202),"D-pad   ‹   Button labels    %s   ›"%game.profile.buttons,31,MINT,0,true,SANS)
+	else:
+		label(Vector2(640,202),"KEYBOARD",31,MINT,0,true)
+	var split: bool = game.players()==2
+	var battle: bool = race.arena if race else game.profile.mode==Race.BATTLE
+	var trial: bool = race.trial if race else game.profile.mode==Race.TRIAL
+	var roles := ["Steer","Gas","Brake","Tight turn" if battle else "Drift  /  Flip","Use item","Driver skill","Taunt"]
+	var actions := ["left","go","stop","slide","item","skill","taunt"]
+	for n in actions.size():
+		var y := 270+n*56
+		if n%2==0:
+			plate(234,y-37,812,54,Color("253966"))
+		label(Vector2(269,y),roles[n],31,MINT if n==5 else (LEMON if n==4 else PAPER))
+		for i in (2 if split else 1):
+			var action: String = actions[n]
+			var on_pad: bool = game.duo.device(i)>=0 if split else game.pad
+			var key: String = game.prompt(action,i)
+			if trial and action=="item":
+				key = "Off in trials"
+			elif n==0:
+				key = "Stick / D-pad" if on_pad else ("Arrows" if i else ("A / D" if split else "A / D or arrows"))
+			elif on_pad and action in ["go","stop","item"]:
+				key += "  or  "+game.prompt(action,i,true)
+			elif not on_pad and not split:
+				key = game.Controls.keyboard_options(action)
+			if split:
+				key = "P%d    "%[i+1]+key
+			label(Vector2(663+i*242 if split else 820,y),key,26 if split else 30,PAPER,0,true,SANS)
+	var pickup := "Drive through an orange. Carry one item at a time."
+	var usage := "Hold brake and tap item to fire projectiles behind you."
+	if not split:
+		usage = "Tap %s to use. Hold %s and tap %s to fire shots backward."%[game.prompt("item"),game.prompt("stop"),game.prompt("item")]
+	var skill := "Skills recharge. Hold drift to corner or tap it in the air to flip."
+	if battle:
+		pickup = "Start armed. Grab another orange after firing."
+		usage = "Aim at a rival. Homing shots seek the nearest kart."
+		skill = "Skills recharge. Use tight turns to circle your target."
+	elif trial:
+		pickup = "Time trials have no items."
+		usage = "Follow the ghost to beat your best time."
+	label(Vector2(640,696),pickup,32,LEMON,0,true)
+	label(Vector2(640,747),usage,27,PAPER,0,true,SANS)
+	label(Vector2(640,800),skill,27,MINT,0,true,SANS)
+	footer("%s   Close        %s   Back        %s   Pause / Resume"%[game.prompt("ok"),game.prompt("cancel"),game.prompt("start")])
 
 func target(key: String, amount: float) -> String:
 	if key in ["time","scrapes"]:
@@ -295,9 +362,9 @@ func tour():
 		hint = "Clear 6 events in chapter %d to enter"%n
 	label(Vector2(915,730),hint,26,LEMON,0,true,SANS)
 	plate(651,758,527,71,LEMON if ready else Color("324775"))
-	var start := ("South" if game.pad else "Enter")+"    START EVENT" if ready else "LOCKED"
+	var start: String = game.prompt("ok")+"    START EVENT" if ready else "LOCKED"
 	label(Vector2(915,807),start,39,INK if ready else PAPER,0,true)
-	footer("Left / Right    Chapter       Up / Down    Event       "+("East" if game.pad else "Esc")+"    Garage       "+Race.DRIVERS[game.profile.driver]+"   /   "+Race.KARTS[game.profile.kart])
+	footer("Left / Right    Chapter       Up / Down    Event       "+game.prompt("cancel")+"    Garage       "+Race.DRIVERS[game.profile.driver]+"   /   "+Race.KARTS[game.profile.kart])
 
 func cup_icon(p,medal):
 	var color: Color = [INK,Color("ee8543"),Color("b3e5ff"),LEMON][medal]
@@ -372,7 +439,7 @@ func ceremony():
 		var x := 407+222*i
 		cup_icon(Vector2(x-49,797),i+1)
 		label(Vector2(x+26,815),str(awards.values().count(i+1)),46,Tour.TINT[i+1],0,true)
-	footer("South    Race results" if game.pad else "Enter    Race results")
+	footer(game.prompt("ok")+"    Race results")
 
 func overlay():
 	if game.mode=="result" and game.celebration:
@@ -417,7 +484,7 @@ func overlay():
 	if pause:
 		for i in game.PAUSE_ITEMS.size():
 			var txt: String = game.PAUSE_ITEMS[i]
-			if i==5 and tour_race:
+			if i==6 and tour_race:
 				txt = "World Tour"
 			if i==2:
 				txt += "     "+("On" if game.profile.music else "Off")
@@ -425,7 +492,7 @@ func overlay():
 				txt += "     "+["Off","Soft","Full"][game.profile.effects]
 			if i==4:
 				txt += "     "+game.quality.capitalize()
-			choice(237+i*73,i,txt)
+			choice(233+i*70,i,txt)
 		var tip := "Tap drift in the air to flip. Land clear of the rails."
 		if race.arena:
 			tip = "Score a point per hit. First to 9 or lead at 75s."
@@ -435,18 +502,10 @@ func overlay():
 			tip = "Finish in the top three for the daily bonus."
 		if tour_race:
 			tip = Tour.hint(game.event_id)
-		label(Vector2(640,702),tip,30,PAPER,0,true,SANS)
-		if race.humans==2:
-			var line: String = "Hold drift to turn tighter. Tied leaders play on!" if race.arena else race.track.TIPS[race.track.id]
-			label(Vector2(640,763),line,31,LEMON,0,true)
-			var controls := "P2    Arrows    Shift drift    / item    . skill    , taunt"
-			if game.duo.device(1)>=0:
-				controls = "P1    Keyboard       /       P2    Controller" if game.duo.device(0)<0 else "P1    Controller 1       /       P2    Controller 2"
-			label(Vector2(640,817),controls,27,MINT,0,true,SANS)
-		else:
-			var help: String = "Hold drift to turn tighter. Tied leaders play on!" if race.arena else race.track.TIPS[race.track.id]
-			label(Vector2(640,773),help,32,LEMON,0,true)
-		footer("R2   Gas     L2   Brake     R1   Drift     L1   Item     North   Skill     R3   Taunt" if game.pad else "W   Gas      S   Brake      Space   Drift      X   Item      E   Skill      Q   Taunt      Esc   Resume")
+		label(Vector2(640,768),tip,28,PAPER,0,true,SANS)
+		var line: String = "Hold drift to turn tighter. Tied leaders play on!" if race.arena else race.track.TIPS[race.track.id]
+		label(Vector2(640,817),line,30,LEMON,0,true)
+		footer("%s   Choose       %s   Select       %s   Resume"%[navigation(),game.prompt("ok"),game.prompt("start")])
 	else:
 		if cup and last and game.profile.trophies.has(League.prize_key(game.profile)):
 			cup_icon(Vector2(356,132),game.profile.trophies[League.prize_key(game.profile)])
@@ -496,7 +555,7 @@ func overlay():
 			return
 		choice(653,0,("New cup" if last else "Next course") if cup else "Play again")
 		choice(735,1,"Garage")
-		var note := "D-pad   Choose       South   Select" if game.pad else "Arrows   Choose       Enter   Select"
+		var note := "%s   Choose       %s   Select"%[navigation(),game.prompt("ok")]
 		if cup and not last:
 			var driver = race.cars[game.rival]
 			note = "Next rival     "+Race.DRIVERS[driver.driver]+"    /    "+Race.STYLES[driver.style]
@@ -540,7 +599,7 @@ func instruments():
 		draw_polyline(race.track.cut.route,MINT,5,true)
 	for i in range(race.cars.size()-1,-1,-1):
 		var c = race.cars[i]
-		if i!=0 and (c.invisible or c.out):
+		if i!=0 and (c.out or c.finish or (race.arena and c.invisible)):
 			continue
 		var pt = Vector2(c.x,-c.s)*2.13 if race.arena else race.track.route[int(fposmod(c.s,race.track.length)/race.track.length*(race.track.route.size()-1))]
 		if c.branch:
@@ -548,6 +607,8 @@ func instruments():
 			pt = cut.route[clampi(roundi(cut.progress(c.s)*(cut.route.size()-1)),0,cut.route.size()-1)]
 		draw_circle(pt,15 if i==0 else 10,INK,true,-1,true)
 		draw_circle(pt,11 if i==0 else 7,Race.PAINT[c.paint],true,-1,true)
+		if c.invisible and not race.arena:
+			draw_circle(pt,12 if i==0 else 8,Color("deb0ff"),false,3,true)
 		if i==race.rival:
 			draw_circle(pt,13,PINK,false,4,true)
 		if race.arena and not i:
@@ -556,7 +617,7 @@ func instruments():
 	draw_set_transform(Vector2.ZERO)
 	special(me,0,979,695)
 	if me.warning:
-		warning(me,730)
+		warning(me,307)
 	if race.arena and not race.countdown:
 		label(Vector2(640,72),battle_status(),32,LEMON,10,true)
 	elif not race.countdown:
@@ -594,7 +655,7 @@ func instruments():
 		label(Vector2(150,385),heading,23,MINT,0,true)
 		label(Vector2(147,423),count,29,Tour.TINT[tiers] if tiers else PAPER,0,true)
 	if me.jump>0:
-		label(Vector2(640,874),air_hint(me,false),36,MINT,9,true)
+		label(Vector2(640,874),air_hint(me,0),36,MINT,9,true)
 	elif me.drift>0:
 		plate(484,798,312,35)
 		for j in 3:
@@ -610,7 +671,7 @@ func instruments():
 		label(Vector2(640,877),stage,33,PAPER,9,true)
 	if race.countdown>0:
 		label(Vector2(640,323),str(ceili(race.countdown)),132,LEMON,22,true)
-		var note := "Start on 1 for a boost!"
+		var note := "Hold %s on 1 for a boost!"%game.prompt("go")
 		if race.rival>=0:
 			note = "Rival    "+Race.DRIVERS[race.cars[race.rival].driver]
 		if race.arena:
@@ -625,8 +686,8 @@ func instruments():
 				note = "Hold brake while firing to shoot behind you!" if race.rules.bag[0] in Race.PROJECTILES else "Leave a trail to catch the pack!"
 		label(Vector2(640,79),course_name().to_upper(),41,LEMON,11,true)
 		label(Vector2(618,802),note,33,PAPER,10,true)
-		plate(269,819,691,82)
-		label(Vector2(615,873),"R2  Gas     R1  Drift     L1  Item     Start  Pause" if game.pad else "W  Gas     Space  Drift     X  Item     Esc  Pause",29,PAPER,0,true,SANS)
+		plate(248,819,720,82)
+		label(Vector2(608,873),drive_keys()+"    "+game.prompt("start")+"  Pause",26,PAPER,0,true,SANS)
 	elif race.time<0.73:
 		label(Vector2(640,278),"GO!",112,LEMON,20,true)
 	elif race.notice_time>0:
@@ -642,12 +703,12 @@ func instruments():
 			else:
 				draw_dashed_line(Vector2(640,554),end,MINT,7,17,true,true)
 
-func air_hint(c,split: bool) -> String:
+func air_hint(c,i: int) -> String:
 	if c.flip>0:
 		return "FLIP!" if c.flip<1.0 else "LAND STRAIGHT"
 	if c.jump<Race.FLIP_TIME or c.bad:
 		return "LAND STRAIGHT"
-	return "Tap drift to flip" if split else ("R1  Flip" if game.pad else "Space  Flip")
+	return game.prompt("slide",i)+"  Flip"
 
 func battle_status() -> String:
 	var top: int = race.cars[race.order[0]].score
@@ -705,15 +766,14 @@ func clock_text() -> String:
 	return stamp(race.time)
 
 func special(c,i,x,y):
-	var ready: bool = c.charge>=Race.RECHARGE or (c.double and c.jump)
-	var controller: bool = game.pad if race.humans==1 else game.duo.device(i)>=0
-	var key := "North" if controller else ("E" if i==0 else ".")
-	var text: String = Race.SIGNATURES[c.driver]
-	if c.double and c.jump:
-		text = "Jump again"
-	var name: String = key+"   "+text if ready else "%s   %d"%[text,ceili((Race.RECHARGE-c.charge)/race.rules.get("charge_rate",1.0))]
+	var ready: bool = (c.charge>=Race.RECHARGE and not c.spin) or (c.double and c.jump)
+	var text: String = "Jump again" if c.double and c.jump else Race.SIGNATURES[c.driver]
+	var wait := ceili((Race.RECHARGE-c.charge)/race.rules.get("charge_rate",1.0))
+	var key: String = game.prompt("skill",i)+"  Skill" if ready else ("%ds"%wait if wait else "Wait")
 	plate(x,y,265,49)
-	label(Vector2(x+132,y+34),name,26,MINT if ready else PAPER,0,true)
+	plate(x+4,y+4,88,41,MINT if ready else Color("405683"))
+	label(Vector2(x+48,y+33),key,23,INK if ready else PAPER,0,true)
+	label(Vector2(x+173,y+33),text,23,PAPER,0,true,SANS)
 	plate(x+2,y+46,260,7,INK)
 	plate(x+2,y+46,maxf(4,260*c.charge/Race.RECHARGE),7,MINT)
 
@@ -728,11 +788,8 @@ func compact(i):
 	plate(24,23,316,56)
 	label(Vector2(44,62),"P%d    #%d    "%[i+1,race.place(i)]+objective(c),30,color)
 	label(Vector2(41,120),clock_text(),28,PAPER,9)
-	if c.held>=0:
-		plate(947,21,312,58)
-		var key := "L1" if game.duo.device(i)>=0 else ("X" if not i else "/")
-		label(Vector2(1101,60),key+"   "+Race.POWERS[c.held],28,LEMON,0,true)
-		label(Vector2(1102,114),Race.HELP[c.held],24,PAPER,8,true)
+	if not race.inactive(c):
+		item_hud(c,i)
 	special(c,i,977,402)
 	label(Vector2(42,445),"%d KM/H"%roundi(c.speed*3.6),32,PAPER,9)
 	if race.arena:
@@ -757,10 +814,7 @@ func compact(i):
 	elif race.countdown:
 		label(Vector2(640,46),course_name().to_upper(),27,PAPER,8,true)
 		label(Vector2(640,142),str(ceili(race.countdown)),85,LEMON,16,true)
-		var tip := "WASD    Space drift    X item    E skill" if not i else "Arrows    Shift drift    / item    . skill"
-		if game.duo.device(i)>=0:
-			tip = "R2 Gas    R1 Drift    L1 Item    North Skill"
-		label(Vector2(640,444),tip,28,PAPER,9,true)
+		label(Vector2(640,444),drive_keys(i),28,PAPER,9,true)
 	else:
 		if race.arena:
 			label(Vector2(640,46),battle_status(),27,PAPER,8,true)
@@ -769,18 +823,71 @@ func compact(i):
 		if c.toast:
 			label(Vector2(640,131),c.flash,31,color,9,true)
 		if c.jump:
-			label(Vector2(640,433),air_hint(c,true),29,color,9,true)
+			label(Vector2(640,433),air_hint(c,i),29,color,9,true)
 
 
-func item_hud(me):
-	var p := Vector2(1172,100)
-	draw_circle(p,74,INK,true,-1,true)
-	draw_circle(p,64,PAPER,false,5,true)
-	if me.held<0:
-		label(p+Vector2(0,20),"?",60,LEMON,0,true)
+func item_hud(c,i := 0):
+	var split: bool = race.humans==2
+	var y := 28 if split else 30
+	var held: bool = c.held>=0
+	var flash: bool = c.item_flash>0
+	var id: int = c.held if held else (c.last_item if flash else -1)
+	if id<0:
+		plate(963,y,286,86)
+		var p := Vector2(1017,y+46)
+		draw_line(p+Vector2(3,-24),p+Vector2(-17,-33),MINT,10,true)
+		draw_circle(p,27,ORANGE,true,-1,true)
+		draw_circle(p,19,PAPER,true,-1,true)
+		draw_circle(p,16,LEMON,true,-1,true)
+		for axis in [Vector2.RIGHT,Vector2.UP]:
+			draw_line(p-axis*16,p+axis*16,PAPER,3,true)
+		label(Vector2(1143,y+36),"NO ITEM" if flash else "EMPTY",27,LEMON if flash else PAPER,0,true)
+		var hint := "Grab an orange"
+		if c.branch:
+			hint = "On main road"
+		elif c.jump and not race.arena and not c.magnet:
+			hint = "Land to collect"
+		label(Vector2(1140,y+67),hint,23,LEMON,0,true,SANS)
 		return
-	var id: int = me.held
-	draw_set_transform(p,-0.14)
+	var projectile: bool = id in Race.PROJECTILES
+	var locked: bool = held and Race.item_blocked(c)
+	var status: String = c.item_status if flash else "READY"
+	var accent := MINT if flash else LEMON
+	if locked or status=="SLOT FULL":
+		accent = ORANGE
+	var h := 102 if split else 110
+	plate(898,y,352,h)
+	var center := Vector2(959,y+h/2)
+	var radius := 39 if split else 44
+	draw_circle(center,radius,accent,false,4,true)
+	if status=="PICKED UP" and not locked:
+		var pulse := clampf((c.item_flash-0.65)*2,0,1)
+		if pulse>0:
+			draw_circle(center,radius+13*(1-pulse),Color(MINT,pulse),false,6,true)
+	var offset := Vector2(0,i*480)
+	draw_set_transform(center+offset,-0.14,Vector2.ONE*radius/58.0)
+	item_icon(id)
+	draw_set_transform(offset)
+	label(Vector2(1115,y+35),Race.POWERS[id],27,PAPER,0,true)
+	if not held:
+		label(Vector2(1109,y+h-22),status,32,MINT,0,true)
+		return
+	var action: String = game.prompt("item",i)+("  FIRE" if projectile else "  USE")
+	if locked:
+		action = "WAIT"
+		status = "SPINNING"
+	elif race.countdown:
+		status = "ON GO"
+	var bottom := y+h-16
+	plate(1005,bottom-36,115,43,accent)
+	label(Vector2(1062,bottom-5),action,23,INK,0,true)
+	label(Vector2(1171,bottom-6),status,20,PAPER if locked else accent,0,true,SANS)
+	label(Vector2(1080,y+h+32),Race.HELP[id],25,PAPER,8,true,SANS)
+	if projectile and not race.arena and not locked:
+		var combo := "%s + %s   Fire back"%[game.prompt("stop",i),game.prompt("item",i)]
+		label(Vector2(1080,y+h+65),combo,24,LEMON,8,true,SANS)
+
+func item_icon(id: int):
 	match id:
 		Race.SODA:
 			plate(-32,-40,64,80,PINK)
@@ -861,9 +968,3 @@ func item_hud(me):
 			draw_circle(Vector2.ZERO,40,MINT)
 			for i in 3:
 				draw_line(Vector2(-28,i*20-20),Vector2(28,i*20-20),Color("068646"),9,true)
-	draw_set_transform(Vector2.ZERO)
-	plate(933,182,318,54)
-	label(Vector2(1094,219),("L1   " if game.pad else "X   ")+Race.POWERS[id],28,LEMON,0,true)
-	label(Vector2(1094,270),Race.HELP[id],25,PAPER,8,true,SANS)
-	if id in Race.PROJECTILES and not race.arena:
-		label(Vector2(1094,307),"Brake + item   Fire back",23,LEMON,8,true,SANS)

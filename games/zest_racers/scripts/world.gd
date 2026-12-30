@@ -47,8 +47,8 @@ func build(race, quality):
 	env.background_mode = Environment.BG_SKY
 	env.sky = Sky.new()
 	var sky := ProceduralSkyMaterial.new()
-	sky.sky_top_color = [Color("1671f8"),Color("ff8541"),Color("4821cc"),Color("0357cc"),Color("701457"),Color("43baff"),Color("170c52"),Color("182d82"),Color("6bd6ff"),Color("121248"),Color("257af8"),Color("9b4ffb")][race.track.id]
-	sky.sky_horizon_color = [Color("a2efff"),Color("ffecad"),Color("ffa4cb"),Color("28f9ef"),Color("ff7c38"),Color("fff6d4"),Color("aa60dd"),Color("7acfff"),Color("ffefad"),Color("f558b1"),Color("a2efff"),Color("ffd2dd")][race.track.id]
+	sky.sky_top_color = [Color("004cea"),Color("ff8541"),Color("4821cc"),Color("0357cc"),Color("701457"),Color("43baff"),Color("170c52"),Color("182d82"),Color("6bd6ff"),Color("121248"),Color("257af8"),Color("9b4ffb")][race.track.id]
+	sky.sky_horizon_color = [Color("b5faff"),Color("ffecad"),Color("ffa4cb"),Color("28f9ef"),Color("ff7c38"),Color("fff6d4"),Color("aa60dd"),Color("7acfff"),Color("ffefad"),Color("f558b1"),Color("b5faff"),Color("ffd2dd")][race.track.id]
 	sky.sky_curve = 0.255
 	sky.ground_horizon_color = sky.sky_horizon_color
 	sky.sun_angle_max = 4
@@ -61,8 +61,8 @@ func build(race, quality):
 	env.fog_enabled = true
 	env.fog_light_color = sky.sky_horizon_color
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_depth_begin = 51.0
-	env.fog_depth_end = 334.0
+	env.fog_depth_begin = 41.0
+	env.fog_depth_end = 334.0 if race.track.id in [6,7,9] else 282.0
 	env.fog_depth_curve = 1.28
 	env.fog_density = 0.86
 	env.fog_sky_affect = 0.0
@@ -99,14 +99,45 @@ func build(race, quality):
 	for c in race.cars:
 		var kart := Kart.new()
 		add_child(kart)
-		kart.build(c.driver,c.kart,race.PAINT[c.paint],c)
-		if race.humans==2 or karts.size()>0:
-			kart.race_surface()
+		kart.build(c.driver,c.kart,race.PAINT[c.paint],c,race.humans==2 or karts.size()>0)
 		karts.append(kart)
 		kart_parts.append(kart.find_children("*","MeshInstance3D",true,false))
 		ghosts.append(null)
 	if not race.ghost.is_empty():
 		race_ghost = copy_kart(race.rules.get("ghost_gear",race.cars[0]),Color(0.27,0.95,1,0.37))
+
+	warm_effects()
+
+# Some drivers compile a material on its first draw. Submit the common
+# effects inside the opaque chassis for one frame before the lights change.
+# These are rendering samples only. No driver or gameplay timers are touched.
+func warm_effects():
+	if DisplayServer.get_name()=="headless":
+		return
+	var samples := Node3D.new()
+	karts[0].add_child(samples)
+	samples.position.y = 0.59
+	samples.scale = Vector3.ONE*0.025
+	# Solo and nearby rival effects have different camera fade settings.
+	for i in mini(2,karts.size()):
+		for part in [karts[i].jets,karts[i].sparks,karts[i].shield]:
+			var sample := MeshInstance3D.new()
+			sample.mesh = part.mesh
+			sample.material_override = part.material_override
+			sample.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			samples.add_child(sample)
+	var ribbon := MeshInstance3D.new()
+	ribbon.mesh = karts[0].jets.mesh
+	ribbon.material_override = trails[0].rubber
+	ribbon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	samples.add_child(ribbon)
+	var smoke := MultiMeshInstance3D.new()
+	smoke.multimesh = trails[0].multimesh.duplicate()
+	smoke.multimesh.visible_instance_count = 1
+	smoke.multimesh.set_instance_transform(0,Transform3D.IDENTITY)
+	smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	samples.add_child(smoke)
+	RenderingServer.frame_post_draw.connect(samples.queue_free,CONNECT_ONE_SHOT)
 
 func copy_kart(c,tint: Color):
 	var kart := Kart.new()
@@ -158,6 +189,11 @@ var templates := {}
 var pool := []
 
 func build_props():
+	# A full-size melon or tornado can cover the entire racing line at
+	# launch. Dither it per camera, keeping the silhouette at close range.
+	var large_shot := Kart.race_material().duplicate() as ShaderMaterial
+	large_shot.set_shader_parameter("fade_range",Vector2(11.5,17))
+	large_shot.set_shader_parameter("min_opacity",0.30)
 	for kind in [Race.JAM,Race.ICE,Race.TRAIL,Race.BEE,Race.CHICKEN,Race.TWISTER,Race.PORTAL,Race.FRUIT]:
 		var k := Kit.new()
 		match kind:
@@ -186,8 +222,19 @@ func build_props():
 					k.oval(Vector3(0.78*s,1.34,0),Vector3(0.56,0.16,0.31),Color("e0ffff"))
 					k.oval(Vector3(0.26*s,1.14,-0.767),Vector3.ONE*0.115,Color("342139"))
 		var template := k.finish(self)
+		if kind in [Race.FRUIT,Race.TWISTER]:
+			template.mesh.surface_set_material(0,large_shot)
 		templates[kind] = template.mesh
 		template.free()
+
+# A track object just behind a kart would sit between it and the chase camera.
+# Keep it visible independently to any player still approaching it.
+func road_layers(race,s: float) -> int:
+	var mask := 0
+	for j in race.humans:
+		if race.gap(race.cars[j].s,s)> -0.6:
+			mask |= 2<<j
+	return mask
 
 func update(race):
 	var track = race.track
@@ -215,34 +262,37 @@ func update(race):
 					part.layers = layers
 		var ground: Transform3D = track.cut.pose(c.s,c.x) if c.branch else track.pose(c.s,c.x)
 		kart.transform = ground
-		if not c.jump and not c.branch:
-			for ramp in track.ramps:
-				var offset: float = ramp.x-fposmod(c.s,track.length)
-				if offset>=0 and offset<5 and absf(c.x-ramp.y)<3.46:
-					kart.position.y += 0.72-offset*0.135
-		else:
-			kart.position.y += race.altitude(c)
-		kart.rotate_object_local(Vector3.UP,-c.angle-c.steer*0.13-c.yaw*0.33+c.spin*TAU/0.56)
+		var height: float = race.altitude(c)
+		kart.position.y += height
+		var spin := TAU*smoothstep(0.0,c.spin_duration,c.spin)
+		kart.rotate_object_local(Vector3.UP,-c.angle-c.steer*0.13-c.yaw*0.33+spin)
 		if c.jump>0:
+			var pitch := -0.16*cos(c.jump*PI/c.air)*smoothstep(0.0,0.14,c.jump)
 			kart.translate_object_local(Vector3.UP)
-			kart.rotate_object_local(Vector3.RIGHT,-0.19*cos(c.jump*PI/c.air)+TAU*smoothstep(0,1,c.flip))
+			kart.rotate_object_local(Vector3.RIGHT,pitch+TAU*smoothstep(0,1,c.flip))
 			kart.translate_object_local(Vector3.DOWN)
+		elif height>0:
+			kart.rotate_object_local(Vector3.RIGHT,height*0.21)
 		if c.extra:
 			kart.translate_object_local(Vector3.UP*1.35)
 			kart.rotate_object_local(Vector3.BACK,TAU*smoothstep(0.0,1.4,c.extra))
 			kart.translate_object_local(Vector3.DOWN)
 		kart.scale = Vector3.ONE*(1.38 if c.big>0 else 1.0)
 		kart.shadow.global_transform = ground
-		kart.animate(c,race.time,ds>28 and not race.arena and race.humans==1)
+		kart.animate(c,race.time,ds>28 and not race.arena and race.humans==1,height)
 		if i<race.humans:
 			trails[i].update_tires(kart,c,race.time,race.arena)
 		if c.invisible:
 			kart.hide()
-			if i<race.humans:
+			# Circuit passes must remain visible even while the kart is
+			# intangible. Arena Vanish still conceals it from other players.
+			if not race.arena or i<race.humans:
 				if not ghosts[i]:
 					ghosts[i] = copy_kart(c,Color(0.91,0.62,1,0.28))
+				var mask: int = 2<<i if race.arena else kart.body.layers
+				if ghosts[i].body.layers!=mask:
 					for mesh in ghosts[i].find_children("*","MeshInstance3D",true,false):
-						mesh.layers = 2<<i
+						mesh.layers = mask
 				ghosts[i].transform = kart.transform
 				ghosts[i].show()
 		elif c.clone:
@@ -267,32 +317,34 @@ func update(race):
 			var zone = track.zones[n]
 			if zone.type==track.BRIDGE:
 				continue
-			var mask := 0
-			for j in race.humans:
-				if race.gap(race.cars[j].s,zone.s)> -0.6:
-					mask |= 2<<j
+			var mask := road_layers(race,zone.s)
 			var prop = festival.moving[n]
 			prop.layers = mask
 			if prop.get_child_count():
 				prop.get_child(0).layers = mask
+		for g in track.gates.size():
+			var s: float = track.gates[g]
+			var mask := road_layers(race,s)
+			for lane in 3:
+				var i: int = g*3+lane
+				var f = island.fruit[i]
+				f.visible = not race.trial and race.cooldowns[i]<=0 and mask!=0
+				if f.visible:
+					f.layers = mask
+					f.rotation.y = track.pose(s).basis.get_euler().y+sin(race.time*2+i)*0.75
+					f.position = track.pose(s,(lane-1)*5.4).origin+Vector3.UP*(1.38+0.21*sin(race.time*3+i))
 	if race_ghost:
 		var v: Vector4 = race.ghost_pose()
 		race_ghost.visible = (absf(v.x-me.s)>1.9 or absf(v.y-me.x)>2.5) and race.time*20<race.ghost.size()
 		race_ghost.transform = track.cut.pose(v.x,v.y) if race.ghost_branch() else track.pose(v.x,v.y)
 		race_ghost.position.y += v.w
 		race_ghost.rotate_object_local(Vector3.UP,-v.z)
-	for i in island.fruit.size():
-		var f = island.fruit[i]
-		f.visible = not race.trial and race.cooldowns[i]<=0 and (race.humans>1 or race.gap(me.s,track.gates[i/3])> -0.6)
-		if f.visible:
-			var s: float = track.gates[i/3]
-			f.rotation.y = track.pose(s).basis.get_euler().y+sin(race.time*2+i)*0.75
-			f.position = track.pose(s,(i%3-1)*5.4).origin+Vector3.UP*(1.38+0.21*sin(race.time*3+i))
 	for i in race.cars.size():
 		var c = race.cars[i]
 		if c.magnet_t>0:
 			var id: int = c.magnet_id
 			var start = track.pose(track.gates[id/3],(id%3-1)*5.4).origin+Vector3.UP*1.38
+			island.fruit[id].layers = 1
 			island.fruit[id].show()
 			island.fruit[id].position = start.lerp(karts[i].position+Vector3.UP,1-c.magnet_t/0.32)
 	while pool.size()<race.objects.size():
@@ -303,6 +355,8 @@ func update(race):
 		pool[n].visible = n<race.objects.size()
 		if pool[n].visible:
 			var obj = race.objects[n]
+			# Rear shots and dropped items move away. Keep approaching shots visible.
+			pool[n].layers = 1 if race.arena or obj.speed>0 else road_layers(race,obj.s)
 			pool[n].mesh = templates[obj.kind]
 			pool[n].transform = track.cut.pose(obj.s,obj.x) if obj.branch else track.pose(obj.s,obj.x)
 			if race.arena:
@@ -321,15 +375,37 @@ func update(race):
 	for i in cameras.size():
 		follow(cameras[i],race.cars[i],race)
 
-func follow(cam,me,race):
+static func follow(cam: Camera3D,me,race):
 	cam.fov = 56+me.speed*0.13
-	cam.transform = race.track.cut.pose(me.s,me.x) if me.branch else race.track.pose(me.s,me.x)
+	var road = race.track
 	if race.arena:
+		cam.transform = road.pose(me.s,me.x)
 		cam.rotate_object_local(Vector3.UP,-me.angle)
 		cam.translate_object_local(Vector3(0,7.4,11.42))
 		cam.rotate_object_local(Vector3.RIGHT,-0.378)
+		return
+
+	# Look into the next bend without swinging with a bump or rail bounce.
+	var lead := minf(12.0,me.speed*0.36)
+	var ahead: Vector3 = road.forward(me.s+lead)
+	if me.branch:
+		var cut = road.cut
+		var progress: float = cut.progress(me.s)
+		cam.transform = cut.pose(me.s,me.x)
+		# Spread the tightest part of a shortcut turn over the first
+		# and last twelve metres. Keep the camera anchored to the kart.
+		var blend: float = 12.0/cut.length
+		if progress<blend or progress>1.0-blend:
+			var a := 0.0 if progress<blend else 1.0-blend
+			var start: Basis = cut.at(a).basis
+			cam.basis = start.slerp(cut.at(a+blend).basis,(progress-a)/blend)
+		var left: float = (1.0-progress)*cut.length
+		var direction: Vector3 = -cut.at(progress+lead/cut.length).basis.z if left>=lead else road.forward(cut.end+lead-left)
+		ahead = ahead.slerp(direction,smoothstep(0.0,22.0,progress*cut.length))
 	else:
-		cam.translate_object_local(Vector3(0,4.76+race.altitude(me)*0.53,9.4))
-		cam.rotate_object_local(Vector3.UP,-me.angle*0.24)
-		cam.rotate_object_local(Vector3.RIGHT,-0.24)
-		cam.rotate_object_local(Vector3.BACK,me.yaw*0.034)
+		cam.transform = road.pose(me.s,me.x)
+	cam.translate_object_local(Vector3(0,4.76+race.altitude(me)*0.53,9.4))
+	var turn := atan2(-ahead.dot(cam.basis.x),-ahead.dot(cam.basis.z))
+	cam.rotate_object_local(Vector3.UP,clampf(turn*0.29,-0.13,0.13)-me.steer*0.039)
+	cam.rotate_object_local(Vector3.RIGHT,-0.24)
+	cam.rotate_object_local(Vector3.BACK,me.yaw*0.034)

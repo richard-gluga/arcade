@@ -16,6 +16,12 @@ func _initialize():
 		var items := 0
 		var max_bend := 0.0
 		var drifted := false
+		var previous := []
+		for c in race.cars:
+			previous.append(c.s)
+		# Full boost plus Tongue Pull, allowing for the inside of a bend
+		# or a shortcut's conversion from road metres to lap progress.
+		var max_step := 57.0*DT*maxf(1.0/0.75,race.track.cut.scale)
 		check(race.track.pose(0).is_equal_approx(race.track.pose(race.track.length)),"closed spline")
 		for n in 20000:
 			var bend: float = race.track.turn(me.s+5)
@@ -24,6 +30,22 @@ func _initialize():
 			if me.held>=0 and me.spin<=DT:
 				items += 1
 			race.tick(DT,steer,true,false,absf(bend)>0.012,true)
+			var rank := 1
+			for i in race.cars.size():
+				var c = race.cars[i]
+				var moved: float = c.s-previous[i]
+				if moved<0 or moved>max_step+0.00001:
+					check(false,"%s kart %d moved %.2f m in one tick at %.2f s"%[Race.TRACKS[id],i,moved,race.time])
+					quit(1)
+					return
+				previous[i] = c.s
+				if c.finish and me.finish:
+					rank += int(c.finish<me.finish)
+				else:
+					rank += int(c.s>me.s)
+			if race.position!=rank:
+				check(false,"rank disagrees with distance or finish time")
+				break
 			if me.drift>=0.5:
 				drifted = true
 			if absf(me.x)>race.track.RAIL+0.001 or not is_finite(me.s):
@@ -95,5 +117,5 @@ func _initialize():
 		for r in [a,b]:
 			r.tick(DT,0.5,true,false,true,true)
 	check(a.snapshot()==b.snapshot(),"resuming changed the race")
-	print("Items, controls, ten races and resume checks. Failures ",failures)
+	print("Items, controls, continuous progress and standings over ten races, resume checks. Failures ",failures)
 	quit(1 if failures else 0)

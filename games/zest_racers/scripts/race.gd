@@ -20,7 +20,7 @@ const STATS = [[35.0,15.0,1.29,22.0],[33.9,18.0,1.20,29.0],[37.2,12.5,1.12,20.5]
 const POWERS = ["Soda Rush","Pearl Guard","Sting Bee","Jam Jar","Bass Boom","Spring Pop","Slip Siphon","Ice Trio","Big Bite","Hot Trail",
 	"Chicken Cannon","Pocket Tornado","Jelly Wheels","Magnet Mayhem","Clone Parade","Time Bubble","Rocket Rewind","Disco Disaster","Portal Punch","Fruit Frenzy"]
 const HELP = ["Rocket ahead","Block a hit","Chase one rival","Drop sticky jam","Blast nearby karts","Jump and slam","Steal their speed","Fire a frozen fan","Grow and ram","Leave hot coals",
-	"Launch a flock","Sweep the pack","Bounce over trouble","Draw in fruit","Fool attackers","Slow nearby rivals","Undo a crash","Make rivals dance","Make a warp gate","Roll a giant melon"]
+	"Launch a flock","Sweep the pack","Bounce over trouble","Draw in fruit","Fool attackers","Slow nearby rivals","Recover and boost","Make rivals dance","Make a boost gate","Roll a giant melon"]
 enum {SODA, GUARD, BEE, JAM, BOOM, SPRING, SIPHON, ICE, BIG, TRAIL, CHICKEN, TWISTER, JELLY, MAGNET, CLONE, SLOW, REWIND, DISCO, PORTAL, FRUIT}
 const LAPS := 3
 const GRID := -19.0
@@ -63,7 +63,7 @@ var rival := -1
 var rules := {}
 const FLIP_TIME := 0.57
 const RECHARGE := 12.0
-const TIMERS := ["boost","wait","immune","spin","guard","jump","ice","big","trail","drop","bump","pulse","hit","pad","pull","window","near","toast","jump_lock","jammed","slow","disco","clone","jelly","magnet","invisible","dodge","taunt","extra","warp","double","warning","splash","gust","ramp_lock","rewind","gate_cd","magnet_t","rail_lock","blue_lock","drift_rest","touchdown"]
+const TIMERS := ["item_flash","boost","wait","immune","spin","guard","jump","ice","big","trail","drop","bump","pulse","hit","pad","pull","window","near","toast","jump_lock","jammed","slow","disco","clone","jelly","magnet","invisible","dodge","taunt","extra","warp","double","warning","splash","gust","ramp_lock","rewind","gate_cd","magnet_t","rail_lock","blue_lock","drift_rest","touchdown"]
 const PROJECTILES := [BEE,ICE,CHICKEN,TWISTER,FRUIT]
 const ATTACKS := [CHICKEN,ICE,FRUIT,BEE,TWISTER,SIPHON,BOOM,DISCO,BIG,SLOW,TRAIL,JAM]
 
@@ -89,8 +89,31 @@ func _init(driver := 0, kart := 0, color := 0, course := 0, level := 1, solo := 
 		var d := (driver+n+1)%8
 		if d not in drivers and drivers.size()<6:
 			drivers.append(d)
+	# Reserve both local choices, including intentional matches. Assign
+	# each rival a distinct chassis and paint without consuming item RNG.
+	var available := range(KARTS.size())
+	var paints := range(6)
+	available.erase(kart)
+	paints.erase(color)
+	if humans==2:
+		available.erase(options.p2.kart)
+		paints.erase(options.p2.paint)
 	for i in position:
-		cars.append({"driver":drivers[i], "kart":kart if not i else (i+course)%4, "paint":color if not i else (color+i)%6,
+		var chassis := kart
+		var livery := color
+		if i==1 and humans==2:
+			chassis = options.p2.kart
+			livery = options.p2.paint
+		elif i>=humans:
+			chassis = (course+i)%KARTS.size()
+			while chassis not in available:
+				chassis = (chassis+1)%KARTS.size()
+			available.erase(chassis)
+			livery = (color+i)%6
+			while livery not in paints:
+				livery = (livery+1)%6
+			paints.erase(livery)
+		cars.append({"driver":drivers[i], "kart":chassis, "paint":livery,
 			"s":GRID+i*3.8, "x":0.0 if solo else (-3.2 if i%2 else 3.2),
 			"speed":0.0, "steer":0.0, "angle":0.0, "boost":0.0, "drift":0.0, "slide":0.0, "yaw":0.0,
 			"held":-1, "wait":0.0, "immune":0.0, "spin":0.0, "guard":0.0, "jump":0.0,
@@ -103,13 +126,11 @@ func _init(driver := 0, kart := 0, color := 0, course := 0, level := 1, solo := 
 		c.pace = sin(float(seed_value%497)+i*17.4+course*0.83)
 		c.line = (seed_value+i*5+course)%7
 		var gear = options.get("gear",{}) if not i else (options.p2 if humans==2 and i==1 else {})
-		if i==1 and humans==2:
-			c.kart = gear.kart
-			c.paint = gear.paint
 		c.merge({"wheel":gear.get("wheel",0),"costume":gear.get("costume",0),"exhaust":gear.get("exhaust",0),
 			"charge":RECHARGE,"style":drivers[i]%3,"out":0,"score":0,"hits":0,"cut_lap":0,"start":0.0,
-			"evade":0.0,"warn_dir":0,"history":[],"trail_kind":TRAIL,"last_hit":-1,"branch":false,"prize_lap":-1,"route_history":[],
-			"return_y":0.0,"pulse_kind":BOOM,"magnet_id":-1,"magnet_t":0.0})
+			"evade":0.0,"warn_dir":0,"history":[],"trail_kind":TRAIL,"last_hit":-1,"branch":false,"prize_lap":-1,
+			"return_y":0.0,"spin_duration":0.56,"pulse_kind":BOOM,"magnet_id":-1,"magnet_t":0.0,
+			"item_status":"","last_item":-1})
 		for key in TIMERS:
 			if not c.has(key):
 				c[key] = 0.0
@@ -168,9 +189,6 @@ func restore(data):
 	for obj in objects:
 		if not obj.has("branch"):
 			obj.branch = false
-	for c in cars:
-		while c.route_history.size()<c.history.size():
-			c.route_history.append(false)
 	time = data.time
 	countdown = data.countdown
 	lap_times = data.lap_times
@@ -287,6 +305,8 @@ func hit(index: int, owner: int, kind: int):
 			pass
 		_:
 			c.spin = 0.56
+	if c.spin>0:
+		c.spin_duration = c.spin
 	if index<humans:
 		events.append("hit")
 		message(index,POWERS[kind].to_upper()+"!" if owner>=0 else "OUCH!",0.77)
@@ -333,15 +353,27 @@ func spawn_object(index: int, kind: int, x: float, speed: float, life: float, vx
 	objects.append({"branch":c.branch,"owner":index,"kind":kind,"x":pos.x,"s":pos.y,"speed":vel.y,
 		"life":life,"vx":vel.x,"target":target,"age":0.0})
 
+static func item_blocked(c) -> bool:
+	return c.spin>0 and c.held!=REWIND
+
 func activate(index: int, brake := false):
 	var c = cars[index]
 	var kind: int = c.held
-	if kind<0 or (c.spin>0 and kind!=REWIND):
+	if kind<0:
+		if index<humans and not trial and c.item_flash<=0:
+			c.item_status = "NO ITEM"
+			c.item_flash = 0.65
+			c.last_item = -1
+		return
+	if item_blocked(c):
 		return
 	var rear: bool = brake and kind in PROJECTILES and not arena
 	var direction := -1 if rear else 1
 	var target := ahead(index,rear)
 	if index<humans:
+		c.last_item = kind
+		c.item_flash = 0.85
+		c.item_status = ("FIRED BACK" if rear else "FIRED") if kind in PROJECTILES else "USED"
 		events.append("boost" if kind in [SODA,SPRING,TRAIL] else "use")
 		message(index,"REAR SHOT!" if rear else POWERS[kind].to_upper()+"!")
 	c.held = -1
@@ -385,18 +417,20 @@ func activate(index: int, brake := false):
 		CLONE:
 			c.clone = 6.0
 		REWIND:
-			if not c.history.is_empty():
+			# On circuits undo the crash in place. Restoring a past pose can
+			# erase a pass, move the kart off its route or replay a pickup.
+			if arena and not c.history.is_empty():
 				var prev: Vector4 = c.history[0]
-				c.branch = c.route_history[0] if not c.route_history.is_empty() else false
 				c.x = prev.x
-				c.s = prev.y if arena else maxf(prev.y,maxi(0,c.cut_lap)*track.length)
+				c.s = prev.y
 				c.angle = prev.z
 				c.speed = maxf(prev.w,31.0)
-			for key in ["spin","ice","jammed","hit","disco","slow","jump","gust","splash"]:
+				c.jump = 0.0
+			for key in ["spin","ice","jammed","hit","disco","slow","gust","splash","rail_lock"]:
 				c[key] = 0.0
 			c.rewind = 0.65
 			c.immune = maxf(c.immune,2.5)
-			c.boost = 2.35
+			c.boost = maxf(c.boost,2.35)
 		PORTAL:
 			c.warp = 0.55
 			c.immune = maxf(c.immune,1.2)
@@ -406,7 +440,7 @@ func activate(index: int, brake := false):
 			else:
 				spawn_object(index,PORTAL,c.x,0,3.7)
 				objects.back().s = c.s+7
-				c.boost = 0.4
+				c.boost = maxf(c.boost,0.4)
 
 func signature(i: int):
 	var c = cars[i]
@@ -453,10 +487,22 @@ func signature(i: int):
 		events.append("use")
 
 func altitude(c) -> float:
-	if c.jump<=0:
+	if c.jump>0:
+		var t: float = c.jump/c.air
+		return c.lift*sin(t*PI)+c.return_y*t
+	if arena or c.branch:
 		return 0
-	var t: float = c.jump/c.air
-	return c.lift*sin(t*PI)+c.return_y*t
+	# Wheels, camera, ghost and jump takeoff use the same ramp surface.
+	# Keep the lip for one step beyond the trigger before easing a slow
+	# kart back down, so crossing between physics steps never loses height.
+	var s := fposmod(c.s,track.length)
+	for ramp in track.ramps:
+		var d: float = ramp.x-s
+		if d< -2 or d>5:
+			continue
+		var side := 1.0-smoothstep(3.14,3.65,absf(c.x-ramp.y))
+		return 0.72*side*(1.0-smoothstep(0.0,5.0,d))*smoothstep(-2.0,-0.7,d)
+	return 0
 
 func near_miss(i: int):
 	var c = cars[i]
@@ -499,18 +545,17 @@ func advance_objects(dt: float):
 			var d := vector(c,obj)
 			var r := 3.38 if obj.kind in [TWISTER,FRUIT] else (2.57 if obj.kind==JAM else 1.83)
 			if obj.kind==PORTAL:
-				if d.length()<2.8 and c.get("gate_cd",0)<=0:
-					c.s += 34
-					if c.branch and track.cut.progress(c.s)>=1:
-						c.branch = false
+				# Each kart can take the shared boost once, even if it stops
+				# inside the hoop. Only driving can advance the race clock's splits.
+				var used: int = obj.get("used",0)
+				if d.length()<2.8 and c.gate_cd<=0 and not (used & (1<<i)):
+					obj.used = used | (1<<i)
 					c.gate_cd = 0.6
 					c.warp = 0.45
 					c.immune = maxf(c.immune,0.68)
-					chain(i,"PORTAL!",0.87)
+					chain(i,"PORTAL BOOST!",2.1)
 					if i<humans:
 						events.append("warp")
-					# The portal moves the kart instantaneously in this tick.
-					crossing(i,time)
 				continue
 			if i<humans:
 				var local := d.rotated(c.angle) if arena else d
@@ -530,21 +575,23 @@ func advance_objects(dt: float):
 		if obj.life<=0:
 			objects.remove_at(n)
 
-func draw_item(i: int) -> int:
+func draw_item(_i: int) -> int:
 	if rules.get("bag",[]).size():
 		var bag = rules.bag
 		return bag[rng.randi_range(0,bag.size()-1)]
 	if arena:
 		return ATTACKS[rng.randi_range(0,ATTACKS.size()-1)]
-	var rank := order.find(i)
-	var bag := [GUARD,TRAIL,JAM,SPRING,BOOM,CLONE,JELLY,MAGNET,DISCO,REWIND]
-	if rank>0:
-		bag = range(POWERS.size())
-	if rank>=3:
-		bag.append_array([PORTAL,FRUIT,SODA,SIPHON,BEE,TWISTER,BIG,CHICKEN])
-	if rank>=5:
-		bag.append_array([PORTAL,SODA,FRUIT,SPRING,PORTAL,SODA])
-	return bag[rng.randi_range(0,bag.size()-1)]
+	return rng.randi_range(0,POWERS.size()-1)
+
+func take_item(i: int):
+	var c = cars[i]
+	c.held = draw_item(i)
+	if i<humans:
+		# The item slot has its own feedback so a drift, lap or hit message
+		# cannot hide a pickup on the same tick.
+		c.item_flash = 1.15
+		c.item_status = "PICKED UP"
+		events.append("pickup")
 
 func collect(i: int, old: float):
 	var c = cars[i]
@@ -563,18 +610,19 @@ func collect(i: int, old: float):
 			if absf(s-pad.x)<2.6 and absf(c.x-pad.y)<2.63 and c.jump<=0:
 				chain(i,"TURBO!",1.01)
 				c.pad = 0.55
-	if trial or c.held>=0 or (c.jump>0 and c.magnet<=0):
+	var magnet: bool = c.magnet>0 and c.held<0
+	if trial or (c.jump>0 and not magnet) or (c.held>=0 and (i>=humans or c.item_flash>0)):
 		return
 	for g in track.gates.size():
 		var ahead_by := gap(c.s,track.gates[g])
-		if c.magnet>0:
+		if magnet:
 			if ahead_by< -1 or ahead_by>46:
 				continue
 		elif s<track.gates[g] or fposmod(old,track.length)>=track.gates[g]:
 			continue
 		var lane := clampi(roundi(c.x/5.4),-1,1)
 		var id: int = 3*g+lane+1
-		if c.magnet>0:
+		if magnet:
 			for j in 3:
 				if cooldowns[3*g+j]<=0:
 					id = 3*g+j
@@ -583,14 +631,16 @@ func collect(i: int, old: float):
 			continue
 		if cooldowns[id]>0:
 			continue
-		if c.magnet>0:
+		if c.held>=0:
+			c.item_status = "SLOT FULL"
+			c.item_flash = 0.9
+			return
+		if magnet:
 			c.magnet_id = id
 			c.magnet_t = 0.32
 		cooldowns[id] = 1.55
-		c.held = draw_item(i)
+		take_item(i)
 		c.wait = rng.randf_range(0.66,2.38)
-		if i<humans:
-			events.append("pickup")
 		break
 
 func contacts():
@@ -672,12 +722,10 @@ func tick(dt: float, steer: float, gas: bool, brake: bool, slide: bool, use := f
 		var bot: bool = i>=humans
 		if bot or input.is_empty():
 			input = [0.0,false,false,false,false,false,false]
-		if sample_tick%12==1:
-			c.route_history.append(c.branch)
+		if arena and sample_tick%12==1:
 			c.history.append(Vector4(c.x,c.s,c.angle,c.speed))
 			if c.history.size()>12:
 				c.history.pop_front()
-				c.route_history.pop_front()
 		flight(i,dt,(input[3] and not c.prev_slide) or (bot and c.jump<c.air-0.12 and (c.style==2 or (c.line+c.cut_lap)%3<=difficulty)))
 		c.prev_slide = input[3]
 		for key in TIMERS:
@@ -765,16 +813,26 @@ func place(i: int) -> int:
 			rank += 1
 	return rank
 
+func nearby_opponent(i: int, radius: float) -> bool:
+	var c = cars[i]
+	for j in cars.size():
+		var other = cars[j]
+		if j==i or inactive(other) or other.invisible or other.branch!=c.branch:
+			continue
+		if vector(c,other).length_squared()<radius*radius:
+			return true
+	return false
+
 func tactics(i: int):
 	var c = cars[i]
-	if c.spin>0 or c.wait>0:
+	if item_blocked(c) or c.wait>0:
 		return
 	if c.held>=0:
-		if not arena and c.style==1 and c.held in [BOOM,DISCO,SLOW] and absf(gap(c.s,cars[0].s))>22:
+		if not arena and c.style==1 and c.held in [BOOM,DISCO,SLOW] and not nearby_opponent(i,15 if c.held==BOOM else 23):
 			c.wait = 0.36
 			return
 		activate(i)
-	if c.charge>=RECHARGE and time>4+i*0.92 and (arena or absf(gap(c.s,cars[0].s))<38 or humans==2 and absf(gap(c.s,cars[1].s))<38):
+	if c.charge>=RECHARGE and time>4+i*0.92 and (arena or nearby_opponent(i,38)):
 		signature(i)
 	elif c.double and c.jump<0.54:
 		signature(i)
@@ -789,12 +847,17 @@ func bot_line(i: int) -> float:
 		return track.cut.lane
 	var bend: float = track.turn(c.s+13)
 	var lane := sin(i*13+time*0.86)*4.2+clampf(bend*94,-2.6,2.6)
-	var player = cars[0]
-	var diff := gap(c.s,player.s)
-	if (c.style==0 or rival==i or c.cut_lap>=2) and diff>1 and diff<25:
-		lane = player.x+(-1.3 if player.x>0 else 1.3)
+	if c.style==0 or rival==i:
+		var target := ahead(i)
+		if target>=0:
+			var other = cars[target]
+			var diff := gap(c.s,other.s)
+			if diff>1 and diff<25:
+				lane = other.x+(-1.3 if other.x>0 else 1.3)
 	elif c.style==1:
 		for obj in objects:
+			if obj.branch!=c.branch:
+				continue
 			var d := vector(c,obj)
 			if obj.owner!=i and absf(d.y)<19 and absf(d.x)<4:
 				lane = -5.4 if obj.x>0 else 5.4
@@ -823,6 +886,25 @@ func scrape(i: int, side: float):
 	c.slide = 0.0
 	c.angle = -side*maxf(0.16,absf(c.angle)*0.63)
 
+# Unwind the steering faster than the initial turn-in. Consume only the
+# time needed to return to centre, then turn the other way at the usual rate.
+func steer_toward(i: int, target: float, rate: float, dt: float) -> float:
+	var c = cars[i]
+	var current: float = c.steer
+	if c.ice:
+		return move_toward(current,target,dt*2.0)
+	if i<humans:
+		var release := 11.5
+		if current*target<0:
+			var neutral := absf(current)/release
+			if dt<=neutral:
+				return move_toward(current,0.0,release*dt)
+			dt -= neutral
+			current = 0.0
+		elif absf(target)<absf(current):
+			rate = release
+	return move_toward(current,target,rate*dt)
+
 func drive(i: int, dt: float, steer: float, gas: bool, brake: bool, slide: bool):
 	var c = cars[i]
 	var bend: float = track.cut.bend(c.s) if c.branch else track.turn(c.s)
@@ -831,25 +913,18 @@ func drive(i: int, dt: float, steer: float, gas: bool, brake: bool, slide: bool)
 	if i>=humans:
 		var lane := bot_line(i)
 		steer = clampf(bend*c.speed/stats[2] + (lane-c.x)*0.15 - c.angle*2.6,-1,1)
-		var front: float = cars[0].s
-		if humans==2:
-			front = maxf(front,cars[1].s)
-		var chase := clampf((front-c.s)*0.042,-3.7,4.8 if difficulty==0 else 3.9)
-		target = cpu_speed+c.pace*1.35+chase+0.52*(stats[0]-35)
+		# Pace depends only on the entrant and event, never the gap or lap.
+		target = minf(stats[0],cpu_speed+c.pace*1.35+0.52*(stats[0]-35))
 		brake = false
 		var charge: float = [1.25,1.73,1.95][c.style]
 		slide = absf(bend)>[0.016,0.013,0.009][difficulty] and c.drift<charge
-		if c.cut_lap>=2:
-			target += 0.73
-		if rival==i:
-			target += 0.64
 	elif brake:
 		target = 0.0
 	if c.spin>0:
 		steer = 0.0
 		slide = false
 		target *= 0.6
-	c.steer = move_toward(c.steer,steer,dt*(2.0 if c.ice>0 else 5.9))
+	c.steer = steer_toward(i,steer,5.9,dt)
 	if slide and not c.jump and not c.rail_lock and not c.drift_rest and c.speed>10 and not brake and (absf(c.steer)>0.24 or c.slide!=0):
 		if c.slide==0.0:
 			c.slide = signf(c.steer)
@@ -870,21 +945,26 @@ func drive(i: int, dt: float, steer: float, gas: bool, brake: bool, slide: bool)
 		c.drift = 0.0
 		c.slide = 0.0
 	c.yaw = move_toward(c.yaw,c.slide,dt*6.8)
-	if i<humans:
-		var drafting := false
+	var drafting := false
+	# Sitting on the grid or following a stopped kart gives no tow.
+	if c.s>=0 and c.speed>17 and not c.spin:
 		for other in cars:
-			if other.branch==c.branch and not inactive(other) and other.s-c.s>2.5 and other.s-c.s<15 and absf(other.x-c.x)<2.05:
+			var distance: float = other.s-c.s
+			if distance<=2.5 or distance>=15 or absf(other.x-c.x)>=2.05:
+				continue
+			if other.speed>17 and other.branch==c.branch and not inactive(other) and not other.invisible:
 				drafting = true
 				break
-		c.draft = move_toward(c.draft,1.0 if drafting else 0.0,dt*(0.76 if drafting else 1.6))
-		if c.draft>=1.0:
-			chain(i,"SLIPSTREAM!",1.13)
-			c.draft = 0.0
+	c.draft = move_toward(c.draft,1.0 if drafting else 0.0,dt*(0.76 if drafting else 1.6))
+	if c.draft>=1.0:
+		chain(i,"SLIPSTREAM!",1.13)
+		c.draft = 0.0
 	if c.boost>0 and not brake:
+		var limit := 46.0+minf(4,maxf(0,c.combo-1))
 		if i>=humans:
-			target = minf(50.0,target+[6.0,9.8,11.45][difficulty]+minf(2,c.combo*0.25))
+			target = minf(limit,target+[6.0,9.8,11.45][difficulty]+minf(2,c.combo*0.25))
 		else:
-			target = 46.0+minf(4,maxf(0,c.combo-1))
+			target = limit
 	if c.rail_lock:
 		target = minf(target,stats[3])
 	if absf(c.x)>8.97 and c.jump<=0 and c.big<=0:
