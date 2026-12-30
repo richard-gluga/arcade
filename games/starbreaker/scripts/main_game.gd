@@ -593,7 +593,7 @@ func _process(delta: float) -> void:
 	# Decay bounded camera shake
 	if _shake_trauma > 0.0:
 		_shake_trauma = maxf(0.0, _shake_trauma - delta * 2.4)
-		var mag := _shake_trauma * _shake_trauma * 15.0
+		var mag := _shake_trauma * _shake_trauma * (3.0 if arena.is_focusing else 8.0)
 		_shake_offset = Vector2(sin(_ui_time * 67.0), cos(_ui_time * 59.0)) * mag
 	else:
 		_shake_offset = Vector2.ZERO
@@ -1739,14 +1739,6 @@ func _draw_refit(canvas: CanvasItem) -> void:
 
 
 func _draw_combat_hud(canvas: CanvasItem) -> void:
-	# The precision marker must remain visible through explosions and shots.
-	if arena.is_focusing:
-		var center := arena.player_pos + _shake_offset
-		canvas.draw_arc(center, arena.graze_radius, 0, TAU, 48, Color(ICE, 0.5), 1.5, true)
-		canvas.draw_circle(center, arena.hitbox_radius + 2.5, INK)
-		canvas.draw_circle(center, arena.hitbox_radius, Color("ff366b"))
-		canvas.draw_circle(center, arena.hitbox_radius * 0.65, Color.WHITE)
-
 	var lx := arena.arena_rect.position.x
 	var rx := arena.arena_rect.end.x
 	var left := lx - 160
@@ -1930,11 +1922,22 @@ func _draw_combat_hud(canvas: CanvasItem) -> void:
 	if arena.boss_warning_timer > 0.0:
 		var pulse := 0.55 + 0.45 * sin(_ui_time * 18.0)
 		var wy := _view_h * 0.28
-		var wrect := Rect2(arena.arena_rect.position.x + 30.0, wy, arena.arena_rect.size.x - 60.0, 96.0)
-		canvas.draw_rect(wrect, Color(0.18, 0.02, 0.05, 0.84 * pulse), true)
+		var wrect := Rect2(arena.arena_rect.position.x + 30.0, wy, arena.arena_rect.size.x - 60.0, 118.0)
+		canvas.draw_rect(wrect, Color(0.18, 0.02, 0.05, 0.86), true)
 		canvas.draw_rect(wrect, Color(1.9, 0.28, 0.38, 0.92 * pulse), false, 3.0)
 		_draw_centered_text(canvas, _view_w * 0.5, wy + 38.0, "⚠ WARNING — COLOSSAL TITAN DETECTED ⚠", 26, Color(2.0, 0.42, 0.45, 0.98))
 		_draw_centered_text(canvas, _view_w * 0.5, wy + 72.0, "%s  •  %s" % [_warning_boss_name, _warning_boss_title], 18, Color(1.7, 1.45, 0.55, 0.96))
+		_draw_centered_text(canvas, _view_w * 0.5, wy + 100.0, "Destroy either gold-marked wing to expose the core", 21, Color.WHITE)
+
+	# Only the cockpit is vulnerable. Keep it visible through flashes and
+	# show the actual collision radius even when flying at full speed.
+	var center := arena.player_pos + _shake_offset
+	if arena.is_focusing:
+		canvas.draw_arc(center, arena.graze_radius, 0, TAU, 48, INK, 3.5, true)
+		canvas.draw_arc(center, arena.graze_radius, 0, TAU, 48, ICE, 1.5, true)
+	canvas.draw_circle(center, arena.hitbox_radius + 2.5, INK)
+	canvas.draw_circle(center, arena.hitbox_radius, Color("ff366b") if arena.is_focusing else ICE)
+	canvas.draw_circle(center, arena.hitbox_radius * 0.60, Color.WHITE)
 
 
 func _draw_pause_overlay(canvas: CanvasItem) -> void:

@@ -83,7 +83,7 @@ var boss_color: Color = Color(1.0, 0.30, 0.45)
 var boss_energy: float = 0.0
 
 var _viewport_size: Vector2 = Vector2(1280.0, 960.0)
-var _half_h: float = 8.952518
+var _zoom := 1.0
 var _world_per_px: float = 0.018651
 
 # 3D Environment, Sky, Lights & Camera
@@ -170,12 +170,10 @@ func setup(mesh_factory: MeshFactory3D) -> void:
 			if img != null and img.is_compressed() and img.decompress() == OK:
 				tex = ImageTexture.create_from_image(img)
 		_charts_runtime.append(tex)
-	_half_h = CAM_Z * tan(deg_to_rad(CAM_FOV_DEG * 0.5))
-	_update_projection_metrics(Vector2(1280.0, 960.0))
-
 	_setup_hit_and_override_materials()
 	_setup_environment_and_lights()
 	_setup_camera_and_horizon()
+	_update_projection_metrics(_viewport_size, 1.0)
 	_setup_canyon_multimesh()
 	_setup_atmosphere()
 	_setup_entity_pools()
@@ -195,10 +193,15 @@ func _ready() -> void:
 				print("Development preview ", flag, " at ", FrameBudget.SCALE[_fixed_detail], "x on ", RenderingServer.get_video_adapter_name())
 
 
-func _update_projection_metrics(vp: Vector2) -> void:
+func _update_projection_metrics(vp: Vector2, zoom: float) -> void:
 	if vp.x >= 200.0 and vp.y >= 200.0:
 		_viewport_size = vp
-	_world_per_px = (2.0 * _half_h) / maxf(_viewport_size.y, 1.0)
+	# Reproject every anchor through the same lens. The HUD, beams, boss
+	# parts and physical obstacles must stay on their simulation coordinates.
+	_zoom = zoom
+	var half_slope := tan(deg_to_rad(CAM_FOV_DEG * 0.5)) / zoom
+	camera.fov = rad_to_deg(2.0 * atan(half_slope))
+	_world_per_px = 2.0 * CAM_Z * half_slope / _viewport_size.y
 
 
 func screen_to_world(screen_pos: Vector2, z_depth: float = 0.0) -> Vector3:
@@ -713,7 +716,7 @@ func _update_horizon(mode: int) -> void:
 	_horizon.set_shader_parameter("ship", ship_uv)
 	_horizon.set_shader_parameter("tilt", gyro_tilt)
 	_horizon.set_shader_parameter("bank", cam_roll)
-	_horizon.set_shader_parameter("altitude", altitude_scale)
+	_horizon.set_shader_parameter("altitude", altitude_scale / _zoom)
 	_horizon.set_shader_parameter("weather", Vector3(event_tint.r, event_tint.g, event_tint.b))
 
 
@@ -752,8 +755,9 @@ func sync_frame(
 		_player_mi.set_instance_shader_parameter("livery", Vector4(paint.r, paint.g, paint.b, 0.85 if _paint else 0.0))
 	if _fixed_detail < 0 and budget.sample(delta):
 		_apply_quality()
-	if viewport_size != _viewport_size and viewport_size.x >= 200.0:
-		_update_projection_metrics(viewport_size)
+	var zoom := CombatArena.FLIGHT_ZOOM if mode == MODE_COMBAT else 1.0
+	if viewport_size != _viewport_size or zoom != _zoom:
+		_update_projection_metrics(viewport_size, zoom)
 
 	# 1. Advance Background Horizon Uniforms & Cross-Fade
 	cam_roll = lerpf(cam_roll, target_cam_roll, clampf(delta * 2.2, 0.0, 1.0))
@@ -1041,7 +1045,7 @@ func _sync_combat_fleet(arena: CombatArena, shake_offset: Vector2) -> void:
 
 	var p_screen := arena.player_pos + shake_offset
 	var p_world := screen_to_world(p_screen, 0.25)
-	var p_scale := 46.0 * _world_per_px
+	var p_scale := 46.0 * _world_per_px * _zoom
 
 	var roll_y := -arena.bank_tilt * 0.68
 	if arena.dash_timer > 0.0:
@@ -1230,6 +1234,8 @@ func _sync_combat_fleet(arena: CombatArena, shake_offset: Vector2) -> void:
 				* Basis(Vector3.UP, bank_e)
 			)
 
+		if arch == 0 or arch == 1 or arch == 14 or arch == 18:
+			escale_px *= _zoom
 		var ew := screen_to_world(ep, ez)
 		emi.transform = Transform3D(eb.scaled(Vector3.ONE * (escale_px * _world_per_px)), ew)
 		if arch == 0 or arch == 1 or arch == 3 or arch == 14 or arch == 18:

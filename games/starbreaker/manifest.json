@@ -4,8 +4,18 @@
   "title": "STARBREAKER: Vanguard",
   "tagline": "Cinematic 2.5D vertical arcade shooter across ten planetary sectors.",
   "description": "Pilot three distinct fighters armed with four upgradable weapon systems and mid-sortie tactical refit modules across ten sectors—from cloud-piercing orbital elevators to bioluminescent trenches and dreadnought graveyards. Built with adaptive 3D resolution scaling and native-sharp combat cues.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "changelog": [
+    {
+      "version": "1.2.0",
+      "date": "2026-12-30",
+      "changes": [
+        "Fly closer with larger incoming shots, a visible cockpit marker and tighter Focus controls.",
+        "Dodge staggered crossfire and marked strikes on Vanguard and Ace. Repairs and bonus drops are scarcer.",
+        "Break a gold-marked wing to expose the boss core. Early campaign bosses put up a longer fight.",
+        "Fixed beam and vent damage varying with frame rate and piercing rounds hitting the same boss core repeatedly."
+      ]
+    },
     {
       "version": "1.1.0",
       "date": "2026-12-23",
@@ -105,6 +115,7 @@
     "tools": [
       "Gemini",
       "Antigravity",
+      "Codex",
       "ImageGen"
     ],
     "scope": [

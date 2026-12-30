@@ -20,6 +20,10 @@ func _run() -> void:
 	arena = CombatArena.new()
 	root.add_child(arena)
 	arena.pickup_collected.connect(func(_label, _color): collected += 1)
+	_check_precision_and_damage()
+	_check_telegraphs()
+	_check_boss_armor()
+	_check_opening_balance()
 	_check_chrono()
 	_check_refits()
 	_check_shop()
@@ -30,6 +34,119 @@ func _run() -> void:
 	_check_route(Mode.BOSS_RUSH, 0, true)
 	print("Checked progression, saves and Chrono")
 	quit()
+
+
+func _check_precision_and_damage() -> void:
+	for hz in [30, 60, 120]:
+		var dt := 1.0 / float(hz)
+		arena.start_new_sortie(profile, Mode.CAMPAIGN, 0)
+		arena._update_player_movement(dt, Vector2.RIGHT, false)
+		var start := arena.player_pos
+		arena._update_player_movement(dt, Vector2.LEFT, true)
+		var stop := arena.player_pos
+		assert(stop.x < start.x and start.x - stop.x < arena.move_speed * dt * 0.5)
+		arena._update_player_movement(dt, Vector2.ZERO, true)
+		assert(arena.player_pos == stop)
+
+		# Damage is per contact, independent of frame length. An overlapping
+		# hazard cannot deal a second hit during the grace period.
+		arena.invuln_timer = 0
+		arena._spawn_sector_boss(0)
+		arena.boss_entering = false
+		arena.boss_pos = arena.boss_target_pos
+		arena._spawn_boss_beam("core", Vector2.ZERO, PI / 2, 0, 0.5, 1, 22, Color.WHITE)
+		arena._update_hazards(0.49)
+		assert(arena.shield == arena.max_shield)
+		for i in 3:
+			arena._update_hazards(dt)
+		assert(arena.sector_damage_taken == 26)
+		arena._boss_beams.clear()
+		arena._hazard_vents.append({"x": stop.x, "age": 1.0, "telegraph": 1.0, "dur": 2.0, "fired": true})
+		arena._update_hazards(dt)
+		assert(arena.sector_damage_taken == 26)
+		arena.invuln_timer = 0
+		arena._update_hazards(dt)
+		assert(arena.sector_damage_taken == 48)
+		arena.invuln_timer = 0
+		arena._spawn_enemy(16, Vector2(stop.x, 200), 1, 0, false)
+		arena.enemies[0]["beam_timer"] = 0.7
+		arena._update_enemies(dt, dt)
+		assert(arena.sector_damage_taken == 68)
+
+
+func _check_boss_armor() -> void:
+	arena.start_new_sortie(profile, Mode.CAMPAIGN, 0)
+	arena._spawn_sector_boss(0)
+	arena.boss_entering = false
+	arena.boss_pos = arena.boss_target_pos
+	var start := arena.boss_hp
+	arena._damage_boss_part("boss_core", 100, arena.boss_pos, Color.WHITE)
+	assert(is_equal_approx(start - arena.boss_hp, 45))
+	arena._damage_boss_part("boss_left", arena.boss_left_hp, arena.boss_pos, Color.WHITE)
+	start = arena.boss_hp
+	arena._spawn_player_bullet(arena.boss_pos, Vector2.UP * 1000, CombatArena.PB_VULCAN_HEAVY, 100, 8, 0, 3)
+	arena._update_player_bullets(DT)
+	assert(arena._pb_count == 0 and is_equal_approx(start - arena.boss_hp, 100))
+
+
+func _check_telegraphs() -> void:
+	for difficulty in GameData.DIFFICULTY_COUNT:
+		var pilot := PlayerProfile.new()
+		pilot.pref_difficulty = difficulty
+		arena._rng.seed = 477
+		arena.start_new_sortie(pilot, Mode.CAMPAIGN, 0)
+		arena.wave_index = 2
+		arena._deploy_wave()
+		if difficulty == GameData.Difficulty.PILOT:
+			assert(arena._bombard_zones.is_empty())
+			continue
+		arena.invuln_timer = 0
+		var target := arena.player_pos
+		assert(arena._bombard_zones.size() == 1)
+		for frame in 85:
+			arena._update_player_movement(DT, Vector2.RIGHT if frame < 30 else Vector2.ZERO, true)
+			arena._update_stage_dynamics(DT)
+			if frame < 75:
+				assert(arena._bombard_zones[0]["pos"] == target)
+		assert(arena._bombard_zones.is_empty() and arena.sector_damage_taken == 0)
+
+
+func _check_opening_balance() -> void:
+	# Compare identical starter loadouts with real damage and no respawns.
+	var idle_wins := 0
+	var active_wins := 0
+	for n in range(477, 482):
+		idle_wins += int(_fly_opening(n, false))
+		active_wins += int(_fly_opening(n, true))
+	print("Vanguard Sector 1 wins in five seeds | stationary ", idle_wins, " | active ", active_wins)
+	assert(idle_wins < 3 and active_wins >= 4)
+
+
+func _fly_opening(seed_value: int, active: bool) -> bool:
+	arena._rng.seed = seed_value
+	arena.start_new_sortie(profile, Mode.CAMPAIGN, 0)
+	var elapsed := 0.0
+	var boss_start := 0.0
+	while arena.is_active and arena._sector_clear_freeze <= 0 and elapsed < 150:
+		if arena.awaiting_choice():
+			assert(arena.install_refit(0))
+		var move := 0.0
+		var focus := false
+		if active:
+			move = 0.95 * cos(elapsed * 1.82)
+			if arena.boss_active:
+				if boss_start == 0:
+					boss_start = elapsed
+				var offset := arena.boss_pos.x - arena.player_pos.x
+				move = clampf(offset / 55.0 + 0.65 * cos(elapsed * 4.0), -1, 1)
+				focus = absf(offset) < 65
+				if elapsed - boss_start > 1.6 and arena.overdrive_charge >= 50:
+					arena.trigger_overdrive()
+			if arena._eb_count >= 9 and arena.chrono_cd == 0:
+				arena.trigger_chrono()
+		arena.step_simulation(DT, Vector2(move, 0), true, focus)
+		elapsed += DT
+	return arena._sector_clear_freeze > 0
 
 
 func _check_chrono() -> void:

@@ -72,6 +72,10 @@ The [art brief](../../dev_notes/STARBREAKER_ART_DIRECTION.md) guides the overhea
 
 The 3D fleet uses mirrored armor plates, glass, metallic trim and illuminated parts on one indexed surface per model. Three Scout Viper silhouettes share the original behavior and collision bounds. Engine plumes on the enemy formation share a single instanced draw. Distant scenery uses a separate vertex shader. The HUD keeps the precision marker above explosions, uses segmented instruments, and moves pickup notices to the left rail.
 
+Combat uses a **1.2× closer view** of the terrain, fighter, light enemies and incoming shots. Both edges of the flight corridor stay visible. The flight limits leave room for the wings and tail beside the instruments. The cockpit marker shows the vulnerable spot at its original size and stays sharp at every quality level.
+
+Hold **Focus** with **L1**, **Shift** or **K** to turn the center marker pink and show the graze ring. Focus reduces camera shake and slows the ship to 43% of normal speed. Release the stick or movement keys while holding Focus to stop immediately between shots.
+
 Route cards crop the destination paintings to show where you are headed. Gold rings mark priority targets, cyan marks the escort, and the mission clock sits below any hazard warning. The paint preview uses the same lit airframe as gameplay. The shader preserves the glass, lights and metallic detail. Echoes and the rescue ship reuse three preallocated meshes.
 
 The target is **at least 30 FPS** during play, with a budget of **33.33 ms per frame**. Gameplay follows display vsync. Menus are capped at 60 FPS. The renderer checks frame times in 450 ms windows and drops one quality level if the mean exceeds 27 ms or at least a quarter of frames exceed 27 ms. It waits for six seconds of headroom before restoring detail.
@@ -116,7 +120,15 @@ VISUAL_REVIEW=1 CAPTURE_DIR=/tmp/starbreaker-tv ./games/starbreaker/tests/check.
 ./games/starbreaker/run.sh -- --quality=minimum
 ```
 
-The review script runs with a disposable save. It samples automatic quality, stops gameplay at three checkpoints and changes only the rendering settings between captures. Shader clocks and particles can continue to advance. Desktop captures show visual differences. Use the [RG477V performance test guide](../../dev_notes/RG477V_PERFORMANCE.md) for sustained frame-rate checks on the handheld.
+The review script runs with a disposable save. It samples automatic quality, stops gameplay at four checkpoints and changes only the rendering settings between captures. Shader clocks and particles can continue to advance. Desktop captures show visual differences. Use the [RG477V performance test guide](../../dev_notes/RG477V_PERFORMANCE.md) for sustained frame-rate checks on the handheld.
+
+### Combat review on 30 December 2026
+
+For 1.2.0, a script flew a starter Valkyrie through Sector 1 on Vanguard using the same 15 seeds before and after tuning. Both flight patterns used autofire with damage enabled and chose the first refit each time. With no directional input or abilities, wins fell from 14 to 1. Weaving through the waves, tracking the boss with Focus and using Chrono and Overdrive cleared all 15 both times. Median time from boss arrival to defeat in those active runs rose from 4.5 to 8.2 seconds. These scripted runs measure how much movement and abilities help in the opening sector. Hangar upgrades can still make a replay easier.
+
+On Linux, Godot 4.8 Vulkan Mobile with llvmpipe rendered the opening, focused crossfire, Sector 5 weapons and Sector 10 beams with the HUD at 1280 × 960 and 1920 × 1080. Full, automatic and minimum detail kept the marker within one pixel of the cockpit. Automatic reached 60% 3D scale at all eight checkpoints. At minimum detail the wings soften slightly while the shots and marker stay sharp. Full detail at 1280 × 960 also covered the strike warning, Sky Sovereign and all three fighters at the lower corner.
+
+The headless test measured 2,370 CPU-side intervals with a median of 1.07 ms, p99 of 4.93 ms and maximum of 7.23 ms. This excludes rendering. RG477V performance and the feel of the controls on hardware still need a device test.
 
 ### Expansion review on 23 December 2026
 
@@ -227,7 +239,11 @@ Switch primary weapons anytime mid-flight (`North` / `Q` / `Tab`) or collect flo
 
 ## Difficulty Progression & Anti-Frustration Design
 
-Fast clears can draw one extra flanking attack. Heavy ships withdraw after their attack run so an escaped guard cannot hold up the boss indefinitely.
+On **Vanguard** and **Ace**, early enemies open fire sooner. Fast campaign and daily clears can draw a pair of flanking scouts. Watch the orange rings under their noses and sidestep the staggered shots. After the first refit, each heavy shot comes with two slower rounds. Red strike circles lock onto your position and detonate 1.32 seconds later. Move out early or lure enemies into the blast.
+
+Steer toward loose pickups. Bonus drops are rarer, repair cells restore half a shield and 14% hull (at least 14 points), and Nano-Matrix heals more slowly. Scheduled supplies still come to you. **Pilot** keeps the gentler attack timing, wider tractor range and more generous repairs.
+
+**Break either gold-marked wing** to expose the boss core. The gold arcs show remaining wing health. On Vanguard and Ace the core takes 45% damage while both wings protect it, then full damage once either breaks. Extra armor in the first three campaign sectors tapers off by Sector 4. On every difficulty, beams and vents deal a fixed hit on contact and respect the usual grace period.
 
 * **3 Selectable Difficulty Presets:** **Pilot (Forgiving)** (`-28%` incoming damage, `0.84×` bullet velocity), **Vanguard (Balanced Default)**, and **Ace Overlord (`+35% ◆`)**.
 * **Fairness & Anti-Rage Systems:** Safe Firing Envelope (`≥ 158–195 px` + `0.58s` entry warmup) & Pre-Fire Telegraphs; full-charge **Aegis Shield-Gating** (`≥ 92%` shield absorbs overflow + `115 px` shockwave); once-per-sortie `100%` Overdrive **Emergency Reactor Auto-Save**; preserved Sector Checkpoints with catch-up starting Weapon Power (`Lv.2–4`); **Tactical Salvage Shards** on defeat; and subtle **Adaptive Dynamic Rank & Retry-Streak Assist**.

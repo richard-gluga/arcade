@@ -32,6 +32,9 @@ const ENDLESS_WAVES := 7
 
 const PLAY_W: float = 920.0
 const PLAY_H: float = 960.0
+# Magnify aircraft and incoming fire without cropping the flight corridor.
+const FLIGHT_ZOOM := 1.20
+const CROSSFIRE_WARMUP := 0.52
 
 const MAX_PLAYER_BULLETS: int = 380
 const MAX_ENEMY_BULLETS: int = 520
@@ -164,6 +167,9 @@ var endless_cycle: int = 0
 
 # Difficulty Preset, Live Adaptive Dynamic Rank & Anti-Frustration Pity State
 var difficulty_level: int = GameData.Difficulty.VANGUARD
+var _pilot: bool:
+	get:
+		return difficulty_level == GameData.Difficulty.PILOT
 var dynamic_rank: float = 1.00 # Smoothly adapts in [0.84, 1.14] based on live combat survival & mastery
 var _retry_assist_offset: float = 0.0
 var _mercy_repair_pity: float = 0.0
@@ -387,8 +393,14 @@ func update_arena_bounds(viewport_size: Vector2) -> void:
 	var left_x := (viewport_size.x - PLAY_W) * 0.5
 	arena_rect = Rect2(left_x, 0.0, PLAY_W, viewport_size.y)
 	if is_active:
-		player_pos.x = clampf(player_pos.x, arena_rect.position.x + 34.0, arena_rect.end.x - 34.0)
-		player_pos.y = clampf(player_pos.y, arena_rect.position.y + 70.0, arena_rect.end.y - 44.0)
+		_clamp_player()
+
+
+func _clamp_player() -> void:
+	# Leave room for the wings, tail and the boss health bar.
+	var margin := 60.0 * FLIGHT_ZOOM
+	player_pos.x = clampf(player_pos.x, arena_rect.position.x + margin, arena_rect.end.x - margin)
+	player_pos.y = clampf(player_pos.y, arena_rect.position.y + 88.0, arena_rect.end.y - margin)
 
 
 func apply_profile_stats(profile: PlayerProfile, chosen_ship: int) -> void:
@@ -624,6 +636,10 @@ func clear_entities() -> void:
 	_drone_fire_cd = 0.0
 	_missile_cd = 0.8
 	_laser_sound_cd = 0.0
+	_holo_fire_cd = 0.0
+	_swarm_burst_cd = 0.0
+	_glaive_spark_cd = 0.0
+	is_focusing = false
 	_anim_time = 0.0
 	threat_time = 0.0
 	_hitstop_timer = 0.0
@@ -874,8 +890,9 @@ func step_simulation(delta: float, move_vec: Vector2, firing: bool, focusing: bo
 		holo_decoy_timer = maxf(0.0, holo_decoy_timer - delta)
 	if nano_regen_timer > 0.0:
 		nano_regen_timer = maxf(0.0, nano_regen_timer - delta)
-		hull = minf(max_hull, hull + 4.6 * delta)
-		shield = minf(max_shield, shield + 5.2 * delta)
+		var repair := delta if _pilot else delta * 0.5
+		hull = minf(max_hull, hull + 4.6 * repair)
+		shield = minf(max_shield, shield + 5.2 * repair)
 
 	if shield < max_shield:
 		if shield_regen_delay > 0.0:
@@ -939,7 +956,7 @@ func _update_player_movement(delta: float, move_vec: Vector2, focusing: bool) ->
 				"dur": 0.22,
 			})
 	else:
-		var focus_scale := 0.54 if focusing else 1.0
+		var focus_scale := 0.43 if focusing else 1.0
 		if focusing and systems.has_tech(Tech.FORTRESS):
 			focus_scale *= 0.7
 		var slip_spd := 1.18 if in_slipstream else 1.0
@@ -947,11 +964,11 @@ func _update_player_movement(delta: float, move_vec: Vector2, focusing: bool) ->
 		# High-altitude crosswinds/riptides gently push un-focused flight (holding Focus stabilizes thrusters!)
 		if not focusing and absf(stage_wind_x) > 1.0:
 			target_vel.x += stage_wind_x * 0.55
-		player_vel = player_vel.lerp(target_vel, clampf(delta * 24.0, 0.0, 1.0))
+		# Focus stops on release, even when braking out of a dash.
+		player_vel = target_vel if focusing else player_vel.lerp(target_vel, clampf(delta * 24.0, 0.0, 1.0))
 		player_pos += player_vel * delta
 
-	player_pos.x = clampf(player_pos.x, arena_rect.position.x + 34.0, arena_rect.end.x - 34.0)
-	player_pos.y = clampf(player_pos.y, arena_rect.position.y + 68.0, arena_rect.end.y - 46.0)
+	_clamp_player()
 
 	var target_bank := clampf(player_vel.x / maxf(move_speed, 1.0), -1.0, 1.0)
 	bank_tilt = lerpf(bank_tilt, target_bank, clampf(delta * 14.0, 0.0, 1.0))
@@ -1674,9 +1691,19 @@ func _update_wave_director(delta: float) -> void:
 		_reinforced = true
 		var side := 1 if player_pos.x < arena_rect.get_center().x else -1
 		var hp := float(GameData.SECTOR_CURVE[sector_index]["hp_mult"]) * float(GameData.DIFFICULTY_PROFILES[difficulty_level]["enemy_hp_mult"])
-		for i in 3:
-			var x := arena_rect.get_center().x + side * (300 - 118 * i)
-			_spawn_enemy(1 if i == 0 else 18, Vector2(x, -40 - i * 55), hp, i, false)
+		var cx := arena_rect.get_center().x
+		if _pilot:
+			for i in 3:
+				var x := cx + side * (300 - 118 * i)
+				_spawn_enemy(1 if i == 0 else 18, Vector2(x, -40 - i * 55), hp, i, false)
+		else:
+			# Wide escorts stagger their heavy shots around a diving dart.
+			for i in 2:
+				var x := cx + side * (1 - 2 * i) * 310
+				_spawn_enemy(0, Vector2(x, -40 - i * 90), hp, i * 4, false)
+				enemies.back()["crossfire"] = true
+				enemies.back()["fire_cd"] = CROSSFIRE_WARMUP
+			_spawn_enemy(1, Vector2(cx, -110), hp, 1, false)
 		next_wave_delay = minf(next_wave_delay, wave_timer + 3.6)
 		return
 	var ready_early := enemies.is_empty() and wave_timer >= (3.8 if campaign else 1.15)
@@ -1730,6 +1757,13 @@ func _spawn_choreographed_wave(sec_idx: int, w_idx: int) -> void:
 	var total_waves := wave_count()
 	var wave_prog := float(w_idx - 1) / maxf(float(total_waves - 1), 1.0)
 	var hp_scale := float(curve["hp_mult"]) * diff_hp * (1.0 + float(endless_cycle) * 0.55) * (0.94 + wave_prog * 0.22)
+	var mid_wave := total_waves >> 1
+
+	# The carrier covers its couriers and guard formations. Lock the impact
+	# point once so the pilot can sidestep or lure a pursuer into the blast.
+	if not _pilot and game_mode in [GameData.GameMode.CAMPAIGN, GameData.GameMode.DAILY]:
+		if w_idx == 3 or w_idx == mid_wave or w_idx == 11 or w_idx == total_waves:
+			_spawn_bombard_zone(player_pos)
 
 	# Trigger Live Mid-Sector Dynamic Environmental Events & Slipstream Boost Conduits!
 	if w_idx == 3 or w_idx == 9 or (total_waves >= 16 and w_idx == 14):
@@ -1794,7 +1828,6 @@ func _spawn_choreographed_wave(sec_idx: int, w_idx: int) -> void:
 		banner_requested.emit(Vector2(cx, 118.0), "✦ GOLDEN AETHER COURIER SPOTTED! ✦", Color(1.0, 0.86, 0.28), 18)
 
 	# A command wing anchors the midpoint of every campaign sector.
-	var mid_wave := total_waves >> 1
 	if game_mode in [GameData.GameMode.CAMPAIGN, GameData.GameMode.DAILY] and w_idx == mid_wave:
 		banner_requested.emit(Vector2(cx, 150.0), "⚠ ELITE VANGUARD SQUADRON ⚠", Color(1.0, 0.72, 0.26), 22)
 		var lead_arch := 15 if (sec_idx == 2 or sec_idx == 6 or sec_idx == 8) else 3
@@ -1943,6 +1976,9 @@ func _spawn_enemy(archetype: int, pos: Vector2, hp_scale: float, slot: int, drop
 		init_fire_cd = _rng.randf_range(1.45, 2.05)
 	elif archetype == 16:
 		init_fire_cd = _rng.randf_range(1.55, 2.25)
+	elif not _pilot:
+		# This countdown only starts inside the safe firing envelope.
+		init_fire_cd *= 0.65
 
 	enemies.append({
 		"arch": archetype,
@@ -2013,6 +2049,10 @@ func _spawn_sector_boss(sec_idx: int) -> void:
 	var mode_mult := (1.0 + float(endless_cycle) * 0.60)
 	if game_mode == GameData.GameMode.BOSS_RUSH:
 		mode_mult = 0.82
+	elif not _pilot and game_mode in [GameData.GameMode.CAMPAIGN, GameData.GameMode.DAILY]:
+		# Early sorties can bring a full set of refits and Overdrive to a
+		# two-phase fight. Taper the extra armor away by Sector 4.
+		mode_mult += 0.15 * maxi(0, 3 - boss_variant)
 
 	boss_max_hp = float(curve["boss_hp"]) * diff_hp * mode_mult
 	boss_hp = boss_max_hp
@@ -2025,7 +2065,7 @@ func _spawn_sector_boss(sec_idx: int) -> void:
 	boss_left_flash = 0.0
 	boss_right_flash = 0.0
 	boss_pattern_timer = 0.0
-	boss_fire_cd = 1.15
+	boss_fire_cd = 1.15 if _pilot else 0.65
 	boss_pattern_idx = 0
 	boss_spin_angle = 0.0
 	boss_telegraph_timer = 0.0
@@ -2057,7 +2097,8 @@ func _update_hazards(delta: float) -> void:
 		if age >= tele and age < float(v["dur"]):
 			var vx := float(v["x"])
 			if absf(player_pos.x - vx) < 28.0:
-				_damage_player(26.0 * delta * 3.0, Vector2(vx, player_pos.y))
+				# Player damage is per hit. The normal grace period limits repeats.
+				_damage_player(22.0, Vector2(vx, player_pos.y))
 			var e_i := enemies.size() - 1
 			while e_i >= 0:
 				var ep: Vector2 = enemies[e_i]["pos"]
@@ -2108,8 +2149,7 @@ func _update_hazards(delta: float) -> void:
 			var pull_f := (1.0 - gd / grad) * float(gw["pull"])
 			var tangent := Vector2(-to_well.y, to_well.x).normalized() * 0.35
 			player_pos += ((to_well / gd) + tangent) * pull_f * delta
-			player_pos.x = clampf(player_pos.x, arena_rect.position.x + 34.0, arena_rect.end.x - 34.0)
-			player_pos.y = clampf(player_pos.y, arena_rect.position.y + 68.0, arena_rect.end.y - 46.0)
+			_clamp_player()
 		if age_g >= float(gw["dur"]):
 			_gravity_wells.remove_at(k)
 		k -= 1
@@ -2153,7 +2193,7 @@ func _update_hazards(delta: float) -> void:
 			var b_end := b_origin + Vector2.RIGHT.rotated(float(bb["angle"])) * 1250.0
 			var hit_w := float(bb["width"]) * 0.38 + hitbox_radius
 			if AssetBakery._sd_segment(player_pos, b_origin, b_end) <= hit_w:
-				_damage_player(26.0 * delta * 3.2, player_pos)
+				_damage_player(26.0, player_pos)
 
 		if not boss_active or b_age >= float(bb["dur"]):
 			_boss_beams.remove_at(k)
@@ -2312,7 +2352,7 @@ func _update_enemies(delta: float, player_delta: float) -> void:
 					e["beam_timer"] = maxf(0.0, bt16)
 					# Lock horizontal lane while firing beam for clean, fair dodging!
 					if player_pos.y > p.y + 12.0 and absf(player_pos.x - p.x) <= 15.0 + hitbox_radius:
-						_damage_player(24.0 * delta * 3.0, Vector2(p.x, player_pos.y))
+						_damage_player(20.0, Vector2(p.x, player_pos.y))
 				else:
 					if float(e["fire_cd"]) > 0.88:
 						p.x = home_x + sin(age * 1.35 + slot * 2.2) * 95.0
@@ -2404,11 +2444,13 @@ func _update_enemies(delta: float, player_delta: float) -> void:
 					if arch == 16:
 						e["beam_timer"] = 0.78
 						sfx_requested.emit("laser", 0.85)
+					elif e.has("crossfire"):
+						e.erase("crossfire")
+						_fire_crossfire(p + Vector2(0, 28))
 					else:
 						_fire_enemy_weapon(arch, p, float(e["aim_ang"]))
 					var base_cd := 1.78 if (arch <= 1 or arch == 18) else (2.35 if (arch == 12 or arch == 16) else (1.52 if arch == 2 else 1.68))
-					var rate_curve := float(GameData.SECTOR_CURVE[sector_index]["fire_rate"]) * dynamic_rank
-					e["fire_cd"] = base_cd / maxf(rate_curve, 0.55)
+					e["fire_cd"] = base_cd / _enemy_fire_rate(dynamic_rank)
 				else:
 					e["fire_cd"] = fcd
 
@@ -2421,10 +2463,29 @@ func _update_enemies(delta: float, player_delta: float) -> void:
 		i -= 1
 
 
+func _enemy_fire_rate(rank: float) -> float:
+	var rate := float(GameData.SECTOR_CURVE[sector_index]["fire_rate"])
+	if not _pilot:
+		rate = maxf(rate, 1.05)
+	return maxf(rate * rank, 0.55)
+
+
 func _get_enemy_bullet_speed_scale() -> float:
 	var sec_spd := float(GameData.SECTOR_CURVE[sector_index]["b_spd"])
+	if not _pilot:
+		sec_spd = maxf(sec_spd, 0.95)
 	var diff_spd := float(GameData.DIFFICULTY_PROFILES[difficulty_level]["bullet_spd_mult"])
 	return sec_spd * diff_spd * (1.25 if systems.route == C.Route.RIFT else 1.0) * lerpf(1.0, dynamic_rank, 0.65)
+
+
+func _fire_crossfire(muzzle: Vector2) -> void:
+	var aim := muzzle.direction_to(_get_enemy_aim_target())
+	var speed := _get_enemy_bullet_speed_scale()
+	_spawn_enemy_bullet(muzzle, aim * (330.0 * speed), EB_HEAVY, Color("ff753d"), 9.0)
+	# Teach the aimed shot first, then bracket it with slower escorts.
+	if wave_index > 3:
+		for angle: float in [-0.20, 0.20]:
+			_spawn_enemy_bullet(muzzle, aim.rotated(angle) * (275.0 * speed), EB_ORB, Color("ff4682"), 6.5)
 
 
 func _fire_enemy_weapon(arch: int, origin: Vector2, locked_ang: float = 1.5708) -> void:
@@ -2629,7 +2690,7 @@ func _trigger_boss_phase_shift(new_phase: int, banner_txt: String, banner_col: C
 	else:
 		_spawn_pickup(boss_pos + Vector2(-32.0, 45.0), GameData.PickupType.SHIELD_CELL)
 		_spawn_pickup(boss_pos + Vector2(32.0, 45.0), GameData.PickupType.OVERDRIVE_CELL)
-	boss_fire_cd = 0.95
+	boss_fire_cd = 0.95 if _pilot else 0.55
 	_boss_special_cd = 1.6
 
 
@@ -2736,7 +2797,7 @@ func _fire_boss_danmaku() -> void:
 	var sec: Color = GameData.SECTORS[boss_variant]["secondary"]
 	var hot := Color(1.0, 0.32, 0.56).lerp(acc, 0.35)
 	var spd_s := _get_enemy_bullet_speed_scale()
-	var rate_s := maxf(float(GameData.SECTOR_CURVE[boss_variant]["fire_rate"]) * lerpf(1.0, dynamic_rank, 0.5), 0.65)
+	var rate_s := maxf(_enemy_fire_rate(lerpf(1.0, dynamic_rank, 0.5)), 0.65)
 
 	# Sub-Modules (Wings / Pincers / Tentacles / Orbiting Prisms / Bit-Shields / Singularity Pylons)
 	if boss_pattern_idx % 2 == 0:
@@ -2765,6 +2826,9 @@ func _fire_boss_danmaku() -> void:
 				for i in range(9):
 					var a0 := PI * 0.15 + (float(i) / 8.0) * PI * 0.70
 					_spawn_enemy_bullet(boss_pos + Vector2(0.0, 32.0), Vector2.RIGHT.rotated(a0) * (245.0 * spd_s), EB_STAR, sec, 7.2)
+				if boss_phase >= 2 and not _pilot:
+					var muzzle := boss_pos + Vector2(0, 32)
+					_spawn_enemy_bullet(muzzle, muzzle.direction_to(player_pos) * (320.0 * spd_s), EB_HEAVY, acc, 9.0)
 				boss_fire_cd = 0.72 / rate_s
 		2: # KRAKEN-VII: Concentric Tidal Sonar Ring Waves with rhythmic safe gaps!
 			var gap_idx := (boss_pattern_idx * 3) % 14
@@ -2922,6 +2986,9 @@ func _update_player_bullets(delta: float) -> void:
 					_on_player_projectile_impact(kind, pos, dmg, _pb_aux[i], "boss_right", -1)
 			if not hit and pos.distance_squared_to(boss_pos) <= (64.0 + rad) * (64.0 + rad):
 				hit = true
+				# The solid core stops a piercing round. Otherwise it deals
+				# damage again every frame that it remains inside the core.
+				_pb_pierce[i] = 1
 				_on_player_projectile_impact(kind, pos, dmg, _pb_aux[i], "boss_core", -1)
 
 		if hit:
@@ -3261,7 +3328,10 @@ func _damage_enemy(idx: int, dmg: float, hit_pos: Vector2, col: Color, emit_spar
 			_spawn_pickup(ep, GameData.PickupType.SHIELD_CELL)
 			return
 
-	if drops_pu or _rng.randf() < (0.22 if is_heavy else 0.075):
+	var bonus_chance := 0.22 if is_heavy else 0.075
+	if not _pilot:
+		bonus_chance *= 0.45
+	if drops_pu or _rng.randf() < bonus_chance:
 		_spawn_random_tactical_pickup(ep)
 
 
@@ -3287,7 +3357,9 @@ func _damage_boss_part(part: String, dmg: float, hit_pos: Vector2, col: Color, e
 			_on_boss_wing_destroyed(_get_boss_wing_pos(1.0), "STARBOARD WING DESTROYED!")
 	else:
 		# Reduced core damage while both armored wing pylons are still shielding it
-		var armor_factor := 0.72 if (boss_left_hp > 0.0 and boss_right_hp > 0.0) else 1.0
+		var armor_factor := 1.0
+		if boss_left_hp > 0.0 and boss_right_hp > 0.0:
+			armor_factor = 0.72 if _pilot else 0.45
 		var eff_dmg := dmg * armor_factor
 		boss_hp -= eff_dmg
 		boss_hit_flash = 1.0
@@ -3309,6 +3381,8 @@ func _on_boss_wing_destroyed(wpos: Vector2, msg: String) -> void:
 		_spawn_shard(wpos, 1)
 	if lights != null:
 		lights.spawn_flash(wpos, acc, 2.0, 320.0, 0.40)
+	if boss_left_hp > 0.0 or boss_right_hp > 0.0:
+		msg = "CORE EXPOSED!"
 	banner_requested.emit(wpos, msg, Color(1.0, 0.86, 0.30), 22)
 
 
@@ -3674,7 +3748,9 @@ func _spawn_pickup(pos: Vector2, ptype: int, supply_wave := 0) -> void:
 
 
 func _update_pickups(delta: float) -> void:
-	var pull_range := 1400.0 if nano_regen_timer > 0.0 else (magnet_radius * 1.55)
+	var pull_range := magnet_radius * (1.55 if _pilot else 1.0)
+	if nano_regen_timer > 0.0:
+		pull_range = 1400.0
 	var i := pickups.size() - 1
 	while i >= 0:
 		var pu: Dictionary = pickups[i]
@@ -3752,10 +3828,10 @@ func _collect_pickup(ptype: int, pos: Vector2) -> void:
 				label = "HYPER FRENZY"
 		GameData.PickupType.SHIELD_CELL:
 			col = Color(0.32, 0.86, 1.0)
-			if shield >= max_shield * 0.90:
+			if shield >= max_shield * 0.90 and max_shield > 0:
 				reflective_charges = mini(2, reflective_charges + 1)
-			shield = minf(max_shield, shield + max_shield * 0.70)
-			var heal_amt := maxf(24.0, max_hull * 0.24)
+			shield = minf(max_shield, shield + max_shield * (0.70 if _pilot else 0.50))
+			var heal_amt := maxf(24.0, max_hull * 0.24) if _pilot else maxf(14.0, max_hull * 0.14)
 			hull = minf(max_hull, hull + heal_amt)
 			label = "SHIELD + HULL"
 		GameData.PickupType.DRONE_OVERCLOCK:
@@ -3814,7 +3890,8 @@ func _collect_pickup(ptype: int, pos: Vector2) -> void:
 		GameData.PickupType.NANO_MATRIX:
 			col = Color(0.34, 1.0, 0.48)
 			nano_regen_timer = 10.0
-			reflective_charges = mini(2, reflective_charges + 1)
+			if _pilot:
+				reflective_charges = mini(2, reflective_charges + 1)
 			label = "REGEN + MAGNET"
 
 	if lights != null:
@@ -4367,6 +4444,11 @@ func _draw_emissive_fx(canvas: CanvasItem) -> void:
 					canvas.draw_line(astart, aend, Color(2.1, 0.65, 0.22, 0.55), 2.2, true)
 				else:
 					canvas.draw_circle(aend, 5.8, Color(2.2, 1.5, 0.45, 0.92))
+		elif e.has("crossfire") and fcd_t <= CROSSFIRE_WARMUP:
+			var muzzle := ep_t + Vector2(0, 28)
+			var charge := 1.0 - fcd_t / CROSSFIRE_WARMUP
+			canvas.draw_arc(muzzle, 23 - 14 * charge, 0, TAU, 24, Color("ff753d"), 3.0, true)
+			canvas.draw_circle(muzzle, 3 + 4 * charge, Color.WHITE)
 		elif (arch_t >= 2 and arch_t <= 6) or arch_t == 14 or arch_t == 15 or arch_t == 17:
 			if fcd_t > 0.0 and fcd_t <= 0.26 and float(e["age"]) >= 0.58:
 				var k_t := 1.0 - (fcd_t / 0.26)
@@ -4385,6 +4467,15 @@ func _draw_emissive_fx(canvas: CanvasItem) -> void:
 		if not use_3d_renderer:
 			canvas.draw_circle(core_p, 12.5 * core_pulse, Color(2.1, 2.0, 2.2, 0.92))
 		canvas.draw_arc(core_p, 42.0, _anim_time * 1.8, _anim_time * 1.8 + PI * 1.2, 36, Color(b_acc.r * 1.8, b_acc.g * 1.8, b_acc.b * 1.9, 0.55), 2.2, true)
+
+		# Mark both ways to strip the core armor. Clear the marks as soon
+		# as either wing breaks so the core becomes the focal point.
+		if not boss_entering and boss_left_hp > 0.0 and boss_right_hp > 0.0:
+			for side: float in [-1.0, 1.0]:
+				var wing := _get_boss_wing_pos(side)
+				var health := boss_left_hp / boss_left_max_hp if side < 0.0 else boss_right_hp / boss_right_max_hp
+				canvas.draw_arc(wing, 42, PI * 0.2, PI * 0.8, 24, Color("061223"), 7.0, true)
+				canvas.draw_arc(wing, 42, PI * 0.2, PI * (0.2 + 0.6 * health), 24, Color("ffcf51"), 3.5, true)
 
 		# Kraken-VII Glowing Segmented Bio-Hydro Tentacles!
 		if boss_variant == 2:
@@ -4483,7 +4574,7 @@ func _draw_emissive_fx(canvas: CanvasItem) -> void:
 	if shield > 1.0 or shield_hit_flash > 0.01 or overdrive_timer > 0.0:
 		var sh_alpha := 0.11 + shield_hit_flash * 0.62 + (0.35 if overdrive_timer > 0.0 else 0.0)
 		var sh_col := Color("52e1ff") if reflective_charges <= 0 else Color("86ffce")
-		var sh_rad := 49.0 + shield_hit_flash * 5.0
+		var sh_rad := 49.0 * FLIGHT_ZOOM + shield_hit_flash * 5.0
 		if shield_hit_flash > .01:
 			for k in 7:
 				var a := _anim_time * 1.2 + k * TAU / 7.0
@@ -4524,7 +4615,7 @@ func _draw_hostile_shots() -> void:
 	# Same material for all projectiles, including the white core and dark rim.
 	for i in _eb_count:
 		var kind := _eb_kind[i]
-		var diameter := _eb_rad[i] * 4.2
+		var diameter := _eb_rad[i] * 4.2 * FLIGHT_ZOOM
 		var tint := Color(_eb_col[i], 1.0 - 0.25 * kind)
 		var size := Vector2.ONE * diameter
 		if kind == EB_NEEDLE or kind == EB_STAR:

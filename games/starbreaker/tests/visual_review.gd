@@ -19,15 +19,24 @@ func _run() -> void:
 	assert(game.bg._fixed_detail < 0)
 	for i in 22:
 		await process_frame
-	for scene in ["opening", "arsenal_mayhem", "combat_singularity"]:
+	for scene in ["opening", "crossfire", "arsenal_mayhem", "combat_singularity"]:
 		if scene == "opening":
 			game._launch_selected_sortie()
+		elif scene == "crossfire":
+			# Reproduce a quick clear after the first field refit.
+			game.arena.wave_index = 4
+			game.arena.wave_timer = 1.5
+			game.arena.enemies.clear()
+			game.arena._update_wave_director(0.0)
+			Input.action_press("focus_mode")
 		else:
 			game._setup_showcase_scene(scene)
 		game.bg.set_sector(game.arena.sector_index, true)
 		game.arena.invuln_timer = 100.0
 		var start: float = game._ui_time
 		var duration := 1.65 if scene == "opening" else 1.25
+		if scene == "crossfire":
+			duration = 2.55
 		while game._ui_time - start < duration:
 			await process_frame
 		game.set_process(false)
@@ -43,12 +52,15 @@ func _run() -> void:
 				await process_frame
 			await RenderingServer.frame_post_draw
 			assert(bounds == game.arena.arena_rect)
+			var cockpit: Vector2 = game.bg.camera.unproject_position(game.bg._player_mi.global_position)
+			assert(cockpit.distance_to(game.arena.player_pos + game._shake_offset) < 1.0)
 			var frame := preload("res://tests/capture.gd").display_frame(root)
 			print(scene, " ", setting, " ", frame.get_size(), " scale ", root.scaling_3d_scale, " tier ", tier)
 			var err := frame.save_png(output.path_join(scene + "_" + setting + ".png"))
 			assert(err == OK)
 		game.bg.budget.tier = automatic
 		game.bg._apply_quality()
+		Input.action_release("focus_mode")
 		game.set_process(true)
 	print("Checked visual tiers")
 	game.queue_free()
