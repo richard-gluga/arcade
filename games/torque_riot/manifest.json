@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "id": "torque_riot",
+  "title": "Torque Riot",
+  "tagline": "Race across five planets and take the crown from five rival bosses.",
+  "description": "Six cars start on the refinery grid. One gets the crown. Choose a driver and a starter car, slide through banked turns, parry missiles and pick a line past moving obstacles. Win 25 races across five planets, each with a boss, a changing second lap and its own soundtrack. Buy ten more cars with signature weapons and fit visible upgrades with your winnings. Race a personal ghost, pass the handheld to a friend or try surviving the Wreck Bowl. Defeat Nova to open a harder reverse tour and take one car through all five bosses. All progress stays on your device.",
+  "version": "0.8.0",
+  "changelog": [
+    {
+      "version": "0.8.0",
+      "date": "2026-12-30",
+      "changes": [
+        "Race five rivals through banked corners and moving gates. Time a shield to parry a missile or drift into an exit boost.",
+        "Meet five bosses with signature attacks and their own music. Hear the new race announcer, engine tones and planet soundtracks.",
+        "Try solo ghosts, pass-and-play duels, knockout, bounty hunts and a wreck arena. Beat Nova for a reverse tour and a five-boss cup.",
+        "Photo finishes now use crossing times. Nitro shows true readiness and the second firepower upgrade also cuts reload time."
+      ]
+    },
+    {
+      "version": "0.7.0",
+      "date": "2026-12-30",
+      "changes": [
+        "Rivals pick up speed as you advance and adapt to part of your car’s speed advantage. Wrecks give you more time to recover.",
+        "Later planets and boss wins pay more. Car and part prices now give you a reason to save between races.",
+        "Armor reduces speed lost on hits, launch tires improve boost acceleration and Rivet’s wall kick recharges in four seconds."
+      ]
+    },
+    {
+      "version": "0.6.0",
+      "date": "2026-12-30",
+      "changes": [
+        "Unlock ten new cars, two per planet. Finish the opening race and win the boss race to put them on sale.",
+        "Try a different weapon and passive ability on every new car. Later cars bring more speed, acceleration and armor.",
+        "Browse planet tabs in the garage, buy cars with race cash and tune each one independently. Earlier tour results count."
+      ]
+    },
+    {
+      "version": "0.5.0",
+      "date": "2026-12-30",
+      "changes": [
+        "Travel to five planets with 25 distinct circuits, route previews and individual best times.",
+        "Dodge each planet’s hazards and adapt to a special event on lap two.",
+        "Earn qualifier points and win a boss race on each planet. Existing cash, parts and Copperhead Works records carry over."
+      ]
+    },
+    {
+      "version": "0.4.0",
+      "date": "2026-12-30",
+      "changes": [
+        "Earn cash for hits, wrecks, leading laps and your finishing position. Finish the race to bank your payout.",
+        "Spend your winnings on two stages each of engine, tire, armor, rocket and nitro upgrades.",
+        "Preview the hardware and stats in the shop. Fitted parts stay with each car across races and driver changes."
+      ]
+    },
+    {
+      "version": "0.3.0",
+      "date": "2026-12-30",
+      "changes": [
+        "Choose the Ruckus trophy truck, Razor sprint coupe or Bastion armored 6×6 after picking a driver.",
+        "Compare all three cars in your driver's colors and see your combined speed, acceleration, armor and skills before racing.",
+        "Resume with your chosen car or change both car and driver when restarting."
+      ]
+    },
+    {
+      "version": "0.2.0",
+      "date": "2026-12-30",
+      "changes": [
+        "Choose Jett, Brick, Kite or Fuse before each new race. Compare driver bios, speed, acceleration, armor and passive skills.",
+        "Match your driver to your truck color and see when your skill activates on the race HUD.",
+        "Resume with your original driver or pick another when restarting."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "date": "2026-12-30",
+      "changes": [
+        "Race three rivals at Copperhead Works with rockets, mines, drift-charged nitro and a ramp jump.",
+        "Save your best time and resume an interrupted race offline."
+      ]
+    }
+  ],
+  "created_at": "2026-12-30T01:41:00Z",
+  "authors": ["Open Slop Arcade"],
+  "license": "MIT",
+  "tier": "sandbox",
+  "engine": {
+    "type": "godot",
+    "version": "4.8",
+    "entry": "project.godot",
+    "renderer": "mobile"
+  },
+  "platforms": ["android"],
+  "devices": [
+    {
+      "profile": "rg477v",
+      "status": "supported",
+      "fps_target": 60,
+      "aspect_ratios": ["4:3", "16:9"],
+      "notes": "Previewed at 1280x960 and 1920x1080 on desktop. Physical handheld testing pending."
+    }
+  ],
+  "controls": {
+    "primary": "gamepad",
+    "supported": ["gamepad", "keyboard"],
+    "players": {"min": 1, "max": 2, "modes": ["solo", "pass-and-play"]}
+  },
+  "categories": ["racing", "arcade", "action"],
+  "tags": ["isometric", "2.5d", "combat-racing", "drift", "rock", "offline"],
+  "monetization": {"price_usd": 0, "ads": false, "iap": false, "dlc": false},
+  "permissions": {"network": false},
+  "ai_disclosure": {
+    "tools": ["OpenAI Codex", "OpenAI ImageGen", "OpenAI Sound"],
+    "scope": ["code", "shaders", "2d-art", "3d-models", "music", "sfx", "level-design", "testing", "writing"],
+    "prompts_doc": "README.md",
+    "notes": "Codex built the gameplay, procedural vehicle and circuit meshes, five planets, campaign, garage, HUD, materials, sound effects and tests. ImageGen created four original driver portraits. Sound generated original instrumental music and the announcer’s short voice lines."
+  },
+  "media": {
+    "icon": "art/icon.svg",
+    "cover": "store/cover.webp",
+    "screenshots": ["store/screen_1.webp", "store/screen_2.webp", "store/screen_3.webp", "store/screen_4.webp", "store/screen_5.webp", "store/screen_6.webp", "store/screen_7.webp", "store/screen_8.webp"],
+    "trailer": "store/trailer.mp4"
+  },
+  "testing": {
+    "run_command": "./games/torque_riot/run.sh",
+    "check_command": "./games/torque_riot/tests/check.sh"
+  }
+}
