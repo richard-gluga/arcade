@@ -2,9 +2,18 @@
   "schema_version": 1,
   "id": "starfall",
   "title": "Starfall: Void Raiders",
-  "tagline": "Space combat \u00b7 Roguelite \u2014 12-wave expedition \u00b7 Endless mode",
+  "tagline": "Space combat · Roguelite — 12-wave expedition · Endless mode",
   "description": "Shatter asteroid fields, stack ship upgrades and face colossal bosses. Twelve waves of cosmic chaos, or an endless run.",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-10-19",
+      "changes": [
+        "Initial release featuring a 12-wave roguelite space combat expedition and Endless survival mode."
+      ]
+    }
+  ],
   "created_at": "2026-10-19T06:38:47Z",
   "license": "MIT",
   "authors": [

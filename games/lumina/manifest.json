@@ -3,8 +3,17 @@
   "id": "lumina",
   "title": "LUMINA: Prism Flow",
   "tagline": "Synesthetic music-driven falling-prism puzzle game across ten electronic realms.",
-  "description": "A music-driven falling-prism puzzle game where every line clear layers live-synthesized stems and concert laser arrangements across ten realms\u2014from aquatic trance and koto chillstep to acid techno. Build consecutive clear streaks, charge Overdrive time-dilation, and play across Tournament, Marathon, Overdrive Blitz, and Zen modes.",
+  "description": "A music-driven falling-prism puzzle game where every line clear layers live-synthesized stems and concert laser arrangements across ten realms—from aquatic trance and koto chillstep to acid techno. Build consecutive clear streaks, charge Overdrive time-dilation, and play across Tournament, Marathon, Overdrive Blitz, and Zen modes.",
   "version": "1.2.0",
+  "changelog": [
+    {
+      "version": "1.2.0",
+      "date": "2026-12-22",
+      "changes": [
+        "Released ten synesthetic electronic music realms with beat-synced falling prisms and handheld controls."
+      ]
+    }
+  ],
   "created_at": "2026-12-22T08:24:23Z",
   "license": "MIT",
   "authors": [

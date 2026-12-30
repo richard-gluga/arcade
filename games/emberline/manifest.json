@@ -2,9 +2,18 @@
   "schema_version": 1,
   "id": "emberline",
   "title": "Emberline",
-  "tagline": "Action \u00b7 Railway defense \u2014 8 carriage types \u00b7 12 waves \u00b7 4 bosses",
+  "tagline": "Action · Railway defense — 8 carriage types · 12 waves · 4 bosses",
   "description": "Drive an armored train through four industrial districts under siege. Freeze drones, chain lightning and launch guided missiles while your engineer fights fires on the roof.",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-16",
+      "changes": [
+        "Initial release with eight armored train carriage types, 12 siege waves, and four locomotive bosses."
+      ]
+    }
+  ],
   "created_at": "2026-12-16T22:45:41Z",
   "license": "MIT",
   "authors": [

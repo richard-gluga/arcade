@@ -2,9 +2,18 @@
   "schema_version": 1,
   "id": "neon_strike",
   "title": "Neon Strike",
-  "tagline": "Vertical shooter \u00b7 Roguelite \u2014 6 fighters \u00b7 Keyboard & touch",
+  "tagline": "Vertical shooter · Roguelite — 6 fighters · Keyboard & touch",
   "description": "Take the sky back. Engineer six unique fighters, combine wild upgrades and push deeper into an escalating coastal invasion.",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-10-05",
+      "changes": [
+        "Initial release featuring six unlockable fighters, roguelite weapon drafts, and vertical boss stages."
+      ]
+    }
+  ],
   "created_at": "2026-10-05T23:33:26Z",
   "license": "MIT",
   "authors": [

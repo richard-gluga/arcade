@@ -2,9 +2,18 @@
   "schema_version": 1,
   "id": "cyber_sanctum",
   "title": "Cyber Sanctum",
-  "tagline": "Action RPG \u00b7 Cyberpunk dungeon loot \u2014 5 classes \u00b7 Sanctum Town \u00b7 Infinite vaults",
+  "tagline": "Action RPG · Cyberpunk dungeon loot — 5 classes · Sanctum Town · Infinite vaults",
   "description": "Choose a Technomancer, Chrome Ronin, Aegis Paladin, Hex-Slinger or Necro-Rigger. Rest, shop and temper cyber-relics in Sanctum Town, then walk into infinite procedural vaults for six-tier loot and escalating abyssal bosses.",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-14",
+      "changes": [
+        "Initial release with five cyberpunk classes, Sanctum Town hub upgrades, and procedural loot vaults."
+      ]
+    }
+  ],
   "created_at": "2026-11-14T10:57:35Z",
   "license": "MIT",
   "authors": [

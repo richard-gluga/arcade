@@ -2,9 +2,18 @@
   "schema_version": 1,
   "id": "pulsewing",
   "title": "Pulsewing",
-  "tagline": "One-button flight \u00b7 Arcade shooter \u2014 4 sectors \u00b7 Original soundtracks",
+  "tagline": "One-button flight · Arcade shooter — 4 sectors · Original soundtracks",
   "description": "One button. Four wild worlds. Thread neon gates, shatter glacier walls and bend gravity on your way to four spectacular bosses.",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-10-19",
+      "changes": [
+        "Initial release featuring one-button thrust flight across four synth sectors with original soundtracks."
+      ]
+    }
+  ],
   "created_at": "2026-10-19T02:30:00Z",
   "license": "MIT",
   "authors": [

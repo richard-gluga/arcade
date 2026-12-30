@@ -5,34 +5,118 @@
   "tagline": "Master six rides, uncover secrets and bring a Paris festival to life.",
   "description": "The château clock has stopped on the day of the Festival of Stars. Walk through a storybook Paris park, help three guests and hunt for five sun seals. Pick a ride intensity, brake into a canyon descent or photograph a ghost to open a hidden gallery. Balance courage, stamina and dizziness while you beat the queues, catch the parade and win carnival prizes. Fill your Park Passport to fly over the city, restore the clock and collect four different fireworks finales.",
   "version": "3.0.0",
+  "changelog": [
+    {
+      "version": "3.0.0",
+      "date": "2026-12-29",
+      "changes": [
+        "Added Festival of Stars evening illumination, lantern quests, and grand starlight celebration."
+      ]
+    },
+    {
+      "version": "2.0.0",
+      "date": "2026-12-29",
+      "changes": [
+        "Opened park promenade walking mode, visitor quests, and an interactive fireworks finale."
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-12-29",
+      "changes": [
+        "Initial release with six playable Belle Epoque fairground rides in Paris."
+      ]
+    }
+  ],
   "created_at": "2026-12-29T01:15:00Z",
   "license": "MIT",
-  "authors": ["Open Slop Arcade"],
+  "authors": [
+    "Open Slop Arcade"
+  ],
   "tier": "sandbox",
   "store_theme": "meadow",
-  "engine": { "type": "web-static", "version": "es2022", "entry": "index.html", "renderer": "canvas2d" },
-  "platforms": ["web"],
+  "engine": {
+    "type": "web-static",
+    "version": "es2022",
+    "entry": "index.html",
+    "renderer": "canvas2d"
+  },
+  "platforms": [
+    "web"
+  ],
   "devices": [
     {
       "profile": "web-desktop",
       "status": "supported",
       "fps_target": 60,
-      "aspect_ratios": ["4:3", "16:9", "responsive"]
+      "aspect_ratios": [
+        "4:3",
+        "16:9",
+        "responsive"
+      ]
     },
-    { "profile": "web-mobile", "status": "supported", "fps_target": 60, "aspect_ratios": ["responsive"] }
+    {
+      "profile": "web-mobile",
+      "status": "supported",
+      "fps_target": 60,
+      "aspect_ratios": [
+        "responsive"
+      ]
+    }
   ],
   "controls": {
     "primary": "mouse",
-    "supported": ["mouse", "touch", "keyboard", "gamepad"],
-    "players": { "min": 1, "max": 1, "modes": ["solo"] }
+    "supported": [
+      "mouse",
+      "touch",
+      "keyboard",
+      "gamepad"
+    ],
+    "players": {
+      "min": 1,
+      "max": 1,
+      "modes": [
+        "solo"
+      ]
+    }
   },
-  "categories": ["arcade", "simulation", "adventure"],
-  "tags": ["theme-park", "paris", "roller-coaster", "cozy", "mini-games", "offline"],
-  "monetization": { "price_usd": 0, "ads": false, "iap": false, "dlc": false },
-  "permissions": { "network": false },
+  "categories": [
+    "arcade",
+    "simulation",
+    "adventure"
+  ],
+  "tags": [
+    "theme-park",
+    "paris",
+    "roller-coaster",
+    "cozy",
+    "mini-games",
+    "offline"
+  ],
+  "monetization": {
+    "price_usd": 0,
+    "ads": false,
+    "iap": false,
+    "dlc": false
+  },
+  "permissions": {
+    "network": false
+  },
   "ai_disclosure": {
-    "tools": ["Codex", "ImageGen", "Sound"],
-    "scope": ["code", "2d-art", "music", "sfx", "level-design", "writing", "testing"],
+    "tools": [
+      "Codex",
+      "ImageGen",
+      "Sound"
+    ],
+    "scope": [
+      "code",
+      "2d-art",
+      "music",
+      "sfx",
+      "level-design",
+      "writing",
+      "testing"
+    ],
     "prompts_doc": "ARTWORK.md",
     "notes": "Original illustrations and sprite sheets, a generated instrumental waltz, procedural effects and Canvas ride animation."
   },

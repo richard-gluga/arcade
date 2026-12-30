@@ -2,9 +2,18 @@
   "schema_version": 1,
   "id": "lot_legend_v2",
   "title": "Lot Legend Delux - AI Edition",
-  "tagline": "Career simulator \u00b7 Dealership comedy \u2014 Offline customer memory \u00b7 Dynamic conversations",
-  "description": "Choose your words in AI-powered conversations shaped by your skills, sales and earlier visits. Returning customers remember. Play offline anytime\u2014no account or daily limits.",
+  "tagline": "Career simulator · Dealership comedy — Offline customer memory · Dynamic conversations",
+  "description": "Choose your words in AI-powered conversations shaped by your skills, sales and earlier visits. Returning customers remember. Play offline anytime—no account or daily limits.",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-10-23",
+      "changes": [
+        "Initial release featuring dynamic customer conversations, persistent buyer memory, and lot reputation."
+      ]
+    }
+  ],
   "created_at": "2026-10-23T11:00:28Z",
   "license": "MIT",
   "authors": [

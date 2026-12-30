@@ -3,9 +3,18 @@
   "id": "starbore",
   "store_theme": "orbit",
   "title": "Starbore",
-  "tagline": "Adventure \u00b7 Space mining \u2014 3D \u00b7 34 worlds \u00b7 22 secrets & relics",
+  "tagline": "Adventure · Space mining — 3D · 34 worlds · 22 secrets & relics",
   "description": "Pilot your 3D rocket across six orbital rings, chase Golden Comets, awaken Slipstream Wormhole Gates, dig Living Geodes & Volatile Cores, and upgrade 14 systems to unlock hidden secrets.",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-22",
+      "changes": [
+        "Initial release with 3D planetary core drilling across 34 worlds and 22 hidden relics."
+      ]
+    }
+  ],
   "created_at": "2026-12-22T01:21:43Z",
   "license": "MIT",
   "authors": [

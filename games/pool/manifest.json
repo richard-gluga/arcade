@@ -1,10 +1,19 @@
 {
   "schema_version": 1,
   "id": "pool",
-  "title": "Baize \u00b7 Pool Club",
-  "tagline": "3D pool \u00b7 Tournaments \u2014 3 tournaments \u00b7 Career saves",
+  "title": "Baize · Pool Club",
+  "tagline": "3D pool · Tournaments — 3 tournaments · Career saves",
   "description": "Step into the after-hours club. Line up your shot on a full-screen 3D table, master spin, and chase the championship.",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-10-06",
+      "changes": [
+        "Initial release featuring 3D cue physics, spin control, three tournament tiers, and career saves."
+      ]
+    }
+  ],
   "created_at": "2026-10-06T10:29:21Z",
   "license": "MIT",
   "authors": [
@@ -100,7 +109,7 @@
       "testing"
     ],
     "prompts_doc": "ARTWORK.md",
-    "notes": "Baize \u00b7 Pool Club gameplay, visuals, synthesized WebAudio soundtrack/SFX, and tests generated with AI coding agents."
+    "notes": "Baize · Pool Club gameplay, visuals, synthesized WebAudio soundtrack/SFX, and tests generated with AI coding agents."
   },
   "testing": {
     "run_command": "python3 -m http.server 8080 --directory games/pool",

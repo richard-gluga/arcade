@@ -2,9 +2,18 @@
   "schema_version": 1,
   "id": "hexsteel",
   "title": "Hexsteel: Rift Command",
-  "tagline": "Turn-based tactics \u00b7 Magic vs machine \u2014 One battlefield \u00b7 Two factions \u00b7 Keyboard & touch",
-  "description": "Lead wizards or cybernetic machines into the Sundering Crossing. Capture foundries, command 36 land, air and naval units, and break the enemy line with your commander\u2019s power.",
+  "tagline": "Turn-based tactics · Magic vs machine — One battlefield · Two factions · Keyboard & touch",
+  "description": "Lead wizards or cybernetic machines into the Sundering Crossing. Capture foundries, command 36 land, air and naval units, and break the enemy line with your commander’s power.",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-10-24",
+      "changes": [
+        "Initial release featuring turn-based hex tactics between arcane and mechanical factions."
+      ]
+    }
+  ],
   "created_at": "2026-10-24T21:17:12Z",
   "license": "MIT",
   "authors": [

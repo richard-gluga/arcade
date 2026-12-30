@@ -3,9 +3,18 @@
   "id": "last_encore",
   "store_theme": "theatre",
   "title": "The Last Encore",
-  "tagline": "Adventure \u00b7 Murder mystery \u2014 6 chapters \u00b7 13 scenes \u00b7 55 clues",
+  "tagline": "Adventure · Murder mystery — 6 chapters · 13 scenes · 55 clues",
   "description": "Four guests heard Sir Victor play after he died. Follow the trail from Blackthorn Manor to a midnight train and a shuttered theatre.",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-18",
+      "changes": [
+        "Initial release featuring a six-chapter theater murder mystery across 13 scenes and 55 inspectable clues."
+      ]
+    }
+  ],
   "created_at": "2026-12-18T09:57:19Z",
   "license": "MIT",
   "authors": [

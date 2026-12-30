@@ -2,9 +2,18 @@
   "schema_version": 1,
   "id": "chrono_rift",
   "title": "Chrono Rift",
-  "tagline": "Sci-fi action \u00b7 Quantum roguelite \u2014 4 Exo-Frames \u00b7 32 augments & evolutions \u00b7 Rift Heat & Daily",
-  "description": "Pilot four unlockable Exo-Frames across deformable spacetime warp-grids. Engage Chrono-Dilation & Perfect-Timing slow-mo, fuse paired augments into 8 Evolutions, chart branching sector routes through Elite incursions, Rift Anomalies & the Quantum Bazaar, conquer five signature Dyson Titans, and push Rift Heat 1\u201310 or the seeded Daily Rift.",
+  "tagline": "Sci-fi action · Quantum roguelite — 4 Exo-Frames · 32 augments & evolutions · Rift Heat & Daily",
+  "description": "Pilot four unlockable Exo-Frames across deformable spacetime warp-grids. Engage Chrono-Dilation & Perfect-Timing slow-mo, fuse paired augments into 8 Evolutions, chart branching sector routes through Elite incursions, Rift Anomalies & the Quantum Bazaar, conquer five signature Dyson Titans, and push Rift Heat 1–10 or the seeded Daily Rift.",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-12",
+      "changes": [
+        "Initial release with four Exo-Frames, 32 quantum augments and evolutions, Rift Heat tiers, and Daily runs."
+      ]
+    }
+  ],
   "created_at": "2026-12-12T04:48:05Z",
   "license": "MIT",
   "authors": [

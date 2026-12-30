@@ -2,9 +2,18 @@
   "schema_version": 1,
   "id": "emerald_rush",
   "title": "Emerald Rush",
-  "tagline": "Platformer \u00b7 Sonic-inspired \u2014 6 stages \u00b7 Keyboard, touch & gamepad",
-  "description": "Chase golden rings through six painted worlds, giant loops and branching routes. There\u2019s a new boss around every bend.",
+  "tagline": "Platformer · Sonic-inspired — 6 stages · Keyboard, touch & gamepad",
+  "description": "Chase golden rings through six painted worlds, giant loops and branching routes. There’s a new boss around every bend.",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-10-16",
+      "changes": [
+        "Initial release featuring six high-speed momentum stages with keyboard, touch, and gamepad support."
+      ]
+    }
+  ],
   "created_at": "2026-10-16T04:28:29Z",
   "license": "MIT",
   "authors": [

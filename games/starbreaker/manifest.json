@@ -3,8 +3,17 @@
   "id": "starbreaker",
   "title": "STARBREAKER: Vanguard",
   "tagline": "Cinematic 2.5D vertical arcade shooter across ten planetary sectors.",
-  "description": "Pilot three distinct fighters armed with four upgradable weapon systems and mid-sortie tactical refit modules across ten sectors\u2014from cloud-piercing orbital elevators to bioluminescent trenches and dreadnought graveyards. Built with adaptive 3D resolution scaling and native-sharp combat cues.",
+  "description": "Pilot three distinct fighters armed with four upgradable weapon systems and mid-sortie tactical refit modules across ten sectors—from cloud-piercing orbital elevators to bioluminescent trenches and dreadnought graveyards. Built with adaptive 3D resolution scaling and native-sharp combat cues.",
   "version": "1.1.0",
+  "changelog": [
+    {
+      "version": "1.1.0",
+      "date": "2026-12-23",
+      "changes": [
+        "Released 2.5D vertical arcade shooter campaign across ten planetary sectors with boss rush support."
+      ]
+    }
+  ],
   "created_at": "2026-12-23T03:53:44Z",
   "license": "MIT",
   "authors": [

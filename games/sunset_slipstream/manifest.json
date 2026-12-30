@@ -2,9 +2,18 @@
   "schema_version": 1,
   "id": "sunset_slipstream",
   "title": "Sunset Slipstream",
-  "tagline": "Arcade racing \u00b7 Coastal road trip \u2014 18 tracks \u00b7 16 cars \u00b7 8 championships",
+  "tagline": "Arcade racing · Coastal road trip — 18 tracks · 16 cars · 8 championships",
   "description": "Race 18 circuits with original 16-bit soundtracks through an eight-championship career. Buy 16 cars, tune 14 part categories through five stages, earn licenses and chase your ghosts. Choose Rookie, Sport or Pro; play with keyboard, controller or touch.",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-04",
+      "changes": [
+        "Initial release featuring 18 coastal highway tracks, 16 unlockable cars, and eight championship cups."
+      ]
+    }
+  ],
   "created_at": "2026-11-04T00:45:01Z",
   "license": "MIT",
   "authors": [

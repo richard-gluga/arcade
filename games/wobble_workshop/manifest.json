@@ -1,10 +1,19 @@
 {
   "schema_version": 1,
   "id": "wobble_workshop",
-  "title": "Wombat\u2019s Wobble Workshop",
-  "tagline": "Build & solve \u2014 Will square wheels roll? Fix toys and grow a village!",
+  "title": "Wombat’s Wobble Workshop",
+  "tagline": "Build & solve — Will square wheels roll? Fix toys and grow a village!",
   "description": "Will square wheels roll? Fix toys and grow a village!",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-23",
+      "changes": [
+        "Initial Kids Early Learning release with 16 hands-on wombat invention jobs and an interactive growing village."
+      ]
+    }
+  ],
   "created_at": "2026-12-23T10:49:58Z",
   "license": "MIT",
   "authors": [
@@ -98,7 +107,7 @@
       "sfx",
       "testing"
     ],
-    "notes": "Wombat\u2019s Wobble Workshop gameplay, visuals, synthesized WebAudio soundtrack/SFX, and tests generated with AI coding agents."
+    "notes": "Wombat’s Wobble Workshop gameplay, visuals, synthesized WebAudio soundtrack/SFX, and tests generated with AI coding agents."
   },
   "testing": {
     "run_command": "python3 -m http.server 8080 --directory games/wobble_workshop",

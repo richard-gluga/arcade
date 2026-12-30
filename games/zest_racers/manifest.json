@@ -5,6 +5,15 @@
   "tagline": "Fruit-island 3D kart racing festival with solo World Tour and local split-screen.",
   "description": "A vibrant cartoon kart racing festival for one or two local players. Customize drivers, karts, and colors in the garage, master drift boosts and hidden track shortcuts across the solo World Tour, battle in arena mode, or team up in two-player split-screen.",
   "version": "3.0.1",
+  "changelog": [
+    {
+      "version": "3.0.1",
+      "date": "2026-12-25",
+      "changes": [
+        "Released 3D fruit-island kart festival with solo World Tour cups, battle arenas, and local split-screen play."
+      ]
+    }
+  ],
   "created_at": "2026-12-25T23:56:46Z",
   "license": "MIT",
   "authors": [
