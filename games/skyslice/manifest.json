@@ -3,9 +3,18 @@
   "id": "skyslice",
   "store_theme": "twilight",
   "title": "SkySlice",
-  "tagline": "Action \u00b7 Arcade puzzle \u2014 6 modes \u00b7 Infinite play",
+  "tagline": "Action · Arcade puzzle — 6 modes · Infinite play",
   "description": "Slice away the board without hitting a moving orb. Trap Titans across four worlds, take on the daily challenge or play Infinite.",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-21",
+      "changes": [
+        "Initial release with six precision orb-slicing arcade modes, touch and mouse swipe play, and Top-100 leaderboards."
+      ]
+    }
+  ],
   "created_at": "2026-12-21T23:48:43Z",
   "license": "MIT",
   "authors": [

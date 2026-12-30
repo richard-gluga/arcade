@@ -2,9 +2,18 @@
   "schema_version": 1,
   "id": "maze_meadow",
   "title": "Little Maze Meadow",
-  "tagline": "Look & explore \u2014 Follow the little paths. Let\u2019s find the picnic!",
-  "description": "Follow the little paths. Let\u2019s find the picnic!",
+  "tagline": "Look & explore — Follow the little paths. Let’s find the picnic!",
+  "description": "Follow the little paths. Let’s find the picnic!",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-02",
+      "changes": [
+        "Initial Kids Early Learning release with five friendly animal guides and gentle picnic meadow paths."
+      ]
+    }
+  ],
   "created_at": "2026-11-02T00:27:18Z",
   "license": "MIT",
   "authors": [

@@ -2,9 +2,18 @@
   "schema_version": 1,
   "id": "bellwether_high",
   "title": "Bellwether High",
-  "tagline": "School-life sim \u00b7 Everyday adventures \u2014 Four seasons \u00b7 Keyboard & touch",
-  "description": "Make friends, miss the bus and grow into yourself. Explore a city campus, juggle lessons and caf\u00e9 shifts, grow a rooftop garden and unravel a suspiciously well-funded goose conspiracy.",
+  "tagline": "School-life sim · Everyday adventures — Four seasons · Keyboard & touch",
+  "description": "Make friends, miss the bus and grow into yourself. Explore a city campus, juggle lessons and café shifts, grow a rooftop garden and unravel a suspiciously well-funded goose conspiracy.",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-10-24",
+      "changes": [
+        "Initial release featuring four school-year seasons, club activities, classes, and keyboard/touch play."
+      ]
+    }
+  ],
   "created_at": "2026-10-24T04:37:18Z",
   "license": "MIT",
   "authors": [

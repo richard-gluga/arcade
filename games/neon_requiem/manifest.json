@@ -2,9 +2,18 @@
   "schema_version": 1,
   "id": "neon_requiem",
   "title": "Neon Requiem",
-  "tagline": "Turn-based RPG \u00b7 Cyberpunk fantasy \u2014 6 chapters \u00b7 2 endings \u00b7 Playable epilogue",
+  "tagline": "Turn-based RPG · Cyberpunk fantasy — 6 chapters · 2 endings · Playable epilogue",
   "description": "A city is losing its memories. Follow Kai and Lyra through painted districts, tactical battles and personal stories, then choose how Vesper remembers.",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-10-08",
+      "changes": [
+        "Initial release featuring a six-chapter turn-based RPG campaign, dual endings, and playable epilogue."
+      ]
+    }
+  ],
   "created_at": "2026-10-08T04:30:08Z",
   "license": "MIT",
   "authors": [

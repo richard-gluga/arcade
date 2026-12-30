@@ -2,9 +2,18 @@
   "schema_version": 1,
   "id": "lunaris",
   "title": "Lunaris",
-  "tagline": "Strategy \u00b7 Exploration \u2014 41 structures \u00b7 5 worlds",
+  "tagline": "Strategy · Exploration — 41 structures · 5 worlds",
   "description": "Build a moon town, hunt for ice in your buggy and intercept incoming meteors. Trade with Earth and settle Mars.",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-21",
+      "changes": [
+        "Initial release with lunar colony building across five worlds and 41 researchable structures."
+      ]
+    }
+  ],
   "created_at": "2026-12-21T03:50:21Z",
   "license": "MIT",
   "authors": [

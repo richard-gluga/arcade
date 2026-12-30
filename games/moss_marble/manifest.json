@@ -2,9 +2,18 @@
   "schema_version": 1,
   "id": "moss_marble",
   "title": "Moss & Marble",
-  "tagline": "3D chess \u00b7 Fantasy \u2014 4 worlds \u00b7 Solo or local two-player",
+  "tagline": "3D chess · Fantasy — 4 worlds · Solo or local two-player",
   "description": "A classic game with a little magic. Lead enchanted pieces through woodland, frost, ember and clockwork worlds.",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-10-16",
+      "changes": [
+        "Initial release with four fantasy 3D chess boards supporting solo AI matches and local two-player play."
+      ]
+    }
+  ],
   "created_at": "2026-10-16T02:12:47Z",
   "license": "MIT",
   "authors": [

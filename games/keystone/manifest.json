@@ -2,9 +2,18 @@
   "schema_version": 1,
   "id": "keystone",
   "title": "Keystone",
-  "tagline": "Strategy \u00b7 3D architecture & physics \u2014 18 commissions \u00b7 9 materials \u00b7 Sandbox & contracts",
+  "tagline": "Strategy · 3D architecture & physics — 18 commissions · 9 materials · Sandbox & contracts",
   "description": "Design and stress-test cozy A-frame cottages, stone arch viaducts, guy-wired lighthouses, seismic skyscrapers, and hydraulic bascule drawbridges across 18 commissions. Unlock 9 materials from Pine Timber to Carbon-Titanium, or build freely in Sandbox Studio.",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-05",
+      "changes": [
+        "Initial release with 18 structural engineering commissions, nine building materials, and 3D physics sandbox."
+      ]
+    }
+  ],
   "created_at": "2026-12-05T03:36:39Z",
   "license": "MIT",
   "authors": [

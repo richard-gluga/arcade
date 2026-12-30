@@ -2,9 +2,18 @@
   "schema_version": 1,
   "id": "neon_stack",
   "title": "Neon Stack",
-  "tagline": "Falling blocks \u00b7 Rhythm & flow \u2014 3 worlds \u00b7 Classic modes",
+  "tagline": "Falling blocks · Rhythm & flow — 3 worlds · Classic modes",
   "description": "Find your flow. Clear missions and chase high scores through neon tunnels, polar lights and a sunlit orbit.",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-10-04",
+      "changes": [
+        "Initial release with rhythm-reactive falling block modes across three synthwave worlds."
+      ]
+    }
+  ],
   "created_at": "2026-10-04T04:36:32Z",
   "license": "MIT",
   "authors": [

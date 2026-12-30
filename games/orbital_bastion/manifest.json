@@ -2,9 +2,18 @@
   "schema_version": 1,
   "id": "orbital_bastion",
   "title": "Orbital Bastion",
-  "tagline": "Ship building \u00b7 Orbital tower defense \u2014 8 story levels \u00b7 40 waves + Endless",
+  "tagline": "Ship building · Orbital tower defense — 8 story levels · 40 waves + Endless",
   "description": "Defend Aegis through an eight-level story campaign. Mount fifteen turret types, research 77 technologies, summon fighters, repair crews and shields, and risk Overdrive against evolving capital ships.",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-10-25",
+      "changes": [
+        "Initial release with modular orbital station building across eight story sectors, 40 waves, and Endless play."
+      ]
+    }
+  ],
   "created_at": "2026-10-25T10:32:12Z",
   "license": "MIT",
   "authors": [

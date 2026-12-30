@@ -2,9 +2,18 @@
   "schema_version": 1,
   "id": "flip_street",
   "title": "Flip Street",
-  "tagline": "Strategy \u00b7 Real estate \u2014 5 neighborhoods \u00b7 6 landmarks",
+  "tagline": "Strategy · Real estate — 5 neighborhoods · 6 landmarks",
   "description": "Start with $125,000. Remodel homes in 3D, hire crews and build a property empire from a haunted mansion to a whole town.",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-19",
+      "changes": [
+        "Initial release with five neighborhoods, property renovation strategy, and six restoration landmarks."
+      ]
+    }
+  ],
   "created_at": "2026-12-19T06:17:44Z",
   "license": "MIT",
   "authors": [

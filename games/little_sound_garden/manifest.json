@@ -2,9 +2,18 @@
   "schema_version": 1,
   "id": "little_sound_garden",
   "title": "Little Sound Garden",
-  "tagline": "Listen & learn \u2014 Listen to a sound. Can you find its picture?",
+  "tagline": "Listen & learn — Listen to a sound. Can you find its picture?",
   "description": "Listen to a sound. Can you find its picture?",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-05",
+      "changes": [
+        "Initial Kids Early Learning release with 26 spoken letter sounds and 104 illustrated picture cards."
+      ]
+    }
+  ],
   "created_at": "2026-11-05T00:45:00Z",
   "license": "MIT",
   "authors": [
