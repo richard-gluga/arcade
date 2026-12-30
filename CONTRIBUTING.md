@@ -6,7 +6,7 @@ Want people to play your game on [Open Slop Arcade](https://opensloparcade.com/)
 
 1. **Fork this repository.** Create a branch in your fork. Put a new game in `games/<id>/`, or work in the existing game’s folder for a remix.
 2. **Make it playable.** Follow the [browser game skill](skills/build-web-game/SKILL.md) or the [Godot handheld skill](skills/build-godot-game/SKILL.md). These are step-by-step instructions you can read or give to an AI coding assistant.
-3. **Show us how it works.** Add the [manifest and screenshots](skills/create-manifest/SKILL.md), describe the controls and AI tools you used, and include [tests](skills/test-and-profile/SKILL.md).
+3. **Show us how it works.** Add the [manifest, succinct changelog and screenshots](skills/create-manifest/SKILL.md), describe the controls and AI tools you used, and include [tests](skills/test-and-profile/SKILL.md). When updating or remixing an existing game, always bump `version` in `manifest.json` and prepend a concise entry to `changelog` so players can see what changed on the website.
 4. **Open a pull request** from your branch to this repository’s `main` branch. Follow the [submission checklist](skills/submit-game/SKILL.md) and include your test results. Maintainers review the source, licences and gameplay before publication. A pull request does not publish a game automatically.
 
 ## Game requirements

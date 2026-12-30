@@ -5,6 +5,15 @@
   "tagline": "Short one-sentence arcade pitch for storefront cards.",
   "description": "Full description of gameplay mechanics, modes, and controls—100% free with zero ads or microtransactions.",
   "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-27",
+      "changes": [
+        "Initial instant-play browser release with keyboard, touch, and gamepad controls."
+      ]
+    }
+  ],
   "created_at": "2026-12-27T00:00:00Z",
   "license": "MIT",
   "authors": ["@your-github-handle"],

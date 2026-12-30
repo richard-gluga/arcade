@@ -1,8 +1,8 @@
 ---
 name: build-godot-game
 description: >-
-  Scaffolds, configures, and optimizes Godot 4.8+ arcade games under
-  games/<id>/ with dual-profile desktop playtesting (run.sh), GPU culling and
+  Scaffolds, configures, and optimizes Godot 4.8+ arcade games with controller
+  bindings and prompts, dual-profile desktop playtesting (run.sh), GPU culling and
   batching, atomic saves, Android sleep/back lifecycle hooks, and clean APK
   packaging. Activate when creating or modifying a Godot game in this repo.
 ---
@@ -72,8 +72,15 @@ Apply these wins upfront—they speed up both mobile GPUs (Mali-G615) and deskto
    - `NOTIFICATION_WM_GO_BACK_REQUEST`: Toggle the pause menu (and auto-save) instead of abruptly quitting.
    - `NOTIFICATION_WM_CLOSE_REQUEST`: Flush saves cleanly before `get_tree().quit()`.
 
-## 5. Verification Steps
+## 5. Controller bindings and on-screen prompts
+
+Give each action a named binding with keyboard and controller inputs. Use that definition for both `InputMap` and a single prompt resolver. Pass the action to the HUD, menus, tutorial text, contextual hints, pause help and results. Copying letters from `JOY_BUTTON_*` or keeping a second list of prompt indices can reverse both face-button pairs on a handheld.
+
+For RG477V builds and desktop captures, follow the [handheld mapping](../device-rg477v/references/hardware-specs-and-controls.md#button-prompts), including the startup layout, Start/Select, controller slots and Android triggers. Add [input and prompt tests](../test-and-profile/SKILL.md#controller-prompts) whenever adding or changing a control.
+
+## 6. Verification Steps
 
 1. Run headless checks: `./games/<id>/tests/check.sh` (must exit `0` with zero `SCRIPT ERROR` or `ERROR:` lines).
-2. Compile and verify the signed `arm64-v8a` APK: `./build/build_apk.sh <id>` (ensure `export_presets.cfg` excludes `tests/*,store/*,manifest.json,*.md`).
-3. Validate manifest and source safety: `python3 ./build/validate_repo.py <id>`.
+2. Compile and verify the signed `arm64-v8a` APK: `./build/build_apk.sh <id>` (commit `games/<id>/export_presets.cfg` with a globally unique `package/unique_name="com.opensloparcade.<id>"`, `architectures/arm64-v8a=true`, `exclude_filter="tests/*,store/*,manifest.json,*.md"`, and zero network permissions so game APKs stay 100% offline while remaining trackable via Obtainium).
+3. When updating an existing game, bump `manifest.json` -> `version` (keeping Godot `config/version` and Android `export_presets.cfg` `version/name` aligned, incrementing `version/code`, and preserving the established `package/unique_name` so Android & Obtainium upgrades keep player saves) and prepend a succinct release entry to `manifest.json` -> `changelog`.
+4. Validate manifest, Android preset, changelog, and source safety: `python3 ./build/validate_repo.py <id>`.

@@ -61,4 +61,5 @@ Public web games run inside a zero-network, cookie-less sandbox (`connect-src 'n
 ## 4. Verification Steps
 
 1. Run `node --check` on each module, check offline behavior and include `node --test` cases in the game. In community submissions, keep any custom shell runner local and leave existing host scripts unchanged.
-2. Run `python3 ./build/validate_repo.py <id>` to verify manifest schema, `cloud` bounds, and asset hygiene pass with `0` errors.
+2. When updating an existing game, bump `manifest.json` -> `version` and prepend a succinct release entry to `manifest.json` -> `changelog`.
+3. Run `python3 ./build/validate_repo.py <id>` to verify manifest schema, version bump, `changelog`, `cloud` bounds, and asset hygiene pass with `0` errors.

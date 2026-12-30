@@ -7,6 +7,7 @@ then verify the output against schemas/catalog.schema.json.
 from __future__ import annotations
 
 import argparse
+import configparser
 import hashlib
 import json
 import subprocess
@@ -104,25 +105,49 @@ def main() -> int:
 
         downloads = []
         for candidate in (
+            DIST_DIR / f"{slug}-{manifest['version']}-rg477v.apk",
             DIST_DIR / f"{slug}-rg477v-release.apk",
             DIST_DIR / f"{slug}-rg477v-debug.apk",
         ):
             if candidate.is_file():
-                downloads.append(
-                    {
-                        "platform": "android",
-                        "device_profile": "rg477v",
-                        "url": f"{release_base}/{candidate.name}",
-                        "sha256": sha256_of(candidate),
-                        "size_bytes": candidate.stat().st_size,
-                    }
-                )
+                dl_item: dict = {
+                    "platform": "android",
+                    "device_profile": "rg477v",
+                    "url": f"{release_base}/{slug}-rg477v.apk",
+                    "sha256": sha256_of(candidate),
+                    "size_bytes": candidate.stat().st_size,
+                }
+                ep_path = gdir / "export_presets.cfg"
+                if ep_path.is_file():
+                    cfg = configparser.ConfigParser(interpolation=None, delimiters=("=",))
+                    cfg.read(ep_path, encoding="utf-8")
+                    for sec in cfg.sections():
+                        if not sec.endswith(".options") and cfg.get(sec, "platform", fallback="").strip('"') == "Android":
+                            opt = f"{sec}.options"
+                            pkg = cfg.get(opt, "package/unique_name", fallback="").strip().strip('"')
+                            vcode = cfg.get(opt, "version/code", fallback="").strip()
+                            vname = cfg.get(opt, "version/name", fallback="").strip().strip('"')
+                            if pkg:
+                                dl_item["android_package"] = pkg
+                            if vcode.isdigit() and int(vcode) >= 1:
+                                dl_item["version_code"] = int(vcode)
+                            if vname:
+                                dl_item["version_name"] = vname
+                            break
+                downloads.append(dl_item)
                 break
 
+        changelog = manifest.get("changelog") or []
+        updated_at = (
+            changelog[0].get("date")
+            if changelog and isinstance(changelog[0], dict) and isinstance(changelog[0].get("date"), str)
+            else resolve_created_at(slug, manifest)[:10]
+        )
         issue_title = quote(f"[game:{slug}] Feature idea: ")
         entry = {
             "manifest": manifest,
             "source_path": f"games/{slug}",
+            "updated_at": updated_at,
             "discussions_term": f"game:{slug}",
             "feature_issue_url": f"{repo_url}/issues/new?labels=feature-idea&title={issue_title}",
             "downloads": downloads,

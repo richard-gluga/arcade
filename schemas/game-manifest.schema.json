@@ -31,7 +31,13 @@
     "store_theme": {
       "description": "Optional visual theme for this game's arcade page. The arcade supplies all colors, graphics and styles.",
       "type": "string",
-      "enum": ["twilight", "orbit", "meadow", "theatre", "terminal"]
+      "enum": [
+        "twilight",
+        "orbit",
+        "meadow",
+        "theatre",
+        "terminal"
+      ]
     },
     "schema_version": {
       "type": "integer",
@@ -66,7 +72,47 @@
     "version": {
       "type": "string",
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-zA-Z0-9.-]+)?$",
-      "description": "Semantic version string (e.g. 1.0.0 or 0.3.0-beta.1)."
+      "description": "Semantic version string (e.g. 1.0.0 or 0.3.0-beta.1). Must be bumped on every game update and match changelog[0].version."
+    },
+    "changelog": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "description": "Succinct reverse-chronological release history (newest version first; changelog[0].version must match version).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "date",
+          "changes"
+        ],
+        "properties": {
+          "version": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-zA-Z0-9.-]+)?$",
+            "description": "Semantic version string for this release entry."
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "description": "UTC/ISO calendar date of this game version release (YYYY-MM-DD)."
+          },
+          "changes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 200
+            },
+            "description": "1 to 5 succinct plain-text bullet points describing what changed for players."
+          }
+        }
+      }
     },
     "created_at": {
       "type": "string",
@@ -102,17 +148,27 @@
     },
     "tier": {
       "type": "string",
-      "enum": ["sandbox", "verified"],
+      "enum": [
+        "sandbox",
+        "verified"
+      ],
       "description": "'sandbox' for open community submissions passing automated safety/boot gates; 'verified' for curated games tested for framerate, controls, and readability."
     },
     "engine": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["type", "version", "entry"],
+      "required": [
+        "type",
+        "version",
+        "entry"
+      ],
       "properties": {
         "type": {
           "type": "string",
-          "enum": ["godot", "web-static"],
+          "enum": [
+            "godot",
+            "web-static"
+          ],
           "description": "Runtime/build pipeline used by CI ('godot' for Godot 4 projects, 'web-static' for pure HTML5/JS/Canvas/WebGL games)."
         },
         "version": {
@@ -163,7 +219,10 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["profile", "status"],
+        "required": [
+          "profile",
+          "status"
+        ],
         "properties": {
           "profile": {
             "type": "string",
@@ -172,12 +231,21 @@
           },
           "status": {
             "type": "string",
-            "enum": ["verified", "supported", "experimental"],
+            "enum": [
+              "verified",
+              "supported",
+              "experimental"
+            ],
             "description": "'verified' only when tested on the actual target environment/hardware; 'supported' when designed & desktop-verified for the profile; 'experimental' for early support."
           },
           "fps_target": {
             "type": "integer",
-            "enum": [30, 60, 90, 120],
+            "enum": [
+              30,
+              60,
+              90,
+              120
+            ],
             "description": "Sustained gameplay frame-rate target in Hz."
           },
           "aspect_ratios": {
@@ -186,7 +254,15 @@
             "uniqueItems": true,
             "items": {
               "type": "string",
-              "enum": ["4:3", "16:9", "16:10", "3:2", "1:1", "9:16", "responsive"]
+              "enum": [
+                "4:3",
+                "16:9",
+                "16:10",
+                "3:2",
+                "1:1",
+                "9:16",
+                "responsive"
+              ]
             }
           },
           "notes": {
@@ -201,11 +277,20 @@
     "controls": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["primary", "supported", "players"],
+      "required": [
+        "primary",
+        "supported",
+        "players"
+      ],
       "properties": {
         "primary": {
           "type": "string",
-          "enum": ["gamepad", "keyboard", "mouse", "touch"]
+          "enum": [
+            "gamepad",
+            "keyboard",
+            "mouse",
+            "touch"
+          ]
         },
         "supported": {
           "type": "array",
@@ -213,16 +298,34 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "enum": ["gamepad", "keyboard", "mouse", "touch", "gyro"]
+            "enum": [
+              "gamepad",
+              "keyboard",
+              "mouse",
+              "touch",
+              "gyro"
+            ]
           }
         },
         "players": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["min", "max", "modes"],
+          "required": [
+            "min",
+            "max",
+            "modes"
+          ],
           "properties": {
-            "min": { "type": "integer", "minimum": 1, "maximum": 16 },
-            "max": { "type": "integer", "minimum": 1, "maximum": 16 },
+            "min": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            },
             "modes": {
               "type": "array",
               "minItems": 1,
@@ -283,19 +386,38 @@
     "monetization": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["price_usd", "ads", "iap", "dlc"],
+      "required": [
+        "price_usd",
+        "ads",
+        "iap",
+        "dlc"
+      ],
       "properties": {
-        "price_usd": { "type": "number", "const": 0 },
-        "ads": { "type": "boolean", "const": false },
-        "iap": { "type": "boolean", "const": false },
-        "dlc": { "type": "boolean", "const": false }
+        "price_usd": {
+          "type": "number",
+          "const": 0
+        },
+        "ads": {
+          "type": "boolean",
+          "const": false
+        },
+        "iap": {
+          "type": "boolean",
+          "const": false
+        },
+        "dlc": {
+          "type": "boolean",
+          "const": false
+        }
       },
       "description": "Storefront constitutional invariant: every hosted game is 100% free with zero ads, zero IAP, and zero paid DLC."
     },
     "permissions": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["network"],
+      "required": [
+        "network"
+      ],
       "properties": {
         "network": {
           "type": "boolean",
@@ -311,11 +433,19 @@
       "allOf": [
         {
           "if": {
-            "properties": { "network": { "const": true } },
-            "required": ["network"]
+            "properties": {
+              "network": {
+                "const": true
+              }
+            },
+            "required": [
+              "network"
+            ]
           },
           "then": {
-            "required": ["network_reason"]
+            "required": [
+              "network_reason"
+            ]
           }
         }
       ]
@@ -323,7 +453,11 @@
     "ai_disclosure": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["tools", "scope", "notes"],
+      "required": [
+        "tools",
+        "scope",
+        "notes"
+      ],
       "properties": {
         "tools": {
           "type": "array",
@@ -372,7 +506,11 @@
     "media": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["icon", "cover", "screenshots"],
+      "required": [
+        "icon",
+        "cover",
+        "screenshots"
+      ],
       "properties": {
         "icon": {
           "type": "string",
@@ -405,7 +543,10 @@
     "testing": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["run_command", "check_command"],
+      "required": [
+        "run_command",
+        "check_command"
+      ],
       "properties": {
         "run_command": {
           "type": "string",
@@ -429,7 +570,9 @@
         "saves": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["slots"],
+          "required": [
+            "slots"
+          ],
           "properties": {
             "slots": {
               "type": "array",
@@ -458,7 +601,12 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["id", "label", "field", "max_value"],
+            "required": [
+              "id",
+              "label",
+              "field",
+              "max_value"
+            ],
             "properties": {
               "id": {
                 "type": "string",
@@ -484,7 +632,16 @@
               },
               "unit": {
                 "type": "string",
-                "enum": ["points", "levels", "stages", "waves", "wins", "coins", "meters", "seconds"],
+                "enum": [
+                  "points",
+                  "levels",
+                  "stages",
+                  "waves",
+                  "wins",
+                  "coins",
+                  "meters",
+                  "seconds"
+                ],
                 "default": "points"
               },
               "primary": {
@@ -497,11 +654,18 @@
         "events": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["modes"],
+          "required": [
+            "modes"
+          ],
           "properties": {
             "run_type": {
               "type": "string",
-              "enum": ["game", "race", "match", "mission"],
+              "enum": [
+                "game",
+                "race",
+                "match",
+                "mission"
+              ],
               "default": "game"
             },
             "modes": {
@@ -540,16 +704,22 @@
         "properties": {
           "platforms": {
             "not": {
-              "contains": { "const": "web" }
+              "contains": {
+                "const": "web"
+              }
             }
           }
         },
-        "required": ["platforms"]
+        "required": [
+          "platforms"
+        ]
       },
       "then": {
         "properties": {
           "media": {
-            "required": ["trailer"]
+            "required": [
+              "trailer"
+            ]
           }
         }
       }
