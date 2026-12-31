@@ -41,6 +41,10 @@ const FIELD := [78,96,104,111,115]
 const COURSE := [-6,-4,-3,-1,1]
 const RIVAL_GAP := [0.0,0.0,.45,1.05,.9,1.42]
 const STEP := 1.0/60.0
+# Charge is the angle swept through a corner in radians.
+const DRIFT_ONE := .21
+const DRIFT_TWO := .62
+const DRIFT_GRACE := .28
 var road := Road.new()
 var cars: Array = []
 var shots: Array = []
@@ -126,7 +130,8 @@ func reset(chosen := Drivers.JETT, chassis := Vehicles.RUCKUS, installed := {}, 
 			"speed": 0.0, "yaw": 0.0, "slip": 0.0, "roll": 0.0, "air": 0.0, "vy": 0.0,
 			"boost": 0.0, "charge": 1.0, "rocket": 0.0, "mine": 0.0, "wall": 0.0,
 			"armor": max_armor(i), "hit": 0.0, "spin": 0.0, "slide": false, "finish": 0.0, "ice":0.0,"guard":0,"kick":0.0,"scrape":0.0,
-			"shield":0.0,"lock":0.0,"out":0,"drift":0.0,"boost_queue":0.0,"wear":0.0,"over":0.0,
+			"shield":0.0,"lock":0.0,"out":0,"drift":0.0,"drift_side":0.0,"drift_grace":0.0,"exit_grip":0.0,
+			"boost_queue":0.0,"wear":0.0,"over":0.0,
 			"lap": 1, "split": 0.0, "last": 0.0})
 
 static func variant_for(index: int) -> int:
@@ -205,7 +210,9 @@ func restore(state: Dictionary) -> bool:
 	for i in state.cars.size():
 		var car = state.cars[i]
 		if not car is Dictionary: return false
-		for field in ["shield","lock","out","drift","boost_queue","wear","over"]:
+		# Previous races stored slide time in seconds, with no turn direction.
+		if not car.has("drift_side"): car.drift = 0.0
+		for field in ["shield","lock","out","drift","drift_side","drift_grace","exit_grip","boost_queue","wear","over"]:
 			if not car.has(field): car[field]=0
 		if not Shop.valid_amount(car.out,League.GRID): return false
 		car.out=int(car.out)
@@ -221,6 +228,7 @@ func restore(state: Dictionary) -> bool:
 				if not car[k] is bool: return false
 			elif typeof(car[k]) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(car[k]):
 				return false
+		if car.drift<0 or car.drift>DRIFT_TWO or absf(car.drift_side)>1 or car.drift_grace<0 or car.drift_grace>DRIFT_GRACE or car.exit_grip<0 or car.exit_grip>1: return false
 		var limit: int = restored_stats.armor if i==0 else 3
 		if i==1 and Tour.boss(course): limit = 6 if Tour.planet(course)==0 else 4
 		if car.lap<1 or car.lap>Road.LAP_COUNT or car.armor<1 or car.armor>limit: return false
@@ -375,11 +383,59 @@ func pilot(c: Dictionary) -> Dictionary:
 			lane=-3.6 if x>0 else 3.6
 	var steer := clampf((lane-c.x)*0.26 - c.slip*1.34+turn*16,-1,1)
 	var brake_turn: bool = absf(road.bend(c.s+7))>.032 and c.speed>25 and absf(steer)>.25 and c.boost<=0
+	# Stagger rival attacks. Early drivers favor one direction per lap.
+	# Cinder opens up on the final lap and Zenith attacks every bend.
+	# On the first two laps a trailing rival can risk a slide on gentler bends.
+	if c.id>0 and c.lap<3 and cars[0].s-c.s>19:
+		brake_turn = absf(turn)>.025 and c.speed>19 and absf(steer)>.18 and c.boost<=0
+	elif c.id>0 and brake_turn and series not in [League.PLUS,League.CUP]:
+		var preferred: bool = (turn>0)==((c.id+heat+c.lap)%2==1)
+		if road.id<2: brake_turn = preferred and c.lap==3
+		elif road.world<3: brake_turn = preferred
+		elif road.world==3: brake_turn = preferred or c.lap==3
 	return {"gas": true, "steer":steer, "brake":brake_turn,
 		"shield": c.id==0 and c.lock<=0 and shots.any(func(m): return m.owner!=0 and absf(road.gap(m.s,c.s))<6 and absf(m.x-c.x)<2),
 		"rocket": can_fire and elapsed>1.3+c.id*.92+fmod(heat*c.id*.51,1.8)+(1.8 if c.id!=0 and road.world==0 else 0),
 		"mine": tail and elapsed>5+c.id*2,
 		"boost": c.charge>=1 and absf(turn)<0.01 and elapsed>3.0+c.id*1.25}
+
+static func drift_level(c: Dictionary) -> int:
+	return 2 if c.drift>=DRIFT_TWO else (1 if c.drift>=DRIFT_ONE else 0)
+
+static func end_slide(c: Dictionary):
+	c.slide = false
+	c.drift = 0.0
+	c.drift_side = 0.0
+	c.drift_grace = 0.0
+
+func powerslide(c: Dictionary, turn: float, steer: float, gas: bool, brake: bool):
+	c.exit_grip = maxf(0,c.exit_grip-STEP) if c.boost>0 else 0.0
+	if not gas or c.speed<=10 or c.wall>0 or c.air>0:
+		end_slide(c)
+		return
+	if not brake:
+		var level := drift_level(c)
+		if level:
+			c.exit_grip = .85 if level==2 else .44
+			c.boost = maxf(c.boost,c.exit_grip)
+			event("exit",c)
+		end_slide(c)
+		return
+	# Catch the bend once. The player can unwind the stick or countersteer
+	# without dropping the slide or gaining charge by weaving on a straight.
+	var turning := absf(steer)>.15
+	var curved := absf(turn)>.012
+	if c.drift_side==0 and curved and turning and steer*turn>0:
+		c.drift_side = signf(turn)
+	if curved and c.drift_side*turn>0:
+		c.drift_grace = DRIFT_GRACE
+		var level := drift_level(c)
+		c.drift = minf(DRIFT_TWO,c.drift+minf(1.45,absf(turn)*c.speed)*STEP)
+		if drift_level(c)>level: event("charged" if level==0 else "charged_max",c)
+	else:
+		c.drift_grace = maxf(0,c.drift_grace-STEP)
+		if c.drift_grace<=0: end_slide(c)
+	c.slide = turning or c.drift_grace>0
 
 func drive(c: Dictionary, ctrl: Dictionary):
 	var boss: bool = road.boss and c.id==1
@@ -417,10 +473,8 @@ func drive(c: Dictionary, ctrl: Dictionary):
 		if boss and road.world==2: c.mine = 3.6
 		shots.append({"owner":c.id,"s":c.s-2.7,"x":c.x,"ttl":9.0,"mine":true})
 		event("drop",c)
-	# Countersteer on corner entry. A throttle + brake slide trades rear
-	# grip for tighter yaw, charging nitrous as long as the tires slide.
 	var was_sliding: bool = c.slide
-	c.slide = brake and gas and absf(steer)>0.15 and c.speed>10 and c.air<=0
+	powerslide(c,turn,steer,gas,brake)
 	var limit: float = rival_speed(c) if c.id else stats.speed / 3.6
 	var target := limit if gas else 0.0
 	if c.boost > 0 and active:
@@ -430,20 +484,15 @@ func drive(c: Dictionary, ctrl: Dictionary):
 	var traction: float = handling if c.id==0 else [1.,1.04,1.12,.9,1.07,.97][c.id]
 	var curve_speed := sqrt(23.0*traction/maxf(absf(turn),.006))
 	var excess := clampf((c.speed-curve_speed)/8,0,1) if c.air<=0 else 0.0
-	c.over=move_toward(c.over,excess if not c.slide else 0.0,STEP*5)
+	c.over=move_toward(c.over,excess if not c.slide and not c.exit_grip else 0.0,STEP*5)
 	if c.slide:
-		target = minf(24.0,curve_speed)
-		if absf(turn)>.012 and signf(turn)==signf(steer):
-			c.drift = minf(.9,c.drift+STEP)
-	elif was_sliding:
-		if c.drift>.23 and gas and not brake:
-			c.boost=maxf(c.boost,.25+c.drift*.65)
-			event("exit",c)
-		c.drift=0.0
-	if c.slide: c.over=0.0
+		c.over = 0.0
+		target = minf(target,curve_speed*1.2) if c.drift_side else minf(target,22.0)
 	elif brake:
 		target = 0.0
 	var motor: float = stats.accel if c.id==0 else 12.2+road.world*1.25
+	# Short first gear gets the whole pack moving off the grid.
+	if elapsed>0 and elapsed<1.2: motor += 8.0*(1.0-elapsed/1.2)
 	if c.wear>0: motor*=.77
 	var accel := motor if gas else 6.0
 	if c.boost>0:
@@ -452,7 +501,7 @@ func drive(c: Dictionary, ctrl: Dictionary):
 		# Brief loss of traction on the rebound. Boost can pull you clear.
 		accel = 0.0
 	if target < c.speed:
-		accel = 31.0 if brake and not c.slide else 9.5
+		accel = 4.0 if c.drift_side else (31.0 if brake and not c.slide else 9.5)
 	c.speed = move_toward(c.speed,target,accel*STEP)
 	if gas and c.speed>curve_speed and c.over>.12 and not c.slide:
 		c.speed=maxf(curve_speed,c.speed-c.over*STEP*17)
@@ -460,9 +509,18 @@ func drive(c: Dictionary, ctrl: Dictionary):
 	if road.world==1 and special and not boss and not (c.id==0 and vehicle.id=="skate"): grip *= .74
 	if c.ice>0: grip *= .28
 	var outside: float = turn*c.speed*(.34+.18*c.over)
-	var angle: float = steer*(0.81 if c.slide else (.60-.22*c.over)*sqrt(traction))-outside
-	c.yaw = lerpf(c.yaw,angle,grip)
-	c.slip = lerpf(c.slip,c.yaw,grip*(0.6 if c.slide else 1.3))
+	if c.drift_side:
+		# Nose points into the turn while the rear sweeps out. Opposite lock
+		# opens the line and takes angle out of the body before grip returns.
+		var angle: float = steer*.38*sqrt(traction)-outside*.36
+		var tail: float = c.drift_side*(.42+.14*steer*c.drift_side)
+		c.slip = lerpf(c.slip,angle,grip*.78)
+		c.yaw = lerpf(c.yaw,c.slip+tail,grip*1.8)
+	else:
+		var angle: float = steer*(.60-.22*c.over)*sqrt(traction)-outside
+		if c.exit_grip>0: angle = steer*.51*sqrt(traction)-outside*.55
+		c.yaw = lerpf(c.yaw,angle,grip)
+		c.slip = lerpf(c.slip,angle if c.exit_grip>0 else c.yaw,grip*(.6 if c.slide else 1.3))
 	c.roll = lerpf(c.roll,steer*0.12*minf(c.speed/18,1),grip)
 	c.x += sin(c.slip)*c.speed*STEP
 	if special and road.world==0 and c.air<=0:
@@ -475,7 +533,8 @@ func drive(c: Dictionary, ctrl: Dictionary):
 			# Leave room for a single mistake. Riding the rail costs more.
 			impact_loss(c,.42 if c.scrape>0 else .32)
 			c.scrape = 2.5
-			c.drift = 0.0
+			end_slide(c)
+			c.exit_grip = 0.0
 			c.boost = 0.0
 			if c.id==0 and vehicle.id=="rivet" and c.kick<=0:
 				c.kick = 4.0
@@ -531,6 +590,7 @@ func drive(c: Dictionary, ctrl: Dictionary):
 			impact_loss(c,.24)
 			event("wall",c)
 	if crossed(before,c.s,road.jump) and series!=League.DERBY:
+		end_slide(c)
 		c.vy = 7.6 + c.speed*0.12
 		c.air = 1.15
 		event("jump",c)
@@ -635,6 +695,8 @@ func bump(a: Dictionary,b: Dictionary):
 		event("bump",a)
 
 func impact_loss(c: Dictionary, fraction: float):
+	end_slide(c)
+	c.exit_grip = 0.0
 	if c.id==0 and driver.id==Drivers.BRICK.id:
 		fraction *= 0.5
 		event("skill",c)

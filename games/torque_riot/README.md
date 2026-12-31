@@ -24,6 +24,8 @@ The special event starts as you enter lap two, affects the field and ends as you
 
 Ferrum gives you a longer start before rivals open fire. The pace rises from the opening qualifier to the boss, then eases as you land on the next planet. Each field takes part of its speed from your driver and car. Engine upgrades always give you a net speed advantage. Each +4 km/h stage adds 2 to 2.76 km/h to the field, depending on top speed. Tires, armor, weapons and nitro give their full benefits without speeding up rivals. Rivals can gain up to 5 m/s when far behind and lose up to 1.7 m/s when ahead. Their lines and firing times change on a rematch. Suspending keeps the current field.
 
+In Planet Tour, early rivals favor left or right turns on alternating laps. On the first two tracks they usually wait for the last lap to try a slide. Cinder rivals try both directions on lap three. Zenith rivals try both from the start. During the first two laps a rival more than 19 m behind you can try a slide on a gentler bend. They earn the same two levels of exit boost as you.
+
 ## Events and rematches
 
 Select an open circuit, then press **X** (**C** on keyboard) on Planet Tour. Event results leave tour standings intact. Your first medal for an event on a course pays **$350**. **L1** (**Shift**) retries a race with the same driver and car and any parts you have purchased since the finish.
@@ -41,11 +43,11 @@ Select an open circuit, then press **X** (**C** on keyboard) on Planet Tour. Eve
 | Crown Cup | After beating Nova, win five boss races with one car. Earn $1,000 per round and $5,000 in the final. |
 | The Foundry | Earn five event medals to open a short course with a tight infield chicane. |
 
-Time Trial and Pass the Pad store 10 position samples per second for up to ten minutes per run. Each record stores the finish time at the actual crossing. Hold the inside of a bend, or brake and steer while holding the accelerator, then release the brake to gain a short exit boost. Watch the red targeting ring during boss races. Axle charges, Rime freezes the surface, Briar plants a minefield, Kiln burns armor and Nova drains nitro and interrupts your primary.
+Time Trial and Pass the Pad store 10 position samples per second for up to ten minutes per run. Each record stores the finish time at the actual crossing. Watch the red targeting ring during boss races. Axle charges, Rime freezes the surface, Briar plants a minefield, Kiln burns armor and Nova drains nitro and interrupts your primary.
 
 ## Choose a driver and car
 
-After choosing a race, move left or right with the D-pad or stick. Press **B** to take your driver into the garage. Select a car and press **B** to race. These instructions use the RG477V face lettering.
+For your first race, move left or right with the D-pad or stick to choose a driver. Press **B** to enter the garage. Select a car and press **B** to race. These instructions use the RG477V face lettering.
 
 | Driver | Top speed | Acceleration | Armor | Passive skill |
 | --- | ---: | ---: | ---: | --- |
@@ -64,7 +66,9 @@ The driver supplies the base stats. The garage adds the car’s modifiers and in
 
 Without upgrades, Jett in Razor reaches 107 km/h but a single rocket can spin her out. Brick in Bastion tops out at 80 km/h and takes seven hits to spin. See [drivers.gd](scripts/drivers.gd) and [vehicles.gd](scripts/vehicles.gd) for all 52 combinations.
 
-A new entry asks for both choices. Retry from the results screen to keep your pairing. The cursors start on the last driver and car. To change mid-race, pause and select **Driver & car / Restart**. You can back out without losing progress. If a race is suspended, press **B** to resume with the same pairing or **Y** to start choosing a new one. Saved races from 0.2.0 keep their driver in Ruckus. Earlier 0.1.0 saves resume as Kite in Ruckus to match the original 90 km/h and three armor points.
+Your driver and car stay selected between races, across planets and after you close the game. On Planet Tour or Events, the gold **Start Race** button shows the pairing. Press **B** to race with the latest fitted parts or **Y** (**Space** on keyboard) to change your driver and car. Backing out keeps your previous choice. The locked Crown Cup car and Player 2’s borrowed setup apply only to those events.
+
+To change mid-race, pause and select **Driver & car / Restart**. If a race is suspended, press **B** at the title to resume with its original parts or **Y** to choose another course. Saved races from 0.2.0 keep their driver in Ruckus. Earlier 0.1.0 saves resume as Kite in Ruckus to match the original 90 km/h and three armor points.
 
 ## Buy planet cars
 
@@ -119,6 +123,8 @@ The five first stages cost **$3,800** together. A full build costs **$12,800** p
 
 ## Visual brief
 
+Show the car rotating into a powerslide while its momentum carries it around the bend. Keep the fixed compass and frame the pack a little closer at speed. Put the drift charge beside the yellow driver marker and the release prompt above the speedometer. Pair cyan sparks with the first charge and gold with the second, using one or two marks to distinguish them on every graphics tier.
+
 Keep race information at the corners and a yellow chevron over the player. Cool cyan signals a shield or boost. Red stripes mark obstacles and green lanes reward tight passes. Stand silhouettes frame the grid. Watch for rocking pumpjacks on Ferrum, tracking dishes on Boreal, rotating blooms on Vesper, lava jets on Cinder and orbiting beacons on Zenith. Boss cars have oversized hardware and a crew emblem in the countdown. Wrecks throw hot particles, then leave a trail of smoke while engine power recovers.
 
 - Study the pack spacing of an isometric arcade racer and the material separation of a painted die-cast model. Use oversize wheels, black glass, armor, exposed bright metal and bold racing stripes. A hard desert key light draws a bright line down the sun-facing edges. Keep the wheels grounded with a dark contact patch even when shadow maps are off.
@@ -148,6 +154,7 @@ From the arcade root, run `./games/torque_riot/run.sh` with Godot 4.8. Add `--fu
 | --- | --- | --- |
 | Start or confirm | B | Enter |
 | Planet and course | Left/right and up/down | Arrow keys or A/D and W/S |
+| Change driver and car on Planet Tour or Events | Y | Space |
 | Garage group and model | Up/down and left/right | W/S and A/D |
 | Back from selection | A | Esc |
 | New race when a save exists | Y | Space |
@@ -157,6 +164,7 @@ From the arcade root, run `./games/torque_riot/run.sh` with Godot 4.8. Add `--fu
 | Accelerate | B or R2 | W or Up |
 | Steer | D-pad or left stick | A/D or Left/Right |
 | Brake | A or L2 | S or Down |
+| Drift while turning | Hold R2 + L2 or B + A | Hold W + S |
 | Fire primary | Y or R1 | Space or X |
 | Mine | X | C |
 | Events from Planet Tour | X | C |
@@ -167,7 +175,17 @@ From the arcade root, run `./games/torque_riot/run.sh` with Godot 4.8. Add `--fu
 
 Press left or right on the opening grid to switch between RG477V and Xbox face lettering. The setting follows the device's printed buttons. The pause menu also has lettering, graphics, music, radio and restart options.
 
-- Steering is relative to the car. The track guides your heading and inertia carries the car wide. Follow the turn calls and steer toward the inside before the apex. A rail strike costs 32% of your speed. Another within 2.5 seconds costs 42%. Brick halves both losses. Boost to pull clear during the 0.45 s rebound. Hold gas and brake while turning at speed to slide and refill nitro faster.
+### How to drift
+
+On the first right at Copperhead Works, keep **R2** down, steer right and squeeze **L2** as the road bends. Once the rear steps out, ease off the stick or tap left to keep away from the inside rail. You can also hold **B + A** or **W + S**. Keep the gas down and release just the brake to launch out of the turn.
+
+- **Cyan** sparks, a high note and one mark on either side of the driver pointer signal a **0.44 s** burst. **Gold** sparks, a higher note and two marks signal **0.85 s**. You keep your nitro.
+- The amount of corner you cover builds the charge. Steering back and forth on a straight earns no exit boost. Once the curve ends you have **0.28 s** to release. Lifting off the gas, hitting a rail, spinning or taking a jump cancels a stored charge.
+- All cars accelerate harder for the first 1.2 seconds of a race. Upgrades and your choice of driver and car still set your top speed.
+
+### Race tips
+
+- Steering is relative to the car. The track guides your heading and inertia carries the car wide. Follow the turn calls and steer toward the inside before the apex. A rail strike costs 32% of your speed. Another within 2.5 seconds costs 42%. Brick halves both losses. Boost to pull clear during the 0.45 s rebound. Sliding also refills nitro faster.
 - The cyan arrows give a free boost. Nitro uses the whole charge. The amber ramp launches you across the width of the track. A dark moving shadow marks your landing line.
 - Shield lasts one second and takes ten seconds to recharge. Blocking a projectile restores 32% nitro. A full bar launches once the previous burst ends. A tap in the last 0.36 seconds can queue the next burst.
 - Rockets follow the road, with limited sideways tracking that stops near the target. Dodge on the warning mark. Mines arm behind you and ignore their owner. Unless Reignite activates, losing your last armor point causes a spin and restores your combined armor. You get 2.05 seconds of protection after a hit and 2.85 after a wreck. Weapon bars fill automatically.
@@ -179,7 +197,11 @@ Open Slop Arcade made the vehicle meshes, surface shaders, lighting, circuit, HU
 
 The four original driver portraits were made with built-in ImageGen. See the [portrait assets and prompts](art/drivers/ARTWORK.md).
 
-OpenAI Sound generated an original instrumental. The brief called for energetic desert speed rock at 160 BPM with syncopated low guitar, galloping drums, picked bass and bluesy lead bends. A one-second crossfade connects the ends of the 66-second Ogg Vorbis loop. Sound also generated a second Ferrum track, two tracks for each remaining planet, five boss themes, menu music, win and loss cues and ten race calls. The brief used original electric guitar, bass, drums and electronic textures to give each planet its own pace, with short, isolated race calls for the announcer. Cues are cut into separate Vorbis files with half-second crossfades on the new loops. Engine, tire and impact sounds are short PCM buffers generated at startup. Radio and music have independent switches.
+OpenAI Sound generated an original instrumental. The brief called for energetic desert speed rock at 160 BPM with syncopated low guitar, galloping drums, picked bass and bluesy lead bends. A one-second crossfade connects the ends of the 66-second Ogg Vorbis loop. Sound also generated a second Ferrum track, two tracks for each remaining planet, five boss themes, menu music and win and loss cues. The brief used original electric guitar, bass, drums and electronic textures to give each planet its own pace. Cues are cut into separate Vorbis files with half-second crossfades on the new loops. Engine, tire and impact sounds are short PCM buffers generated at startup.
+
+OpenAI Sound recorded 48 original race calls for 0.8.2. The direction was to speak directly to the driver, project clearly without shouting and leave a beat before the punchline. Each line is a separate offline 32 kHz mono Vorbis clip in `art/audio/radio/`. The voice has a low cut, a small lift around 3.2 kHz and light compression. Music drops 11 dB and engines, tires and effects drop 6 dB during speech. Radio and Music have independent switches in Pit Stop.
+
+The announcer shuffles variations for each situation. Most reactions leave five seconds of racing between calls. Lap and result announcements wait for the current sentence to finish. Each race allows one shield joke, one spin reaction, one move into the lead and up to three wreck calls. The planet forecast skips a repeat on the next visit. A finish within 0.15 seconds of winning can trigger a photo-finish line.
 
 ## Reproducing the checks
 
@@ -207,6 +229,24 @@ PROFILE_CAR=eclipse ./games/torque_riot/run.sh --resolution 1280x960 --disable-v
 ### Balance trials
 
 Run one set with `TRIAL=tap ./games/torque_riot/run.sh --headless --script tests/balance.gd`. Set `WORLD=0` through `4` to restrict it to one planet. The sets are `tap`, `idle`, `heavy`, `route`, `sample`, `casual`, `builds`, `drivers` and `modes`. Rows report course, driver, car, stage on all five parts, input style, place, finish time, seconds ahead of the fastest opponent, cash, hits taken, rail contacts and hits landed. These are controlled comparisons that can use locked cars. The campaign and fleet tests separately check affordability and real tour progression with an empty starting wallet.
+
+Use `TRIAL=drift ./games/torque_riot/run.sh --headless --script tests/balance.gd` to compare three solo laps on Copperhead Works with Jett and a stock Ruckus. Both runs use the same steering rule, hold the throttle, leave speed pads active and skip manual nitro. Only the drift run applies the brake in bends. This comparison also runs in `TRIAL=check`.
+
+## Desktop review · 0.9.0 · Godot 4.8 stable
+
+On a straight away from pads the stock Ruckus with Jett reached 80 km/h in 1.60 seconds, down from 2.03 in 0.8.2. In the solo test, drifting took 62.48 seconds with 24 exit boosts and zero rail contacts. Driving through on throttle took 72.39 seconds. The same drift inputs took 76.0 seconds in 0.8.2. The unboosted top speed is still 99 km/h for this pairing and 130 km/h for Jett with a fully upgraded Eclipse.
+
+The automated Jett and Razor campaign finished all 25 circuits in 25 races. A fully upgraded Eclipse won 14 of 15 sampled races with the pilot and zero on throttle alone. In 240 runs with slow digital steering, no drifting and the same sets of 80 driver, car and course combinations, podium finishes rose from 29 with stock parts to 49 at stage one and 59 at stage two. These are simulation results. Human difficulty and physical RG477V handling and performance still need testing.
+
+Reviewed the Copperhead Works HUD through the first turn in Auto, Full and Performance at 1280×960 and 1920×1080 on desktop Vulkan Mobile with Mesa llvmpipe. Full used 4× MSAA and directional shadows. Auto and Performance used contact shadows without MSAA. Also checked the starting cue and the controller and keyboard pause instructions, and captured gameplay on desktop OpenGL Compatibility with virgl at 1280×960 in Performance.
+
+## Desktop review · 0.8.2 · Godot 4.8 stable
+
+Checked the Copperhead Works race HUD, Pit Stop Radio option and results at 1280×960 in Full and 1920×1080 in Performance on desktop Vulkan Mobile with Mesa llvmpipe. Auditioned all 48 encoded lines and checked the mix on Copperhead Works and Iron Crown with the music and effects on. The separate audio captures used desktop OpenGL Compatibility on virgl, Performance, a reduced 80×60 viewport and the 60 Hz simulation with rendering of the 3D scene disabled. The headless suite passed 4,704 core checks and 127 event checks. Physical RG477V speaker quality, latency and performance remain unverified.
+
+## Desktop review · 0.8.1 · Godot 4.8 stable
+
+Checked the race HUD and the Planet Tour and Events screens with controller and keyboard prompts at 1280×960 in Full and 1920×1080 in Performance on desktop Vulkan Mobile with Mesa llvmpipe. Start Race shows the saved driver and car beside the optional Driver & Car action. A profile created in 0.8.0 with Brick and Bastion carried both into Dust Basin after a restart in 0.8.1. Physical RG477V testing remains pending.
 
 ## Desktop review · 0.8.0 · Godot 4.8 stable
 

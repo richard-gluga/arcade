@@ -335,6 +335,7 @@ func pose(c: Dictionary,time: float):
 	body.rotation.z = -c.roll
 	body.rotation.x = c.vy*.024 + (0.06 if c.boost else -0.048 if c.slide else 0.0)
 	flames.visible = c.boost>0
-	flames.scale.z = 1.02+.07*sin(time*67)
+	flames.scale.z = 1.02+.07*sin(time*67)+c.exit_grip*.9
+	var front_angle: float = c.yaw-c.slip if c.drift_side else -c.yaw*.65
 	for wheel in wheels:
-		wheel.rotation = Vector3(-c.s/wheel_radius, -c.yaw*.65 if wheel.position.z<0 else 0.0,0)
+		wheel.rotation = Vector3(-c.s/wheel_radius,front_angle if wheel.position.z<0 else 0.0,0)

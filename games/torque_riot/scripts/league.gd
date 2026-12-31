@@ -43,6 +43,9 @@ func course(index: int,selected: int) -> int:
 func key(index: int,track: int) -> String:
 	return "%d-%d"%[index,track]
 
+func cup_locked() -> bool:
+	return cup>0 and cup<5
+
 func record(r) -> int:
 	var track: int = r.road.id
 	var tag := key(r.series,track)

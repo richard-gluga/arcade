@@ -4,6 +4,7 @@ const Game = preload("res://scripts/game.gd")
 const Race = preload("res://scripts/race.gd")
 var game: Game
 var checks := 0
+var failed := false
 
 func _initialize():
 	if FileAccess.file_exists(Game.SAVE):
@@ -15,6 +16,7 @@ func _initialize():
 func check(value: bool, message: String):
 	checks += 1
 	if not value:
+		failed = true
 		push_error("FAILED "+message)
 		quit(1)
 
@@ -64,6 +66,8 @@ func run():
 		check(game.hud.key("gas",true)=="R2" and game.hud.key("brake",true)=="L2" and game.hud.key("rocket",true)=="R1","alternate caps")
 		if layout=="RG477V": await tap(JOY_BUTTON_DPAD_RIGHT)
 	check(controls.layout=="Xbox","layout selection before confirm")
+	game.load_profile()
+	check(game.pairing.is_empty(),"saving settings cannot confirm the default pairing")
 	await key(KEY_A,true)
 	await key(KEY_A,false)
 	check(not controls.pad and game.hud.key("gas")=="W","keyboard prompt")
@@ -194,8 +198,8 @@ func run():
 	game.mode = Game.GRID
 	await tap(JOY_BUTTON_X)
 	check(game.mode==Game.TOUR,"new race opens travel")
-	await tap(JOY_BUTTON_A)
-	check(game.mode==Game.PICK and game.cursor==1,"new race with suspended run")
+	await tap(JOY_BUTTON_X)
+	check(game.mode==Game.PICK and game.cursor==1,"optional change with suspended run")
 	await tap(JOY_BUTTON_DPAD_RIGHT)
 	await tap(JOY_BUTTON_A)
 	await tap(JOY_BUTTON_DPAD_LEFT)
@@ -284,19 +288,27 @@ func run():
 	check(game.mode==Game.RESULT and game.race.parts.is_empty() and game.race.earnings()==payout,"finished race unchanged")
 	await tap(JOY_BUTTON_A)
 	check(game.mode==Game.TOUR and game.route==1 and game.points_gained==10,"points open next race")
-	await tap(JOY_BUTTON_DPAD_UP)
+	await key(KEY_SPACE,true)
+	await key(KEY_SPACE,false)
+	check(game.mode==Game.PICK and game.cursor==0,"Space opens optional driver selection")
+	await tap(JOY_BUTTON_DPAD_RIGHT)
 	await tap(JOY_BUTTON_A)
-	check(game.mode==Game.PICK and game.cursor==0,"replay opens driver selection")
+	await tap(JOY_BUTTON_DPAD_RIGHT)
+	await tap(JOY_BUTTON_B)
 	await tap(JOY_BUTTON_B)
 	await tap(JOY_BUTTON_B)
 	check(game.mode==Game.RESULT,"cancel returns to results")
 	check(game.shop.cash==balance,"returning to results does not pay again")
 	await tap(JOY_BUTTON_A)
+	await tap(JOY_BUTTON_A)
+	check(game.mode==Game.RUN and game.race.road.id==1,"one confirmation starts the next qualifier")
+	check(game.race.driver==Game.Drivers.JETT and game.race.vehicle==Game.Vehicles.RUCKUS,"cancelled edits keep the confirmed pairing")
+	check(game.race.stats.speed==103 and game.race.stats.armor==3,"next qualifier fits new upgrades")
+	game.grid()
+	await tap(JOY_BUTTON_A)
 	await tap(JOY_BUTTON_DPAD_UP)
 	await tap(JOY_BUTTON_A)
-	await tap(JOY_BUTTON_A)
-	await tap(JOY_BUTTON_A)
-	check(game.mode==Game.RUN and game.race.stats.speed==103 and game.race.stats.armor==3,"upgrades equipped for replay")
+	check(game.mode==Game.RUN and game.race.road.id==0 and game.race.stats.speed==103 and game.race.stats.armor==3,"direct replay with upgrades")
 	check(game.world.trucks[0].parts==game.race.parts and game.world.trucks[1].parts.is_empty(),"parts visible on player only")
 	await tap(JOY_BUTTON_START)
 	await tap(JOY_BUTTON_DPAD_DOWN)
@@ -332,6 +344,7 @@ func run():
 	await tap(JOY_BUTTON_BACK)
 	check(game.mode==Game.GRID,"back to grid")
 	game.race.reset()
+	game.pairing = {}
 	game.load_profile()
 	check(game.selected=="Auto" and game.pending.is_empty(),"clean save after finish")
 	check(game.race.driver.id=="fuse" and game.race.vehicle.id=="razor","remember last pairing")
@@ -340,7 +353,8 @@ func run():
 	for id in [1,2,3]: game.tour.record(id,4,91.0)
 	await tap(JOY_BUTTON_A)
 	check(game.route==4 and game.tour.points(0)==22,"recommend Axle")
-	for i in 3: await tap(JOY_BUTTON_A)
+	await tap(JOY_BUTTON_A)
+	check(game.race.driver.id=="fuse" and game.race.vehicle.id=="razor","boss keeps confirmed pairing after reload")
 	check(game.mode==Game.RUN and game.race.road.id==4 and game.best==0,"course records are independent")
 	check(game.world.course_id==4 and game.world.trucks[1].parts.size()==5,"boss race loaded")
 	game.pause()
@@ -359,8 +373,9 @@ func run():
 	game.grid()
 	game.load_profile()
 	check(game.tour.cleared(0) and game.tour.next_course()==5 and game.shop.cash==bank,"unlock and wallet saved")
-	for i in 4: await tap(JOY_BUTTON_A)
+	for i in 2: await tap(JOY_BUTTON_A)
 	check(game.mode==Game.RUN and game.race.road.id==5 and game.world.trucks[1].parts.is_empty(),"travel to Boreal")
+	check(game.race.driver.id=="fuse" and game.race.vehicle.id=="razor","planet travel keeps pairing")
 	game.race.cars[0].ice = .86
 	game.pause()
 	game.load_profile()
@@ -378,7 +393,7 @@ func run():
 	check(game.pending.course==5 and game.shop.cash==bank and game.shop.unlocked(4,game.tour),"0.5 unlocks from completed races")
 	game.mode = Game.GRID
 	await tap(JOY_BUTTON_X)
-	await tap(JOY_BUTTON_A)
+	await tap(JOY_BUTTON_X)
 	await tap(JOY_BUTTON_A)
 	check(game.mode==Game.CAR and game.car_cursor==1,"starter garage with pending race")
 	await tap(JOY_BUTTON_DPAD_UP)
@@ -414,6 +429,7 @@ func run():
 	game.load_profile()
 	game.resume_saved()
 	check(game.race.vehicle==Game.Vehicles.ANVIL and game.race.road.id==5,"suspend and resume custom")
+	await check_pairing()
 	file = FileAccess.open(Game.SAVE,FileAccess.WRITE)
 	run_copy.erase("course")
 	for car in run_copy.cars: car.erase("ice")
@@ -446,5 +462,205 @@ func run():
 	check(game.best==77.2 and game.hud.key("mine")=="X","older profile")
 	check(game.pending.driver=="kite" and game.pending.cars[0].armor==3,"older suspended race")
 	check(game.sound.music.stream.loop and game.sound.clips.engine.data.size()>0,"loop and effects")
+	check_drift()
+	check_commentary()
+	game.queue_free()
+	await create_timer(.15).timeout
+	for i in 5: await process_frame
+	if failed:
+		quit(1)
+		return
 	print("TORQUE RIOT PASS • ",checks," checks • 3 laps • ",previous," seconds")
 	quit()
+
+func check_drift():
+	var sim := Race.new()
+	var gas := {"gas":true,"steer":0.0,"brake":false,"boost":false,"mine":false,"rocket":false}
+	var steer := gas.duplicate()
+	steer.brake = true
+	steer.steer = 1.0
+	sim.reset(Game.Drivers.JETT,Game.Vehicles.RUCKUS,{},0,Game.League.TIME)
+	sim.countdown = 0
+	var p: Dictionary = sim.cars[0]
+	p.x = 0.0
+	for i in 96: sim.tick(gas)
+	check(p.speed*3.6>=80 and p.boost==0,"short first gear without pad or nitro")
+	for i in 20:
+		steer.steer = 1.0 if i%8<4 else -1.0
+		sim.tick(steer)
+	check(p.drift==0,"no charge weaving on straight")
+	sim.tick(gas)
+	check(p.boost==0,"no exit from weaving")
+
+	# First right-hander, no help from the first two pads.
+	p.s = 51.0
+	p.x = -3.4
+	p.speed = 27.5
+	p.yaw = 0.0
+	p.slip = 0.0
+	steer.steer = 1.0
+	for i in 16: sim.tick(steer)
+	check(Race.drift_level(p)==1 and p.yaw>p.slip+.2,"nose leads momentum at first charge")
+	var quick := Race.new()
+	check(quick.restore(sim.snapshot()),"restore short slide")
+	quick.tick(gas)
+	var short: float = quick.cars[0].boost
+	check(short>0 and quick.events.any(func(e): return e.kind=="exit"),"short exit")
+	steer.steer = 0.0
+	for i in 26: sim.tick(steer)
+	check(Race.drift_level(p)==2 and p.speed>26,"hold the line with neutral steering")
+	var saved = JSON.parse_string(JSON.stringify(sim.snapshot(),"",true,true))
+	var restored := Race.new()
+	check(restored.restore(saved.duplicate(true)),"resume powered drift")
+	steer.steer = -1.0
+	for i in 6:
+		sim.tick(steer)
+		restored.tick(steer)
+	check(p.slip<0 and Race.drift_level(p)==2,"countersteer keeps charge")
+	sim.tick(gas)
+	restored.tick(gas)
+	check(p.boost>short+.3 and p.drift==0 and not p.slide,"gold exit lasts longer")
+	check(is_equal_approx(p.x,restored.cars[0].x) and is_equal_approx(p.boost,restored.cars[0].boost),"same line and boost after resume")
+	sim.tick(gas)
+	check(not sim.events.any(func(e): return e.kind=="exit"),"one exit per release")
+	for cause in ["wall","jump","spin","lift","late"]:
+		check(sim.restore(saved.duplicate(true)),"restore for "+cause)
+		p = sim.cars[0]
+		match cause:
+			"wall":
+				p.x = sim.road.LIMIT
+				p.slip = .32
+			"jump": p.s = sim.road.jump-.01
+			"spin": sim.take_hit(p,10)
+			"lift": sim.tick(gas.merged({"gas":false},true))
+			"late": p.s = 90.0
+		steer.steer = 1.0 if cause=="wall" else 0.0
+		for i in (20 if cause=="late" else 1): sim.tick(steer)
+		if cause=="wall": check(p.wall>0,"impact registered during slide")
+		sim.tick(gas)
+		check(p.drift==0 and p.exit_grip==0 and not sim.events.any(func(e): return e.kind=="exit"),cause+" prevents a free exit")
+	for field in ["drift_side","drift_grace","exit_grip"]: saved.cars[0].erase(field)
+	check(sim.restore(saved) and sim.cars[0].drift==0,"older slide time cannot grant a free charge")
+
+func check_commentary():
+	var sound := game.sound
+	var radio := sound.radio
+	var sim := Race.new()
+	sim.reset()
+	var player: Dictionary = sim.cars[0]
+	var seen := {}
+	for key in radio.CALLS:
+		var pool: Array = radio.CALLS[key]
+		for i in pool.size():
+			var line := radio.draw_call(key)
+			check(line in pool and not seen.has(line),"unique recording in "+key)
+			check(not line.loop and line.get_length()>1 and line.get_length()<3.7,"complete one-shot "+key)
+			seen[line] = true
+		if pool.size()>1:
+			var last = radio.previous[key]
+			check(last!=radio.draw_call(key),"no repeat when reshuffling "+key)
+	check(seen.size()==48,"all radio clips imported")
+	player.finish = 81.0
+	check(radio.result(sim,false)=="first" and radio.result(sim,true)=="record","first finish vs improved time")
+	sim.cars[1].finish = 80.9
+	check(radio.result(sim,false)=="close","photo finish")
+	sim.cars[1].finish = 73.0
+	check(radio.result(sim,false)=="loss","ordinary defeat")
+	sim.series = Game.League.SURVIVE
+	check(radio.result(sim,false)=="win","second place can win an objective")
+	sim.series = Game.League.VERSUS
+	check(radio.result(sim,false)=="","no verdict before the handoff")
+
+	# Exercise real AudioStreamPlayers on the dummy mixer, without waiting for wall time.
+	sound.silent = false
+	sound.speech = true
+	sound.radio.reset()
+	for tick in 100: sound.mix(true,true,player,true)
+	var race_level := sound.music.volume_db
+	sound.cursor = 0
+	sound.play("blast")
+	check(radio.say("wreck"),"wreck reaction")
+	var first := radio.stream
+	check(not radio.say("block"),"drop overlapping chatter")
+	for tick in 6: sound.mix(true,true,player,true)
+	check(sound.duck==1.0 and sound.music.volume_db<race_level-10 and sound.motor.volume_db<= -33,"duck music and engine")
+	check(sound.voices[0].volume_db<= -17,"duck already playing blast")
+	sound.play("launch")
+	check(sound.voices[1].volume_db<= -17,"duck incoming launch")
+	radio.say("lap",true)
+	radio.say("first",true)
+	check(radio.stream==first and radio.queued=="first","finish waits without clipping the current quip")
+	radio.stop()
+	radio.tick()
+	check(not radio.playing and radio.queued=="first","leave a breath before the verdict")
+	for tick in 24: radio.tick()
+	check(radio.stream in radio.CALLS.first and radio.queued.is_empty(),"finish supersedes queued lap")
+	radio.say("lap",true)
+	sound.speech = false
+	check(not radio.playing and radio.queued.is_empty() and not radio.say("go"),"Radio off clears all speech")
+	for tick in 30: sound.mix(true,true,player,true)
+	check(sound.duck==0.0 and absf(sound.music.volume_db-race_level)<.1 and sound.motor.volume_db== -27,"restore the mix")
+	sound.speech = true
+	check(radio.say("block"),"first parry gets a call")
+	radio.stop()
+	for tick in 320: radio.tick()
+	check(not radio.say("block") and radio.say("spin"),"avoid repeated shield jokes in one race")
+	radio.reset()
+	check(radio.say("block"),"new race resets reactions")
+	radio.reset()
+	sim.reset(Game.Drivers.JETT,Game.Vehicles.RUCKUS,{},15,Game.League.CLEAN)
+	sim.cars[0].lap = 2
+	radio.lap(sim)
+	check(radio.stream in radio.CALLS.heat_safe,"no reload call when weapons are disabled")
+	sound.grid_track(sim)
+	radio.lap(sim)
+	check(not radio.playing,"avoid the same planet joke on a retry")
+	sim.cars[0].lap = 3
+	radio.lap(sim)
+	check(radio.stream in radio.CALLS.lap,"final lap takes priority")
+	sound.silent = true
+
+func check_pairing():
+	game.grid()
+	var file := FileAccess.open(Game.SAVE,FileAccess.READ)
+	var old = JSON.parse_string(file.get_as_text())
+	file.close()
+	old.version = 7
+	file = FileAccess.open(Game.SAVE,FileAccess.WRITE)
+	file.store_string(JSON.stringify(old))
+	file.close()
+	game.pairing = {}
+	game.race.reset()
+	game.load_profile()
+	await tap(JOY_BUTTON_A)
+	await tap(JOY_BUTTON_Y)
+	await tap(JOY_BUTTON_DPAD_DOWN)
+	await key(KEY_ENTER,true)
+	await key(KEY_ENTER,false)
+	check(game.mode==Game.RUN and game.race.series==Game.League.TIME,"Enter starts event without picking again")
+	check(game.race.driver.id=="fuse" and game.race.vehicle.id=="anvil" and game.race.parts.tires==1,"0.8 saves keep purchased cars and parts")
+	game.grid()
+	for id in 25: game.tour.record(id,1,90)
+	game.travel()
+	game.mode = Game.EVENTS
+	game.league.cup = 2
+	game.league.cup_car = "razor"
+	game.event_index = Game.League.CUP
+	await tap(JOY_BUTTON_A)
+	check(game.mode==Game.RUN and game.race.road.id==14 and game.race.vehicle.id=="razor","Crown Cup uses its locked car")
+	game.load_profile()
+	check(game.pending.vehicle=="razor" and game.pairing.vehicle.id=="anvil","forced car does not replace preferred car")
+	game.resume_saved()
+	game.grid()
+	game.travel()
+	game.mode = Game.EVENTS
+	game.event_index = Game.League.VERSUS
+	game.league.duel_time = 80
+	game.league.duel = {"driver":"brick","car":"ruckus","track":0,"parts":{"armor":1}}
+	await tap(JOY_BUTTON_A)
+	check(game.mode==Game.RUN and game.race.driver.id=="brick" and game.race.vehicle.id=="ruckus" and game.race.parts.armor==1,"player two uses the duel setup")
+	game.grid()
+	game.load_profile()
+	await tap(JOY_BUTTON_A)
+	await tap(JOY_BUTTON_A)
+	check(game.mode==Game.RUN and game.race.driver.id=="fuse" and game.race.vehicle.id=="anvil","tour restores preference after special events")
