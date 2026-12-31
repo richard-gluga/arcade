@@ -12,7 +12,19 @@ func _initialize():
 	game = load("res://scripts/game.gd").new()
 	if "--tour" in OS.get_cmdline_user_args():
 		duration = game.TOUR.size()*120
+	if "--flint" in OS.get_cmdline_user_args():
+		duration = 1200
+		game.profile_path = "user://flint-profile.json"
+		game.ready.connect(spar)
 	root.add_child.call_deferred(game)
+
+func spar():
+	assert(game.artist.flint!=null and game.battle.practice)
+	if "--original" in OS.get_cmdline_user_args():
+		game.artist.flint = null
+	# Drive both sides with normal CPU inputs after Practice is initialized.
+	game.demo = true
+	game.dummy = 3
 
 func _process(_delta):
 	var now = Time.get_ticks_usec()
@@ -20,7 +32,8 @@ func _process(_delta):
 		var ms = (now-last)*0.001
 		samples.append(ms)
 		if ms>1000.0/30:
-			print("Slow interval %.2f ms on %s at exhibition tick %d"%[ms,game.Stages.MAPS[game.stage.index].title,game.showcase_tick])
+			var tick = game.showcase_tick if game.showcase_tick>=0 else game.battle.ticks
+			print("Slow interval %.2f ms on %s at tick %d"%[ms,game.Stages.MAPS[game.stage.index].title,tick])
 		if ms>1000.0/60:
 			streak += 1
 			missed += 1

@@ -4,6 +4,10 @@ An original six-button fighting game by Open Slop Arcade. Start with twelve figh
 
 ## Play
 
+**Try the new sprites.** Choose any fighter to see the changes to the layered 2D art. In Practice, choose Flint as player one to see his rendered sprite frames. On desktop run `./games/breaktide/run.sh -- --flint --quality=full` to start against Rook. Walk in and press **O** for a heavy punch or **L** for a high kick. Press **Space** for Red Horizon. Try Pause → Dummy → Spar to test defense and knockdowns.
+
+**Inspect a pose.** In Flint’s Practice match, press **Esc** or **Start** to see an enlarged view of the current sprite, the action and the frame number. Resume to continue on the same tick.
+
 Run `./games/breaktide/run.sh` from the repository root with Godot 4.8 installed. It starts the OpenGL Compatibility preview with Light effects. Use `./games/breaktide/run.sh -- --quality=full` for all the effects on OpenGL or `./games/breaktide/run.sh --full` for Vulkan Mobile with the saved setting. The first-launch Mobile default is Full. On a phone, connect a gamepad or keyboard.
 
 A new game opens on Mako against Brass. Move left or right to pick a fighter. Tab or Select opens the highlighted fighter’s move list. Press Up from CPU Duel for [Tournament](#tournament). Press Down to cycle through Local VS and Practice. In those modes and CPU Duel, confirm your fighter, choose a rival and confirm again to preview stages. In CPU Duel the second selection also lets you pick a difficulty. First to two rounds wins. A draw repeats the fight with the score unchanged. Practice provides unlimited Surge and automatic health recovery after a combo. Pause to set the dummy to stand, block, guard low or spar.
@@ -127,15 +131,106 @@ Use two centered rows of portraits for the expanded roster. Keep each locked fig
 
 At 1280 × 960 keep life, portraits and clock in the upper 150 units, feet near 790 and charge in the bottom 90. Standing figures should span roughly 360–440 units. Keep the middle clear for a leap and reserve the outer edges for scenery. At 1920 × 1080 open the view horizontally without changing reach or the allowed separation. Use a painted backdrop, custom articulated animation with key poses for guard, footwork, air, strikes, recoil and falls, plus reusable light and spark shapes.
 
+Read the push from the floor through the belt, ribs and shoulders before the striking limb extends. Give the ribs and hips different angles. A trailing hand should keep moving when the lead hand stops. Keep the head focused on the rival through a turn, with a shorter recoil than the shoulders. Use a planted boot as the reference for weight, a bent knee for takeoff and a short compression on landing. Avoid straight swings around a fixed waist and visible seams through the elbows or knees.
+
 For the move animation, start with a readable weight shift. Chamber the knee before a kick, turn the shoulders into a cross and fold the leg on recovery. Give the active attacker priority over the defender at close range. Swing trails behind the silhouette, then put the contact flash above it. Keep a block hollow and a grab ringed so players can recognize the outcome without reading a label. Reserve the widest streaks for Surges. Use the fighter’s last four ticks of movement for afterimages and the shot’s own path for its wake.
 
 Target 60 simulation ticks and 60 displayed frames per second. Preserve timing, silhouettes, contact shadows, attack shapes and HUD at every setting. Thin decorative particles and reflections first. Review idle spacing and a full-power exchange at both aspect ratios before expanding the cast.
 
 See [stage art and prompts](STAGES.md) for the ten new environments and [artwork and audio notes](ARTWORK.md) for the generation prompts, licenses, animation technique and source for the texture atlas.
 
-## Verification for 0.5.0
+### Flint prototype
 
-* Run `./games/breaktide/run.sh --headless --audio-driver Dummy --script tests/check.gd` for 3,523 checks using temporary save profiles covering all fighters, motions in both directions, simulated controller events, dual inputs, shortcuts, collision, combos, a rematch, saves, stage selection, the tour, changing stages while paused, projectile deflection, corner escapes, rising attacks at all strengths and all 361 seeded CPU pairings. Pose checks follow 437 standing, crouching and airborne attacks through startup, contact, hit stop and recovery. Input checks include quick press-and-release chords and buffered double-taps.
+The [editable source and export guide](authoring/flint/README.md) accompanies the [Blender project](authoring/flint/Flint.blend). Use the shoulder crossing the chin and the sash carrying through a frozen punch to judge motion. Compare the same attack with the original renderer using the commands below. Keep combat-time sampling and effects landmarks together so both quality levels show the same contact.
+
+## Sprite-only release in 0.9.1
+
+The game uses 2D images in every mode. The Blender scene and offline tools stay in the authoring folder for future sprite revisions. The runtime model, shaders and live comparison have been removed. The headless suite passed 4,220 checks including the Practice menu, sprite frame selection, hit timing, Tournament progression and all 361 CPU pairings.
+
+## Sprite movement in 0.9.0
+
+The original layered art covers all 19 fighters, including Flint outside the player one Practice slot. The shoulders and wrists now move independently. Look for the back heel lifting as a straight goes out, the knee leading the boot and the different arcs on attack and recovery. During a hit, the head and clothing follow through while the striking hand or foot holds its position. Move timing, controls, damage and match rules are unchanged.
+
+Flint in Practice defaults to 760 rendered frames from the editable rig, with 40 new drawings to start a stride or plant the feet. Rebuild the 25 texture pages from [the authoring guide](authoring/flint/README.md). All 31 actions are editable in the Blender project.
+
+Godot 4.8 passed 4,258 headless checks, including the planted foot, chambered knee, wrist rotation, shoulder motion, hit stop and all 361 seeded CPU matchups. The largest discrepancy between a projected bone and its rounded sprite landmark was 0.71 logical pixels across 3,800 samples. Disabling key removal in the model importer keeps that error below one pixel.
+
+### Desktop review for 0.9.0
+
+With the HUD visible, checked guard, heavy punch, high kick and Red Horizon at 1280 × 960 and 1920 × 1080 in Full and Light on Godot 4.8 Vulkan Mobile via Mesa llvmpipe. The silhouettes and timing match at both levels. Light reduces reflections and trailing effects. On OpenGL Compatibility at 1280 × 960 Full, reviewed walking, jumping, attack and recovery clips and the heavy punch, high kick, rush and rising specials for all 19. The comparison video uses fixed 60 FPS captures with matched inputs.
+
+For timing, the desktop ran CPU sparring on Lantern Quay with the HUD visible at 1280 × 960. Godot 4.8 used OpenGL Compatibility on Linux via Mesa virgl on Radeon 780M. The target was 60 FPS with 100% scale and fixed quality. Each run counts 1,200 engine frame intervals after a 90-frame warm-up. Misses count intervals over 16.67 ms and the last column records the longest sequence of misses. A run can average close to 60 FPS and still show individual stalls. These are desktop measurements. Device presentation timing, thermals and physical RG477V play remain unverified.
+
+| Fighter art | Effects | Mean FPS | Median ms | p99 ms | Worst ms | Misses | Longest streak |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Layered roster | Full | 59.53 | 16.64 | 34.15 | 46.56 | 585 | 5 |
+| Layered roster | Light | 59.86 | 16.69 | 27.45 | 43.92 | 609 | 7 |
+| Practice sprites | Full | 59.84 | 16.66 | 26.75 | 50.09 | 593 | 7 |
+| Practice sprites | Light | 59.33 | 16.68 | 33.43 | 72.06 | 604 | 10 |
+| Practice sprites, repeat | Full | 60.00 | 16.64 | 21.39 | 32.73 | 585 | 6 |
+| Practice sprites, repeat | Light | 59.92 | 16.67 | 23.30 | 44.04 | 603 | 6 |
+
+### Review commands
+
+For matched HUD screenshots, set `CAPTURE_DIR` to an existing absolute directory. From the game folder run the following. Pass `--original` after the argument separator to compare with the layered fighter. Choose a different capture folder for each run.
+
+```sh
+./run.sh --headless --import
+./run.sh --headless --audio-driver Dummy --script tests/check.gd
+./run.sh --full --resolution 1280x960 --script tests/flint.gd -- --quality=full
+./run.sh --debug --resolution 1280x960 --audio-driver Dummy --script tests/profile.gd -- --flint --quality=full
+```
+
+## Verification for 0.7.0
+
+* The headless suite passed 4,163 checks. New coverage includes region bounds, all 28 animation clips, standing, crouching and airborne contact, special strengths, landing, pinned gloves and boots during impact, and restoring the original renderer outside Practice.
+* In a temporary copy of the Blender file, changing the right forearm at Heavy frame 12 changed the punch image while frames 11 and 13 stayed byte-identical. Five sampled poses rendered identically in reverse clip order. The master file's checksum stayed the same.
+* Reopening the saved Blender file and running the export again produced byte-identical PNGs and frame data for 720 frames in 24 pages. The 7/8-scale sheets occupy approximately 91 MiB in ASTC or BPTC block storage, down from 361 MiB of uncompressed RGBA. These estimates cover sprite data only. Pages load when entering Practice with Flint as player one.
+* With the HUD on, reviewed guard, heavy punch, high kick and Red Horizon at 1280 × 960 and 1920 × 1080 in Full and Light on desktop Vulkan Mobile with Mesa llvmpipe. On OpenGL Compatibility with Mesa virgl on Radeon 780M at 1280 × 960 Full, checked footwork, jumps, contact, crouching sweep, launch and rushing attack, and compared two takes of the same inputs. RG477V hardware testing is pending.
+
+From the game directory, set `CAPTURE_DIR` to an existing absolute directory and use the following review commands. For a comparison recording, append `--original` after the user arguments and choose a different movie path.
+
+```sh
+./run.sh --headless --audio-driver Dummy --script tests/check.gd
+./run.sh --full --resolution 1280x960 --script tests/flint.gd -- --quality=full
+./run.sh --debug --resolution 1280x960 --fixed-fps 60 --write-movie "$CAPTURE_DIR/flint.avi" --quit-after 690 --script tests/flint.gd -- --quality=full --reel
+./run.sh --debug --resolution 1280x960 --audio-driver Dummy --script tests/profile.gd -- --flint --quality=full
+```
+
+### Desktop timing for 0.7.0
+
+Godot 4.8, OpenGL Compatibility, Mesa virgl on Radeon 780M, 1280 × 960, VSync off, 60 FPS cap, dummy audio. For each run the CPU controlled both fighters in Practice. Each row covers 1,200 intervals after 90 warmup frames. Append `--original` to the profile command for the original renderer and change `--quality=full` to `--quality=light` for Light. A miss counts any interval over 16.667 ms, including small deviations around the frame cap. Both renderers occasionally took longer than two frames. The fixed-rate comparison movie shows animation timing and cannot measure real-time frame pacing.
+
+| Renderer | Effects | Mean FPS | Median ms | p99 ms | Worst ms | Misses | Longest streak |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original | Full | 59.05 | 16.74 | 35.96 | 66.89 | 628 | 6 |
+| Sprites | Full | 58.06 | 16.69 | 42.60 | 79.84 | 603 | 5 |
+| Sprites | Light | 59.00 | 16.64 | 38.18 | 64.99 | 587 | 5 |
+
+## Verification for 0.6.0
+
+The 4,093 checks include all 19 fighters walking forward and backward, taking off, landing and recovering from heavy attacks. A planted boot must stay within 0.01 logical pixels between steps. Checks on 437 attack sequences cover limb visibility during folds, extension at first contact, hit freeze and return to guard. The tournament, trophy, input and combat checks still run in the same suite.
+
+For a repeatable animation review, set `CAPTURE_DIR` to an existing absolute directory and run this from the game folder.
+
+```sh
+./run.sh --debug --resolution 1280x960 --fixed-fps 60 --write-movie "$CAPTURE_DIR/flow.avi" --quit-after 690 --script tests/flow.gd -- --quality=full
+```
+
+The four exchanges use the same inputs each time with camera shake off. The recording covers footwork, a heavy punch and high kick, an air attack, a rush, a combo, a launcher, a Surge and a knockdown. On Linux desktop with Godot 4.8, reviewed the sequence, the timing of Flint’s attacks and contact sheets for all 76 specials and Surges on OpenGL Compatibility at 1280 × 960 Full. Also checked the trial HUD, selector and unlock screens at 1280 × 960 Light. On Vulkan Mobile with Mesa llvmpipe, reviewed the HUD in stance, high kick and Surge scenes at both 1280 × 960 and 1920 × 1080 using Full and Light.
+
+The ten-stage desktop tour used the same setup and interval measurement as the [earlier timing run](#desktop-timing-for-032). A miss counts any interval over 16.667 ms, including small fluctuations around the frame cap.
+
+| Effects | Frames | Mean FPS | Median ms | p99 ms | Worst ms | Misses | Longest streak |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Full | 1,200 | 60.02 | 16.67 | 19.69 | 24.00 | 609 | 7 |
+| Light | 1,200 | 60.00 | 16.69 | 17.69 | 25.31 | 674 | 8 |
+
+Physical RG477V performance and control feel remain unverified.
+
+## Test commands and previous reviews
+
+* Run `./games/breaktide/run.sh --headless --audio-driver Dummy --script tests/check.gd` for the full suite using temporary save profiles covering all fighters, motions in both directions, simulated controller events, dual inputs, shortcuts, collision, combos, a rematch, saves, stage selection, the tour, changing stages while paused, projectile deflection, corner escapes, rising attacks at all strengths and all 361 seeded CPU pairings. Pose checks follow 437 standing, crouching and airborne attacks through startup, contact, hit stop and recovery. Input checks include quick press-and-release chords and buffered double-taps.
 * The checks include a full CPU playthrough using the live game loop. Mako won six bouts in ten attempts. A second pilot used Volt to earn all six trophies in reverse order, then resumed the original Regent fight. Separate tests force round timeouts to check draws, retries, interrupted runs, save compatibility, changing fighters, unlock timing and a post-relaunch mirror match.
 * See the [roster playtest](BALANCE.md) for results from 36,936 matches and repeated inputs with the new fighters.
 * In 0.5.0, used `tests/trials.gd` on Linux desktop with Godot 4.8. Inspected the roster, trial board, unlock and live objective HUD at 1280 × 960 and 1920 × 1080 on Vulkan Mobile with Mesa llvmpipe, Full and Light. Checked all 24 new specials and Surges at 1280 × 960 Full and the trial screens and HUD on OpenGL Compatibility at 1280 × 960 Light. Physical testing remains pending.
@@ -145,7 +240,7 @@ See [stage art and prompts](STAGES.md) for the ten new environments and [artwork
 * In 0.3.2 on Linux desktop, inspected all 132 standing move frames with the HUD on OpenGL Compatibility at 1280 × 960, Full. On Vulkan Mobile with Mesa llvmpipe, reviewed the 48 specials and Surges across Lantern Quay and Neon Koi at 1280 × 960, Full. Checked the standing pair, charge, guard, sweep, air kick, launcher, moving shots and Surge overlap with the HUD at both 1280 × 960 and 1920 × 1080 on Full and Light. Light omits the translucent trailing fighter and keeps the core special effects, hit sparks and projectile paths.
 * For 0.3.1, reviewed the move list, ready stances, Peony deflecting Sun Cannon, Volt landing all three hits of Live Wire, the Tailwind cut-in and its impact with the HUD at Lantern Quay. Checked Full and Light at 1280 × 960 and 1920 × 1080 on Linux desktop with Godot 4.8 Vulkan Mobile on Mesa llvmpipe.
 * In 0.3.0 on Linux desktop with Godot 4.8 Vulkan Mobile on Mesa llvmpipe, checked the stage chooser, standing pairs and Surge impacts with the HUD at 1280 × 960 and 1920 × 1080 on Full and Light. Reviewed melee contact at 1280 × 960 and camera travel to the arena edges at 1920 × 1080. The landmarks remain recognizable under the HUD. Light keeps all artwork and reduces decorative particles, glints and afterimages.
-* The trailer shows one two-second exchange in each of the ten new stages, captured at 960 × 720 in OpenGL Compatibility with Full effects and a fixed 30 FPS. Each side opens with a scripted input and CPU play takes over. Use `--showcase` for the three original exhibition pairings on Lantern Quay or `--demo` to watch a continuous match.
+* The trailer shows one two-second exchange in each of the ten new stages, captured at 1280 × 960 in OpenGL Compatibility with Full effects and a fixed 60 FPS, then encoded at 960 × 720 and 30 FPS. Each side opens with a scripted input and CPU play takes over. Use `--showcase` for the three original exhibition pairings on Lantern Quay or `--demo` to watch a continuous match.
 
 ### Desktop timing for 0.3.2
 
@@ -165,4 +260,4 @@ Physical RG477V verification is pending. These desktop intervals cannot establis
 
 ### Android package check
 
-The 0.4.0 local debug build for `com.opensloparcade.breaktide` has version 0.4.0, code 6, arm64-v8a libraries, valid v2 and v3 signatures and no requested Android permissions. Godot copies the themed icon data into the active `icon.xml` resource. AAPT2 warns about the unused template entry for `themed_icon.xml`. Inspection of the packaged manifest and active icon XML confirmed the foreground, background and monochrome references. This build has yet to run on a device.
+The Android package `com.opensloparcade.breaktide` has version 0.9.1, code 12, arm64-v8a libraries, valid v2 and v3 signatures and no requested Android permissions. The APK contains 25 ASTC sprite pages. It excludes the model, tests, store media and authoring assets. Godot copies the themed icon data into the active `icon.xml` resource. AAPT2 warns about the unused template entry for `themed_icon.xml`. Inspection of the packaged manifest and active icon XML confirmed the foreground, background and monochrome references. This build has yet to run on a device.

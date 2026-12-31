@@ -373,6 +373,13 @@ func fast_inputs():
 	pad.event(stick(0.14))
 	check(pad.direction(0).x==0,"stick returns to neutral")
 
+func visible_limbs(p):
+	var b = p.body
+	return (b.shoulder.distance_to(b.elbow)>27.9 and b.elbow.distance_to(p.near_hand)>27.9
+		and b.far_shoulder.distance_to(b.far_elbow)>27.9 and b.far_elbow.distance_to(p.far_hand)>27.9
+		and b.thigh.distance_to(b.knee)>39.9 and b.knee.distance_to(p.front)>39.9
+		and b.rear_thigh.distance_to(b.rear_knee)>39.9 and b.rear_knee.distance_to(p.rear)>39.9)
+
 func animation():
 	var art = Game.Artist.new()
 	var normal = ["lp","mp","hp","lk","mk","hk"]
@@ -395,6 +402,7 @@ func animation():
 				var contact = false
 				var valid = true
 				var frozen = true
+				var visible = true
 				var prior = art.sample(f,0,0,d.ticks)
 				for tick in 125:
 					d.step([input if tick==0 else Duel.STILL,Duel.STILL])
@@ -404,15 +412,219 @@ func animation():
 					prior = p
 					if p.move==move and p.elapsed==0:
 						contact = p.t>0.99
-					for point in [p.front,p.rear,p.near_hand,p.far_hand,p.hip,p.tip]:
+					var b = p.body
+					visible = visible and visible_limbs(p)
+					for point in [p.front,p.rear,p.near_hand,p.far_hand,p.hip,p.tip,b.neck,b.head,
+						b.waist,b.ribs,b.shoulder,b.far_shoulder,b.elbow,b.far_elbow,b.knee,b.rear_knee]:
 						if not point.is_finite() or point.length()>570:
 							valid = false
 					if f.pose=="ready" and f.y==0:
 						break
 				var tag = R.DATA[id].name+" "+stance+" "+move
 				check(contact,tag+" fully extended on first active frame")
+				check(visible,tag+" folded arm and leg contours stay visible")
 				check(valid and frozen and art.tracks[0].size()<=5,tag+" finite pose and stable hit stop")
 				check(f.pose=="ready" and f.y==0 and prior.move=="",tag+" recovers to stance")
+
+func footwork():
+	var art = Game.Artist.new()
+	for id in R.COUNT:
+		var name = R.DATA[id].name
+		for heading in [-1,1]:
+			# Start at rest, traverse a full cycle, then release the stick.
+			var d = near(id,(id+1)%R.COUNT,500)
+			var f = d.fighters[0]
+			var prev = art.sample(f,0,0,0)
+			var drift = 0.0
+			var support = [0,0]
+			var lift = [0.0,0.0]
+			var sway = 0.0
+			var visible = true
+			var speed = R.DATA[id].speed*(0.78 if heading<0 else 1.0)
+			for i in ceili(320/speed):
+				d.step([command("",heading),Duel.STILL])
+				var p = art.sample(f,0,d.ticks/60.0,d.ticks)
+				visible = visible and visible_limbs(p)
+				var active = int(p.phase>=1)
+				if prev.gait_on and active==int(prev.phase>=1):
+					var boot = p.rear if active==0 else p.front
+					var before = prev.rear if active==0 else prev.front
+					drift = maxf(drift,(boot+p.origin).distance_to(before+prev.origin))
+					support[active] += 1
+				lift[active] = maxf(lift[active],-29-(p.front if active==0 else p.rear).y)
+				sway = maxf(sway,absf(p.body.pelvis-p.body.chest))
+				prev = p
+			var tag = name+" walk "+str(heading)
+			check(drift<0.01 and support.min()>2,tag+" plants alternate boots (drift %.2f)"%drift)
+			check(visible and lift.min()>20 and sway>0.07,tag+" lifts both feet and counter-rotates")
+		var jump = near(id,R.ROOK,470)
+		var up = command()
+		up.jump = true
+		var low = -1000.0
+		var prev = art.sample(jump.fighters[0],0,0,0)
+		var stable = false
+		var air = false
+		var clear_limbs = true
+		for i in 65:
+			jump.step([up if not i else Duel.STILL,Duel.STILL])
+			var p = art.sample(jump.fighters[0],0,jump.ticks/60.0,jump.ticks)
+			clear_limbs = clear_limbs and visible_limbs(p)
+			if p.landing:
+				low = maxf(low,p.hip.y)
+			if not p.grounded:
+				air = air or (p.front.y < -115 and p.rear.y < -95)
+			if p.grounded and prev.landing and not p.landing:
+				stable = p.hip.y<low-9 and p.rear.y<=-28
+			prev = p
+		check(clear_limbs and air and stable,name+" tucks in flight and absorbs the landing")
+		for attack in ["hp","hk"]:
+			var d = near(id,R.ROOK,528)
+			var f = d.fighters[0]
+			var loaded = false
+			var straight = false
+			var returns = false
+			var load_pose = null
+			var rotates = false
+			for frame in 45:
+				d.step([command(attack if frame==0 else ""),Duel.STILL])
+				var p = art.sample(f,0,d.ticks/60.0,d.ticks)
+				if p.move!=attack:
+					continue
+				var b = p.body
+				var start = b.thigh if p.high_leg else b.shoulder
+				var hinge = b.knee if p.high_leg else b.elbow
+				var end = p.front if p.high_leg else p.near_hand
+				var fold = hinge.distance_to(Geometry2D.get_closest_point_to_segment(hinge,start,end))
+				if p.elapsed<0 and fold>29 and p.pull>0.7:
+					loaded = true
+					if load_pose==null or p.pull>load_pose.pull:
+						load_pose = p
+				if p.elapsed==0 and load_pose!=null:
+					rotates = absf(p.near_wrist-load_pose.near_wrist)>0.2
+					if p.high_leg:
+						rotates = rotates and p.hip_open>10 and load_pose.body.knee.y<load_pose.body.thigh.y
+					else:
+						rotates = rotates and p.shoulder_roll-load_pose.shoulder_roll>18
+				if p.elapsed==0:
+					straight = fold<10 and absf(b.chest-b.pelvis)>0.1
+				if p.elapsed>f.action.active and fold>30 and p.extension<0.24:
+					returns = true
+			check(rotates,name+" "+attack+" rotates wrist and transfers weight through shoulder or hip")
+			check(loaded and straight and returns,name+" "+attack+" load, extend, refold "+str([loaded,straight,returns]))
+
+func follow_through():
+	var g = new_session(test_profile)
+	g.battle = near(R.MAKO,R.ROOK,220)
+	var d = g.battle
+	for i in 20:
+		d.step([command("hp" if i==0 else ""),Duel.STILL])
+		g.record_motion()
+		if d.freeze>0:
+			break
+	var strike = g.artist.tracks[0].back()
+	var contact = strike.near_hand
+	var peak = 0.0
+	var steady = true
+	while d.freeze>0:
+		d.step([Duel.STILL,Duel.STILL])
+		g.record_motion()
+		var p = g.artist.tracks[0].back()
+		steady = steady and p==strike and p.near_hand==contact
+		peak = maxf(peak,p.impact_sway)
+	check(steady and peak>0.9 and strike.impact_sway==0,"cloth follows through and settles without moving the striking hand")
+	g.free()
+
+func flint_sprites():
+	var g = new_session(test_profile)
+	g.pick = [R.FLINT,R.ROOK]
+	g.mode = 2
+	g.start()
+	var art = g.artist
+	var sheets = art.flint
+	var data = Game.Flint.Book.DATA
+	check(sheets!=null and g.battle.practice and sheets.pages.size()==Game.Flint.Book.PAGES,"Practice defaults to sprites")
+	g.record_motion()
+	var paused_pose = art.tracks[0].back()
+	var initial_quality = g.full
+	g.pause_game()
+	check(g.options().size()==10 and g.options()[2].begins_with("Dummy") and g.options()[3].begins_with("Effects"),"Flint uses the standard Practice options")
+	for i in 3:
+		tap(g,KEY_DOWN)
+	tap(g,KEY_RIGHT)
+	check(g.full!=initial_quality and art.tracks[0].back()==paused_pose and g.battle.ticks==0,"changing effects holds the displayed sprite")
+	tap(g,KEY_LEFT)
+	tap(g,KEY_ESCAPE)
+	check(g.screen=="fight" and g.full==initial_quality and sheets==art.flint,"resume Practice with the same sprites")
+	for direction in [1,-1]:
+		for steps in [7,11,15,19,22,26]:
+			g.battle = near(R.FLINT,R.ROOK,600)
+			g.record_motion()
+			var frames = []
+			for tick in steps+5:
+				g.battle.step([command("",direction if tick<steps else 0),Duel.STILL])
+				g.record_motion()
+				frames.append(art.tracks[0].back())
+			var entry = "AdvanceIn" if direction==1 else "RetreatIn"
+			var smooth = frames[steps].clip=="Plant" and frames.back().clip=="Guard"
+			for k in 4:
+				smooth = smooth and frames[k].clip==entry and frames[k].cel_index==k
+				smooth = smooth and frames[steps+k].cel_index==frames[steps].cel_index+k
+			check(smooth,"authored start and plant at stride "+str(direction*steps))
+	for key in data:
+		var ok = true
+		for row in data[key]:
+			var page = sheets.pages[row[0]]
+			ok = ok and row.size()==17 and row[1]>=3 and row[2]>=3 and row[3]>0 and row[4]>0
+			ok = ok and row[1]+row[3]+3<=page.get_width() and row[2]+row[4]+3<=page.get_height()
+		check(ok,"valid sprite regions and landmark records for "+key)
+	for move in Duel.NORMAL.keys()+Duel.SPECIAL:
+		for stance in ["standing","low","jump"]:
+			if stance!="standing" and move in Duel.SPECIAL+["throw"]:
+				continue
+			for strength in ([0,1,2] if move in Duel.SPECIAL else [1]):
+				var d = near(R.FLINT,R.ROOK,248 if move!="throw" else 152)
+				g.battle = d
+				var f = d.fighters[0]
+				f.meter = 100
+				var cmd = command(move,0,stance=="low")
+				if move in Duel.SPECIAL:
+					cmd.strength = strength
+				if stance=="jump":
+					var up = command()
+					up.jump = true
+					d.step([up,Duel.STILL])
+					play(d,4)
+				var at_contact = false
+				var landed = false
+				var pinned = true
+				var impact_frames = {}
+				for t in 110:
+					d.step([cmd if t==0 else Duel.STILL,Duel.STILL])
+					g.record_motion()
+					var p = art.tracks[0].back()
+					if p.move==move and p.elapsed==0:
+						at_contact = Game.Flint.CONTACT.get(p.clip,-1)==p.cel_index
+						if p.clip in ["HighKick","Heavy"] and f.connected:
+							impact_frames[p.cel[0]*4096+p.cel[1]+p.cel[2]*100000] = true
+							var a = 9 if p.high_leg else 15
+							pinned = pinned and p.cel.slice(a,a+2)==data[p.clip][p.cel_index].slice(a,a+2)
+					if p.clip=="Land": landed = true
+				var tag = stance+" "+move+" "+str(strength)
+				check(at_contact and f.pose=="ready",tag+" meets the live contact tick and recovers")
+				if move in ["hp","hk"] and stance=="standing":
+					check(pinned and impact_frames.size()>4,tag+" cloth moves during hit stop while contact stays fixed")
+				if stance=="jump":
+					check(landed,tag+" returns through the landing")
+	g.mode = 0
+	g.start()
+	g.record_motion()
+	check(art.flint==null and art.tracks[0].back().cel.is_empty(),"CPU Duel restores normal renderer")
+	g.mode = 2
+	g.pick = [R.ROOK,R.FLINT]
+	g.start()
+	g.record_motion()
+	check(art.flint==null and art.tracks[1].back().cel.is_empty(),"P2 Flint keeps the existing artwork")
+	g.free()
 
 func stage_tour():
 	var g = Game.new()
@@ -873,6 +1085,9 @@ func run():
 	commands()
 	fast_inputs()
 	animation()
+	footwork()
+	follow_through()
+	flint_sprites()
 	menus()
 	tournament()
 	play_tournament()

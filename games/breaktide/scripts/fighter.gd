@@ -103,34 +103,113 @@ func part(i: int, pos: Vector2, angle=0.0, w=1.0, h=1.0):
 	canvas.draw_set_transform_matrix(root*tr)
 	canvas.draw_texture_rect_region(kit,CELLS[i],Rect2((tile+ORIGIN[i])*2,CELLS[i].size*2),tint)
 
-func bone(i:int,a: Vector2,b: Vector2,size: float):
-	var d = b-a
-	part(i,a,d.angle()-PI/2,size,maxf(0.1,d.length()/100))
-
 func frame(pos: Vector2, angle = 0.0, w = 1.0, h = 1.0):
 	var tr = Transform2D(angle, pos)
 	tr.x *= w
 	tr.y *= h
 	canvas.draw_set_transform_matrix(root * tr)
 
-func joint(a: Vector2,b: Vector2,length: float,side: float) -> Vector2:
-	var d = b-a
-	var bend = sqrt(maxf(0.0, length*length-d.length_squared()*0.25))
-	return (a+b)*0.5 + Vector2(d.y,-d.x).normalized()*bend*side
+# Skin each inked surface across several cross sections. The two sides
+# of a fold can shorten by different amounts. UVs stay in the costume atlas.
+func surface(cell: int,rows: Array,centers: Array,axes: Array):
+	var box = CELLS[cell]
+	var at = tile+ORIGIN[cell]-box.position
+	var uv = Vector2(2,2)/kit.get_size()
+	var colors = PackedColorArray([tint])
+	var left = centers[0]-axes[0]
+	var right = centers[0]+axes[0]
+	var u = (at.x+box.position.x)*uv.x
+	var v = (at.x+box.end.x)*uv.x
+	var y = (at.y+rows[0])*uv.y
+	for i in range(1,rows.size()):
+		var next_l = centers[i]-axes[i]
+		var next_r = centers[i]+axes[i]
+		var bottom = (at.y+rows[i])*uv.y
+		canvas.draw_primitive([left,right,next_r,next_l],colors,[
+			Vector2(u,y),Vector2(v,y),Vector2(v,bottom),Vector2(u,bottom)],kit)
+		y = bottom
+		left = next_l
+		right = next_r
 
-func leg(hip: Vector2, ankle: Vector2, lead: bool, tilt: float):
-	var knee = joint(hip,ankle,108,1.0 if lead else -0.66)
-	bone(0,hip,knee,bulk*(0.84 if id in [1,3,R.PEONY,R.VOLT] else 1.0))
-	bone(1,knee,ankle,bulk*(0.79 if id in [1,3,R.PEONY,R.VOLT] else 1.0))
-	part(2,ankle,tilt,(1.0 if lead else 0.86)*bulk)
+func torso(p):
+	var b = p.body
+	var turn = b.rotation
+	var size = bulk*70
+	var chest = Vector2.from_angle(b.chest)*size*(1.06-absf(turn)*0.12)
+	var belt = Vector2.from_angle(b.pelvis)*size
+	var flank = Vector2.from_angle(lerpf(b.pelvis,b.chest,0.58))*size
+	var down = Vector2.DOWN.rotated(b.chest)
+	var spine = Vector2.DOWN.rotated(b.pelvis)
+	# Buckle follows the pelvis while the chest rolls past it. The hem
+	# is free to trail the belt as a fighter accelerates or turns.
+	var ribs = b.ribs+Vector2(8*turn,0).rotated(b.chest)
+	var waist = b.waist-Vector2(turn*6,0).rotated(p.lean)
+	canvas.draw_set_transform_matrix(root)
+	surface(6,[-156,-109,-78,-45,-16,11,92],
+		[ribs-down*47,ribs,ribs.lerp(waist,0.48),waist,p.hip-spine*16,p.hip+spine*11,p.hip+spine*92+b.hem+Vector2(-9,-9)*p.impact_sway],
+		[chest*0.98,chest,chest.lerp(flank,0.56),flank*0.96,belt,belt,belt*1.06])
+	# Connect the moving collar to the base of the jaw.
+	canvas.draw_line(b.neck+down*11,b.head,INK*tint,39*bulk,true)
+	canvas.draw_line(b.neck+down*11,b.head,shadow*tint,32*bulk,true)
 
-func arm(shoulder: Vector2, fist: Vector2, _lead: bool):
-	var elbow = joint(shoulder,fist,72,-1)
-	bone(3,shoulder,elbow,bulk)
-	bone(4,elbow,fist,bulk)
-	part(5,fist,(fist-elbow).angle()-PI/2,bulk,bulk)
+# The fabric tapers into the inside of a bend, and follows the outside
+# around the joint. Avoid circular caps at the elbows and knees.
+func sleeve(cell: int,base: Vector2,end: Vector2,axis: Vector2,width: float,upper: bool):
+	var d = end-base
+	var x = d.orthogonal().normalized()
+	var box = CELLS[cell]
+	var top = box.position.y
+	var bottom = box.end.y
+	var norm = x*box.size.x*width*0.5
+	var join = x.lerp(axis,0.51)*box.size.x*width*0.5
+	var bend = x.dot(axis)
+	var swell = (1-bend)*width
+	if upper:
+		surface(cell,[top,13,52,86,bottom],
+			[base+d*top/100,base+d*0.13,base+d*0.52-x*4*swell,base+d*0.86,end+d*((bottom-100)/100)],
+			[norm,norm*1.07,norm*(1.01+swell*0.1),norm.lerp(join,0.51),join])
+	else:
+		surface(cell,[top,14,47,bottom],
+			[base+d*top/100,base+d*0.14,base+d*0.47-x*3*swell,base+d*bottom/100],
+			[join,join.lerp(norm,0.64),norm*1.04,norm*0.95])
 
-func sash(hip: Vector2, wind: float):
+func leg(top: Vector2,knee: Vector2,ankle: Vector2,lead: bool,tilt: float):
+	var thigh = (knee-top).normalized()
+	var shin = (ankle-knee).normalized()
+	var axis = (thigh+shin).orthogonal().normalized()
+	var width = bulk*(0.83 if id in [1,3,R.PEONY,R.VOLT] else 1.0)
+	canvas.draw_set_transform_matrix(root)
+	sleeve(0,top,knee,axis,width,true)
+	sleeve(1,knee,ankle,axis,width*0.94,false)
+	# A single planes-of-light fold crosses the joint, getting broader as
+	# the knee bends. The armored kneepads already cover the whole fold.
+	if id not in [R.BRASS,R.REGENT]:
+		var bend = (1-thigh.dot(shin))*0.5
+		var w = axis*width
+		var ridge = knee+w*(23+4*bend)
+		var fall = knee+shin*25
+		var rise = knee-thigh*32
+		canvas.draw_primitive([rise-w*9,rise+w*14,ridge,knee-w*14],[pants*tint],[])
+		canvas.draw_primitive([knee-w*14,ridge,fall+w*9,fall-w*12],[pants*tint],[])
+		canvas.draw_primitive([ridge,rise+w*7,knee+w*2,knee+shin*11+w*7],[seam*tint],[])
+		canvas.draw_primitive([knee-w*19,knee+shin*13+w*4,fall-w*15],[fold*tint],[])
+	part(2,ankle,tilt,(1.0 if lead else 0.89)*bulk)
+
+func arm(shoulder: Vector2,elbow: Vector2,fist: Vector2,size: float,wrist: float):
+	var upper = (elbow-shoulder).normalized()
+	var fore = (fist-elbow).normalized()
+	var axis = (upper+fore).orthogonal().normalized()
+	canvas.draw_set_transform_matrix(root)
+	sleeve(3,shoulder,elbow,axis,bulk*size,true)
+	sleeve(4,elbow,fist,axis,bulk,false)
+	if id not in [R.BRASS,R.CRAG,R.SUMI,R.PEONY,R.REGENT]:
+		var w = axis*bulk
+		var tip = elbow-w*12
+		canvas.draw_primitive([elbow-upper*19-w*8,elbow+w*10,elbow+fore*18-w*6,tip],[tan*tint],[])
+		canvas.draw_primitive([elbow+w*9,elbow+fore*19,elbow+fore*16-w*6],[skin*tint],[])
+	part(5,fist,fore.angle()-PI/2+wrist,bulk*(1.0-0.16*absf(wrist)),bulk)
+
+func sash(hip: Vector2, wind: float, drag: Vector2):
 	frame(hip)
 	for j in 2:
 		var top = PackedVector2Array()
@@ -139,6 +218,8 @@ func sash(hip: Vector2, wind: float):
 			var t = i/16.0
 			var x = -23-(130+j*52+wind*28)*t
 			var y = -10+(77-j*51-wind*67)*t+sin(8*t-time*5+j)*17*t
+			x += drag.x*t*0.62
+			y += drag.y*t*t
 			top.append(Vector2(x,y))
 			bottom.append(Vector2(x,y+19-9*j+5*sin(6*t)))
 		bottom.reverse()
@@ -149,8 +230,12 @@ func sash(hip: Vector2, wind: float):
 		canvas.draw_polyline(top,(GOLD if j else light)*tint,2,true)
 
 const Pose = preload("pose.gd")
+var flint = null
 
 func paint(target: Node2D, f, head: Texture2D, tr: Transform2D, clock: float, color=Color.WHITE, alt=false,sample=null):
+	if flint!=null and sample!=null and not sample.cel.is_empty():
+		flint.paint(target,tr,sample,color)
+		return
 	canvas = target
 	root = tr
 	id = f.id
@@ -163,15 +248,18 @@ func paint(target: Node2D, f, head: Texture2D, tr: Transform2D, clock: float, co
 	var p = Pose.new(f,clock) if sample==null else sample
 	var hip = p.hip
 	var lean = p.lean
-	var cross = p.cross
+	var b = p.body
 	var wind = p.wind
-	time = p.time
-	var shoulders = hip+Vector2(0,-105).rotated(lean)
-	var neck = hip+Vector2(6,-137).rotated(lean)
+	time = p.time+0.06*p.impact_sway
+	var scarf = b.scarf+Vector2(-15,-28)*p.impact_sway
+	var neck = b.neck
 	tint = Color("c2b2c9")*color
-	if not p.high_leg:
-		leg(hip+Vector2(19,-5),p.front,true,p.boot_angle)
-	arm(shoulders+Vector2(29-cross*0.56,0),p.far_hand,true)
+	# Bring the kicking leg forward as the knee rises, after the wind-up.
+	var lift = maxf(smoothstep(31,113,-p.front.y),smoothstep(0.04,0.58,p.extension))
+	var raised = p.high_leg and lift>0.18
+	if not raised:
+		leg(b.thigh,b.knee,p.front,true,p.boot_angle)
+	arm(b.far_shoulder,b.far_elbow,p.far_hand,1.0,p.far_wrist)
 	tint = color
 	if id==R.ZEPH:
 		# Layer short flight feathers behind each shoulder.
@@ -187,24 +275,26 @@ func paint(target: Node2D, f, head: Texture2D, tr: Transform2D, clock: float, co
 		frame(neck,lean)
 		canvas.draw_arc(Vector2(-21,-9),78,1.7,5.3,39,INK*tint,13,true)
 		canvas.draw_arc(Vector2(-21,-9),78,1.7,5.3,39,GOLD*tint,7,true)
-		sash(hip,wind)
+		sash(hip,wind,scarf)
 	elif id==R.BRIAR:
-		sash(neck,wind)
+		sash(neck,wind,scarf)
 	elif id==R.REGENT:
 		mantle(neck,wind,alt)
 	elif id==R.TAIGA:
 		tiger_tail(hip,wind)
 	elif id not in [R.ROOK,R.BRASS,R.VOLT,R.SUMI,R.CRAG,R.HEX,R.CORAL]:
-		sash(neck if id in [R.NYX,R.VEX,R.MAKO] else hip,wind)
-	leg(hip+Vector2(-21,-4),p.rear,false,p.rear_angle)
-	part(6,hip,lean,bulk)
-	if p.high_leg:
-		leg(hip+Vector2(17,-4),p.front,true,p.boot_angle)
+		sash(neck if id in [R.NYX,R.VEX,R.MAKO] else hip,wind,scarf)
+	leg(b.rear_thigh,b.rear_knee,p.rear,false,p.rear_angle)
+	torso(p)
+	if raised:
+		tint = Color("c2b2c9").lerp(Color.WHITE,lift)*color
+		leg(b.thigh,b.knee,p.front,true,p.boot_angle)
+		tint = color
 	if id==R.PEONY:
-		fan(p.near_hand,-0.41+0.23*p.wave,p.t)
-	frame(neck,lean*0.4-0.03+p.head_tilt)
+		fan(p.near_hand,-0.41+0.23*p.wave+p.near_wrist,p.t)
+	frame(b.head+Vector2(5,-4)*p.impact_sway,b.chin-0.06*p.impact_sway)
 	canvas.draw_texture_rect(head,HEAD_RECT[id],false,tint)
-	arm(shoulders+Vector2(-32+cross,5),p.near_hand,false)
+	arm(b.shoulder,b.elbow,p.near_hand,b.sleeve,p.near_wrist)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func fan(at: Vector2,angle: float,power: float):
@@ -240,16 +330,14 @@ func sample(f,side: int,clock: float,tick: int):
 		trail.clear()
 		owners[side] = f
 	if not trail.is_empty() and trail.back().tick==tick:
-		return trail.back()
-	var p = Pose.new(f,clock,tick)
-	if not trail.is_empty():
-		var prior = trail.back()
-		# Blend out of a cancelled limb, finishing before the next active frame.
-		if tick==prior.tick+1 and f.age<3:
-			if not f.action.is_empty() and f.age<f.action.start:
-				p.bridge(prior,0.75*(1.0-f.age/float(mini(3,f.action.start))))
-			elif f.pose=="ready" and prior.pose in ["attack","guard","dash"]:
-				p.bridge(prior,0.46)
+		# The ready countdown runs before the first simulation tick.
+		if tick!=0 or trail.back().time==clock:
+			return trail.back()
+		trail.clear()
+	var prev = trail.back() if not trail.is_empty() and tick==trail.back().tick+1 else null
+	var p = Pose.new(f,clock,tick,prev)
+	if side==0 and flint!=null and f.id==R.FLINT:
+		flint.sample(f,p,prev)
 	trail.append(p)
 	if trail.size()>5:
 		trail.pop_front()

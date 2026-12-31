@@ -4,8 +4,48 @@
   "title": "Breaktide",
   "tagline": "Challenge six trophy rivals and take Regent’s crown in a 19-fighter showdown.",
   "description": "Take on five rivals in Tournament, then face Regent at Moonveil Keep. Retry a lost bout or continue from your last win. Beat the boss to play as Regent. Enter optional Trophy Trials to unlock six more fighters. Throw Crag, land a Surge on Luma or beat Hex in 20 seconds. Choose from eleven arenas for a six-button duel. Fight through a shower of sparks in Cinder Forge or under the northern lights on Aurora Pass. Catch a rival with Mako’s returning blade, break a guard with Brass or reverse a punch with Sumi. Chain jabs into launchers and spend a full gauge on a Surge. Pick both fighters for a first-to-two CPU duel or a shared-screen match. Practice with unlimited meter and a dummy that can guard or fight back.",
-  "version": "0.5.0",
+  "version": "0.9.1",
   "changelog": [
+    {
+      "version": "0.9.1",
+      "date": "2026-12-31",
+      "changes": [
+        "All 19 fighters use 2D artwork with smoother footwork and more expressive punches, kicks and recoveries.",
+        "Pause as Flint in Practice to inspect the current sprite. Removed the experimental 3D viewer from the download."
+      ]
+    },
+    {
+      "version": "0.9.0",
+      "date": "2026-12-31",
+      "changes": [
+        "All 19 fighters turn through their shoulders and hips, roll their wrists and fold back into guard after a strike.",
+        "Flint starts in 2D again in Practice, with new drawings for stepping into a walk and planting his feet when he stops."
+      ]
+    },
+    {
+      "version": "0.8.0",
+      "date": "2026-12-31",
+      "changes": [
+        "Try Flint in live 3D as player one in Practice. Light from the stage and nearby projectiles moves across his gloves and vest.",
+        "Pause to rotate Flint or switch between Live 3D and Sprites on the same pose."
+      ]
+    },
+    {
+      "version": "0.7.0",
+      "date": "2026-12-31",
+      "changes": [
+        "Choose Flint as player one in Practice to try a full set of cel-shaded sprites rendered from a new 3D model.",
+        "Watch his vest turn through a punch and the belt tails trail a heavy hit. All combat timings and damage stay the same."
+      ]
+    },
+    {
+      "version": "0.6.0",
+      "date": "2026-12-31",
+      "changes": [
+        "All 19 fighters now shift their weight through each step, turn into punches and fold their kicks back into guard.",
+        "Watch fighters spring into rushing attacks, brace on landing and push back up after a knockdown. Attack timing and damage stay the same."
+      ]
+    },
     {
       "version": "0.5.0",
       "date": "2026-12-30",
@@ -96,9 +136,9 @@
   "permissions": {"network": false},
   "ai_disclosure": {
     "tools": ["OpenAI Codex","ImageGen","Sound"],
-    "scope": ["code","2d-art","sfx","music","level-design","writing","testing"],
+    "scope": ["code","2d-art","3d-models","sfx","music","level-design","writing","testing"],
     "prompts_doc": "ARTWORK.md",
-    "notes": "Original stages and portraits, rigged cel artwork, combat, effects, instrumental music and tests."
+    "notes": "Original stages and portraits, animated cel artwork, an offline Blender rig for Flint sprites, combat, effects, instrumental music and tests."
   },
   "media": {
     "icon": "art/icon.svg",
