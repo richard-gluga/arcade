@@ -141,17 +141,17 @@ See [stage art and prompts](STAGES.md) for the ten new environments and [artwork
 
 ### Flint prototype
 
-The [editable source and export guide](authoring/flint/README.md) accompanies the [Blender project](authoring/flint/Flint.blend). Use the shoulder crossing the chin and the sash carrying through a frozen punch to judge motion. Compare the same attack with the original renderer using the commands below. Keep combat-time sampling and effects landmarks together so both quality levels show the same contact.
+Use the shoulder crossing the chin and the sash carrying through a frozen punch to judge motion. Compare the same attack with the original renderer using the commands below. Keep combat-time sampling and effects landmarks together so both quality levels show the same contact.
 
 ## Sprite-only release in 0.9.1
 
-The game uses 2D images in every mode. The Blender scene and offline tools stay in the authoring folder for future sprite revisions. The runtime model, shaders and live comparison have been removed. The headless suite passed 4,220 checks including the Practice menu, sprite frame selection, hit timing, Tournament progression and all 361 CPU pairings.
+The game uses 2D images in every mode. The Blender scene and offline tools are archived separately for future sprite revisions. The runtime model, shaders and live comparison have been removed. The headless suite passed 4,220 checks including the Practice menu, sprite frame selection, hit timing, Tournament progression and all 361 CPU pairings.
 
 ## Sprite movement in 0.9.0
 
 The original layered art covers all 19 fighters, including Flint outside the player one Practice slot. The shoulders and wrists now move independently. Look for the back heel lifting as a straight goes out, the knee leading the boot and the different arcs on attack and recovery. During a hit, the head and clothing follow through while the striking hand or foot holds its position. Move timing, controls, damage and match rules are unchanged.
 
-Flint in Practice defaults to 760 rendered frames from the editable rig, with 40 new drawings to start a stride or plant the feet. Rebuild the 25 texture pages from [the authoring guide](authoring/flint/README.md). All 31 actions are editable in the Blender project.
+Flint in Practice defaults to 760 rendered frames from the editable rig, with 40 new drawings to start a stride or plant the feet. The [frame table](art/flint_cels/frames.gd) maps the 31 actions to 25 texture pages. Keep this table and the pages together when changing the sprites.
 
 Godot 4.8 passed 4,258 headless checks, including the planted foot, chambered knee, wrist rotation, shoulder motion, hit stop and all 361 seeded CPU matchups. The largest discrepancy between a projected bone and its rounded sprite landmark was 0.71 logical pixels across 3,800 samples. Disabling key removal in the model importer keeps that error below one pixel.
 

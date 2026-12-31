@@ -4,7 +4,7 @@ Open Slop Arcade created the fighters, rig, setting and original game artwork fo
 
 ## Flint in Practice
 
-Player one’s Flint in Practice uses sprites rendered from an original Blender model. Pause to inspect a single frame. [Open the editable model](authoring/flint/Flint.blend) or follow the [animation and export guide](authoring/flint/README.md). The existing character and a six-pose ImageGen concept study of his rear straight informed the design. The rig has sculpted hair locks, face and bandage, a separate vest over the tank, weighted trouser folds, boxing gloves and high tops. The red crest, split sash and lightning buckle read from the side. The back emblem appears when the shoulder crosses the body.
+Player one’s Flint in Practice uses sprites rendered from an original Blender model. Pause to inspect a single frame. The existing character and a six-pose ImageGen concept study of his rear straight informed the design. The rig has sculpted hair locks, face and bandage, a separate vest over the tank, weighted trouser folds, boxing gloves and high tops. The red crest, split sash and lightning buckle read from the side. The back emblem appears when the shoulder crosses the body.
 
 For the heavy punch, turn the belt first, transfer the load through the back foot, then bring the near shoulder across the chin. Hold the striking hand on the combat frame during hit stop while the sash and crest complete their arcs. The side camera projects the animated Blender mesh. An offline ink pass draws depth edges, a bright rim and grouped violet shadows. Practice uses transparent 2D frames and bone landmarks for lighting and shadows. Keep identical artwork and timing on Full and Light. The other fighters, menus and competitive modes retain the existing renderer.
 
