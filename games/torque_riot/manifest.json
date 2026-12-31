@@ -4,8 +4,32 @@
   "title": "Torque Riot",
   "tagline": "Race across five planets and take the crown from five rival bosses.",
   "description": "Six cars start on the refinery grid. One gets the crown. Choose a driver and a starter car, slide through banked turns, parry missiles and pick a line past moving obstacles. Win 25 races across five planets, each with a boss, a changing second lap and its own soundtrack. Buy ten more cars with signature weapons and fit visible upgrades with your winnings. Race a personal ghost, pass the handheld to a friend or try surviving the Wreck Bowl. Defeat Nova to open a harder reverse tour and take one car through all five bosses. All progress stays on your device.",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "changelog": [
+    {
+      "version": "0.9.0",
+      "date": "2026-12-31",
+      "changes": [
+        "Launch faster off the grid, even in a stock car.",
+        "Hold gas and brake into a turn, then release the brake at cyan for a quick boost or gold for a longer one. Countersteer to hold your line.",
+        "A closer camera, tire sparks and two audio cues help you time your exit. Rivals now pick their corners to drift."
+      ]
+    },
+    {
+      "version": "0.8.2",
+      "date": "2026-12-31",
+      "changes": [
+        "Hear 48 new announcer clips, with jokes about wrecks, saves and photo finishes plus a weather report for each planet.",
+        "Music, engines and effects dip while the announcer speaks. Race results wait for the current line to finish."
+      ]
+    },
+    {
+      "version": "0.8.1",
+      "date": "2026-12-30",
+      "changes": [
+        "Start the next race with your saved driver, car and fitted upgrades. Use Driver & Car on Planet Tour or Events when you want to switch."
+      ]
+    },
     {
       "version": "0.8.0",
       "date": "2026-12-30",

@@ -18,7 +18,6 @@ var league := League.new()
 var heats := {}
 var event_index := 0
 var event_bonus := 0
-var pass_called := false
 var cleared_boss := false
 var tour := Tour.new()
 var tour_origin := GRID
@@ -41,6 +40,8 @@ var controls := Controls.new()
 var sound := Sound.new()
 var mode := GRID
 var menu := 0
+## Empty until the player confirms a car. A forced event setup can differ from this.
+var pairing := {}
 var pick_origin := GRID
 var cursor := 0
 var car_cursor := 0
@@ -131,10 +132,8 @@ func _physics_process(_delta):
 			elif pressed("mine"):
 				event_index = league.chosen
 				mode = EVENTS
-			elif pressed("accept"):
-				league.chosen = League.TOUR
-				if tour.unlocked(route): choose_driver()
-				else: sound.play("wall",-10)
+			elif pressed("accept") or pressed("rocket"):
+				select_event(League.TOUR,pressed("rocket"))
 			elif direction():
 				var planet := posmod(Tour.planet(route)+direction(),Tour.WORLDS.size())
 				route = tour.recommended(planet)
@@ -150,8 +149,8 @@ func _physics_process(_delta):
 			elif step:
 				event_index = posmod(event_index+step,League.NAMES.size())
 				sound.play("beep",-9)
-			elif pressed("accept"):
-				select_event()
+			elif pressed("accept") or pressed("rocket"):
+				select_event(event_index,pressed("rocket"))
 		PICK:
 			if pressed("back"):
 				mode = pick_origin
@@ -194,21 +193,26 @@ func travel():
 	route = tour.next_course()
 	mode = TOUR
 
-func select_event():
-	var course := league.course(event_index,route)
-	if not league.lock_message(event_index,tour).is_empty() or not tour.unlocked(course):
+func entry_car(index: int) -> Dictionary:
+	if index==League.CUP and league.cup_locked():
+		return Vehicles.find_vehicle(league.cup_car)
+	return pairing.vehicle
+
+func select_event(index: int = event_index, change := false):
+	if change and pairing.is_empty(): return
+	var course := league.course(index,route)
+	if not league.lock_message(index,tour).is_empty() or not tour.unlocked(course):
 		sound.play("wall",-9)
 		return
-	league.chosen = event_index
-	if event_index==League.VERSUS and league.duel_time>0:
+	var handoff := index==League.VERSUS and league.duel_time>0
+	if handoff and change: return
+	league.chosen = index
+	if handoff:
 		launch(race.driver,race.vehicle,course)
-	else:
+	elif pairing.is_empty() or change:
 		choose_driver()
-		if event_index==League.CUP and league.cup in [0,5]:
-			league.cup = 0
-			league.cup_car = ""
-		elif event_index==League.PLUS and league.plus==25:
-			league.plus = 0
+	else:
+		launch(pairing.driver,entry_car(index),course)
 
 func retry():
 	league.chosen = race.series
@@ -216,13 +220,17 @@ func retry():
 
 func choose_driver():
 	pick_origin = mode
-	cursor = Drivers.ALL.find(race.driver)
-	car_cursor = Vehicles.ALL.find(race.vehicle)
+	if mode in [TOUR,EVENTS] and not pairing.is_empty():
+		cursor = Drivers.ALL.find(pairing.driver)
+		car_cursor = Vehicles.ALL.find(pairing.vehicle)
+	else:
+		cursor = Drivers.ALL.find(race.driver)
+		car_cursor = Vehicles.ALL.find(race.vehicle)
 	mode = PICK
 
 func choose_car():
 	mode = CAR
-	if league.chosen==League.CUP and league.cup_car:
+	if league.chosen==League.CUP and league.cup_locked():
 		car_cursor = Vehicles.ALL.find(Vehicles.find_vehicle(league.cup_car))
 	confirm_car = false
 	car_notice = ""
@@ -250,7 +258,7 @@ func garage_input():
 	elif pressed("accept"):
 		if league.chosen==League.VERSUS and league.duel_time>0:
 			retry()
-		elif league.chosen==League.CUP and league.cup_car and league.cup_car!=model.id:
+		elif league.chosen==League.CUP and league.cup_locked() and league.cup_car!=model.id:
 			car_notice="CUP  /  "+league.cup_car.to_upper()+" ONLY"
 			sound.play("wall",-9)
 		elif shop.owns(model.id): begin_race(Drivers.ALL[cursor],model)
@@ -340,10 +348,18 @@ func purchase():
 
 func begin_race(chosen: Dictionary, chassis: Dictionary):
 	var track := route if mode==CAR and pick_origin in [TOUR,EVENTS] else race.road.id
-	launch(chosen,chassis,league.course(league.chosen,track))
+	launch(chosen,chassis,league.course(league.chosen,track),true)
 
-func launch(chosen: Dictionary, chassis: Dictionary, track: int):
+func launch(chosen: Dictionary, chassis: Dictionary, track: int, remember := false):
 	if not tour.unlocked(track) or not shop.owns(chassis.id): return
+	if league.chosen==League.CUP and league.cup==5 and track==4:
+		league.cup = 0
+		league.cup_car = ""
+	elif league.chosen==League.PLUS and league.plus==25 and track==0:
+		league.plus = 0
+	if remember:
+		var cup_car := league.chosen==League.CUP and league.cup_locked() and not pairing.is_empty()
+		pairing = {"driver":chosen,"vehicle":pairing.vehicle if cup_car else chassis}
 	var tag := league.key(league.chosen,track)
 	var rematch := int(heats.get(tag,0))
 	heats[tag] = (rematch+1)%37
@@ -373,7 +389,6 @@ func enter_track():
 	if race.series==League.TIME: samples = league.ghosts.get(str(race.road.id),[])
 	if race.series==League.VERSUS: samples = league.previous
 	world.set_ghost(samples)
-	pass_called = false
 	cleared_boss = false
 	sound.grid_track(race)
 	event_bonus=0
@@ -395,7 +410,9 @@ func grid():
 	world.set_ghost([])
 	grid_time = 0
 	world.clear_fx()
-	race.reset(race.driver,race.vehicle,shop.fitted(race.vehicle.id),race.road.id)
+	var driver: Dictionary = pairing.get("driver",race.driver)
+	var car: Dictionary = pairing.get("vehicle",race.vehicle)
+	race.reset(driver,car,shop.fitted(car.id),race.road.id)
 	save_profile()
 
 func advance(inputs: Dictionary):
@@ -416,10 +433,10 @@ func advance(inputs: Dictionary):
 	skill_time = maxf(skill_time-Race.STEP,0)
 	car_skill_time = maxf(car_skill_time-Race.STEP,0)
 	world.animate()
-	if race.wrecks>wrecks: sound.say("wreck")
-	elif race.elapsed>7 and place>1 and race.rank_of(race.cars[0])==1 and not pass_called:
-		sound.say("pass")
-		pass_called=true
+	var reaction := ""
+	if race.wrecks>wrecks: reaction = "wreck"
+	elif race.series!=League.DERBY and race.elapsed>7 and place>1 and race.rank_of(race.cars[0])==1:
+		reaction = "pass"
 	for event in race.events:
 		var near := absf(race.road.gap(event.s,race.cars[0].s))<24
 		if event.kind=="alarm": sound.play("beep",-3)
@@ -430,22 +447,25 @@ func advance(inputs: Dictionary):
 		match event.kind:
 			"go":
 				announce("GO!",.67)
-				sound.say("go")
-			"exit": announce("SLINGSHOT",.5)
-			"block": announce("PARRY   +NITRO",.54)
+				sound.radio.say("go")
+			"block":
+				announce("PARRY   +NITRO",.54)
+				if reaction.is_empty(): reaction = "block"
 			"skill": skill_time = 1.15
 			"vehicle_skill": car_skill_time = 1.15
 			"hazard":
 				hazard_time = 1.2
 				sound.play("wall",-5)
 			"lap":
-				if race.cars[0].lap==3: sound.say("lap")
-				elif race.armed() and not race.road.boss: sound.say("inside")
+				sound.radio.lap(race)
 				announce("FINAL LAP" if race.cars[0].lap==3 else "LAP  2",1.14)
 				save_profile()
-			"wreck": announce("SPIN OUT",.82)
+			"wreck":
+				announce("SPIN OUT",.82)
+				reaction = "spin"
 			"finish":
 				settle()
+	if mode==RUN and not reaction.is_empty(): sound.radio.say(reaction)
 
 func settle():
 	if mode!=RUN: return
@@ -465,11 +485,12 @@ func settle():
 			new_car = Vehicles.first(planet+1)+int(new_world)
 	else:
 		event_bonus = league.record(race)
-	record = race.series in [League.TOUR,League.TIME] and (best==0 or time<best)
+	var improved := best>0 and time<best
+	record = race.series in [League.TOUR,League.TIME] and (best==0 or improved)
 	if record: best = time
 	shop.cash += race.earnings()+event_bonus
 	cleared_boss = race.road.boss and race.armed() and race.victory()
-	sound.podium(race,record)
+	sound.podium(race,record and improved)
 	save_profile()
 
 func announce(copy: String, duration: float):
@@ -515,9 +536,12 @@ func save_profile() -> bool:
 	if not booted or not can_save: return true
 	var origin := shop_origin if mode==SHOP else mode
 	var keep_race := origin in [RUN,PAUSE] or (origin in [PICK,CAR] and pick_origin==PAUSE)
-	var profile := {"version":7,"league":league.snapshot(),"heats":heats,"purchased":shop.purchased,"tour":tour.snapshot(),"quality":selected,"driver":race.driver.id,
-		"vehicle":race.vehicle.id,"cash":shop.cash,"fleet":shop.fleet,
+	var profile := {"version":8,"league":league.snapshot(),"heats":heats,"purchased":shop.purchased,"tour":tour.snapshot(),"quality":selected,
+		"cash":shop.cash,"fleet":shop.fleet,
 		"layout":controls.layout,"music":music,"speech":sound.speech,"run":race.snapshot() if keep_race else pending}
+	if not pairing.is_empty():
+		profile.driver = pairing.driver.id
+		profile.vehicle = pairing.vehicle.id
 	var file := FileAccess.open(SAVE+".tmp",FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify(profile,"",true,true))
@@ -534,7 +558,9 @@ func load_profile():
 	if not state is Dictionary: return
 	# JSON numbers load as floats. Array membership requires exact types.
 	var version = state.get("version",1)
-	if not Shop.valid_amount(version,7) or version<1: return
+	if not Shop.valid_amount(version,8) or version<1: return
+	pairing = {}
+	heats.clear()
 	pending = {}
 	best = 0.0
 	if state.get("records") is Dictionary:
@@ -552,12 +578,18 @@ func load_profile():
 	if state.get("speech") is bool: sound.speech = state.speech
 	if state.get("music") is bool: music = state.music
 	var last := Drivers.find_driver(str(state.get("driver","")))
-	var chassis := Vehicles.find_vehicle(str(state.get("vehicle",Vehicles.RUCKUS.id)))
+	var chassis := Vehicles.find_vehicle(str(state.get("vehicle",Vehicles.RUCKUS.id if version<3 else "")))
+	# Older builds also wrote the title screen's default pair on a settings-only save.
+	if not last.is_empty() and not chassis.is_empty() and shop.owns(chassis.id):
+		if version>=8 or not heats.is_empty() or best>0 or shop.cash>0 or last!=Drivers.JETT or chassis!=Vehicles.RUCKUS:
+			pairing = {"driver":last,"vehicle":chassis}
 	if last.is_empty(): last = Drivers.JETT
 	if chassis.is_empty() or not shop.owns(chassis.id): chassis = Vehicles.RUCKUS
 	race.reset(last,chassis,shop.fitted(chassis.id),tour.last)
 	if state.get("run") is Dictionary and shop.owns(str(state.run.get("vehicle",Vehicles.RUCKUS.id))) and Shop.valid_amount(state.run.get("course",0),Tour.NAMES.size()-1) and tour.unlocked(int(state.run.get("course",0))) and race.restore(state.run):
 		pending = race.snapshot()
+		if pairing.is_empty():
+			pairing = {"driver":race.driver,"vehicle":race.vehicle}
 		race.reset(race.driver,race.vehicle,shop.fitted(race.vehicle.id),race.road.id)
 
 func _notification(what):

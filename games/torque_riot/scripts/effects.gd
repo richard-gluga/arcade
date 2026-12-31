@@ -193,6 +193,14 @@ func animate():
 		if c.finish or c.out or c.air>0: continue
 		var f := road.frame(c.s,c.x)
 		f.basis *= Basis(Vector3.UP,-c.yaw)
+		var level := Race.drift_level(c) if c.id==0 else 0
+		if level>0 and tick%2==0:
+			var glow := ICE if level==1 else Color("ffce23")
+			for side in [-1,1]:
+				var start := f*Vector3(side*1.3,.36,1.8)
+				var end := f*Vector3(side*1.52,.45,2.1+.57*level)
+				beam(start,end,glow,.105,.09)
+				puff(end,f.basis*Vector3(side*2,3.5,4),glow,.26,.22,18)
 		var slip: bool = c.slide or absf(c.roll)>.057 or c.spin>0 or c.wall>.29
 		if slip and c.speed>3 and not (c.id==0 and race.vehicle.id in ["hornet","vector","eclipse"]):
 			for side in [-1,1]:

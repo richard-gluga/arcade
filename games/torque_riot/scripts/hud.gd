@@ -391,6 +391,8 @@ func race_hud(r: Race,p: Dictionary,offset: Vector2):
 	elif r.countdown>0 or (p.lap==2 and r.elapsed-p.split<3.6):
 		var copy: String = theme.rule if p.lap==2 else ("BEAT "+theme.boss.to_upper()+"  /  FINISH FIRST" if r.road.boss else "AVOID "+theme.hazard.to_upper())
 		if r.countdown>0 and r.series!=League.TOUR: copy=League.RULES[r.series]
+		elif r.countdown>0 and r.road.id==0 and r.heat==0:
+			copy = "%s + %s IN TURNS    /    RELEASE BRAKE TO BOOST"%[key("gas"),key("brake")]
 		slab(323,264,634,47)
 		label(Vector2(640,297),copy,24,Color(theme.color),FONT,.5)
 	if game.hazard_time>0:
@@ -461,6 +463,15 @@ func race_hud(r: Race,p: Dictionary,offset: Vector2):
 		tip+Vector2(30,-29),tip+Vector2(0,4)]),INK)
 	draw_colored_polygon(PackedVector2Array([tip+Vector2(-20,-22),tip+Vector2(0,-15),
 		tip+Vector2(20,-22),tip-Vector2(0,2)]),GOLD)
+	if p.drift>0:
+		# Paired charge marks stay next to the car, clear of the incoming shot alert.
+		var level := Race.drift_level(p)
+		var tint := GOLD if level==2 else ICE
+		for side in [-1,1]:
+			for i in 2:
+				var x: float = tip.x+side*(39+i*21)-9
+				slab(x-3,tip.y-25,24,19,INK,5)
+				slab(x,tip.y-22,18,13,tint if level>i else Color("535970"),4)
 	for shot in r.shots:
 		var gap := r.road.gap(p.s,shot.s)
 		if absf(gap)>32: continue
@@ -482,9 +493,6 @@ func race_hud(r: Race,p: Dictionary,offset: Vector2):
 		slab(46,747,247,44,INK)
 		label(Vector2(165,778),key("shield")+"   SHIELD" if p.lock<=0 else ("GUARDED" if p.shield>0 else "SHIELD   %.1f"%p.lock),23,ICE if p.lock<=0 or p.shield>0 else PALE,HEAD,.5)
 		if p.shield>0: draw_arc(aim+Vector2.DOWN*44,90,0,TAU,40,ICE,6,true)
-	if p.over>.4 and p.boost<=0:
-		slab(530,548,220,45,INK)
-		label(Vector2(640,580),"BRAKE",27,Color("ff794c"),HEAD,.5)
 	if p.hit>1.18:
 		var hit := Color("ff2f21")
 		hit.a = (p.hit-1.18)*2.3
@@ -499,8 +507,7 @@ func race_hud(r: Race,p: Dictionary,offset: Vector2):
 	label(Vector2(1127,890),"KM/H",24,GOLD)
 	for i in 12:
 		slab(967+i*21,905,21,13,ICE if p.charge*12>=i+1 else Color("37435b"),4)
-	slab(1034,785,218,40)
-	label(Vector2(1140,814),"BOOSTING" if p.boost>0 else key("boost")+"   NITRO",24,ICE if r.nitro_ready(p) else PALE,HEAD,.5)
+	drift_gauge(r,p,bend)
 	if not r.armed():
 		slab(28,866,368,66)
 		label(Vector2(212,910),"NO WEAPONS",29,ICE,HEAD,.5)
@@ -519,6 +526,31 @@ func race_hud(r: Race,p: Dictionary,offset: Vector2):
 	label(Vector2(64,827),"ARMOR",20,PALE,FONT)
 	var chunk: float = 147.0/r.stats.armor
 	for i in r.stats.armor: slab(151+i*chunk,813,chunk-1,13,GOLD if p.armor>i else Color("52566b"),5)
+
+func drift_gauge(r: Race,p: Dictionary,bend: float):
+	if p.drift>0:
+		var level := Race.drift_level(p)
+		var tint := GOLD if level==2 else ICE
+		slab(954,755,299,70,INK,20)
+		var instruction := "DRIFT" if level==0 else ("MAX  /  RELEASE" if level==2 else "RELEASE BRAKE")
+		label(Vector2(1101,790),instruction,26,tint,HEAD,.5)
+		for i in 10:
+			var limit := Race.DRIFT_ONE*(i+1)/3 if i<3 else lerpf(Race.DRIFT_ONE,Race.DRIFT_TWO,(i-2)/7.0)
+			slab(977+i*24+(5 if i>=3 else 0),800,23,12,tint if p.drift>=limit else Color("464d63"),4)
+		return
+	var caption := "BOOSTING" if p.boost>0 else key("boost")+"   NITRO"
+	var color := ICE if r.nitro_ready(p) else PALE
+	if p.exit_grip>0:
+		caption = "SLINGSHOT"
+		color = ICE
+	elif p.over>.4 and p.boost<=0:
+		caption = "BRAKE"
+		color = Color("ff794c")
+	elif p.lap==1 and r.road.id==0 and r.series==League.TOUR and p.s<50 and absf(bend)>.019:
+		caption = key("gas")+" + "+key("brake")+"   DRIFT"
+		color = GOLD
+	slab(1004,782,248,43)
+	label(Vector2(1128,813),caption,25,color,HEAD,.5)
 
 func dim():
 	draw_rect(Rect2(-size,3*size),Color("090b1ac2"))
@@ -563,8 +595,9 @@ func control_list():
 	for i in labels.size():
 		label(Vector2(679,309+i*41),labels[i],23,PALE,FONT)
 		label(Vector2(864,309+i*41),help[i],23,Color.WHITE,FONT)
-	label(Vector2(678,656),"Hold gas and brake through a turn",22,ICE,FONT)
-	label(Vector2(678,686),"to drift and recharge nitro.",22,ICE,FONT)
+	label(Vector2(678,656),"Turn with gas + brake to drift.",22,ICE,FONT)
+	label(Vector2(678,686),"Release brake on cyan for boost",22,ICE,FONT)
+	label(Vector2(678,716),"or hold to gold for a longer burst.",22,GOLD,FONT)
 
 func wallet():
 	slab(851,43,386,76,INK,21)
@@ -861,6 +894,15 @@ func planet_tour():
 	label(Vector2(640,840),hint,25,Color.WHITE if open else GOLD,FONT,.5)
 	slab(46,865,1185,66,Color("181f39"))
 	var pad: bool = game.controls.pad
+	if open and not game.pairing.is_empty():
+		label(Vector2(82,888),"PLANET",21)
+		label(Vector2(82,919),"Left / Right" if pad else "A / D",22,PALE,FONT)
+		label(Vector2(259,888),"COURSE",21)
+		label(Vector2(259,919),"Up / Down" if pad else "W / S",22,PALE,FONT)
+		badge(461,898,"back",PALE)
+		label(Vector2(505,908),"BACK",24)
+		race_entry(League.TOUR,898)
+		return
 	label(Vector2(83,908),"Left / Right" if pad else "A / D",22,PALE,FONT)
 	label(Vector2(228,909),"PLANET",24)
 	label(Vector2(378,908),"Up / Down" if pad else "W / S",22,PALE,FONT)
@@ -872,6 +914,14 @@ func planet_tour():
 		badge(949,897,"accept",Color.WHITE)
 		label(Vector2(1020,909),"DRIVER",32,INK)
 	else: label(Vector2(1050,910),"LOCKED",32,PALE,HEAD,.5)
+
+func race_entry(index: int,y: int):
+	badge(650,y,"rocket")
+	label(Vector2(704,y+10),"DRIVER & CAR",23)
+	slab(889,y-40,345,80,GOLD,21)
+	badge(955,y,"accept",Color.WHITE)
+	label(Vector2(1106,y-2),"START RACE",28,INK,HEAD,.5)
+	label(Vector2(1106,y+25),game.pairing.driver.name+" / "+game.entry_car(index).name,20,INK,FONT,.5)
 
 func course_name(r: Race) -> String:
 	if r.series in [League.SECRET,League.DERBY]: return League.NAMES[r.series].to_upper()
@@ -942,13 +992,16 @@ func events():
 			var best: float = league.records.get(league.key(index,track),0)
 			if best: reward="Ghost    /    "+timecode(best)
 		League.PLUS: reward="%d / 25    •    $3,500 finale"%league.plus
-		League.CUP: reward="%d / 5    •    $5,000 finale    •    "%league.cup+(league.cup_car.to_upper() if league.cup in [1,2,3,4] else "YOUR PICK")
+		League.CUP: reward="%d / 5    •    $5,000 finale    •    "%league.cup+(league.cup_car.to_upper() if league.cup_locked() else "YOUR PICK")
 		League.VERSUS: reward="Player 2    /    Beat "+timecode(league.duel_time) if league.duel_time else "Player 1 sets the time and car for both"
 		_:
 			if league.medals.has(league.key(index,track)): reward="Medal won on this course"
 	label(Vector2(886,734),lock if lock else reward,25,GOLD if lock else ICE,FONT,.5)
 	label(Vector2(886,785),"Back to Planet Tour to change course" if index not in [League.PLUS,League.SECRET,League.CUP] else "Special circuit",21,PALE,FONT,.5)
 	label(Vector2(74,902),key("back")+"   /   PLANET TOUR",26,PALE,FONT)
+	if not lock and not game.pairing.is_empty() and not (index==League.VERSUS and league.duel_time>0):
+		race_entry(index,887)
+		return
 	slab(810,849,410,77,GOLD if not lock else Color("303857"))
 	if not lock: badge(885,887,"accept",Color.WHITE)
 	label(Vector2(1030,900),"LOCKED" if lock else "ENTER",34,PALE if lock else INK,HEAD,.5)

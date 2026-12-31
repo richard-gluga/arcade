@@ -184,7 +184,8 @@ func sync(grid := false, time := 0.0):
 	var look: float = 5.0+race.view_speed*.18
 	var focus := road.pos(p.s,p.x*.73).lerp(road.pos(p.s+look*1.65),.54)
 	camera.position = focus+LOOK*75
-	camera.size = 35+minf(race.view_speed,29)*.22
+	# Keep the road moving past the player instead of zooming away at speed.
+	camera.size = 34+minf(race.view_speed,36)*.105
 	if grid:
 		camera.size = 16.1
 		camera.position = road.pos(p.s+.22,p.x-.1,1.28)+LOOK*75+camera.basis.y*1.31

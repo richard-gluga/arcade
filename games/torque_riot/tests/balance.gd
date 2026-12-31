@@ -61,8 +61,40 @@ func trial(id: int, driver: int, car: int, level: int, style: String) -> int:
 	print("RUN,%d,%d,%d,%d,%s,%d,%.2f,%.2f,%d,%d,%d,%d"%[id,driver,car,level,style,sim.rank_of(p),p.finish,best-p.finish,finish,hits,walls,sim.strikes])
 	return sim.rank_of(p)
 
+# Same steering and throttle on both runs. Only the brake input changes.
+func solo_time(slide: bool) -> float:
+	sim.reset(Race.Drivers.JETT,Race.Vehicles.RUCKUS,{},0,Race.League.TIME)
+	sim.countdown = 0
+	var p: Dictionary = sim.cars[0]
+	var exits := 0
+	var walls := 0
+	var input := {"gas":true, "boost":false, "mine":false, "rocket":false}
+	for i in 7200:
+		var turn := sim.road.bend(p.s)
+		input.steer = clampf(turn*13-.14*p.x-.85*p.slip,-1,1)
+		input.brake = slide and absf(turn)>.016
+		sim.tick(input)
+		for e in sim.events:
+			if e.kind=="exit": exits += 1
+			if e.kind=="wall": walls += 1
+		if p.finish>0: break
+	print("%s, %.2f s, %d exits, %d rail contacts"%["Drift" if slide else "Grip",p.finish,exits,walls])
+	if p.finish<=0 or (slide and exits==0) or (not slide and exits>0):
+		push_error("Expected a complete time trial with exit boosts only on the drift run")
+		failed = true
+	return p.finish
+
 func _initialize():
 	var selection := OS.get_environment("TRIAL")
+	if selection in ["drift","check"]:
+		var grip := solo_time(false)
+		var drift := solo_time(true)
+		if drift>=grip:
+			push_error("Clean drifts should save time on Copperhead Works")
+			failed = true
+		if selection=="drift" or failed:
+			quit(1 if failed else 0)
+			return
 	var active_wins := 0
 	var idle_wins := 0
 	var worlds := range(5)
