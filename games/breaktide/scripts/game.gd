@@ -3,6 +3,7 @@ extends Node2D
 const R = preload("roster.gd")
 const Duel = preload("duel.gd")
 const Artist = preload("fighter.gd")
+const Flint = preload("flint.gd")
 const Stages = preload("stages.gd")
 const RESULTS = ["Rematch","Change stage","Fighter select"]
 var stage = Stages.new()
@@ -138,6 +139,11 @@ func _ready():
 				stage.prepare_tour()
 			begin_demo()
 	full = (quality if override_quality.is_empty() else override_quality) not in ["debug","light","minimum"]
+	if "--flint" in OS.get_cmdline_user_args() and not demo:
+		mode = 2
+		pick = [R.FLINT,R.ROOK]
+		stage.select(Stages.QUAY)
+		start()
 
 func save_profile():
 	if demo:
@@ -332,6 +338,7 @@ func resolve_bout():
 	save_profile()
 
 func choose():
+	artist.flint = null
 	draft = null
 	outcome = ""
 	stage.select(chosen)
@@ -349,6 +356,11 @@ func start(reset=true):
 	var old = battle
 	battle = Duel.new(pick[0],pick[1])
 	battle.practice = mode==2
+	if battle.practice and pick[0]==R.FLINT:
+		if artist.flint==null:
+			artist.flint = Flint.new()
+	else:
+		artist.flint = null
 	battle.difficulty = cup.cpu_level() if mode==TOURNAMENT and not demo else difficulty
 	if trials.fighting:
 		battle.difficulty = active_run().level
@@ -668,7 +680,16 @@ func hud():
 
 func record_motion():
 	for i in 2:
-		artist.sample(battle.fighters[i],i,clock+i*2,battle.ticks)
+		var f = battle.fighters[i]
+		var pose = artist.sample(f,i,clock+i*2,battle.ticks)
+		# The attack and its contact coordinates stay locked during hit stop.
+		# Only cloth and head follow through, returning by the release tick.
+		pose.impact_sway = 0.0
+		if battle.freeze>0 and (f.hit>0 or (f.connected and battle.fighters[1-i].hit>0)):
+			var fraction = float(battle.impact_age)/(battle.impact_age+battle.freeze)
+			pose.impact_sway = sin(PI*fraction)*(-1.0 if f.hit else 1.0)
+		if i==0 and artist.flint!=null and f.connected:
+			artist.flint.follow_through(pose,battle.impact_age)
 
 func scene():
 	var shake = battle.shake if shake_on else 0.0
@@ -681,11 +702,18 @@ func scene():
 		for j in 31:
 			var y = fposmod(clock*410+j*539,950)
 			quad(Color(0.95,0.85,1,0.14*intensity),-wide,y,wide*2,1+j%4,19)
-	for f in battle.fighters:
+	for i in 2:
+		var f = battle.fighters[i]
+		var p = artist.sample(f,i,clock+i*2,battle.ticks)
 		var pos = view * Vector2(f.x,0)
-		aura(pos,510,83,Color(0.05,0.02,0.10,0.78))
+		var contact = 1.0-smoothstep(0,235,-f.y)
+		aura(pos,510,83,Color(0.05,0.02,0.10,0.48+0.27*contact))
 		draw_set_transform(pos,0,Vector2(1,0.104))
-		draw_circle(Vector2.ZERO,149,Color(0.06,0.03,0.1,0.65))
+		draw_circle(Vector2.ZERO,134+15*contact,Color(0.06,0.03,0.1,0.28+contact*0.19))
+		for foot in [p.front,p.rear]:
+			var weight = 1-smoothstep(30,88,-f.y-foot.y)
+			if weight>0:
+				draw_circle(Vector2((foot.x+11)*f.dir,0),41+22*weight,Color(0.04,0.01,0.08,0.65*weight))
 		draw_set_transform_matrix(Transform2D.IDENTITY)
 		if f.pose in Duel.SPECIAL:
 			aura(pos,556,118,Color(R.DATA[f.id].power,f.power*0.74))
@@ -693,7 +721,7 @@ func scene():
 	var front = not battle.fighters[0].action.is_empty() and battle.fighters[1].action.is_empty()
 	for i in ([1,0] if front else [0,1]):
 		var f = battle.fighters[i]
-		var p = artist.sample(f,i,clock+i*2,battle.ticks)
+		var p = artist.tracks[i].back()
 		var tr = Transform2D(0.0,view*Vector2(f.x,f.y))
 		tr.x.x = f.dir
 		var c = R.DATA[f.id].power
@@ -1204,6 +1232,33 @@ func stage_picker():
 	hint("Left / Right   Browse       %s   Random       %s   %s       %s   Back"%[
 		input.label("hp"),input.label("accept"),confirm,cancel],924)
 
+func flint_pause():
+	var p = artist.sample(battle.fighters[0],0,clock,battle.ticks)
+	quad(Color(0.04,0.02,0.12,0.74),-wide,0,wide*2,960)
+	var items = options()
+	draw_set_transform(Vector2(-356,0))
+	panel(58,800,488)
+	label("PAUSED",0,134,54,GOLD)
+	for i in items.size():
+		var y = 205+i*59
+		if cursor==i:
+			quad(ICE,-208,y-38,412,50,18)
+		var item = items[i].to_upper()
+		if i==2:
+			item = "<   "+item+"   >"
+		label(item,0,y,32,INK if i==cursor else Color.WHITE)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+	label("FLINT",274,131,68,Color.WHITE,0,8)
+	label("PRACTICE",274,176,31,ICE,0,5)
+	aura(Vector2(268,533),755,720,Color(0.18,0.34,0.65,0.35))
+	aura(Vector2(266,780),533,62,Color(0.02,0.02,0.06,0.84))
+	var tr = Transform2D(0.0,Vector2(265,779)).scaled_local(Vector2(1.23,1.23))
+	artist.flint.paint(self,tr,p,Color.WHITE)
+	var nameplate = p.clip.capitalize().to_upper()
+	var caption = "%s   /   %02d"%[nameplate,p.cel_index+1]
+	label(caption,266,847,28,GOLD,0,5)
+	hint("%s    Select        %s    Resume"%[input.label("accept"),input.label("pause")],917)
+
 func overlay():
 	quad(Color(0.04,0.02,0.11,0.63),-wide,0,wide*2,960)
 	if screen=="guide":
@@ -1265,6 +1320,9 @@ func _draw():
 		stage_picker()
 		return
 	stage.draw(self,battle.camera,clock)
+	if screen=="pause" and artist.flint!=null:
+		flint_pause()
+		return
 	if screen=="select" or (screen=="guide" and back_to=="select"):
 		select()
 	else:

@@ -59,7 +59,10 @@ func normal(f,p,tr):
 		var length = 70+31*a.strength
 		for side in [-1,1]:
 			var start = tip+Vector2(11,side*(24+5*a.strength))
-			var delta = Vector2(length,side*10+(21 if a.move=="hp" else -13))
+			# Keep the upper flash in front of the face, including when the
+			# lead shoulder rolls close to the chin on a heavy straight.
+			var span = length if side>0 else clampf(tip.x-p.body.head.x-30,24,length)
+			var delta = Vector2(span,side*10+(21 if a.move=="hp" else -13))
 			streak(start,delta,3+a.strength,Color(WHITE,fade))
 			streak(start+Vector2(-14,side*10),delta*0.68,2.4,Color(hot,fade*0.9))
 	g.draw_set_transform_matrix(Transform2D.IDENTITY)

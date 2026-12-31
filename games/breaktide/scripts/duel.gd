@@ -37,7 +37,6 @@ class Fighter:
 	var fall = false
 	var low = false
 	var blocking = false
-	var stride = 0.0
 	var step_blend = 0.0
 	var blend = 0.0
 	var callout = ""
@@ -363,7 +362,6 @@ func advance(i,cmd):
 				sounds.append("swing")
 			elif not f.crouch and not cmd.get("anchor",false):
 				f.walk = cmd.x*f.dir
-				f.stride += f.walk*R.DATA[f.id].speed*0.030
 				f.x += cmd.x*R.DATA[f.id].speed*(0.78 if f.blocking else 1.0)
 	if f.delay>0 and (f.pose=="ready" or can_cancel(f)):
 		begin(f,f.queued)

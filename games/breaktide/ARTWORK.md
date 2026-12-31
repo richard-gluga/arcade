@@ -2,11 +2,19 @@
 
 Open Slop Arcade created the fighters, rig, setting and original game artwork for Breaktide. The assets use no franchise sprites, traced poses or sampled game audio. The source project is MIT licensed. Noto Sans Display Bold and Black Italic retain their SIL Open Font License in [art/OFL.txt](art/OFL.txt).
 
-## Production notes
+## Flint in Practice
+
+Player one’s Flint in Practice uses sprites rendered from an original Blender model. Pause to inspect a single frame. [Open the editable model](authoring/flint/Flint.blend) or follow the [animation and export guide](authoring/flint/README.md). The existing character and a six-pose ImageGen concept study of his rear straight informed the design. The rig has sculpted hair locks, face and bandage, a separate vest over the tank, weighted trouser folds, boxing gloves and high tops. The red crest, split sash and lightning buckle read from the side. The back emblem appears when the shoulder crosses the body.
+
+For the heavy punch, turn the belt first, transfer the load through the back foot, then bring the near shoulder across the chin. Hold the striking hand on the combat frame during hit stop while the sash and crest complete their arcs. The side camera projects the animated Blender mesh. An offline ink pass draws depth edges, a bright rim and grouped violet shadows. Practice uses transparent 2D frames and bone landmarks for lighting and shadows. Keep identical artwork and timing on Full and Light. The other fighters, menus and competitive modes retain the existing renderer.
+
+## Original roster production notes
 
 * The eleven stages and nineteen transparent heads were generated with ImageGen. The same head appears in the guard, character selector and super close-up. The portraits import at a maximum of 640 px with mipmaps. The widest close-up is up to 462 logical pixels on the tournament ladder.
 * The body cels are drawn in joint-local coordinates by [ink.gd](tests/ink.gd). The two costumes per fighter are packed across three 2344 × 3000 sheets and one 2344 × 500 sheet for Regent. From the game directory run `./run.sh --script tests/atlas.gd` for the first six in `art/kit.png` and `./run.sh --script tests/atlas.gd -- --second` for the next six in `art/kit2.png`. Use `./run.sh --script tests/atlas.gd -- --regent` for `art/kit3.png`. Use `./run.sh --script tests/atlas.gd -- --trials` for the six trophy fighters in `art/kit4.png`. Then run `godot --headless --import`. This draws the original outlines at twice gameplay scale with 4× MSAA. Keep the padding around each part so the mipmaps stay clean.
-* [pose.gd](scripts/pose.gd) sets the joint targets from the live move’s age, reach and number of hits. [fighter.gd](scripts/fighter.gd) animates the drawn pieces at run time. The rig places the hips, leans the spine, solves two-bone limbs from fists and planted feet, and swings two cloth strips with different phases. The camera follows the midpoint of the pair. Power colors light the costumes and boards. [strokes.gd](scripts/strokes.gd) draws tapered sweeps, impact sparks, guard arcs and projectile paths in Godot. The simulation pauses these along with the limbs during a hit freeze. Full adds a translucent, earlier pose during fast motion. Both tiers keep the same attack silhouette and timing. The special effects use original geometry and the existing palette.
+* [pose.gd](scripts/pose.gd) samples the fight at 60 Hz. Walking uses distance travelled to keep the supporting boot planted. The belt, shoulders and striking limb have separate timing. A kick returns along a folded path, and a landing compresses the legs according to the speed of the fall. A cancel blends out of the last pose during startup. The simulation still decides when a strike connects.
+* [anatomy.gd](scripts/anatomy.gd) bends the spine at the waist and ribs, rolls each shoulder into reach and keeps the elbows and knees visible when a limb folds towards the viewer. The existing head drawing follows the neck with a short delay. [fighter.gd](scripts/fighter.gd) maps the costume across moving strips that curve with the torso, sleeves and trousers. Folds cross the elbows and knees. Cloth trails the body as it turns.
+* The camera follows the midpoint of the pair. Power colors light the costumes and boards. [strokes.gd](scripts/strokes.gd) draws tapered sweeps, impact sparks, guard arcs and projectile paths in Godot. The simulation pauses these along with the limbs during a hit freeze. Full adds a translucent, earlier pose during fast motion. Both tiers keep the same attack silhouette and timing. The special effects use original geometry and the existing palette.
 * The 48-second original instrumental from Sound has 5 ms and 12 ms fades at the loop edges. The game uses a local Vorbis encode. [sound.gd](scripts/sound.gd) creates the separate impact, guard, motion and menu effects from noise and swept oscillators at startup.
 
 ## Stages
@@ -54,3 +62,12 @@ Each fighter used the right-facing head composition above. The direction called 
 ## Sound prompt
 
 Seamless instrumental loop for a high-energy Japanese arcade fighting game set on an ocean pier at sunset. 160 bpm in 4/4, 32 bars, full force from first beat. Funky slap bass, punchy sampled breakbeat kit, crunchy syncopated rhythm electric guitar chords with bright soaring brassy synth lead, spirited shamisen plucks. Restless, melodic, triumphant. D minor to B flat to C then A7, middle section with drum breaks. Punctuate end with a fill that leads directly back to bar one. Studio mix. No speech, no effects, no vocals.
+
+## Sprite movement in 0.9
+
+Lead with the silhouettes of the two fighters, then the space the attack crosses, then the gauges. Preserve the painted faces, dark edges, stage lighting, floor height and HUD. A heavy straight should shift the belt, carry the shoulder across the jaw, open the elbow and turn the wrist in sequence. A high kick should draw the heel under the knee, open through the hip, then fold back on a different arc. Avoid a foot skating along the deck as the torso turns. Check the arm in silhouette against the sun on Lantern Quay and the knee against the koi on Neon Koi. Full and Light should retain every drawing at 60 ticks per second.
+
+
+In the layered version, turn the wrist relative to the forearm and roll one shoulder up while the other drops. The forward knee leads the boot into the kick. Leave room above the forearm for the eyes and keep the upper streak in front of the face. The supporting ankle tracks the floor while walking and the rear heel pivots around the toe on a punch. At contact the striking extremity holds while the cloth and chin finish moving.
+
+For the rendered version, the two lead-in clips and eight ways to plant the feet connect the guard to different points in the stride. The 31 actions include both heavy impacts. Preserve those landmarks when editing the follow-through in Blender.
