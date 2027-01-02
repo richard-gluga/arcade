@@ -165,3 +165,17 @@ test('All rooms have routes collecting every item. Both partners must use their 
       }
     }
 });
+
+test('Power pulses take the shortest connected route and stop at gaps', () => {
+  // A loop around the four cells of a small relay. Both branches meet on the right.
+  const machine = { n: 2, start: 0, end: 3, tiles: [13, 9, 6, 7] };
+  assert.deepEqual(power(machine).distance, [0, 1, 1, 2]);
+  assert.ok(power(machine).complete);
+  machine.tiles[1] = 8;
+  assert.deepEqual(power(machine).distance, [0, 3, 1, 2]);
+  machine.tiles[3] = 5;
+  assert.deepEqual(power(machine).distance, [0, -1, 1, 2]);
+  assert.equal(power(machine).complete, false);
+  machine.tiles[0] = 12;
+  assert.deepEqual(power(machine).distance, [-1, -1, -1, -1]);
+});

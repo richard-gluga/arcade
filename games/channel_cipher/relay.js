@@ -1,3 +1,4 @@
+import { star, ring, flare } from './spectacle.js';
 import { enamel, bolt, box, stroke, oval, glow, text, ink, gold, mint } from './actors.js';
 import { sfx } from './audio.js';
 
@@ -64,15 +65,24 @@ export function circuit(level, seed) {
   return { n, start, end, tree, tiles };
 }
 export function power({ n, start, end, tiles }) {
-  const lit = new Set();
-  if (tiles[start] & 1) lit.add(start);
+  // Breadth-first distance keeps the pulse travelling away from the inlet,
+  // even after a turn creates a loop through the neighbouring tiles.
+  const lit = new Set(),
+    distance = tiles.map(() => -1);
+  if (tiles[start] & 1) {
+    lit.add(start);
+    distance[start] = 0;
+  }
   for (const i of lit) {
     for (let d = 0; d < 4; d++) {
       const j = neighbor(n, i, d);
-      if (tiles[i] & bit(d) && tiles[j] & bit(d ^ 2)) lit.add(j);
+      if (!lit.has(j) && tiles[i] & bit(d) && tiles[j] & bit(d ^ 2)) {
+        distance[j] = distance[i] + 1;
+        lit.add(j);
+      }
     }
   }
-  return { lit, complete: lit.size === n * n && !!(tiles[end] & 4) };
+  return { lit, distance, complete: lit.size === n * n && !!(tiles[end] & 4) };
 }
 
 export function relay({
@@ -109,7 +119,8 @@ export function relay({
     ending = 0,
     spoken = false,
     turns = 0;
-  const motion = tiles.map(() => 0);
+  const motion = tiles.map(() => 0),
+    ignition = tiles.map(() => -1);
   let state = power(machine);
   const r = 84 * n;
   const enamelColors = [
@@ -118,7 +129,9 @@ export function relay({
     ['#204456', '#1c3143', '#101527'],
   ][level % 3];
   function update() {
+    const previous = state;
     state = power(machine);
+    for (const i of state.lit) if (!previous.lit.has(i)) ignition[i] = time + 0.026 * state.distance[i];
     tally(state.lit.size + '/' + tiles.length);
     if (!spoken && (state.complete || (turns >= 3 && state.lit.size >= Math.floor(tiles.length * 0.45)))) {
       spoken = true;
@@ -250,7 +263,11 @@ export function relay({
         g.translate(x, y);
         g.rotate((motion[i] * Math.PI) / 2);
         motion[i] = Math.sign(motion[i]) * Math.max(0, Math.abs(motion[i]) - dt * 8);
-        if (live) glow(g, 0, 0, 40);
+        if (live) {
+          glow(g, 0, 0, 40);
+          ring(g, 0, 0, 28, 1.4, '#83fff9b5');
+          if (!reduced) for (let s = 0; s < 2; s++) ring(g, 0, 0, 31, 2, mint, time * 2 + s * Math.PI, 0.64);
+        }
         for (let d = 0; d < 4; d++) {
           if (!(piece & bit(d))) continue;
 
@@ -265,7 +282,19 @@ export function relay({
           box(g, ink, -34, -14, 9, 28, 2);
           box(g, enamel(g, -13, 26, ['#af6937', '#fff5b3', '#ad6434', '#5a2830']), -33, -13, 7, 26, 2);
           if (!linked) box(g, live ? '#ff8867' : '#965934', -38, -7, 4, 14, 1);
-          else if (live && !reduced) oval(g, '#fffef3', -((time * 48) % 42), -1, 3);
+          else if (live) {
+            box(g, '#12565c', -42, -4, 32, 8);
+            stroke(g, mint, 2, -42, 0, -12, 0);
+            if (!reduced) {
+              const p = (time * 2.5 + tiles.length - 0.5 * state.distance[i]) % 1;
+              const incoming = state.distance[j] < state.distance[i] || (j < 0 && i === start);
+              const u = (incoming ? 1 - p : p) * 84;
+              if (u <= 42) {
+                oval(g, '#ffffffbd', -u, 0, 7, 2);
+                star(g, -u, 0, 7, '#fff');
+              }
+            }
+          }
           g.restore();
         }
         oval(g, ink, 0, 0, 16);
@@ -279,6 +308,10 @@ export function relay({
         g.restore();
         if (piece !== 15) {
           for (const dx of [-30, 30]) bolt(g, x + dx, y - 30, 2.6);
+        }
+        if (live && !reduced) {
+          if (ignition[i] >= 0) flare(g, x, y, (time - ignition[i]) / 0.42, 37, mint);
+          if (ending) flare(g, x, y, (ending - (0.42 * state.distance[i]) / tiles.length) / 0.52, 53);
         }
         if (guide === i) {
           oval(g, ink, x, y, 19);

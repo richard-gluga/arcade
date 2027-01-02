@@ -327,7 +327,8 @@ export function renderVictory(s) {
       <div class="masthead"><span>Oxford</span><strong>The Channel Gazette</strong><span>Extra</span></div>
       <span class="eyebrow">The Folio of Two Crowns · Recovered</span>
       <h2 id="dialogTitle" tabindex="-1">${title}</h2>
-      <div class="front-page"><img src="./assets/bodleian.webp" alt=""><p class="lead-copy">${story}</p></div></article>
+      <div class="front-page"><div class="press-photo"><img src="./assets/bodleian.webp" alt="">
+      ${s.intel?.story?.edition?'<canvas aria-hidden="true" width="768" height="480"></canvas>':''}</div><p class="lead-copy">${story}</p></div></article>
       ${stuntTotal(s) ? '<p>Stunt bonus included · +' + stuntTotal(s) + '</p>' : ''}
       <div class="passport-stats case-totals">
         ${s.intel?.story ? `<div><small>Story scenes</small><strong>${progress(s.intel.story)}</strong></div>` : ''}

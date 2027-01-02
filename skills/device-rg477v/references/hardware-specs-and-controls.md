@@ -29,7 +29,31 @@
    +-------------------------------------------------------+
 ```
 
-## Minimal GDScript Digital Trigger & Deadzone Helper
+## Button prompts
+
+Map each action to a physical control first. Resolve its displayed label for the active layout everywhere, including help sentences. Keep the action bound when switching lettering. The two columns in the diagram above follow this order.
+
+| Physical position | Godot normalized input | RG477V cap (Nintendo) | Xbox controller |
+| --- | --- | --- | --- |
+| Bottom | `JOY_BUTTON_A` | B | A |
+| Right | `JOY_BUTTON_B` | A | B |
+| Left | `JOY_BUTTON_X` | Y | X |
+| Top | `JOY_BUTTON_Y` | X | Y |
+| Start | `JOY_BUTTON_START` | Start | Menu |
+| Select | `JOY_BUTTON_BACK` | Select | View |
+| Shoulders | `JOY_BUTTON_LEFT_SHOULDER`, `JOY_BUTTON_RIGHT_SHOULDER` | L1, R1 | LB, RB |
+| Triggers | `JOY_AXIS_TRIGGER_LEFT`, `JOY_AXIS_TRIGGER_RIGHT` | L2, R2 | LT, RT |
+| Stick clicks | `JOY_BUTTON_LEFT_STICK`, `JOY_BUTTON_RIGHT_STICK` | L3, R3 | LS, RS |
+
+The handheld's face-button setting affects the first four rows. Keep the other handheld labels when switching face lettering.
+
+For example, a bottom-button interaction should show **B Use** on RG477V and **A Use** with Xbox lettering. [Godot's JoyButton table](https://docs.godotengine.org/en/stable/classes/class_@globalscope.html#enum-globalscope-joybutton) describes the normalized positions. [Anbernic's controller modes](https://anbernic.com/a/shop/content/articles/news/anbernic-rg477m-rg477v-firmware-update) can change the events the OS sends. Test the printed caps against the actions on each mode available. Record the mode and reconcile any swapped pairs before claiming physical verification.
+
+### Godot 4.8 Android input
+
+For single-player bindings set `device = -1` on joypad buttons and axes so a controller in a nonzero slot works. Bind both the positive trigger axis and the Android digital fallback where used. [Godot 4.8's Android input handler](https://github.com/godotengine/godot/blob/4.8-stable/platform/android/java/lib/src/main/java/org/godotengine/godot/input/GodotInputHandler.java#L453-L482) maps `KEYCODE_BUTTON_L2` and `KEYCODE_BUTTON_R2` to raw buttons 15 and 16. Scope those indices to Android since other platforms assign them to different buttons. For one-shot actions, combine both reports into one press until release. Clear held state on disconnect or suspend.
+
+See Cold Trace's [action definitions](../../../games/cold_trace/scripts/controls.gd) and [trigger handling](../../../games/cold_trace/scripts/game.gd) for a game-local example. The helper below binds the axes and digital buttons. Call it once per trigger during setup.
 
 ```gdscript
 static func bind_digital_trigger(action: String, axis: JoyAxis, deadzone: float = 0.32) -> void:
@@ -38,7 +62,13 @@ static func bind_digital_trigger(action: String, axis: JoyAxis, deadzone: float 
 	else:
 		InputMap.action_set_deadzone(action, deadzone)
 	var ev := InputEventJoypadMotion.new()
+	ev.device = -1
 	ev.axis = axis
 	ev.axis_value = 1.0
 	InputMap.action_add_event(action, ev)
+	if OS.has_feature("android"):
+		var button := InputEventJoypadButton.new()
+		button.device = -1
+		button.button_index = 15 if axis == JOY_AXIS_TRIGGER_LEFT else 16
+		InputMap.action_add_event(action, button)
 ```

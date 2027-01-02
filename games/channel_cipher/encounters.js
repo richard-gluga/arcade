@@ -271,6 +271,8 @@ export function bells({ field, say, tally, controls, on, done }) {
       <rect x="-62" y="-23" width="124" height="249" stroke-width="3" rx="10" fill="transparent"/>
       <path d="M-58 210V53Q-58 26 0 1Q58 26 58 53V210Z" fill="url(#enamel)" stroke="url(#brass)" stroke-width="3"/>
       <path d="M-51 204V55Q-51 26 0 9Q51 26 51 55V204Z" fill="url(#brocade)" stroke="#b8804b"/>
+      <g class="sound-waves" pointer-events="none" stroke="${tones[i]}" stroke-width="3" fill="none">
+      <ellipse cx="0" cy="113" rx="58" ry="47"/><ellipse cx="0" cy="113" rx="53" ry="38"/></g>
       <g class="swing">
       <rect x="-6" y="-12" width="12" height="65" rx="5" fill="url(#brass)"/>
       ${disc(0, 34, 11, 'none', 'url(#brass)', 5)}
@@ -320,6 +322,7 @@ export function bells({ field, say, tally, controls, on, done }) {
       sfx('trivia_miss');
       return;
     }
+    pips[index].firstElementChild.classList.add('resonance');
     pips[index].firstElementChild.setAttribute('fill', tones[n]);
     pips[index].lastElementChild.textContent = n + 1;
     tally(++index + ' / 5');

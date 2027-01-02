@@ -218,8 +218,11 @@ func patrol(g: Dictionary, route: Array, dt: float):
 	g.angle = rotate_toward(g.angle,desired,dt*3.1)
 	g.trail.clear()
 
+func can_swap_tool() -> bool:
+	return not scouting and not kit.is_empty() and not carrying and not aiming and flight<0 and outcome==""
+
 func swap_tool():
-	if scouting or kit.is_empty() or carrying or aiming or flight>=0 or outcome!="": return
+	if not can_swap_tool(): return
 	selected = kit if selected=="Decoy" else "Decoy"
 	var old := cooldown
 	cooldown = other_cd

@@ -7,11 +7,13 @@ const District = preload("res://scripts/field.gd")
 const Pier = preload("res://scripts/pier.gd")
 const HUD = preload("res://scripts/hud.gd")
 const Mix = preload("res://scripts/sound.gd")
+const Controls = preload("res://scripts/controls.gd")
 const PROFILES := ["auto","ultra","sw_playtest"]
-const MENU := ["Resume", "Restart mission", "Graphics", "Music", "Effects", "Mute", "Mission select", "Save and quit"]
+const MENU := ["Resume", "Restart mission", "Graphics", "Music", "Effects", "Mute", "Button labels", "Mission select", "Save and quit"]
+const BRIEFING_ROWS := ["Special gear", "Patrols", "Radar", "Button labels"]
 const SAVE := "user://pier09.save"
-const DIRS := ["left","right","up","down"]
 
+var handheld := OS.has_feature("rg477v") or OS.has_feature("android")
 var sim = Mission.new()
 var site
 var records := {}
@@ -28,7 +30,7 @@ var dark:=false
 var option_row:=0
 var first_boot:=false
 var back_to_list:=false
-var trigger_held:=false
+var trigger_sources := 0
 var ranks := {}
 var medals := {}
 var new_best := false
@@ -38,7 +40,7 @@ var cursor := 1
 var directory_was_paused := false
 var hud = HUD.new()
 var mix = Mix.new()
-var options := {"quality":"auto","mute":false,"music":7,"effects":8}
+var options := {"quality":"auto","mute":false,"music":7,"effects":8,"buttons":"Xbox"}
 var desktop_preview := false
 var quality := "auto"
 var active_quality := ""
@@ -57,7 +59,8 @@ var exiting := false
 func _ready():
 	get_tree().set_auto_accept_quit(false)
 	get_tree().set_quit_on_go_back(false)
-	configure_input()
+	Controls.configure(handheld)
+	if handheld: options.buttons = "RG477V"
 	Input.joy_connection_changed.connect(controller_change)
 	no_save = OS.get_cmdline_user_args().has("--no-save")
 	if not no_save:
@@ -76,7 +79,7 @@ func _ready():
 	build_site()
 	add_child(hud)
 	hud.game = self
-	hud.pad = OS.has_feature("android") or not Input.get_connected_joypads().is_empty()
+	hud.pad = handheld or not Input.get_connected_joypads().is_empty()
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(mix)
 	mix.levels(options,paused)
@@ -97,8 +100,10 @@ func controller_change(_device: int, connected: bool):
 	if frozen or not ready_to_save: return
 	if connected:
 		hud.pad=true
-	elif hud.pad and not paused and sim.outcome=="":
-		toggle_pause()
+	else:
+		trigger_sources = 0
+		if hud.pad and not paused and sim.outcome=="": toggle_pause()
+		hud.pad = handheld or not Input.get_connected_joypads().is_empty()
 
 func build_site():
 	if site: site.free()
@@ -197,47 +202,26 @@ func apply_quality():
 	print("Cold Trace / ",active_quality," / output ",get_window().size,
 		" / 3D scale ",get_viewport().scaling_3d_scale," / shadows ",high)
 
-func bind(action: String, keys: Array, buttons: Array):
-	if InputMap.has_action(action):
-		return
-	InputMap.add_action(action,0.15)
-	for code in keys:
-		var event := InputEventKey.new()
-		event.physical_keycode = code
-		InputMap.action_add_event(action,event)
-	for code in buttons:
-		var event := InputEventJoypadButton.new()
-		event.button_index = code
-		InputMap.action_add_event(action,event)
-
-func configure_input():
-	bind("left",[KEY_A,KEY_LEFT],[JOY_BUTTON_DPAD_LEFT])
-	bind("right",[KEY_D,KEY_RIGHT],[JOY_BUTTON_DPAD_RIGHT])
-	bind("up",[KEY_W,KEY_UP],[JOY_BUTTON_DPAD_UP])
-	bind("down",[KEY_S,KEY_DOWN],[JOY_BUTTON_DPAD_DOWN])
-	for i in 4:
-		var stick := InputEventJoypadMotion.new()
-		stick.axis = JOY_AXIS_LEFT_X if i<2 else JOY_AXIS_LEFT_Y
-		stick.axis_value = -1 if i%2==0 else 1
-		InputMap.action_add_event(DIRS[i],stick)
-	bind("use",[KEY_E,KEY_SPACE,KEY_ENTER],[JOY_BUTTON_A])
-	bind("quiet",[KEY_SHIFT,KEY_Z],[JOY_BUTTON_B,JOY_BUTTON_LEFT_SHOULDER])
-	bind("decoy",[KEY_X,KEY_C],[JOY_BUTTON_X,JOY_BUTTON_RIGHT_SHOULDER])
-	bind("swap",[KEY_Q],[JOY_BUTTON_Y])
-	bind("deploy",[KEY_F],[JOY_BUTTON_RIGHT_STICK])
-	bind("missions",[KEY_TAB],[JOY_BUTTON_BACK])
-	bind("pause",[KEY_ESCAPE,KEY_P],[JOY_BUTTON_START])
+func deploy_pressed(event: InputEvent) -> bool:
+	# Some pads send both an axis and a button for the same R2 pull.
+	var source := 0
+	if event is InputEventJoypadMotion and event.axis == JOY_AXIS_TRIGGER_RIGHT:
+		source = 1
+	elif handheld and event is InputEventJoypadButton and event.button_index == Controls.ANDROID_R2:
+		source = 2
+	else:
+		return event.is_action_pressed("deploy")
+	var was_up := trigger_sources == 0
+	if event.is_action_pressed("deploy"):
+		trigger_sources |= source
+	else:
+		trigger_sources &= ~source
+	return was_up and trigger_sources != 0
 
 func _input(event: InputEvent):
 	if frozen or not ready_to_save or mix.suspended: return
-	if event is InputEventKey and event.pressed and not event.echo:
-		hud.pad = false
-	elif event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value)>0.35):
-		hud.pad = true
-	var pressed:=event.is_action_pressed("deploy")
-	if event is InputEventJoypadMotion and event.axis==JOY_AXIS_TRIGGER_RIGHT:
-		pressed=not trigger_held and event.axis_value>.55
-		trigger_held=event.axis_value>.4
+	hud.pad = Controls.uses_pad(event, hud.pad)
+	var pressed := deploy_pressed(event)
 	if event.is_action_pressed("missions"):
 		toggle_directory()
 		return
@@ -265,7 +249,7 @@ func _input(event: InputEvent):
 			choose()
 		elif not event is InputEventJoypadMotion:
 			for i in 4:
-				if event.is_action_pressed(DIRS[i]):
+				if event.is_action_pressed(Controls.DIRS[i]):
 					navigate(i)
 		return
 	if pressed:
@@ -310,12 +294,15 @@ func toggle_pause():
 func navigate(i: int):
 	if briefing:
 		if i>=2:
-			option_row=posmod(option_row+(1 if i==3 else -1),3)
+			option_row=posmod(option_row+(1 if i==3 else -1),BRIEFING_ROWS.size())
 		elif option_row==0:
 			var choices:=gear_choices()
 			equipment=choices[posmod(choices.find(equipment)+(1 if i==1 else -1),choices.size())]
 		elif option_row==1: difficulty=not difficulty
-		else: dark=not dark
+		elif option_row==2: dark=not dark
+		else:
+			toggle_labels()
+			write_save()
 		mix.cue("accept")
 		return
 	if choosing:
@@ -330,8 +317,11 @@ func navigate(i: int):
 	if i >= 2:
 		selection = posmod(selection+(1 if i==3 else -1),MENU.size())
 		mix.cue("accept")
-	elif selection in [2,3,4,5]:
+	elif selection in [2,3,4,5,6]:
 		choose(1 if i==1 else -1)
+
+func toggle_labels():
+	options.buttons = "Xbox" if options.buttons == "RG477V" else "RG477V"
 
 func choose(change := 1):
 	if choosing:
@@ -347,8 +337,9 @@ func choose(change := 1):
 		3: options.music = clampi(options.music+change,0,10)
 		4: options.effects = clampi(options.effects+change,0,10)
 		5: options.mute = not options.mute
-		6: directory()
-		7:
+		6: toggle_labels()
+		7: directory()
+		8:
 			shutdown()
 			return
 	mix.levels(options,paused)
@@ -378,7 +369,9 @@ func retry():
 
 func finish_attempt():
 	end_delay=0.38
-	for cue in sim.cues: mix.cue(cue)
+	mix.finish(sim.outcome=="clear")
+	if sim.outcome=="clear":
+		for cue in sim.cues: mix.cue(cue)
 	sim.cues.clear()
 	if sim.outcome!="clear": return
 	var id: int=sim.id
@@ -477,6 +470,7 @@ func read_save():
 	if prefs is Dictionary:
 		if prefs.get("quality") in PROFILES: options.quality=prefs.quality
 		if prefs.get("mute") is bool: options.mute=prefs.mute
+		if prefs.get("buttons") in Controls.FACE_LABELS: options.buttons=prefs.buttons
 		for key in ["music","effects"]:
 			if prefs.get(key) is int: options[key]=clampi(prefs[key],0,10)
 	if state.version==1:
@@ -542,6 +536,7 @@ func _notification(what: int):
 				toggle_pause()
 			else:
 				write_save()
+			trigger_sources = 0
 			mix.suspend(true)
 		NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN:
 			mix.suspend(false)
@@ -557,8 +552,6 @@ func shutdown():
 	frozen = true
 	write_save()
 	mix.stop_all()
-	for voice in mix.voices:
-		voice.stop()
 	# Allow the audio server to release the last playing streams.
 	await get_tree().create_timer(0.12).timeout
 	get_tree().quit()

@@ -2,7 +2,7 @@
 
 **36 playable missions in five districts.** Play as Kit Vale, a courier officially lost at sea. Follow Nia's radio messages from the freight docks to a prison on the ice. Each district has six or seven quick assignments and one larger operation with two checkpoints. A new profile opens the first Story briefing. **Select** on the RG477V or **Tab** on a keyboard opens every mission for free play.
 
-[Campaign guide](CAMPAIGN.md) · [Screenshot gallery](../../build/dist/cold-trace-campaign/index.html) · [RG477V APK](../../build/dist/cold_trace-rg477v-release.apk)
+[Campaign guide](CAMPAIGN.md) · [Screenshot gallery](../../build/dist/cold-trace-campaign/index.html) · [2.1.0 RG477V test APK](../../build/dist/cold_trace-2.1.0-rg477v-debug.apk)
 
 The [stealth systems plan](SYSTEMS.md) and [searchable concept catalogue](../../build/dist/cold-trace-systems.html) include ideas beyond the current campaign. The campaign guide lists the equipment, bonuses and rules in version 2.0.
 
@@ -14,38 +14,46 @@ From the arcade root, run `./games/cold_trace/run.sh` with Godot 4.8. The game r
 
 With quality set to Auto, the quick preview uses Debug. `PLAYTEST_VULKAN=1 ./games/cold_trace/run.sh` selects Vulkan and falls back to Software Playtest on llvmpipe. This reduced profile appears as Performance when selected manually. A graphics choice saved in the pause menu takes priority over Auto. The launcher's preview setting stays out of saves.
 
-| Action | RG477V | Linux |
-| --- | --- | --- |
-| Move in screen directions | D-pad or left stick | WASD or arrows |
-| Sneak silently | Hold east face button or L1 | Hold Shift or Z |
-| Aim, then throw the selected gadget | Hold west face button or R1, steer, release | Hold X or C, steer, release |
-| Use, cancel aim, confirm, continue or retry | South face button | E, Space or Enter |
-| Swap issued gadget | North face button | Q |
-| Special gear, recall scout or trigger a planted charge | R2 or right stick click | F |
-| Plan highlighted mission from directory | West face button | X |
-| Continue Story from directory | North face button | Q |
-| Subdue a guard from behind, then copy ID | Sneak and tap South twice | Shift and tap E twice |
-| Mission select | Select | Tab |
-| Briefing, pause, settings | Start or Android Back | Esc or P |
+### Controls
 
-In the [briefing](../../build/dist/cold-trace-campaign/1280-ultra-story.png), use up and down to choose a row and left and right to change it. Pick one special, Standard or Expert patrols and whether to use radar. South or Enter deploys. The five starting tools are Dart, Decoder, Scout, Uniform and Charge. Each finale unlocks another. Get the [gear details and finale guide](CAMPAIGN.md#special-gear).
+The RG477V build starts with **B** at the bottom, **A** on the right, **Y** on the left and **X** at the top. If both pairs appear reversed, select **Button labels** in the opening briefing or pause menu and press left or right. The onscreen letters change immediately. The game remembers the choice and keeps the same action bindings. Desktop controllers start with Xbox lettering. Using a bound keyboard key switches to keyboard hints until you use the pad again.
 
-In mission select, left and right switch districts. Up and down choose a mission. Start a new attempt with South or Enter. Changing mission replaces the suspended attempt. To return without changing mission, use East or Esc.
+| Action | RG477V | Xbox lettering | Keyboard |
+| --- | --- | --- | --- |
+| Move or navigate menus | D-pad or left stick | D-pad or left stick | WASD or arrows |
+| Sneak silently | Hold A or L1 | Hold B or L1 | Hold Shift or Z |
+| Aim, steer, then release to throw | Hold Y or R1 | Hold X or R1 | Hold X or C |
+| Use, cancel aim, confirm, continue or retry | B | A | E, Space or Enter |
+| Swap issued gadget | X | Y | Q |
+| Use special gear, recall scout or fire a charge | R2 or R3 | R2 or R3 | F |
+| Plan highlighted mission | Y | X | X |
+| Continue Story from mission select | X | Y | Q |
+| Subdue a guard from behind, then copy ID | Sneak and tap B twice | Sneak and tap A twice | Hold Shift and tap E twice |
+| Open mission select | Select | Select | Tab |
+| Pause or resume | Start or Android Back | Start or Android Back | Esc or P |
+| Back out of briefing or mission select | A | B | Esc |
+| Restart from results | A | B | Shift or Z |
 
-The highlighted dot on the four-button diamond indicates physical position. The stick has a 0.15 movement deadzone. In the briefing, use up/down for rows and left/right to adjust graphics, music, effects or mute. Select Resume to continue.
+In the [briefing](../../build/dist/_captures/cold_trace/controls/1280-ultra-briefing.png), use up and down to choose a row and left and right to change it. Pick one special, Standard or Expert patrols and whether to use radar. B or Enter deploys. The five starting tools are Dart, Decoder, Scout, Uniform and Charge. Each finale unlocks another. Get the [gear details and finale guide](CAMPAIGN.md#special-gear).
+
+In mission select, left and right switch districts. Up and down choose a mission. Start a new attempt with B or Enter. Changing mission replaces the suspended attempt. To return without changing mission, use A or Esc.
+
+The stick has a 0.15 movement deadzone. Press Start to review objectives and adjust graphics, music, effects, mute or button labels. Select Resume to continue.
 
 - The amber diamond marks the current task. Get close until the interaction prompt appears. On Pier 09, use the relay, case and boat in order. Later missions include alternatives, timers and targets that move. See the [field notes](CAMPAIGN.md#field-notes) for the exact rules.
 - Check your bonus and current rank with Start. A second diamond outlines an optional target. Zero alerts earns S, one earns A, two earn B, and three or more earn C. A guard searching a noise costs no rank.
 - Red sectors show sight. Cargo blocks it. A guard with **!** tracks you. The alert counts at 32% exposure. Move behind cover before the arc fills. A guard or drone has proximity and contact rings at 0.88 m and 0.73 m. Crossing the inner ring causes capture. A camera must see you in its sector.
 - A normal step draws attention within 3.5 metres. Sneaking muffles steps and slows detection. It still leaves you visible.
 - A decoy flies up to 7 metres. Aiming slows mission time to one fifth. The landing attracts guards within 9 metres. Guards navigate around cover to investigate, then retrace their steps. Look for **?** above them. Recharge takes six mission seconds. After a confirmed sighting, break contact and wait out the nine-second search. Other guards investigate the last reported location and nearby approaches. A response unit can join the search in the finales.
-- For instant cover, equip Smoke and tap West or R1 without steering. Wait for the cloud before starting an upload. Pulse shuts down nearby machines. Each hit on a marked camera in Blind Spots is permanent.
+- For instant cover, equip Smoke and tap Y or R1 without steering. Wait for the cloud before starting an upload. Pulse shuts down nearby machines. Each hit on a marked camera in Blind Spots is permanent.
 - Collect a white intel file to keep its text in the briefing. On 29 maps it reveals a service shortcut for that run. Copy a pass from a subdued guard, use a Uniform, or open the lock with a Decoder or Charge for another way through.
 - In a finale, retry returns to the last safe checkpoint. A full restart starts the same patrol pattern. The fastest successful mission time is stored locally. The clock measures simulation time, including the slower aiming interval.
 
 Save format 4 reads formats 1–3, including the original Pier 09 saves. Story progress is independent of free play. Expert and radar-off completions, recovered files and unlocked gear persist alongside the existing records. A best time from an older version stays on the board. Play again to earn a rank and bonus. The game saves every eight active seconds after movement, after intermediate objectives, and on pause, focus loss or exit. Settings, records and the active run share an atomic `user://pier09.save` snapshot. A suspended run opens paused. Losing the active pad during play also pauses the game. Pause and sleep cancel targeting. A thrown gadget stays in flight. A storage warning appears if saving fails.
 
 ## Art direction
+
+The HUD uses high-contrast circular badges for printed face letters and outlined keycaps for Start and keyboard keys. The [control definitions](scripts/controls.gd) supply the labels for the briefing, action bar, nearby interactions, equipment tips, pause help and results. Hide the action bar behind menus so the same button never offers two conflicting instructions.
 
 A quiet observation point should become a tight timing puzzle. Find the white courier and segmented cyan ring first, follow the moving danger sectors second, then pick out the yellow relay. The wind tugs the scarf even at rest. The courier leans down when sneaking. Amber dock lamps and a cool directional key separate the warehouse from the ice. Vermilion cargo breaks up the steel blues. Keep large snow patches soft so the floor stays quieter than the sight sectors.
 
@@ -104,11 +112,19 @@ Open the [lighting comparison](../../build/dist/cold-trace-preview/compare.html)
 
 All models, icon paths, environment shaders and UI drawing code are original project assets. `scripts/geometry.gd` batches vertex-coloured solids by moving part or static group. `scripts/pier.gd` builds the dock from the same rectangles used by `scripts/mission.gd`. The sentries and courier share an articulated rig in `scripts/operative.gd`. Frost uses a baked seamless noise image. The radar reuses the clipped sight outlines. Falling snow and the HUD draw in screen space. Edit the layout constants and check the gameplay route after moving cover.
 
-Rajdhani Bold and the DejaVu Sans fallback come from the arcade's local font set. Their licenses ship in [art/fonts](art/fonts/). Sound generated the original instrumental and five effects for this project. The music brief called for a 48-second, 80 BPM loop of subdued electronic pulses, icy strings and distant radar-like echoes. It ships as stereo 48 kHz Vorbis with short edge fades. The isolated boot crunch, switch, metal impact, scanner alert and interface pop were trimmed and levelled as mono 48 kHz WAVs.
+Rajdhani Bold and the DejaVu Sans fallback come from the arcade's local font set. Their licenses ship in [art/fonts](art/fonts/).
 
 ### District audio
 
-Sound supplied the new original instrumental loops and effects. The Ember Works brief used foundry percussion and muted strings, Glasshouse used glass bells and water sounds, Kestrel Heights used a syncopated synth bass and electric piano, and Aurora Array used cello and bowed metal. A separate faster percussion cue fades in during suspicion, radio search and extraction. A machinery or wind bed sits beneath the score. Moving guards use stereo-panned footfalls. Radio calls have a squelch and text captions. The aircraft has a turbine cue. Sources were trimmed, levelled and exported as stereo 48 kHz Vorbis loops with a crossfade or mono 48 kHz WAV effects. There is no voiced dialogue.
+On North Quay, an 80 BPM bass pulse leaves space for passing boots, brushed ticks and high string harmonics. The other districts keep their own scores. Ember Works has foundry percussion and muted strings, Glasshouse has glass bells and water, Kestrel Heights has synth bass and electric piano, and Aurora Array has cello and bowed metal.
+
+Across all five districts, [the mixer](scripts/sound.gd) follows the same patrol and alarm state as the HUD.
+
+- Nearby guards have heavier alternating steps. Listen for their direction in stereo. The music drops and a heartbeat quickens as a patrol closes in. A short shutter snap points toward the first observer.
+- At 32% exposure, a scanner sounds and a 144 BPM pursuit rhythm takes over. After you break sight, the drums give way to a ticking 100 BPM search cue. The radio clicks twice when the nine-second search ends. Quiet boarding objectives also use the ticking cue.
+- Capture closes with a steel bolt. Both results screens stop the pursuit and search loops. Music and effects have separate controls. Radio messages retain their captions.
+
+Sound generated original instrumentals and effects for Cold Trace. The 2.1 mix combines the existing district recordings, scanner and radio tones with new music, patrol boots, heartbeat, mechanical sounds and radio static. Music loops have beat-aligned crossfades and the low end is centred to leave room for directional effects. The game uses stereo 48 kHz Vorbis loops and mono 48 kHz WAV effects. There is no voiced dialogue.
 
 ## Build and verify
 
@@ -118,14 +134,32 @@ Run from the arcade root.
 ./games/cold_trace/tests/check.sh
 # Also run the longer timing regression
 DELAY_SWEEP=1 ./games/cold_trace/tests/check.sh
-./build/build_apk.sh cold_trace
+./build/build_apk.sh cold_trace --output build/dist/cold_trace-2.1.0-rg477v-debug.apk
 # With Android signing configured
 ./build/build_apk.sh cold_trace --release
 ```
 
-The [workspace builder](../../build/README.md) targets landscape, immersive ARM64 with package ID `com.richard.arcade.coldtrace`. The optimized [version 2.0 APK](../../build/dist/cold_trace-rg477v-release.apk) has Android version code 4. Both APKs use the same local development certificate as 1.2 for sideload updates. Install over the previous version to keep local progress. Public distribution requires a production signing key. Keep that key separate from this project. See the release [SHA-256 file](../../build/dist/cold_trace-rg477v-release.apk.sha256).
+The [workspace builder](../../build/README.md) targets landscape, immersive ARM64 with package ID `com.richard.arcade.coldtrace`. Version 2.1.0 uses Android version code 6, up from 5 for 2.0.1. The previous [version 2.0 APK](../../build/dist/cold_trace-rg477v-release.apk) has Android version code 4. The 2.0 builds used the same local development certificate as 1.2 for sideload updates. Install over the previous version to keep local progress. Public distribution requires a production signing key. Keep that key separate from this project. See the release [SHA-256 file](../../build/dist/cold_trace-rg477v-release.apk.sha256).
 
-Both APKs passed signature, alignment and checksum verification. Android's aapt2 warns that an unused themed icon XML resource is missing. The application points to the packaged adaptive icon with foreground, background and monochrome layers. Launcher appearance still needs a device check.
+Both 2.0 APKs passed signature, alignment and checksum verification. Android's aapt2 warns that an unused themed icon XML resource is missing. The application points to the packaged adaptive icon with foreground, background and monochrome layers. Launcher appearance still needs a device check.
+
+### Audio review · 2.1.0 · 30 December 2026
+
+The [Pier 09 replay](tests/audio_review.gd) uses movement and Use inputs to trigger suspicion, evade a patrol, cut power during the radio search, hear the search end and get caught on a second sighting. Run it on a desktop with a display and an audio output.
+
+```bash
+./games/cold_trace/run.sh --rendering-method gl_compatibility --script tests/audio_review.gd -- --no-save --quality=ultra
+```
+
+Godot 4.8 desktop captures used OpenGL Compatibility on Mesa llvmpipe. The initial Pier 09 check used Software Playtest at 640 × 480. The final Ultra check used a 960 × 720 window and a 48 kHz stereo recording. The gameplay mix peaked at −9.4 dBFS on that route with default settings. The [trailer](store/trailer.mp4) shows the escape and a Blue Freight decoy throw using Ultra. Desktop checks also covered mute, music and effects levels, suspend and resume, and restarting after an alert. Speaker balance and latency on RG477V hardware remain unverified.
+
+### Controller review · 2.0.1 · 30 December 2026
+
+The Godot 4.8 headless tests replayed all 36 missions. [Controller checks](tests/check.gd) covered the first briefing, a 2.0 save, both face layouts, keyboard switching, a nonzero controller slot and R2 activation. The Android test simulated button 16, the right trigger axis with a 0.32 threshold and both reports in one pull. The ARM64 debug APK passed signature, alignment and checksum checks and matched the local 2.0 signing certificate.
+
+Linux previews used the original Pier 09 camera and the quality settings in the table below. At 1280 × 960 and 1920 × 1080, Ultra and Software Playtest ran on Vulkan Mobile with llvmpipe. Debug used OpenGL Compatibility on virgl. The gameplay HUD, aim cancellation and pause help were readable on all three. Ultra checks included both briefing layouts, mission select, the cipher prompt and results. At 1280 × 960, the review also covered the keyboard HUD and directory, Smoke hints, capture and the new store stills. Auto selected Software Playtest for the Blue Freight movement and throw check. The 2.0.1 trailer used the same motion script on missions 01 and 32 at 960 × 720 with OpenGL and Ultra selected.
+
+These are desktop checks. Physical RG477V input and performance remain pending. On the handheld, check both system controller modes against the table above, including both face-button pairs, Start, Select and a single R2 press to launch or recall the scout.
 
 ### Desktop review · 25 December 2026
 

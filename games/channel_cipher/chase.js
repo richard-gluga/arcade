@@ -1,6 +1,7 @@
 // Continuous steering on a perspective course. A retry keeps the haul.
 import { sfx } from './audio.js';
-import { box, oval as ellipse, text as lettering } from './actors.js';
+import { star, orbit, birds, flare } from './spectacle.js';
+import { box, enamel, cut, bolt, glow, oval as ellipse, text as lettering } from './actors.js';
 import { CHASES } from './puzzles.js';
 
 export function chase(
@@ -30,7 +31,8 @@ export function chase(
     pace = 1,
     velocity = 0,
     air = 0,
-    boost = 0;
+    boost = 0,
+    caught = -1;
   const course = water ? [0, 2, 1, 2, 0, 0, 1, 0, 2] : [1, 0, 2, 1, 2, 0, 0, 1, 2];
   const rows = course.map((reward, i) => ({ reward, hazard: (reward + 1 + (i % 2)) % 3, ramp: i % 3 === 1 }));
   const interval = 1.46;
@@ -149,6 +151,7 @@ export function chase(
       -10,
       -51,
     );
+    cut(g, '#fef4c567', 'M-20 -66L-12 -69L-8 -79L9 -79L-5 -77L-9 -68L15 -66Z');
     if (!fox) {
       g.fillStyle = '#792c20';
       g.fillRect(-9, -48, 19, 21);
@@ -184,9 +187,51 @@ export function chase(
       box(g, ink, -15, -31, 30, 11, 4);
       box(g, fox ? '#ff8769' : '#ffe199', -12, -28, 24, 5, 2);
       line('#fff8e4', 1, -10, -27, 10, -27);
+      for (const s of [-1, 1]) {
+        g.save();
+        g.scale(s, 1);
+        cut(
+          g,
+          enamel(g, -38, 26, [fox ? '#faa163' : '#a7fffa', fox ? '#cd2534' : '#008798', '#1f2742']),
+          'M14 -40Q36 -44 32 -11L14 -9L10 -17L19 -20Z',
+          ink,
+          2,
+        );
+        line(gold, 2, 16, -13, 30, -15);
+        bolt(g, 24, -26, 3);
+        if (!reduced && !fox && boost) {
+          cut(g, '#36fff8bf', 'M15 -3L21 -3L25 48L18 30L11 73Z');
+          star(g, 17, 2, 14);
+        }
+        g.restore();
+      }
+      glow(g, 0, -24, 22);
+      if (!air && !fox) {
+        g.save();
+        g.scale(1, 0.35);
+        glow(g, 0, 39, 38);
+        g.restore();
+      }
       return;
     }
-    polygon('#fffdf1aa', -30, -10, -69, 35, -19, 9, 15, 9, 66, 35, 32, -10);
+    if (fox || !air)
+      for (const side of [-1, 1]) {
+        g.save();
+        g.scale(side, 1);
+        cut(
+          g,
+          '#ceffff7a',
+          'M18 0L39 -21Q44 -7 63 -4L52 -2Q92 42 121 47L86 42L142 83L69 51L94 79Q66 42 18 0',
+        );
+        cut(g, '#f6ffffcd', 'M36 -7Q46 9 67 12L53 10L88 40L66 30L91 54Q54 27 32 14L44 16L18 0Z');
+        for (let i = 0; i < 22; i++) {
+          const p = (i * 0.321 + (reduced ? 0 : phase * 1.84)) % 1;
+          const x = 35 + p * (49 + 11 * (i % 5)),
+            y = -7 + p * p * 62 - (27 * Math.sin(p * Math.PI) * (i % 4)) / 3;
+          oval(x, y, 1 + 3 * p, 1 + 2 * p, i % 2 ? '#ffffffa3' : '#adffffde');
+        }
+        g.restore();
+      }
     g.save();
     g.translate(0, 1);
     g.scale(0.63, 0.63);
@@ -196,8 +241,17 @@ export function chase(
       const d = (i * 7 + phase * 25) % 36;
       for (const side of [-1, 1]) oval(side * (40 + d * 0.75), d * 0.94 - 10, 2, 2, '#eaf8ffb0');
     }
+    cut(
+      g,
+      enamel(g, -36, 35, ['#feca7b', '#925026', '#362335']),
+      'M-53 -25L-36 -37L35 -37L54 -25L38 0L-32 1Z',
+      ink,
+      2.6,
+    );
+    for (let i = -2; i <= 2; i++) line('#6a3025', 1.3, i * 14, -36, i * 17, -26);
     polygon(ink, -55, -28, 55, -28, 34, 0, -34, 0);
     polygon(fox ? '#df473a' : '#4dc3d9', -49, -24, 49, -24, 32, -4, -32, -4);
+    cut(g, '#0b2d535d', 'M-44 -16L44 -16L31 -4L-31 -4Z');
     line('#fff0c0', 4, -44, -18, 44, -18);
     g.fillStyle = ink;
     g.fillRect(-12, -18, 24, 21);
@@ -205,6 +259,9 @@ export function chase(
     for (const s of [-1, 1]) {
       oval(32 * s, -24, 6, 5, ink);
       oval(32 * s, -24, 4, 3, '#fff4a9');
+      glow(g, 32 * s, -25, 14);
+      for (let j = 0; j < 3; j++) bolt(g, (16 + j * 7) * s, -10, 1.8);
+      if (air && !fox) continue;
       for (let j = 0; j < 6; j++) {
         const d = (j * 10 + (reduced ? 0 : phase * 94)) % 60;
         oval(s * (8 + d * 0.4), d + 3, 7 + d * 0.1, 1.8, '#d3fcff88');
@@ -221,6 +278,8 @@ export function chase(
       line(ink, 4, 0, -62, 0, -72);
       oval(0, -73, 6, 6, '#fff1ba');
       oval(0, -62, 9, 5, '#ffb648');
+      glow(g, 0, -73, 23);
+      line('#ffb470', 2, -8, -55, -18, -18);
     } else {
       polygon('#b93537', -49, 0, -49, -38, -30, -66, 30, -66, 49, -38, 49, 0);
       polygon('#1e3549', -34, -39, -24, -59, 24, -59, 34, -39);
@@ -230,7 +289,12 @@ export function chase(
       line('#f3da9d', 3, -43, -5, 43, -5);
       line(ink, 13, -38, -6, -38, 4);
       line(ink, 13, 38, -6, 38, 4);
-      for (const side of [-1, 1]) oval(side * 35, -22, 9, 5, '#ffd780');
+      for (const s of [-1, 1]) {
+        oval(s * 35, -22, 11, 7, ink);
+        oval(s * 35, -22, 9, 5, '#ffd780');
+        glow(g, s * 35, -22, 22);
+        star(g, s * 35, -22, 9);
+      }
     }
     line('#fff5d7', 5, -11, -31, 11, -11);
     line('#fff5d7', 5, 11, -31, -11, -11);
@@ -249,6 +313,8 @@ export function chase(
     oval(-12, -58, 7, 8, '#f1b638');
   }
   function pickup() {
+    glow(g, 0, -29, 52);
+    orbit(g, 0, -29, 31, reduced ? 0 : phase);
     oval(0, -29, 30, 30, ink);
     oval(0, -29, 27, 27, gold);
     oval(0, -29, 23, 23, '#78472c');
@@ -270,6 +336,13 @@ export function chase(
     halo.addColorStop(0, '#fff6ab9c');
     halo.addColorStop(1, '#ffa53800');
     oval(0, -140, 56, 56, halo);
+    for (const y of [-119, -113, -34, -27, -16]) {
+      const r = y < -50 ? 6 : 8;
+      box(g, enamel(g, y, 5, [gold, '#9c5239']), -r, y, r * 2, 5, 2);
+    }
+    bolt(g, 0, -173, 4);
+    star(g, -6, -141, 9);
+    polygon(enamel(g, -128, 129, ['#ffce6944', '#ffde8b05']), -9, -128, 9, -128, 61, 0, -61, 0);
   }
   function bystander(n) {
     const fabric = ['#762f32', '#396b70', '#4b364e', '#73534a', '#597795'][n % 5];
@@ -305,6 +378,9 @@ export function chase(
       g.restore();
     };
     g.clearRect(0, 0, width, height);
+    const clock = reduced ? 0 : phase;
+    birds(g, width * 0.63 - ((clock * 32) % (width * 1.5)), horizon * 0.52, clock);
+    box(g, enamel(g, 0, horizon, ['#122d5044', '#ffb44b27']), 0, 0, width, horizon);
     // Lay the road into the scene with a continuous quay or pavement on both sides.
     const paving = g.createLinearGradient(0, horizon - 30, 0, height);
     paving.addColorStop(0, '#41323700');
@@ -313,7 +389,9 @@ export function chase(
     g.fillStyle = paving;
     g.fillRect(0, horizon - 30, width, height);
     const bg = g.createLinearGradient(0, horizon, 0, height);
-    bg.addColorStop(0, water ? '#243f5c' : '#635047');
+    bg.addColorStop(0, water ? '#d6925b' : '#b88b63');
+    bg.addColorStop(0.18, water ? '#416587' : '#725148');
+    bg.addColorStop(0.63, water ? '#15476c' : '#343047');
     bg.addColorStop(1, water ? '#144966' : '#282432');
     polygon(
       bg,
@@ -326,6 +404,52 @@ export function chase(
       center - half(1.15),
       py(1.15),
     );
+    // Stone bridge frames the vanishing point without obscuring the runner.
+    if (water) {
+      g.save();
+      g.translate(center, horizon);
+      g.scale(half(0) / 106, unit * 0.61);
+      cut(
+        g,
+        enamel(g, -79, 85, ['#482a34', '#bf7146', '#412339']),
+        'M-345 7V-87H345V8H292Q235 -114 164 5H116C92 -91 -87 -91 -116 5H-164Q-230 -114 -292 7Z',
+        ink,
+        3,
+      );
+      line(gold, 3, -345, -83, 345, -83);
+      for (let i = -7; i <= 7; i++) {
+        const x = i * 43;
+        box(g, ink, x, -105, 4, 17);
+        if (i % 2 === 0) {
+          oval(x, -108, 4, 6, gold);
+          glow(g, x, -108, 26);
+        }
+      }
+      line(ink, 4, -345, -101, 345, -101);
+      g.restore();
+    }
+    for (let i = 0; i < 38; i++) {
+      const p = ((i * 0.173 + clock * 0.27) % 1) ** 2;
+      const w = half(p);
+      const side = i % 2 ? 1 : -1;
+      const x = center + side * w * (0.48 + 0.31 * Math.sin(i * 237));
+      const y = py(p);
+      if (water) {
+        polygon(
+          i % 3 ? '#79d2f439' : '#ffd3914d',
+          x - w * 0.13,
+          y,
+          x,
+          y - p * 11,
+          x + w * 0.12,
+          y,
+          x,
+          y + 4 * p,
+        );
+      } else {
+        line('#ffdda01f', 1 + 3 * p, x, y, x + (x - center) * 0.13 * p, y + 24 * p);
+      }
+    }
     // Reflections break into short ripples towards the viewer. Keep the
     // banks outside the three playable lanes even on a narrow phone.
     for (const side of [-1, 1]) {
@@ -472,6 +596,25 @@ export function chase(
       if (!row.broken)
         place(px(hazard(row, seconds), d), py(d), scale, !water && i % 3 === 2 ? seating : barrier);
     }
+    if (!reduced && boost > 0) {
+      g.save();
+      g.globalAlpha = Math.min(1, boost * 3);
+      for (let j = 0; j < 22; j++) {
+        const d = 0.33 + ((j * 0.38 + phase * 1.48) % 1) * 0.9;
+        const u = (j % 2 ? 1 : -1) * (0.92 + (j % 5) * 0.13);
+        line(
+          j % 3 ? '#b8fcff75' : '#ffdb95c2',
+          1 + 2 * d,
+          center + u * half(d),
+          py(d),
+          center + u * half(d + 0.21),
+          py(d + 0.21),
+        );
+      }
+      g.restore();
+    }
+    if (!reduced && caught >= 0)
+      flare(g, px(position, 0.86), py(0.86) - 35 * unit, (phase - caught) / 0.4, 112 * unit);
     if (air) oval(px(position, 0.86), py(0.86), unit * (water ? 49 : 23), unit * 8, '#06132580');
     place(px(position, 0.86), py(0.86) - unit * 80 * Math.sin((air * Math.PI) / 0.8), unit, () => {
       g.rotate(velocity * 0.035);
@@ -554,6 +697,7 @@ export function chase(
         }
         haul++;
         row.taken = true;
+        caught = phase;
         if (Math.abs(position - row.reward) < 0.27) perfect(row.ramp ? 'Ramp launch' : 'Bullseye', row.ramp);
         else sfx('spot');
       } else if (!water && i % 3 === 2 && Math.abs(position - hazard(row, seconds)) < 0.53 && !air) {
@@ -613,7 +757,7 @@ export function chase(
           say(CHASES[kind].prompt);
         }
       } else if (start) advance(dt);
-      if (!reduced || start) phase += dt * pace;
+      if (!reduced || start) phase += dt * pace * (boost && !reduced ? 1.45 : 1);
       scatter = Math.max(0, scatter - dt);
       for (let i = debris.length - 1; i >= 0; i--) if ((debris[i].age += dt) > 1.05) debris.splice(i, 1);
       shake = Math.max(0, shake - dt);

@@ -1,5 +1,8 @@
 import {
   actor,
+  cut,
+  bolt,
+  enamel,
   box,
   oval,
   path,
@@ -15,6 +18,7 @@ import {
   mix,
   smooth,
 } from './actors.js';
+import { star, ring, orbit, birds, flare } from './spectacle.js';
 import { impact, sfx } from './audio.js';
 
 // Each column is read from high sky to rooftops. Ringed packets are safe.
@@ -36,76 +40,95 @@ export function airRoute(level) {
   });
 }
 
-function balloon(g, x, y, t, enemy = false) {
+export function balloon(g, x, y, t, enemy = false) {
+  const shadow = enemy ? '#2b1740' : '#98253a',
+    paint = enemy ? '#4c4478' : '#ff902f',
+    shine = enemy ? '#b7a5db' : '#fff7a8',
+    flag = enemy ? '#ff3151' : mint;
   g.save();
   g.translate(x, y);
-  const dark = enemy ? '#291d37' : '#893735',
-    light = enemy ? '#605371' : '#fff49f';
-  g.rotate(Math.sin(t * 2.8) * 0.032);
+  g.rotate(0.042 * Math.sin(t * 2.5));
+  // Aft fin, wind streamer and propeller.
+  cut(g, shadow, 'M-40 -41L-79 -55L-69 -21L-82 5L-43 -4Z', ink, 2);
+  cut(g, paint, 'M-54 -38L-74 -50L-65 -25L-75 1L-46 -14Z', gold, 1);
+  stroke(g, ink, 5, -49, -21, -85, -21);
+  oval(g, '#fff5bb9c', -84, -21, 3, 24 * Math.abs(Math.cos(t * 24)));
+  bolt(g, -84, -21, 4);
+  g.beginPath();
+  g.moveTo(-70, -44);
+  g.bezierCurveTo(-86, -60, -93, -42 + 6 * Math.sin(t * 10), -116, -49 + 6 * Math.sin(t * 9));
+  g.strokeStyle = flag;
+  g.lineWidth = 5;
+  g.stroke();
   for (const d of [-1, 1]) {
-    stroke(g, ink, 3, 43 * d, 8, 15 * d, 52);
-    stroke(g, gold, 1.4, 43 * d, 8, 15 * d, 52);
+    for (const a of [19, 49]) {
+      stroke(g, ink, 3, a * d, 4, 16 * d, 50);
+      stroke(g, gold, 1, a * d, 4, 16 * d, 50);
+    }
+    stroke(g, ink, 3, 11 * d, 20, 12 * d, 44);
   }
-  // Brass stabilisers, scalloped silk, swaying gondola.
-  path(g, dark, -35, -25, -72, -48, -66, -15, -76, 4, -37, -5);
-  stroke(g, gold, 2, -72, -48, -66, -15, -76, 4);
-  path(
+  // Alternating silk panels follow the curvature of the envelope.
+  const silk = enamel(g, -64, 88, [shine, paint, shadow, '#39172c']);
+  cut(g, silk, 'M-69 -20C-66 -77 62 -83 70 -23C76 35 -61 38 -69 -20Z', ink, 3);
+  cut(
     g,
-    enemy ? '#ec384e' : mint,
-    -60,
-    -16,
-    -91,
-    -12 + Math.sin(t * 11) * 3,
-    -106,
-    -20 + Math.cos(t * 8) * 5,
-    -108,
-    -14,
-    -86,
-    -6,
-    -60,
-    -11,
+    '#300f334a',
+    'M-49 -48Q-74 -8 -39 11Q-58 -16 -28 -57 M-18 -59Q-42 -10 -12 19Q-25 -27 0 -62 M14 -62Q35 -38 22 18Q49 -12 29 -60 M42 -54Q68 -24 43 10Q73 -12 52 -48',
   );
-  oval(g, ink, 0, -15, 61, 42);
-  const silk = g.createLinearGradient(0, -54, 15, 26);
-  silk.addColorStop(0, light);
-  silk.addColorStop(0.46, enemy ? '#34334e' : '#ec9839');
-  silk.addColorStop(1, dark);
-  oval(g, silk, 0, -15, 58, 39);
-  for (const w of [21, 44, 56]) {
-    g.beginPath();
-    g.ellipse(0, -15, w, 39, 0, 0, Math.PI * 2);
-    g.strokeStyle = dark;
-    g.lineWidth = 2;
-    g.stroke();
+  cut(
+    g,
+    null,
+    'M0 -62C-39 -60 -35 20 1 21C36 20 36 -60 0 -62ZM-22 -59C-61 -47 -55 -2 -23 17 M25 -59C58 -49 59 -3 28 17 M-45 -51Q-79 -21 -42 10 M48 -49Q82 -19 43 10',
+    shadow,
+    1.2,
+  );
+  cut(g, '#fff7cc59', 'M-62 -34Q-37 -67 24 -58Q-12 -59 -20 -46L-27 -49L-48 -35L-44 -41Z');
+  cut(g, ink, 'M-69 -23Q-5 -15 70 -25L69 -15Q0 1 -66 -14Z', gold, 1.3);
+  for (const side of [-1, 1]) {
+    g.save();
+    g.scale(side, 1);
+    cut(g, gold, 'M10 -23L48 -30L39 -22L29 -21L37 -19L30 -14L12 -12Z', shadow, 1);
+    cut(g, shine, 'M16 -22L45 -29L36 -25Z');
+    bolt(g, 55, -19, 2);
+    g.restore();
   }
-  stroke(g, ink, 10, -57, -13, 57, -13);
-  stroke(g, gold, 2, -57, -9, 57, -9);
-  oval(g, ink, 0, -14, 16);
-  oval(g, gold, 0, -14, 13);
-  oval(g, dark, 0, -14, 11);
-  if (enemy) text(g, '×', 0, -15, 25, '#ff9181');
-  else path(g, mint, -10, -20, 1, -16, 10, -22, 4, -12, 0, -6, -2, -12);
-  actor(g, 0, 58, { size: 0.31, phase: t * 4, fox: enemy, reach: 0.64 });
-  box(g, ink, -21, 45, 42, 17, 5);
-  box(g, '#b16939', -18, 49, 36, 10, 3);
-  stroke(g, gold, 4, -21, 46, 21, 46);
-  for (let i = -1; i <= 1; i++) oval(g, light, 11 * i, 54, 2);
-  glow(g, 20, 44, 15);
-  oval(g, '#fff8ac', 20, 43, 3);
+  oval(g, ink, 0, -17, 18);
+  oval(g, gold, 0, -17, 16);
+  oval(g, shadow, 0, -17, 14);
+  oval(g, ink, 0, -18, 12);
+  if (enemy) cut(g, flag, 'M-10 -24L-3 -20L0 -27L4 -20L10 -24L7 -12H-7Z');
+  else cut(g, flag, 'M0 -29L3 -20L10 -18L3 -15L0 -6L-3 -15L-10 -18L-3 -20Z');
+  star(g, -8, -30, 5 + 3 * Math.sin(t * 4));
+  g.translate(0, 27);
+  g.rotate(-0.08 * Math.sin(t * 2.5));
+  g.translate(0, -27);
+  actor(g, 0, 58, { size: 0.33, phase: t * 3, fox: enemy, reach: 0.64 });
+  cut(
+    g,
+    enamel(g, 42, 21, ['#ffde85', '#b66631', '#411826']),
+    'M-30 44Q0 47 31 41L25 56Q15 66 -20 62Z',
+    ink,
+    2.5,
+  );
+  stroke(g, gold, 2, -28, 46, 23, 45);
+  for (let i = -1; i <= 1; i++) {
+    oval(g, ink, 12 * i, 53, 4);
+    oval(g, flag, 12 * i, 52, 2);
+  }
+  glow(g, 30, 42, 28);
+  star(g, 30, 42, 9);
   g.restore();
 }
+
 function packet(g, x, y, t) {
   g.save();
   g.translate(x, y);
   g.rotate(Math.sin(t * 4) * 0.16);
   glow(g, 0, 0, 54);
-  g.strokeStyle = mint;
-  g.lineWidth = 3;
-  g.beginPath();
-  g.arc(0, 0, 32 + 2 * Math.sin(t * 5), 0, Math.PI * 2);
-  g.stroke();
+  orbit(g, 0, 0, 31, t);
   box(g, ink, -23, -17, 46, 34, 3);
-  box(g, '#fff1bc', -21, -15, 42, 30, 2);
+  box(g, enamel(g, -16, 32, ['#fffbe3', '#ffc45e']), -21, -15, 42, 30, 2);
+  stroke(g, '#b76744', 1, -21, 14, 0, -2, 21, 14);
   stroke(g, '#b36236', 2, -20, -14, 0, 2, 20, -14);
   oval(g, '#ba2a39', 0, 2, 6);
   oval(g, gold, -1, 1, 2);
@@ -118,16 +141,48 @@ function mine(g, x, y, t) {
   g.rotate(Math.sin(t * 3) * 0.1);
   for (let i = 0; i < 8; i++) {
     g.rotate(Math.PI / 4);
-    path(g, ink, -7, -19, 0, -36, 7, -19);
+    path(g, ink, -7, -19, 0, -37, 7, -19);
+    path(g, '#ad7381', 0, -33, 4, -23, 0, -22);
   }
   oval(g, ink, 0, 0, 26);
-  oval(g, '#da343f', 0, 0, 22);
+  ring(g, 0, 0, 24, 1.8, '#bf7272');
+  oval(g, enamel(g, -22, 44, ['#ff9044', '#e92138', '#5e1337']), 0, 0, 21);
+  ring(g, 0, 0, 18, 2, '#ffbda387', 3.37, 1.8);
+  glow(g, -9, -14, 11 + 4 * Math.sin(6 * t));
   stroke(g, '#ffe1ae', 5, -9, -9, 9, 9);
   stroke(g, '#ffe1ae', 5, 9, -9, -9, 9);
   g.restore();
 }
 function skyline(g, h, t, night, reduced) {
   box(g, night ? '#0b112a63' : '#371a281a', -1600, -1000, 4000, h + 2000);
+  const clock = reduced ? 0 : t;
+  box(g, enamel(g, 0, h, ['#0a1a407d', '#b5787040', '#f5ad5840', '#403153b4']), -1200, -1000, 3400, h + 2000);
+  for (let i = 0; i < 8; i++) {
+    g.save();
+    g.translate(1300 - ((i * 367 + clock * (16 + (i % 3) * 14)) % 2100), h * (0.14 + ((i * 53) % 69) * 0.01));
+    g.scale(0.65 + (i % 4) * 0.36, 0.62 + (i % 3) * 0.21);
+    cut(
+      g,
+      enamel(g, -39, 50, ['#fff6d33d', '#fff7e609']),
+      'M-118 8Q-99 -1 -65 1Q-61 -16 -34 -12C-20 -51 18 -39 29 -17Q55 -27 73 -4L135 8Z',
+    );
+    g.restore();
+  }
+  birds(g, 1200 - ((clock * 39) % 1840), h * 0.23, clock);
+  for (let i = 0; i < 3; i++) {
+    const x = -30 + 420 * i,
+      tip = x + 260 * Math.sin(0.37 * clock + 2 * i);
+    path(
+      g,
+      enamel(g, 0, h, ['#ffffdc00', '#fff2ba0c', '#fffabd55']),
+      x,
+      h - 40,
+      tip - 110,
+      -35,
+      tip + 110,
+      -35,
+    );
+  }
   if (!reduced)
     for (let i = 0; i < 32; i++) {
       const x = 1200 - ((i * 283 + t * (100 + (i % 4) * 100)) % 1800),
@@ -156,6 +211,11 @@ function skyline(g, h, t, night, reduced) {
     stroke(g, '#db9c70aa', 1.5, x + 16, y - 20, x + 106, y - 20);
     stroke(g, ink, 4, x, y, x + 124, y);
     box(g, '#151d33', x + 25, y - 31, 13, 29);
+    if (k % 3 === 0) {
+      box(g, ink, x + 27, y - 46, 6, 16);
+      oval(g, gold, x + 30, y - 46, 2);
+      glow(g, x + 30, y - 46, 12);
+    }
     box(g, '#0a1425', x + 23, y - 32, 17, 4);
     for (let j = 0; j < 4; j++) {
       const w = x + 14 + j * 26;
@@ -204,7 +264,9 @@ export function flight({
     won = 0,
     h = 460,
     repairs = 0,
-    mid = false;
+    mid = false,
+    echo = null;
+  const wake = [];
   const scrap = [],
     shieldTime = help ? 1.45 : 0.69;
   const goal = boss ? 9 : Math.ceil(route.length * 0.68);
@@ -247,6 +309,7 @@ export function flight({
     const l = Math.round(pos);
     const contact = r.shell || r.threats.includes(l);
     const safe = shield > 0 || help;
+    if (!reduced && ((safe && contact) || r.lane === l)) echo = { time, y: y(pos), bolt: r.shell };
     if ((!r.shell && r.lane === l) || (r.shell && safe)) {
       if (r.shell && boss) returned = Math.min(3, returned + 1);
       else letters = Math.min(goal, letters + 1);
@@ -317,8 +380,16 @@ export function flight({
       }
       tally('✉ ' + letters + '/' + goal + (boss ? ' ⚡' + returned + '/3' : '') + ' · ' + '♥'.repeat(hull));
       skyline(g, h, time, level > 1, reduced);
+      const clock = reduced ? 0 : time;
       const playerY = y(pos) + (reduced ? 0 : Math.sin(time * 3) * 4);
       for (let i = 0; i < 3; i++) {
+        if (i === lane) {
+          box(g, '#89ffec16', 210, y(i) - 18, 1180, 36);
+          for (let j = 0; j < 3; j++) {
+            const u = 235 + j * 15 - ((clock * 36) % 15);
+            stroke(g, '#93ffedbf', 2, u + 6, y(i) - 6, u, y(i), u + 6, y(i) + 6);
+          }
+        }
         g.setLineDash([7, 18]);
         stroke(g, '#fff3d199', 1.8, 230, y(i), 1300, y(i));
         g.setLineDash([]);
@@ -346,33 +417,73 @@ export function flight({
               text(g, ready ? 'BLOCK!' : 'Incoming', u, playerY - 39, 20, ready ? mint : gold);
             }
           } else {
-            for (const l of r.threats) mine(g, u, y(l), time);
-            packet(g, u, y(r.lane), time);
+            for (const l of r.threats) mine(g, u, y(l), clock);
+            packet(g, u, y(r.lane), clock);
           }
         }
       guard.classList.toggle('lit', blockNow);
       if (boss) {
         g.save();
-        g.translate(726 + 80 * won, h * 0.5 + Math.sin(time * 1.4) * h * 0.24 + won * won * h);
+        g.translate(726 + 80 * won, h * 0.5 + Math.sin(clock * 1.4) * h * 0.24 + won * won * h);
         g.scale(-1.22, 1.22);
-        balloon(g, 0, 0, time, true);
+        balloon(g, 0, 0, clock, true);
         g.restore();
         box(g, ink, 550, 16, 228, 13, 6);
         box(g, '#ff5b53', 554, 19, 220 * (1 - (letters + returned) / 12), 7, 4);
       }
       const u = x + smooth(won / 1.14) * 1050;
       g.save();
+      if (!reduced) {
+        wake.push({ x: u, y: playerY, t: time });
+        while (wake.length > 46 || time - wake[0].t > 0.54) wake.shift();
+        for (let i = 1; i < wake.length; i++) {
+          const a = wake[i - 1],
+            b = wake[i],
+            p = 1 - (time - a.t) / 0.54;
+          g.globalAlpha = 0.62 * p;
+          for (const side of [-1, 1]) {
+            stroke(
+              g,
+              side < 0 ? mint : gold,
+              3 * p,
+              a.x - 48 - (time - a.t) * 390,
+              a.y + side * 18,
+              b.x - 48 - (time - b.t) * 390,
+              b.y + side * 18,
+            );
+          }
+        }
+        g.globalAlpha = 1;
+      }
       g.translate(u, playerY);
       g.rotate(hit * 1.1 + (pos - lane) * 0.14);
       if (shield > 0) {
-        oval(g, '#68ffee40', 0, 0, 83);
-        g.strokeStyle = mint;
-        g.lineWidth = 4;
-        g.beginPath();
-        g.arc(0, 0, 83, 0, Math.PI * 2);
-        g.stroke();
+        oval(g, '#68ffee30', 0, 0, 85);
+        ring(g, 0, 0, 85, 1.6, mint);
+        ring(g, 0, 0, 85, 6, mint, -Math.PI / 2, 6.283 * clamp(shield / shieldTime));
+        for (let j = 0; j < 12; j++) {
+          const a = clock * 2 + (j * Math.PI) / 6;
+          ring(g, 0, 0, 92, 2, '#fffcd7', a, 0.3);
+          star(g, 92 * Math.cos(a), 92 * Math.sin(a), 5);
+        }
       }
-      balloon(g, 0, 0, time);
+      balloon(g, 0, 0, clock);
+      if (!reduced) flare(g, 0, 0, 1 - hit / 0.48, 129, '#ff7254');
+      g.restore();
+      g.save();
+      if (echo) {
+        const age = (time - echo.time) / 0.68;
+        flare(g, x + 36, echo.y, age * 1.7, 93, mint);
+        if (echo.bolt) {
+          const bx = x + 57 + age * 608,
+            by = mix(echo.y, h * 0.5 + Math.sin(time * 1.4) * h * 0.24, age);
+          path(g, mint, bx - 122, by, bx - 18, by - 7, bx, by, bx - 18, by + 7);
+          glow(g, bx, by, 37);
+          star(g, bx, by, 20);
+          flare(g, 712, by, (age - 0.78) * 4, 103);
+        }
+        if (age >= 1) echo = null;
+      }
       g.restore();
       fragments(g, scrap, dt, h + 900);
       field.dataset.beat = won ? 'land' : !started ? 'launch' : route[index].shell ? 'block' : 'mail';

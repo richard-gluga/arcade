@@ -11,6 +11,7 @@ func run():
 		quit(1)
 		return
 	var game = preload("res://mission.tscn").instantiate()
+	game.handheld = true
 	root.add_child(game)
 	var out := OS.get_environment("CAPTURE_DIR")
 	if out.is_empty(): out="/tmp"

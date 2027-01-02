@@ -22,6 +22,7 @@ func test():
 		return
 	geometry()
 	hearing()
+	audio_response()
 	sim = preload("res://tests/route.gd").new().trace()
 	check(sim.outcome=="clear" and sim.throws==1 and Campaign.bonus_met(sim), "Could not extract with bonus")
 	print("Mission outcome ",sim.outcome,", elapsed ",snappedf(sim.time,0.01)," s")
@@ -31,6 +32,7 @@ func test():
 	release_rules()
 	progress()
 	operations()
+	controller_prompts()
 	print("Cold Trace / ",failures," failed checks")
 	quit(0 if failures == 0 else 1)
 
@@ -103,6 +105,67 @@ func hearing():
 	sim.begin_aim()
 	check(sim.aiming,"Decoy did not recharge")
 
+func audio_response():
+	var mix=preload("res://scripts/sound.gd").new()
+	root.add_child(mix)
+	var options:={"mute":false,"effects":8,"music":7}
+	mix.levels(options,false)
+	mix.location(0)
+	for track in [mix.score,mix.chase,mix.search,mix.bed]:
+		check(track.stream.loop and track.stream.get_length()>5.,"Missing or unlooped audio")
+	var m=Mission.new()
+	m.player=Vector2(11,12)
+	for i in 10:
+		m.tick(DT,Vector2.ZERO,true)
+		mix.follow(m,DT)
+	check(mix.pressure>0 and mix.score.volume_linear<mix.music and mix.pursuit==0,"Suspicion before pursuit")
+	for i in 30:
+		m.tick(DT,Vector2.ZERO,true)
+		mix.follow(m,DT)
+	check(mix.pursuit==1. and mix.searching==0. and mix.alerted,"Confirmed sighting")
+	m.player=Mission.START
+	# Breaking sight resets the radio timer. Sample the crossfade halfway
+	# through, then check that only the search layer remains.
+	for i in 270:
+		m.tick(DT,Vector2.ZERO,true)
+		mix.follow(m,DT)
+		if i==210:
+			check(mix.pursuit>0. and mix.searching>0. and is_equal_approx(mix.pursuit+mix.searching,1.),"Search crossfade")
+	check(mix.pursuit==0. and mix.searching==1. and mix.search.volume_linear>0,"Radio search behind cover")
+	var active_volume:float=mix.search.volume_linear
+	mix.levels(options,true)
+	check(mix.search.volume_linear<active_volume,"Pause lowers search music")
+	options.effects=0
+	mix.levels(options,false)
+	check(mix.search.volume_linear>0 and is_zero_approx(mix.bed.volume_linear) and mix.gain==0,"Effects slider leaves music")
+	options.effects=8
+	options.music=0
+	mix.levels(options,false)
+	check(is_zero_approx(mix.search.volume_linear) and mix.bed.volume_linear>0,"Music slider leaves ambience")
+	options.music=7
+	options.mute=true
+	mix.levels(options,false)
+	check(is_zero_approx(mix.search.volume_linear) and is_zero_approx(mix.bed.volume_linear) and mix.gain==0,"Mute during search")
+	options.mute=false
+	mix.levels(options,false)
+	for i in 380:
+		m.tick(DT,Vector2.ZERO,true)
+		mix.follow(m,DT)
+	check(not mix.alerted and mix.searching==0 and is_equal_approx(mix.score.volume_linear,mix.music),"District score after escape")
+	m=Contract.new(2)
+	m.phase=1
+	mix.follow(m,1.)
+	check(mix.searching==1. and mix.pursuit==0.,"Quiet ferry extraction")
+	for success in [true,false]:
+		m.alarm=9.
+		mix.follow(m,.3)
+		check(mix.pursuit==1. and mix.searching==0.,"Reacquiring during extraction")
+		mix.finish(success)
+		check(mix.finished and mix.pursuit==0. and mix.searching==0.,"No alert loops during results")
+		mix.location(m.district)
+		check(not mix.finished and mix.beat_in==0 and is_equal_approx(mix.score.volume_linear,mix.music),"Reset audio on retry")
+	mix.free()
+
 func button(game,code: int, down := true):
 	var event := InputEventJoypadButton.new()
 	event.button_index = code
@@ -111,9 +174,16 @@ func button(game,code: int, down := true):
 
 func save_and_controls():
 	var game = GAME.instantiate()
+	game.handheld = true
 	root.add_child(game)
 	if game.first_boot:
 		check(game.choosing and game.briefing,"New campaign briefing")
+		check(game.hud.pad and game.hud.prompt("use")=="B","RG477V labels before first input")
+		button(game,JOY_BUTTON_DPAD_UP)
+		button(game,JOY_BUTTON_DPAD_RIGHT)
+		check(game.hud.prompt("use")=="A","Change labels before confirming")
+		button(game,JOY_BUTTON_DPAD_LEFT)
+		check(game.hud.prompt("use")=="B","Restore RG477V labels")
 		button(game,JOY_BUTTON_B)
 		button(game,JOY_BUTTON_A)
 	for action in ["left","right","up","down"]:
@@ -165,6 +235,112 @@ func save_and_controls():
 	check(game.best>0 and game.sim.phase==0 and not game.paused,"Fresh run after clear")
 	game.free()
 
+# Exercise the real InputMap on a pad that was not assigned slot zero.
+func send_pad(code: int, down: bool):
+	var event := InputEventJoypadButton.new()
+	event.device = 2
+	event.button_index = code
+	event.pressed = down
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+func send_axis(axis: JoyAxis, value: float):
+	var event := InputEventJoypadMotion.new()
+	event.device = 2
+	event.axis = axis
+	event.axis_value = value
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+func controller_prompts():
+	var game = GAME.instantiate()
+	# Upgrade a v2.0 profile from before the button-label preference existed.
+	var file := FileAccess.open(game.SAVE, FileAccess.WRITE)
+	file.store_var({"version":4, "prefs":{"music":6}, "id":3})
+	file.close()
+	game.handheld = true
+	root.add_child(game)
+	var hud = game.hud
+	# Independent expected labels in bottom, right, left, top order.
+	var actions := ["use","quiet","decoy","swap","pause","missions","deploy"]
+	var rg := ["B","A","Y","X","Start","Select","R2"]
+	var xbox := ["A","B","X","Y","Start","Select","R2"]
+	var keys := ["E","Shift","X","Q","Esc","Tab","F"]
+	for i in actions.size():
+		check(hud.prompt(actions[i])==rg[i],"Handheld prompt for "+actions[i])
+	check(hud.prompt("quiet",true)=="L1" and hud.prompt("decoy",true)=="R1" and hud.prompt("deploy",true)=="R3","Shoulder and stick aliases")
+	var key := InputEventKey.new()
+	key.pressed = true
+	key.physical_keycode = KEY_VOLUMEUP
+	game._input(key)
+	check(hud.pad,"Unrelated Android key replaced gamepad prompts")
+	key.physical_keycode = KEY_A
+	game._input(key)
+	send_axis(JOY_AXIS_LEFT_X,.1)
+	send_axis(JOY_AXIS_RIGHT_X,.8)
+	send_pad(JOY_BUTTON_A,false)
+	for i in actions.size():
+		check(hud.prompt(actions[i])==keys[i],"Keyboard prompt for "+actions[i])
+	send_axis(JOY_AXIS_LEFT_X,-1.)
+	check(hud.pad and Input.is_action_pressed("left"),"Left stick restores pad on slot two")
+	send_axis(JOY_AXIS_LEFT_X,0.)
+	send_pad(JOY_BUTTON_B,true)
+	game._physics_process(DT)
+	check(game.sim.sneak and hud.prompt("quiet")=="A","Right face sneaks")
+	send_pad(JOY_BUTTON_B,false)
+	send_pad(JOY_BUTTON_LEFT_SHOULDER,true)
+	check(Input.is_action_pressed("quiet"),"L1 alternate")
+	send_pad(JOY_BUTTON_LEFT_SHOULDER,false)
+	send_pad(JOY_BUTTON_Y,true)
+	send_pad(JOY_BUTTON_Y,false)
+	check(game.sim.selected=="Smoke" and hud.prompt("swap")=="X","Top face swaps")
+	send_pad(JOY_BUTTON_X,true)
+	check(game.sim.aiming and hud.prompt("decoy")=="Y","Left face aims")
+	send_pad(JOY_BUTTON_A,true)
+	send_pad(JOY_BUTTON_A,false)
+	send_pad(JOY_BUTTON_X,false)
+	check(not game.sim.aiming and game.sim.flight<0,"Bottom face cancels before release")
+	game.sim.special = 2 # Scout toggles immediately if R2 accidentally fires twice.
+	send_axis(JOY_AXIS_TRIGGER_RIGHT,.30)
+	check(not game.sim.scouting,"Trigger below threshold")
+	send_axis(JOY_AXIS_TRIGGER_RIGHT,.34)
+	check(game.sim.scouting,"R2 axis activates gear")
+	send_pad(16,true)
+	send_axis(JOY_AXIS_TRIGGER_RIGHT,1.)
+	send_axis(JOY_AXIS_TRIGGER_RIGHT,0.)
+	send_pad(16,false)
+	check(game.sim.scouting and game.sim.stock==1,"One activation for both R2 reports")
+	send_pad(16,true)
+	send_pad(16,false)
+	check(not game.sim.scouting and game.sim.stock==1,"Digital Android R2 recalls scout")
+	button(game,JOY_BUTTON_START)
+	check(game.paused,"Start pauses")
+	for i in game.MENU.find("Button labels"): button(game,JOY_BUTTON_DPAD_DOWN)
+	button(game,JOY_BUTTON_DPAD_RIGHT)
+	for i in actions.size():
+		check(hud.prompt(actions[i])==xbox[i],"Xbox prompt for "+actions[i])
+	button(game,JOY_BUTTON_B)
+	button(game,JOY_BUTTON_BACK)
+	check(game.choosing,"Select opens directory after changing labels")
+	button(game,JOY_BUTTON_X)
+	check(game.briefing and not game.planning_story,"Left face plans on Xbox layout")
+	button(game,JOY_BUTTON_A)
+	check(not game.paused and not game.choosing,"Bottom face deploys on Xbox layout")
+	game.free()
+	game = GAME.instantiate()
+	game.handheld = true
+	root.add_child(game)
+	check(game.hud.prompt("use")=="A" and game.options.buttons=="Xbox","Label setting survived reload")
+	game.free()
+	game = GAME.instantiate()
+	root.add_child(game)
+	game.select_mission(3)
+	game.sim.special = 2
+	send_pad(16,true)
+	send_pad(16,false)
+	check(not game.sim.scouting,"Desktop paddle is not R2")
+	game.free()
+
 func campaign_flow():
 	var game=GAME.instantiate()
 	root.add_child(game)
@@ -188,7 +364,7 @@ func campaign_flow():
 	check(game.paused and game.sim.id==8 and game.sim.snapshot()==saved,"Suspended gadget state")
 	button(game,JOY_BUTTON_START)
 	button(game,JOY_BUTTON_START)
-	for j in 6: button(game,JOY_BUTTON_DPAD_DOWN)
+	for j in game.MENU.find("Mission select"): button(game,JOY_BUTTON_DPAD_DOWN)
 	button(game,JOY_BUTTON_A)
 	check(game.choosing and game.cursor==8,"Directory from pause")
 	button(game,JOY_BUTTON_B)

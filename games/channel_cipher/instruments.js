@@ -35,6 +35,12 @@ const ticks = (r, n = 48) =>
 const radial = (r, angle) => [Math.sin((angle * Math.PI) / 4) * r, -Math.cos((angle * Math.PI) / 4) * r];
 
 const bezel = (r) => disc(0, 0, r, 'none', '#fce2a3', 1) + disc(0, 0, r - 3, 'none', '#040915', 2);
+// Keep moving optical detail under the symbols and clear of the hit targets.
+function shine(radius, angle) {
+  const [x, y] = radial(radius, angle);
+  return `<g pointer-events="none" transform="translate(${x} ${y})">
+  <path class="glint" d="M0 -14Q1 -1 11 0Q1 1 0 14Q-1 1 -11 0Q-1 -1 0 -14" fill="#fffbe0"/></g>`;
+}
 function casing(r) {
   return (
     disc(0, 5, r + 4, '#170f16', '#231822', 2) +
@@ -132,6 +138,7 @@ export function rose(ctx) {
           <path d="M0 -24L${-r * 0.13} 0 0 22Z" fill="#13113966"/>
           <path d="M0 -24V22M${-r * 0.13} 0L0 12L${r * 0.13} 0L0 -12Z" fill="none" stroke="#fffdd888"/>
           <path d="M0 26Q${r * 0.16} 18 ${r * 0.18} -4" fill="none" stroke="${palette[i]}" stroke-width="2"/>
+          ${(j + 2 * i) % 5 === 1 ? shine(11, 0) : ''}
           ${disc(0, 0, 4, '#fff6c0', 'none')}</g>`,
         )}
         ${disc(0, -r, 19, angles[i] ? '#131d36' : 'url(#jade)', 'url(#brass)', 4)}
@@ -139,6 +146,7 @@ export function rose(ctx) {
       </g>`,
         )
         .join('')}
+      <path d="M-35 -218L-2 -18L35 -218Z" fill="#fff5a61c" pointer-events="none"/>
       <path d="M-12 -238H12L0 -210Z" fill="#fff1ac"/>
       <path d="M0 -220V${aligned === 3 ? 0 : -202}" stroke="#fff4ac" stroke-width="7" class="beam"/>
       ${angles.map((a, i) => (a ? '' : `<path class="beam" d="M0 ${-radii[i] - 28}v56" stroke="${palette[i]}" stroke-width="7"/>`)).join('')}
@@ -210,6 +218,8 @@ export function wheel(ctx, bonus = false) {
         })
         .join('')}</g>
       ${disc(0, 0, 91, delay ? '#166054' : 'url(#enamel)')}${bezel(84)}${ticks(79, 64)}${label(0, 0, symbols[order[stage]], 89)}
+      ${delay ? `<g class="resonance">${disc(0, -158, 48, 'none', '#fff9b2', 4)}</g>` : ''}
+      ${shine(214, 6.8)}${shine(214, 2.7)}
       <path d="M-18 -230H18L0 -203Z" fill="#ffda76"/></g>`;
   }
   return {
@@ -280,6 +290,11 @@ export function vault(ctx, escape) {
     sfx('stamp');
     selected = order.findIndex((n) => !placed.has(n));
     draw();
+    if (!ctx.reduced) {
+      const socket = svg.querySelector(`[data-socket="${index}"]`);
+      socket.animate([{ opacity: 0.32 }, { opacity: 1 }], { duration: 180 });
+      socket.firstElementChild.classList.add('resonance');
+    }
     if (placed.size === 6) {
       gears = true;
       spinKey = gearLock(ctx, svg, () => {
@@ -387,7 +402,8 @@ function gearLock(ctx, svg, unlock) {
         <path d="M-10 -105H10L0 -90Z" fill="#fff2a5"/>${label(0, 38, i + 1, 19)}</g>`,
         )
         .join('')}
-      <path class="beam" d="${light}" fill="none" stroke="#fff8b8" stroke-width="6"/>
+      <path class="beam" d="${light}" fill="none" stroke="#ffc04b" stroke-width="9"/>
+      <path class="current" d="${light}" fill="none" stroke="#ffffdc" stroke-width="5" stroke-dasharray="24 12"/>
       ${label(270, 414, count === 3 ? 'VAULT OPEN' : 'MERIDIAN', 26)}
       ${count === 3 ? label(270, 460, '♛  ✦  ♛', 28) : ''}`;
   }

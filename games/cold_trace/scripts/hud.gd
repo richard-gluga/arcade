@@ -159,19 +159,25 @@ func radar():
 	draw_circle(me,5,AQUA)
 	line(me,me+sim.facing.rotated(PI/4)*11,AQUA,3)
 
-func key(p: Vector2, index: int, text: String, color := PALE):
-	if pad:
-		for i in 4:
-			var v := [Vector2.DOWN,Vector2.RIGHT,Vector2.LEFT,Vector2.UP][i] as Vector2
-			draw_circle(p+Vector2(15,0)+v*11,5.0,color if index==i else Color("537088"))
+func prompt(action: String, alternate := false) -> String:
+	return game.Controls.prompt(action, pad, game.options.buttons, alternate)
+
+func back_action() -> String:
+	return "quiet" if pad else "pause"
+
+func key(p: Vector2, action: String, text: String, color := PALE):
+	var cap := prompt(action)
+	var span := 32.0
+	if pad and cap.length() == 1:
+		draw_circle(p+Vector2(16,0),16,color,true,-1,true)
+		label(p+Vector2(16,9),cap,27,INK,true)
 	else:
-		var k: String = ["E","SHIFT","X","Q"][index]
-		var span := 58 if index==1 else 31
-		draw_rect(Rect2(p-Vector2(0,15),Vector2(span,30)),Color(color,0.14))
-		draw_rect(Rect2(p-Vector2(0,15),Vector2(span,30)),Color(color,0.8),false,1.4)
-		label(p+Vector2(span/2.0,8),k,22,color,true)
-		p.x += span-31
-	label(p+Vector2(41,9),text,26,color)
+		span = maxf(span, FACE.get_string_size(cap,HORIZONTAL_ALIGNMENT_LEFT,-1,22).x+16)
+		var rect := Rect2(p-Vector2(0,15),Vector2(span,30))
+		draw_rect(rect,Color(color,0.14))
+		draw_rect(rect,Color(color,0.8),false,1.4)
+		label(p+Vector2(span/2.0,8),cap,22,color,true)
+	label(p+Vector2(span+10,9),text,26,color)
 
 func _draw():
 	if not game: return
@@ -190,21 +196,21 @@ func _draw():
 	world_marks()
 	field_info(margin)
 	var extra:String=sim.extra_prompt()
-	if (sim.in_reach() or extra!="") and sim.outcome=="":
+	if not game.paused and (sim.in_reach() or extra!="") and sim.outcome=="":
 		var pos:=project(sim.probe,2.) if sim.scouting else project(sim.player)
-		var prompt:=pos+Vector2(-112,50)
+		var anchor:=pos+Vector2(-112,50)
 		# Leave the inspection ring and its marker clear of the button glyph.
 		if sim.id>1:
 			for token in sim.targets():
 				var mark:=project(sim.point(token),1.86)
-				if Rect2(prompt,Vector2(224,50)).grow(36).has_point(mark):
-					prompt.x=mark.x+40 if mark.x<pos.x else mark.x-264
-		prompt.x=clampf(prompt.x,15,size.x-239)
-		prompt.y=minf(prompt.y,size.y-168)
-		panel(prompt,224,50)
+				if Rect2(anchor,Vector2(224,50)).grow(36).has_point(mark):
+					anchor.x=mark.x+40 if mark.x<pos.x else mark.x-264
+		anchor.x=clampf(anchor.x,15,size.x-239)
+		anchor.y=minf(anchor.y,size.y-168)
+		panel(anchor,224,50)
 		var action:String=extra
 		if sim.in_reach(): action=Layout.ACTIONS[sim.phase] if sim.id==1 else sim.task()[3]
-		key(prompt+Vector2(16,25),0,action,YELLOW)
+		key(anchor+Vector2(16,25),"use",action,YELLOW)
 	var p := Vector2(margin,26)
 	panel(p,415 if sim.id>1 else 347,96)
 	draw_rect(Rect2(p,Vector2(5,96)),YELLOW)
@@ -214,9 +220,9 @@ func _draw():
 	diamond(p+Vector2(32,69),10,YELLOW)
 	if sim.id==1:
 		label(p+Vector2(54,78),Layout.ORDERS[mini(sim.phase,2)],27)
-		if sim.phase==0 and sim.stride<1.5 and not sim.aiming:
+		if sim.phase==0 and sim.stride<1.5 and not sim.aiming and not game.paused and sim.outcome=="":
 			panel(p+Vector2(0,103),275,44)
-			label(p+Vector2(19,133),("Select" if pad else "Tab")+"    /    36 missions",24,AQUA)
+			label(p+Vector2(19,133),prompt("missions")+"    /    36 missions",24,AQUA)
 	else:
 		objective(p)
 	if not sim.blackout or sim.scouting: radar()
@@ -240,24 +246,8 @@ func _draw():
 	label(p+Vector2(75,37),status,29,color)
 	for i in 14:
 		draw_rect(Rect2(p+Vector2(76+10*i,47),Vector2(8,6)),color if i<ceil(sim.detection*14) else Color("456273"))
-	p = Vector2(right-612,bottom-62)
-	panel(p,612,62)
-	key(p+Vector2(18,31),1,"Sneak",AQUA if sim.sneak else PALE)
-	var tool: String = sim.selected if sim.cooldown<=0 else countdown(sim.cooldown)+"s"
-	key(p+Vector2(190,31),2,"Locked" if sim.carrying else tool,PALE if sim.cooldown<=0 and not sim.carrying else DIM)
-	if not sim.kit.is_empty() and not sim.carrying:
-		var tab:=p+Vector2(164,-47)
-		panel(tab,183,44)
-		key(tab+Vector2(14,22),3,sim.kit if sim.selected=="Decoy" else "Decoy",AQUA)
-	key(p+Vector2(332,31),0,"Cancel" if sim.aiming else "Use",YELLOW if sim.in_reach() or sim.aiming else PALE)
-	line(p+Vector2(452,14),p+Vector2(452,48),Color("446176"),1.5)
-	if pad:
-		for j in 3:
-			line(p+Vector2(474,24+j*7),p+Vector2(499,24+j*7),PALE,3)
-	else:
-		draw_rect(Rect2(p+Vector2(467,16),Vector2(45,30)),Color("99b3c6"),false,1.4)
-		label(p+Vector2(489,39),"ESC",21,PALE,true)
-	label(p+Vector2(521,40),"Brief",26)
+	if not game.paused and sim.outcome == "":
+		action_bar(Vector2(right-612,bottom-62))
 	if game.briefing:
 		briefing()
 	elif game.choosing:
@@ -269,6 +259,20 @@ func _draw():
 	if game.save_failed:
 		panel(Vector2(mid.x-200,size.y-84),400,52)
 		label(Vector2(mid.x,size.y-48),"Save failed · check storage",27,RED,true)
+
+func action_bar(p: Vector2):
+	panel(p,612,62)
+	key(p+Vector2(18,31),"quiet","Sneak",AQUA if sim.sneak else PALE)
+	var tool: String = sim.selected if sim.cooldown<=0 else countdown(sim.cooldown)+"s"
+	var locked: bool = sim.carrying or sim.scouting
+	key(p+Vector2(186,31),"decoy","Locked" if locked else tool,PALE if sim.cooldown<=0 and not locked else DIM)
+	if sim.id>1 and sim.can_swap_tool():
+		var tab:=p+Vector2(164,-47)
+		panel(tab,183,44)
+		key(tab+Vector2(14,22),"swap",sim.kit if sim.selected=="Decoy" else "Decoy",AQUA)
+	key(p+Vector2(315,31),"use","Cancel" if sim.aiming else "Use",YELLOW if sim.in_reach() or sim.aiming else PALE)
+	line(p+Vector2(443,14),p+Vector2(443,48),Color("446176"),1.5)
+	key(p+Vector2(459,31),"pause","Pause")
 
 func overlay_ring(pos: Vector2, r: float, tint: Color):
 	var pts := PackedVector2Array()
@@ -334,10 +338,14 @@ func menu():
 	label(p+Vector2(37,55),"COLD TRACE",43)
 	label(p+Vector2(578,51),"PAUSED",31,AQUA)
 	fit(p+Vector2(38,100),Campaign.FILES[sim.id-1].brief,27,666,YELLOW)
-	fit(p+Vector2(38,139),Layout.TOOLS[sim.special]+"  /  "+Layout.HELP[sim.special],25,666)
-	fit(p+Vector2(38,172),"Hold West or R1 to aim. Release to throw. South cancels." if pad else "Hold X to aim. Release to throw. Press E to cancel.",25,666)
+	var special := prompt("deploy")
+	if pad: special += " / " + prompt("deploy",true)
+	fit(p+Vector2(38,139),special+"   "+Layout.TOOLS[sim.special]+"  /  "+Layout.HELP[sim.special],25,666)
+	var aim := prompt("decoy")
+	if pad: aim += " or " + prompt("decoy",true)
+	fit(p+Vector2(38,172),"Hold %s to aim. Release to throw. Press %s to cancel."%[aim,prompt("use")],25,666)
 	var help := "Decoys draw guards within 9 m. Recharge takes 6 s."
-	var swap := "North" if pad else "Q"
+	var swap := prompt("swap")
 	if sim.kit=="Smoke": help=swap+" swaps tools. Smoke blocks sight for 4 s, but contact still counts."
 	if sim.kit=="Pulse": help=swap+" swaps tools. Pulse disables machines within 4 m for 6 s."
 	if sim.id>31: help=Campaign.FILES[sim.id-1].hazard+"    /    "+hazard_readout()
@@ -351,16 +359,19 @@ func menu():
 	if game.quality=="auto":
 		graphics += "  /  "+{"ultra":"Ultra","debug":"Debug","sw_playtest":"Software"}[game.active_quality]
 	var o: Dictionary = game.options
-	var values := ["","",graphics,str(o.music*10)+"%",str(o.effects*10)+"%","On" if o.mute else "Off","",""]
+	var values := ["","",graphics,str(o.music*10)+"%",str(o.effects*10)+"%","On" if o.mute else "Off",o.buttons,"",""]
 	for i in game.MENU.size():
-		var row := p+Vector2(28,300+i*48)
+		var row := p+Vector2(28,294+i*43)
 		var selected: bool = game.selection==i
 		if selected:
-			panel(row,682,44,AQUA)
-		label(row+Vector2(17,32),game.MENU[i],29,INK if selected else PALE)
+			panel(row,682,40,AQUA)
+		label(row+Vector2(17,29),game.MENU[i],29,INK if selected else PALE)
 		if values[i]!="":
-			label(row+Vector2(527,31),"<   "+values[i]+"   >",26,INK if selected else AQUA,true)
-	fit(p+Vector2(41,731),"Sneak behind a guard and press "+("South" if pad else "E")+" to subdue. Press again for ID.",25,662,DIM)
+			label(row+Vector2(527,28),"<   "+values[i]+"   >",26,INK if selected else AQUA,true)
+	var sneak := prompt("quiet")
+	if pad: sneak += " or " + prompt("quiet",true)
+	fit(p+Vector2(41,709),"Hold %s to sneak behind a guard. Press %s to subdue, again for ID."%[sneak,prompt("use")],24,662,DIM)
+	label(p+Vector2(370,746),"%s   Confirm       /       %s   Resume"%[prompt("use"),prompt(back_action())],25,AQUA,true)
 
 func debrief():
 	draw_rect(Rect2(Vector2.ZERO,size),Color("04142399"))
@@ -401,10 +412,12 @@ func debrief():
 		panel(banner,720,133)
 		label(banner+Vector2(34,35),"DISTRICT CLEAR   /   "+Layout.TOOLS[5+sim.district].to_upper()+" UNLOCKED",26,AQUA)
 		for j in 2: fit(banner+Vector2(35,75+j*33),Dossier.CODA[sim.district][j],26,650)
-	var retry:="Checkpoint" if sim.id>31 and not sim.checkpoint.is_empty() else "Retry mission"
-	key(p+Vector2(104 if clear else 267,353),0,next if clear else retry,color)
-	if clear: key(p+Vector2(474,353),1,"Retry",PALE)
-	label(p+Vector2(360,411),("Select" if pad else "Tab")+"   /   Mission select",24,DIM,true)
+	var checkpoint: bool = sim.id>31 and not sim.checkpoint.is_empty()
+	var retry:="Checkpoint" if checkpoint else "Retry mission"
+	var restart: bool = clear or checkpoint
+	key(p+Vector2(104 if restart else 267,353),"use",next if clear else retry,color)
+	if restart: key(p+Vector2(455,353),"quiet","Retry" if clear else "Restart",PALE)
+	label(p+Vector2(360,411),prompt("missions")+"   /   Mission select",24,DIM,true)
 
 func objective(p: Vector2):
 	var order: String = sim.task()[2]
@@ -413,7 +426,7 @@ func objective(p: Vector2):
 	for i in sim.tasks.size():
 		var w: float = 405.0/sim.tasks.size()
 		draw_rect(Rect2(p+Vector2(6+w*i,93),Vector2(w-4,4)),AQUA if i<sim.phase else (YELLOW if i==sim.phase else DIM))
-	if sim.outcome!="": return
+	if game.paused or sim.outcome!="": return
 	var hint := ""
 	if sim.id>31: hint=hazard_readout()
 	match sim.verb():
@@ -433,11 +446,13 @@ func objective(p: Vector2):
 		"start":
 			if sim.id==10: hint="Run the delivery · 14 s to pour"
 			elif sim.id>31: hint="Link within 22 s" if sim.id==35 else "Cast within 14 s"
-	if sim.id==3 and sim.verb()=="photo" and sim.mist<=0:
-		hint=("North to equip Smoke" if pad else "Q to equip Smoke") if sim.selected!="Smoke" else ("Tap West for cover" if pad else "Tap X for cover")
-	var required := "Pulse" if sim.verb()=="jam" else ("Decoy" if sim.verb() in ["bell","lure"] else "")
-	if not required.is_empty() and sim.selected!=required:
-		hint=("North" if pad else "Q")+"   /   Switch to "+required
+	if sim.can_swap_tool():
+		if sim.id==3 and sim.verb()=="photo" and sim.mist<=0:
+			if sim.selected!="Smoke": hint=prompt("swap")+" to equip Smoke"
+			elif sim.cooldown<=0: hint="Tap "+prompt("decoy")+" for cover"
+		var required := "Pulse" if sim.verb()=="jam" else ("Decoy" if sim.verb() in ["bell","lure"] else "")
+		if not required.is_empty() and sim.selected!=required:
+			hint=prompt("swap")+"   /   Switch to "+required
 	if not sim.aiming:
 		var reason: String = sim.requirement(sim.focus_target())
 		if reason not in ["","Far","Wait for light"]: hint=reason
@@ -526,8 +541,9 @@ func field_info(margin:float):
 		tint=YELLOW
 	else: tool+="   ×"+str(sim.stock)
 	var p:=Vector2(margin+245,size.y-88)
-	panel(p,237,62)
-	fit(p+Vector2(17,40),("R2" if pad else "F")+"   /   "+tool,26,210,tint)
+	if not game.paused and sim.outcome=="":
+		panel(p,237,62)
+		fit(p+Vector2(17,40),prompt("deploy")+"   /   "+tool,26,210,DIM if sim.aiming or sim.carrying else tint)
 	if sim.scouting:
 		draw_circle(project(sim.probe),21,AQUA,false,3)
 		overlay_ring(sim.probe,4*size.y/15.1,Color(AQUA,.4))
@@ -596,10 +612,10 @@ func directory():
 	label(origin+Vector2(0,430),"Expert   "+("Clear" if game.elite.has(id) else "–")+"      /      No radar   "+("Clear" if game.blind.has(id) else "–"),24,AQUA)
 	label(origin+Vector2(0,468),"Starting replaces the suspended attempt.",22,DIM)
 	line(p+Vector2(39,680),p+Vector2(1034,680),Color("305169"))
-	label(p+Vector2(536,722),"Left / Right   District      ·      Up / Down   Mission      ·      "+("East" if pad else "Esc")+"   Back",25,DIM,true)
-	key(p+Vector2(67,771),0,"Quick start")
-	key(p+Vector2(363,771),2,"Plan & read intel",YELLOW)
-	key(p+Vector2(706,771),3,"Story   /   %02d"%game.next_story(),AQUA)
+	label(p+Vector2(536,722),"Left / Right   District      ·      Up / Down   Mission      ·      "+prompt(back_action())+"   Back",25,DIM,true)
+	key(p+Vector2(67,771),"use","Quick start")
+	key(p+Vector2(363,771),"decoy","Plan & read intel",YELLOW)
+	key(p+Vector2(706,771),"swap","Story   /   %02d"%game.next_story(),AQUA)
 
 # Two angular, screen-printed portraits. Both use the courier's visor motif.
 func portrait(p:Vector2,handler:bool):
@@ -663,17 +679,22 @@ func briefing():
 		fit(q+Vector2(168,89),row[i],31,751)
 	var recovered:bool=game.evidence.has(id)
 	fit(p+Vector2(45,460),"INTEL   /   "+(row[2] if recovered else "Look for a white file on the radar. Read it here once recovered."),25,934,AQUA if recovered else DIM)
-	var values:=[Layout.TOOLS[game.equipment]+"   ×2","Expert" if game.difficulty else "Standard","Off" if game.dark else "On"]
-	for i in 3:
-		var q:=p+Vector2(44,486+50*i)
+	var values:=[Layout.TOOLS[game.equipment]+"   ×2","Expert" if game.difficulty else "Standard","Off" if game.dark else "On",game.options.buttons]
+	for i in values.size():
+		var q:=p+Vector2(44,480+46*i)
 		var active:bool=game.option_row==i
-		panel(q,940,46,AQUA if active else Color("123045"))
-		label(q+Vector2(21,32),["Special gear","Patrols","Radar"][i],27,INK if active else PALE)
+		panel(q,940,42,AQUA if active else Color("123045"))
+		label(q+Vector2(21,32),game.BRIEFING_ROWS[i],27,INK if active else PALE)
 		label(q+Vector2(724,32),"<     "+values[i]+"     >",27,INK if active else PALE,true)
-	var help:String=[("R2" if pad else "F")+"   /   "+Layout.HELP[game.equipment],"Expert adds side patrols on the first circuit and speeds up detection.","Turn radar off for a separate challenge mark. Scout restores it in flight."][game.option_row]
-	fit(p+Vector2(45,674),help,25,934,AQUA)
+	var help:String=[
+		prompt("deploy")+"   /   "+Layout.HELP[game.equipment],
+		"Expert adds side patrols on the first circuit and speeds up detection.",
+		"Turn radar off for a separate challenge mark. Scout restores it in flight.",
+		"If the letters are reversed, use left or right to change the prompts."
+	][game.option_row]
+	fit(p+Vector2(45,695),help,25,934,AQUA)
 	var gear:String="Decoy"+("  /  "+info.kit if info.kit!="" else "")
-	fit(p+Vector2(45,710),"Issued    "+gear+"       ·       Clear the district finale to unlock "+Layout.TOOLS[5+zone]+".",23,934,DIM)
-	key(p+Vector2(46,765),0,"Deploy",YELLOW)
-	label(p+Vector2(511,774),"Arrows   /   Adjust kit" if not pad else "D-pad   /   Adjust kit",26,PALE,true)
-	label(p+Vector2(866,774),"East   /   Back" if pad else "Esc   /   Back",26,PALE,true)
+	fit(p+Vector2(45,727),"Issued    "+gear+"       ·       Clear the district finale to unlock "+Layout.TOOLS[5+zone]+".",23,934,DIM)
+	key(p+Vector2(46,772),"use","Deploy",YELLOW)
+	label(p+Vector2(511,781),("D-pad or left stick" if pad else "Arrows")+"   /   Adjust",26,PALE,true)
+	key(p+Vector2(842,772),back_action(),"Back")

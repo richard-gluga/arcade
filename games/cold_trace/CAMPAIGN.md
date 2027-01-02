@@ -2,14 +2,16 @@
 
 [View the mission gallery](../../build/dist/cold-trace-campaign/index.html) · [Controls, builds and test notes](README.md)
 
-Choose any mission with **Select** or **Tab**. Left and right change districts. Up and down choose a mission. South or Enter starts a fresh attempt. Back out with East or Esc to keep the current run. Start also opens the pause menu with a Mission select row. On a clear, choose the next assignment with South or Enter. East or Shift retries. Quick play runs through the original numbered puzzles. North or Q in the directory continues Story. Story puts each district finale after its short missions, with its own saved position. Finishing a mission in free play keeps your Story place. West or X opens the loadout and intel for the highlighted mission. Select one of five starting tools or a reward you have earned.
+This guide uses the RG477V face letters. See the [controls table](README.md#controls) for Xbox lettering and keyboard alternatives. Change **Button labels** with left or right in the briefing or pause menu.
+
+Choose any mission with **Select** or **Tab**. Left and right change districts. Up and down choose a mission. B or Enter starts a fresh attempt. Back out with A or Esc to keep the current run. Start also opens the pause menu with a Mission select row. On a clear, choose the next assignment with B or Enter. A or Shift retries. Quick play runs through the original numbered puzzles. Press X on the handheld or Q on the keyboard to continue Story. Story puts each district finale after its short missions, with its own saved position. Finishing a mission in free play keeps your Story place. Press Y on the handheld or X on the keyboard to open the highlighted mission’s loadout and intel. Select one of five starting tools or a reward you have earned.
 
 ## Field notes
 
 - **Objectives.** The segments under the order track progress. The large amber diamond favors the closest target you can use. If none is usable, it points to the nearest one. A fraction means you can choose targets up to that quota. Used fixtures go dark or show a cyan tick.
 - **Observation.** Stay unseen and get a clear line to a subject within 6.2 m. For a gold officer, move within 4.2 m. The second ring lights up when a drone enters a terminal’s range, 5 m in Ghost Train and 2.65 m in Ice Witness. A light cycle offers 4.5 seconds in every eight. Night Bloom starts its first full cycle when you turn on the lamps.
 - **Distraction.** Aim the decoy into a marked ring to hit a bell. For a pressure plate, draw a human investigator onto the ring. Guards plan a path around cover to a strong sound. Footsteps only give them a bearing.
-- **Equipment.** Hold West or R1 to aim, release to throw, or press South to cancel. North or Q swaps between the decoy and the second tool when issued. Tap the throw button with Smoke equipped to cover your position. Steer to place it ahead. Smoke blocks vision across a 2 m radius for four seconds. Keep clear of physical contact. Pulse stops cameras and drones within 4 m for six seconds. In Blind Spots, each marked lens stays offline. Smoke and Pulse recharge in nine seconds, independently of the six-second decoy recharge.
+- **Equipment.** Hold Y or R1 to aim, release to throw, or press B to cancel. X or Q swaps between the decoy and the second tool when issued. Tap the throw button with Smoke equipped to cover your position. Steer to place it ahead. Smoke blocks vision across a 2 m radius for four seconds. Keep clear of physical contact. Pulse stops cameras and drones within 4 m for six seconds. In Blind Spots, each marked lens stays offline. Smoke and Pulse recharge in nine seconds, independently of the six-second decoy recharge.
 - **Power and signals.** A switch can interrupt local cameras, drones and gates. A second visit may restore power. For a timed pair, use the other terminal within 14 seconds. A lost window resets just the pair. To record or transmit, press Use once and stay hidden within reach for 2.1 seconds. Step away to cancel.
 - **Cargo.** A bulky load reduces both movement speeds to 68% and prevents throwing. Deliver it to the marked pad to free your hands. For cold samples and molten metal, use the source again if the 14-second delivery window closes.
 - **Opposition.** A glimpse makes a guard check the last bearing. Confirmed sightings trigger a nine-second radio search and call a response guard in the finales. A question mark means they are searching or investigating a sound. Rooftop guards look around as they turn. Array scouts vary the length of their stops. Gold officers carry passes. Purple lookouts turn in place. Machines ignore noise. A quiet exit needs an empty detection meter.
@@ -40,7 +42,7 @@ Expert sends relief patrols down side routes on the first circuit and raises det
 
 ## District finales
 
-Each operation makes a checkpoint after orders three and six once you are out of danger and back in control of Kit. If caught, South or Enter restores the last checkpoint, including gear and clocks. East or Shift restarts the whole mission. The new assignments preserve the original mission IDs for existing saves.
+Each operation makes a checkpoint after orders three and six once you are out of danger and back in control of Kit. If caught, B or Enter restores the last checkpoint, including gear and clocks. A or Shift restarts the whole mission. The new assignments preserve the original mission IDs for existing saves.
 
 | Story position | Finale | Field advice | Unlock |
 | --- | --- | --- | --- |

@@ -1,4 +1,5 @@
-import { bolt, enamel } from './actors.js';
+import { star, birds, flare } from './spectacle.js';
+import { bolt, enamel, cut } from './actors.js';
 import {
   actor,
   painter,
@@ -63,6 +64,31 @@ function building(g, x, y, width, train) {
       stroke(g, ink, 3, left + 4, 63, left + 58, 63);
       path(g, '#d0f7ff4a', left + 5, 52, left + 33, 52, left + 12, 106, left + 4, 106);
     } else {
+      const lit = j % 4 !== 2;
+      box(
+        g,
+        enamel(g, 51, 56, lit ? ['#ff9e44', '#ffdc83', '#a64e37'] : ['#1a2b4b', '#46546c', '#916359']),
+        left + 4,
+        51,
+        54,
+        56,
+        4,
+      );
+      if (lit) {
+        if (j % 3 === 1) {
+          oval(g, '#442534', left + 19, 89, 6, 9);
+          box(g, '#442534', left + 10, 97, 17, 10, 4);
+        }
+        glow(g, left + 29, 74, 51);
+      }
+      for (const side of [-1, 1]) {
+        g.save();
+        g.translate(left + 31 + 27 * side, 51);
+        g.scale(-side, 1);
+        cut(g, '#631935b0', 'M0 0H18Q14 21 3 31L9 55H0Z');
+        stroke(g, gold, 2, 0, 33, 5, 32);
+        g.restore();
+      }
       box(g, '#453341', left + 28, 50, 5, 58);
       box(g, '#453341', left + 3, 70, 55, 5);
       box(g, '#cc7b4f', left - 4, 111, 70, 8);
@@ -287,6 +313,20 @@ export function rooftops(
     const zoom = mode === 'pull' ? smooth(age / 0.52) : 0;
     g.save();
     g.translate(0, rise * zoom);
+    const clock = reduced ? 0 : road / 270;
+    box(g, enamel(g, 0, ground, ['#13144091', '#d2796b17', '#fab77140']), -1400, -800, 3600, ground + 800);
+    birds(g, 773 - ((clock * 45) % 1180), 87, clock, 7);
+    for (let i = -2; i <= 3; i++) {
+      const u = i * 345 - ((clock * 38) % 345);
+      stroke(g, ink, 3, u, ground - 130, u, ground - 245);
+      stroke(g, ink, 2, u - 16, ground - 227, u + 19, ground - 227);
+      g.beginPath();
+      g.moveTo(u, ground - 227);
+      g.quadraticCurveTo(u + 159, ground - 143, u + 345, ground - 227);
+      g.stroke();
+      glow(g, u, ground - 245, 17);
+      star(g, u, ground - 245, 5);
+    }
     if (train && (type === 'express' || mode === 'start')) express(g, runner + dist * 2.35, 221);
     else if (!train) {
       const travel = reduced ? 0 : road * 0.24;
@@ -297,6 +337,17 @@ export function rooftops(
         box(g, '#172035ec', x, y, 137, 530);
         box(g, '#342934', x + 93, y, 44, 530);
         box(g, '#142338', x + 22, y - 54, 15, 46);
+        for (let i = 0; i < 6; i++) {
+          const age = (i / 6 + clock * 0.28) % 1;
+          oval(
+            g,
+            'rgba(238,210,196,' + 0.23 * (1 - age) + ')',
+            x + 30 - age * 60 + Math.sin(age * 10) * 7,
+            y - 60 - age * 69,
+            6 + age * 9,
+            8 + age * 10,
+          );
+        }
         box(g, '#423243', x + 18, y - 55, 22, 6);
         path(g, '#1b2338', x - 5, y, x + 40, y - 42, x + 96, y - 42, x + 142, y);
         path(g, '#30334a', x + 40, y - 42, x + 96, y - 42, x + 84, y, x - 5, y);
@@ -381,6 +432,21 @@ export function rooftops(
     const x = runner + (mode === 'finish' ? age * 413 : 0) + (reach ? zoom * 48 - 21 : 0);
     if (!gap || x < edge || x > edge + gap)
       oval(g, '#04122599', x, ground - (x > edge ? rise : 0), 33 - 13 * jump, 6);
+    if (!reduced && mode === 'run') {
+      if (air) flare(g, x - (0.92 - air) * 217, ground - 12, (0.92 - air) * 2.4, 73);
+      else
+        for (let i = 0; i < 8; i++) {
+          const p = (i / 8 + clock * 3) % 1;
+          oval(
+            g,
+            'rgba(252,199,123,' + 0.68 * (1 - p) + ')',
+            x - 15 - p * 92,
+            ground - p * (7 + 4 * (i % 4)),
+            4 + 3 * p,
+            1.6 + p,
+          );
+        }
+    }
     actor(g, x, y, {
       phase: elapsed * 14,
       run: mode === 'run' || mode === 'finish' ? 1 : 0,

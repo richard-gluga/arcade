@@ -3,7 +3,7 @@ extends SceneTree
 var game
 var dest := OS.get_environment("CAPTURE_DIR")
 var prefix: String
-var cases: Array = ["opening","handheld","sneak","alert","aim","grid","archive","boat","pause","result"]
+var cases: Array = ["opening","handheld","briefing","xbox","directory","sneak","alert","aim","grid","archive","boat","pause","result"]
 
 func _initialize():
 	call_deferred("capture")
@@ -27,6 +27,7 @@ func capture():
 	if dest.is_empty(): dest = "/tmp"
 	DirAccess.make_dir_recursive_absolute(dest)
 	game = preload("res://mission.tscn").instantiate()
+	game.handheld = true
 	root.add_child(game)
 	game.frozen = true
 	if game.quality == "auto" and not game.desktop_preview and not OS.get_cmdline_user_args().has("--quality=auto"):
@@ -34,12 +35,23 @@ func capture():
 		game.apply_quality()
 	if OS.has_environment("CASES"):
 		cases = OS.get_environment("CASES").split(",")
-	game.mix.score.stop()
+	game.mix.stop_all()
+	game.hud.pad = false
 	prefix = "%s/%s-%s-"%[dest,int(root.size.x),game.active_quality]
 	var sim = game.sim
 	await shot("opening")
 	game.hud.pad = true
 	await shot("handheld")
+	game.directory()
+	game.prepare(true)
+	await shot("briefing")
+	game.option_row = game.BRIEFING_ROWS.find("Button labels")
+	game.navigate(1)
+	await shot("xbox")
+	game.navigate(0)
+	game.toggle_directory()
+	await shot("directory")
+	game.toggle_directory()
 	game.hud.pad = false
 	sim.player = Vector2(5.5,12.94)
 	sim.sneak = true
@@ -66,10 +78,15 @@ func capture():
 	sim.player = Vector2(20.4,20.65)
 	await shot("boat")
 	game.paused = true
-	game.selection = 2
+	game.selection = game.MENU.find("Button labels")
 	await shot("pause")
 	game.paused = false
 	game.sim = preload("res://tests/route.gd").new().trace()
 	game.best = game.sim.time
 	await shot("result")
+	game.mix.stop_all()
+	for voice in game.mix.voices: voice.stop()
+	await create_timer(.2).timeout
+	game.free()
+	await process_frame
 	quit()

@@ -35,6 +35,14 @@ The shell examples below are local commands. Community PRs should include game-n
 2. Run `./run.sh --headless --import` first and fail immediately if stderr/stdout contains `SCRIPT ERROR` or `^ERROR:`.
 3. Seed RNGs deterministically, run headless gameplay scenarios (`--headless --audio-driver Dummy --script res://tests/check.gd` for Godot, or `node --check` + `node --test` for `web-static`), assert invariants (physics, UI bounds, save `validate`/`merge` round-trips and monotonic personal-best records, pause/resume), and print a clear pass marker.
 
+### Controller prompts
+
+For gamepad titles, test the path from input event to action and displayed prompt. Use an expected table independent of the game's resolver. See the [RG477V reference](../device-rg477v/references/hardware-specs-and-controls.md#button-prompts) and [Cold Trace tests](../../games/cold_trace/tests/check.gd).
+
+1. Start from a clean handheld profile before any key press and from an older save. Check all four face buttons in both layouts, keyboard fallback, the return to gamepad, saved preferences and ignored drift or system events.
+2. Feed press, hold and release events through the real bindings, including a nonzero pad slot. Check gameplay and menu outcomes for the advertised buttons, D-pad, stick, Start, Select and shoulders. Where triggers are used, cover axis thresholds, Android digital events and both reports in one pull. A single pull must fire a one-shot action once.
+3. Inspect the opening screen, playable HUD, context hints, pause/help and results with the handheld layout explicitly selected at both aspect ratios. Check the longest labels and alternate layout. Record actual device, controller mode and views checked. Mark physical verification pending until someone presses the indicated buttons on the hardware.
+
 ## 3. Capturing Accurate Multi-Tier Visual Reviews
 
 - **Capture screenshots separately from timed benchmark runs** so GPU readback and PNG/WebP encoding never skew frame-time percentiles.

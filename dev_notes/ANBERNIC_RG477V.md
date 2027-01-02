@@ -125,6 +125,7 @@ The panel uses landscape coordinates (`window/handheld/orientation=0`). These vi
 4. **Handle Anbernic's Xbox vs. Nintendo Face-Button Toggle**
    * Anbernic's Android Quick Settings lets users flip between **Nintendo layout** (`B` = South, `A` = East, `Y` = West, `X` = North) and **Xbox layout** (`A` = South, `B` = East, `X` = West, `Y` = North).
    * Always bind gameplay actions by **physical diamond position** (`JOY_BUTTON_A` = South, `JOY_BUTTON_B` = East, `JOY_BUTTON_X` = West, `JOY_BUTTON_Y` = North) and pair every action with intuitive **Linux Desktop Keyboard** bindings (`Arrows`/`WASD`, `Space`, `Z`/`X`/`C`, `Enter`, `Esc`) so every game can be playtested locally via `./games/<slug>/run.sh`.
+   * Resolve every on-screen prompt from the action and active layout using the [button table and Android trigger notes](../skills/device-rg477v/references/hardware-specs-and-controls.md#button-prompts). Show RG477V lettering from the first screen and let the player change labels if the pairs are reversed. Run the [controller checks](../skills/test-and-profile/SKILL.md#controller-prompts) before reporting support.
 
 5. **Touchscreen, 6-Axis Gyro & Tactile Haptics**
    * **Touchscreen = Optional Convenience Only:** Thumbs rest below the screen during handheld play; never force mid-action touch taps when hands are on physical controls, though touch is great for menus, deckbuilders, level editors, and puzzle selection.

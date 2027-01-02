@@ -4,8 +4,24 @@
   "title": "Cold Trace",
   "tagline": "Isometric tactical stealth across 36 winter missions in five harbor districts.",
   "description": "Play as Kit Vale, a courier officially lost at sea, following radio leads from the Blue Freight docks to an offshore ice prison. Features 36 isometric stealth assignments across five districts, patrol sightline cones, lures, relays, checkpoints, and crisp 4:3 handheld framing.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "changelog": [
+    {
+      "version": "2.1.0",
+      "date": "2026-12-30",
+      "changes": [
+        "A new Pier 09 score gives way to pursuit drums and a quieter search rhythm when you slip out of sight.",
+        "Hear which side a patrol is on, when you've been spotted and when the search ends."
+      ]
+    },
+    {
+      "version": "2.0.1",
+      "date": "2026-12-30",
+      "changes": [
+        "See RG477V button letters throughout the game and switch to Xbox lettering in the briefing or pause menu.",
+        "Fixed special gear activation on Android controllers that send R2 as a digital button."
+      ]
+    },
     {
       "version": "2.0.0",
       "date": "2026-12-25",
@@ -103,7 +119,9 @@
   "ai_disclosure": {
     "tools": [
       "Gemini",
-      "Antigravity"
+      "Antigravity",
+      "Codex",
+      "Sound"
     ],
     "scope": [
       "code",
@@ -114,7 +132,7 @@
       "writing",
       "testing"
     ],
-    "notes": "Mission layouts, isometric shaders, guard AI, audio synthesis, and automated route verification built with AI assistance."
+    "notes": "Mission layouts, isometric shaders, guard AI and automated route verification built with AI assistance. Sound generated original music and effects for the adaptive mix."
   },
   "media": {
     "icon": "icon.svg",

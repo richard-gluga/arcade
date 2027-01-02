@@ -1,3 +1,4 @@
+import { overture, frontPage } from './overture.js';
 import { newStory, chapters, currentScene, advanceStory } from './serial.js';
 import { episode } from './episode.js';
 import { passage } from './passage.js';
@@ -67,6 +68,7 @@ try {
       matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
 } catch {}
+overture($('home'));
 let travelEpoch = 0;
 let shortcut = null;
 const stage = createStage({
@@ -345,7 +347,11 @@ function renderDialog() {
     sheet.innerHTML = renderGuideDialog(state, d.locId || state.loc, d.feedback || '');
   else if (d.type === 'casebook') sheet.innerHTML = renderCasebookDialog(state);
   else if (d.type === 'passport') sheet.innerHTML = renderPassportDialog(state);
-  else if (d.type === 'finale') sheet.innerHTML = renderVictory(state);
+  else if (d.type === 'finale') {
+    sheet.innerHTML = renderVictory(state);
+    const print = sheet.querySelector('.press-photo canvas');
+    if (print) frontPage(print, state.intel.story);
+  }
   else if (d.type === 'help') sheet.innerHTML = renderHelpDialog();
   else if (d.type === 'hint') sheet.innerHTML = renderHintDialog(state);
   else if (d.type === 'settings') {

@@ -24,6 +24,7 @@ func run():
 		return
 	DirAccess.make_dir_recursive_absolute(dest)
 	game=preload("res://mission.tscn").instantiate()
+	game.handheld = true
 	root.add_child(game)
 	game.frozen=true
 	game.mix.stop_all()
@@ -48,6 +49,10 @@ func run():
 		await shot("smoke")
 	if OS.has_environment("RELEASE_VIEWS"):
 		await release_views()
+	# Mission switches restart district audio even in a frozen capture.
+	game.mix.stop_all()
+	for voice in game.mix.voices: voice.stop()
+	await create_timer(.2).timeout
 	game.free()
 	await process_frame
 	quit(int(failed))

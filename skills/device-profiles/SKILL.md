@@ -2,8 +2,8 @@
 name: device-profiles
 description: >-
   Guides multi-device game adaptation across handhelds, phones, browsers, and
-  desktops, and documents how to register new hardware profiles under
-  schemas/devices/<id>.json with a companion skill. Activate when targeting
+  desktops, including controller prompts and new hardware profiles under
+  schemas/devices/ with a companion skill. Activate when targeting
   android-arm64, supporting multiple aspect ratios/inputs, or adding a new
   target device (such as Retroid, Odin, Steam Deck, or Linux SBC handhelds).
 ---
@@ -29,7 +29,8 @@ The storefront separates **platforms** (`android`, `web`, `linux-x86_64`, `linux
    - Never hardcode HUD anchors solely to the top-left `(0, 0)` pixel without accounting for viewport width changes or mobile screen cutouts.
 2. **Input Capability Adaptation:**
    - Do **not** list `"android-arm64"` or `"web-mobile"` as `"verified"` for touch-only phones unless the game actually provides touch controls or explicitly states external gamepad usage in `devices[].notes` and `controls.primary: "gamepad"`.
-   - Adapt button prompt glyphs dynamically between Keyboard, Xbox (`A/B/X/Y`), and Nintendo (`B/A/Y/X`) layouts.
+   - Track input source separately from controller lettering. Use the target profile for first-launch prompts, then switch on a bound key or button press or intentional stick/trigger motion. Ignore releases, key repeats, system keys and drift. Restore the chosen pad labels when switching back from keyboard.
+   - For `abxy-switchable` handhelds, use the [RG477V button table](../device-rg477v/references/hardware-specs-and-controls.md#button-prompts). Keep a saved label choice when the controller mode cannot be reliably detected.
 3. **Honest Verification Status (`manifest.devices[].status`):**
    - `"verified"`: Tested directly on that physical device or browser target at sustained gameplay speed.
    - `"supported"`: Built and resolution/renderer-tested in desktop previews, with physical device measurement still pending.

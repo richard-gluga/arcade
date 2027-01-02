@@ -6,6 +6,7 @@ func run():
 		return
 	DirAccess.make_dir_recursive_absolute(dest)
 	game=preload("res://mission.tscn").instantiate()
+	game.handheld = true
 	root.add_child(game)
 	game.frozen=true
 	game.hud.pad=true
