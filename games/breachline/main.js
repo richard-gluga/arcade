@@ -1,5 +1,6 @@
 import { createGameSaves, createGameScores } from '../../sdk/arcade-sdk.js'
-import { initial, validate, merge, settle } from './progress.js'
+import { study, projects, branchStart, projectReady, costOf } from './vault.js'
+import { initial, validate, merge, settle, upgrade } from './progress.js'
 import { view, clamp, min, hypot } from './math.js'
 import { renderer } from './scene.js'
 import { battle, tick, choose } from './battle.js'
@@ -37,11 +38,11 @@ const saves = createGameSaves({
   validate,
   merge,
   onIdentity({ snapshot }) {
-    if (!game && validate(snapshot)) app.s = snapshot
+    if (!game && validate(snapshot)) app.s = upgrade(snapshot)
   },
   onApply(s) {
     if (validate(s) && !game) {
-      app.s = s
+      app.s = upgrade(s)
       drawPage()
     }
   },
@@ -180,7 +181,7 @@ function back() {
 }
 function deploy(training = false) {
   if (!available(app.s, app.id)) {
-    toast('Clear an adjoining sector first')
+    toast(app.id >= 16 ? 'Check the site requirements in the briefing' : 'Clear an adjoining sector first')
     return
   }
   if (!engine()) return
@@ -240,6 +241,51 @@ function command(action) {
         .catch(() => toast('Fullscreen unavailable in this player'))
     return
   }
+  if (key === 'research') {
+    if (app.page === 'result') command('map')
+    app.lab =
+      app.page === 'home'
+        ? s.protocol >= 0 && s.protocol < 6
+          ? Math.floor(s.protocol / 2)
+          : 0
+        : missions[app.id].f
+    go('research')
+    return
+  }
+  if (key === 'labtab') app.lab = n
+  if (key === 'study') {
+    if (!projectReady(s, n)) {
+      toast('Complete the listed operation first')
+      return
+    }
+    if (!study(s, n)) {
+      toast(
+        s.research.includes(n) ? 'Mount this weapon in Strike bay' : 'Need ' + costOf(s, n) + ' blueprints',
+      )
+      return
+    }
+    checkpoint()
+    toast(
+      projects[n].name +
+        (projects[n].weapon !== undefined
+          ? ' ready in Strike bay'
+          : s.protocol === n
+            ? ' active'
+            : ' offline'),
+    )
+  }
+  if (key === 'sites' || key === 'campaign') {
+    const f = key === 'sites' ? n : missions[app.id].f
+    const base = branchStart(f)
+    const picks = [base, base + 1, base + 2]
+    app.id =
+      key === 'campaign' ? f * 5 : (picks.find((id) => available(s, id) && !s.wins.includes(id)) ?? base)
+    app.threat = []
+    game = app.g = null
+    stack = [{ page: 'home', tab: 0 }]
+    go('map', false)
+    return
+  }
   if (key === 'training') {
     app.id = 0
     return deploy(true)
@@ -256,14 +302,21 @@ function command(action) {
   }
   if (key === 'map' || key === 'tide' || key === 'next') {
     if (key === 'tide') app.id = 15
-    else if (key === 'next' && app.id < 14) {
+    else if (key === 'next' && app.id >= 16) {
+      if (app.id < 24 && available(s, app.id + 1)) app.id++
+    } else if (key === 'next' && app.id < 14) {
       const next = missions.findIndex(
         (m, i) => i > app.id && i < 15 && available(s, i) && !s.wins.includes(i),
       )
       if (next >= 0) app.id = next
-    } else if (app.page === 'home' && (!available(s, app.id) || app.id === 15))
-      app.id = s.wins.length ? Math.min(14, Math.max(...s.wins) + 1) : 0
-    if (!available(s, app.id)) app.id = 0
+    } else if (
+      app.page === 'home' &&
+      (!available(s, app.id) || app.id >= 15 || (app.id === 0 && s.wins.includes(0)))
+    ) {
+      const done = s.wins.filter((i) => i < 15)
+      app.id = done.length ? Math.min(14, Math.max(...done) + 1) : 0
+    }
+    if (app.id < 15 && !available(s, app.id)) app.id = 0
     game = app.g = null
     app.threat = []
     stack = [{ page: 'home', tab: 0 }]
@@ -325,6 +378,10 @@ function command(action) {
   }
   if (key === 'hull') {
     if (!s.owned.includes(n)) {
+      if (n >= 7) {
+        toast('Recover this chassis in the classified Black Site')
+        return
+      }
       if (s.credits < hulls[n].price) {
         toast('Insufficient credits')
         return
@@ -367,7 +424,7 @@ function command(action) {
         return
       }
       if (option.price < 0) {
-        toast('Defeat a rival ace to recover this prototype')
+        toast(n >= 14 ? 'Develop this weapon in Research' : 'Defeat a rival ace to recover this prototype')
         return
       }
       if (option.price) {
@@ -453,7 +510,8 @@ function frame(now) {
         g.flyby = Math.max(0, g.flyby - min(dt, 0.08))
         const t = 1 - g.flyby / 5.5,
           a = t * t * (3 - 2 * t)
-        const focus = g.boss || g.intel || g.trucks[0] || g.home || g.zones?.[0] || g.main
+        const focus =
+          g.prize || g.nodes?.[0] || g.boss || g.intel || g.trucks[0] || g.home || g.zones?.[0] || g.main
         const pan = view(
           w,
           h,

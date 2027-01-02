@@ -14,6 +14,8 @@ The orthographic camera holds the hull near centre. At 1280 × 960 keep the midd
 
 Use original, instanced 3D geometry for all playable subjects, jointed weapons and articulated legs. Build the Vanguard around a long sloped glacis, low swept turret, a single dominant cannon, exposed road wheels and recessed optics. Keep its paint chipped at edges and split large surfaces with inset panels, maintenance hatches and field gear. Read the enemy through swept, dark armor and lit sensor strips. Stage the same meshes up close on a floodlit maintenance deck. Blend detailed local materials over a seeded terrain map. Aim for 60 FPS, with a performance setting that reduces scene resolution while preserving native instruments, warnings, aim and contact shadows. Check the gate approach and fuel chain in both formats.
 
+For Black Sites, keep the gold order diamond in the pilot’s sight line. Four low lamps mark a drive-through objective. Reserve violet for cipher cases and show the same color on radar. Reveal the chassis first through a cyan plan view on the research screen. Distinguish the four separated track pods and plow, swept skimmer nacelles and articulated four-legged drone carrier at combat zoom. Reuse the actual chassis and weapons in the garage, on patrol and during the recovery fights.
+
 ## Launch
 
 Serve the repository root with `python3 -m http.server 8000` and open [Breachline](http://127.0.0.1:8000/games/breachline/). Use a modern browser with WebGL 2 and hardware acceleration enabled. The source game uses the public arcade SDK two directories above it. The local release copy in `build/dist/Breachline.html` embeds the modules, fonts, artwork, score and licenses for direct offline play.
@@ -54,6 +56,20 @@ Each theater opens with one sector, splits into two routes, then converges on a 
 - Switch vehicles, weapons, actives and modules in Strike Bay. Every build must fit tonnage, reactor and thermal caps. Weapon mastery unlocks mod slots at ranks three and seven. Exotic mounts come from ace and boss bounties. Each set of three medals unlocks another finish until all five are available.
 - Black Box Eject keeps all pilot XP, blueprints, scouted landmarks, mastery progress and 70% of salvaged credits. Progress is checkpointed after settlement and loadout changes. Esc pauses a live sortie in memory. Eject through the pause menu before closing the tab to retain the run's rewards. The standalone file and arcade site use their own browser storage. Browsers that block storage can still play for the current session.
 
+## Black Sites and research
+
+There are 15 campaign sectors, nine optional Black Sites and the endless Iron Tide. Clear Breaker Pass for the first branch. Each later branch opens after clearing the first sector in that theater or recovering the previous prototype. Open **Black Sites** on the main menu or campaign map.
+
+| Theater | Field assignments | Research |
+| --- | --- | --- |
+| Iron | Rescue three rail crews and sabotage a forge | Heat sink and the heavy Rivet gun |
+| Obsidian | Intercept transmissions and race a fuel clock | Ghost relay and the light Razor fan |
+| Aegis | Ground lightning and attack a shielded port | Flux loop and the Gravity well for medium or utility sockets |
+
+- Read the cipher clue in either field briefing. Drive through the violet case and finish or eject. The case is retained even on a loss. Clear both field assignments to access the classified mission. Disable its prototype, then hold at the wreck to earn a permanent chassis.
+- First clears grant two bonus blueprints. Develop a weapon or protocol in **Research**. One protocol applies to all three equipped vehicles. Switching between developed protocols is free. Recover all three prototypes to claim Phoenix.
+- Select **Strike bay → Change chassis** to deploy a captured vehicle. Use **Armament** to install developed weapons. All ten chassis and seventeen weapons use the existing budgets and mastery rules.
+
 ## Implementation
 
 The browser version uses JavaScript and a purpose-built orthographic WebGL 2 renderer. The simulation runs in 1/60-second steps. A grid search routes ground units around intact structures and water, and rebuilds after structures fall. Each campaign sector has a road plan, deployment points, terrain and mission-specific landmarks. The game generates the meshes and terrain layout locally and loads the material atlas from the game bundle. It uses no remote assets, third-party analytics, billing or ads.
@@ -61,6 +77,7 @@ The browser version uses JavaScript and a purpose-built orthographic WebGL 2 ren
 | File | Responsibility |
 | --- | --- |
 | `data.js`, `field.js`, `sectors.js` | Vehicle and equipment tables, map construction, route search and deployment |
+| `vault.js`, `blacksites.js` | Campaign branches, research requirements, objective interactions and prototype encounters |
 | `battle.js`, `combat.js`, `operations.js` | Steering, abilities, enemy simulation, hacking, damage and objectives |
 | `gpu.js`, `lighting.js` | Instanced drawing, shadow maps, material response, contact shading and antialiasing |
 | `meshes.js`, `armor.js`, `scene.js` | Mesh generation, vehicle assemblies, fortifications, water, vegetation and road markings |
@@ -78,6 +95,14 @@ Full quality renders extra samples up to 1.55 times the canvas dimensions, with 
 Sound generated the 96-second instrumental score from a brief for an urgent industrial breakbeat, analog bass, strings, low brass, metallic drums and quieter stealth passages. The browser copy has short entry and exit fades. Weapon, engine, alarm and interface effects use local Web Audio synthesis. Barlow and Barlow Condensed come from the repository's bundled fonts under the [SIL Open Font License](assets/Barlow-OFL-LICENSE.txt).
 
 Sound also generated three original 48-second instrumental cues for the Directorate, the Lattice and high-pressure combat, plus 15 spoken lines for Kestrel. The original theme plays in the menus and Obsidian theater. The mix ducks music during transmissions and crossfades during combat. Radio captions stay visible when speech is disabled.
+
+## Play checks • 1.4.0 • 2027-01-02
+
+The 40 automated tests include legacy record upgrades, save merges, cipher persistence, research costs, loadouts, new weapons, vehicle abilities, objective completion and failure conditions. Old saves retain their sector and equipment indices. Iron Tide remains at index 15.
+
+Desktop Chromium checks covered the nine new briefings, opening views and combat HUD at 1280 × 960 Full. A scripted keyboard run at 1366 × 768 Auto cleared Breaker Pass and Last Freight, collected a cipher, researched Heat sink and restored the progress on reload. A completed test profile exercised the full lab, three prototype loadouts and reloading. Simulated touch checks used 390 × 800 and 720 × 326 frames.
+
+Driving and firing in Nine Lives at 1280 × 960 averaged 60 FPS over 240 frames per quality after a one-second warm-up. Full and Auto used native resolution, Performance used an 858 × 643 scene canvas. Median, p99 and worst intervals were 16.7, 16.8 and 16.8 ms in each run. Full, Performance and Auto had 145, 148 and 147 intervals above 16.67 ms, with longest streaks of five, four and four. None exceeded 20 ms. These short samples do not measure physical handheld performance or establish human difficulty.
 
 ## Play checks • 1.3.0 • 2027-01-02
 

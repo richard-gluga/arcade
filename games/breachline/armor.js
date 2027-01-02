@@ -93,6 +93,33 @@ export function armory(part, root) {
     part(18, x, y, z + h - 0.046, 0.035, 0.035, 0.064, bolt)
   }
   function gun(w, y, dye, kick = 0, z = 0.08) {
+    if (w === 14) {
+      shaft(1.36 - kick, y, z, 2.82, 0.41, black)
+      for (let j = 0; j < 6; j++)
+        shaft(0.7 + j * 0.32 - kick, y, z, 0.24, 0.59 - j * 0.035, j === 3 ? dye : steel)
+      for (const i of sides) part(5, 1.9 - kick, y + i * 0.18, z + 0.18, 1.72, 0.065, 0.09, 0xff642a, 0, 1)
+      shaft(2.71 - kick, y, z, 0.52, 0.58, iron)
+      shaft(2.98 - kick, y, z, 0.05, 0.42, 0xff9431, 1)
+      shaft(3.02 - kick, y, z, 0.05, 0.27, black)
+      return
+    }
+    if (w === 15) {
+      part(5, 0.83, y, z, 1.28, 0.59, 0.44, steel)
+      for (let j = -2; j <= 2; j++) {
+        part(5, 1.6 - kick, y + j * 0.143, z, 1.03, 0.12, 0.23, iron, j * 0.07)
+        part(5, 2.13 - kick, y + j * 0.177, z, 0.06, 0.095, 0.14, 0xff79d3, 0, 0.85)
+      }
+      return
+    }
+    if (w === 16) {
+      shaft(0.73, y, z, 0.85, 0.67, iron)
+      for (const i of sides) {
+        part(5, 1.5, y + i * 0.305, z, 1.53, 0.27, 0.38, dye, i * 0.11)
+        part(5, 1.71, y + i * 0.195, z + 0.18, 0.96, 0.09, 0.11, 0x59faff, 0, 1)
+      }
+      part(12, 1.78, y, z, 0.48, 0.48, 0.48, 0x908aff, 0, 1)
+      return
+    }
     if ([2, 6, 7, 13].includes(w)) {
       const heavy = w === 7 || w === 13
       part(5, 0.33, y, z, 0.66, 0.46, 0.48, iron)
@@ -234,8 +261,7 @@ export function armory(part, root) {
         )
       }
     }
-    if (close)
-      for (let j = -10; j <= 10; j++) part(0, (j + phase) * 0.17, y, 0.064, 0.143, 0.8, 0.107, iron)
+    if (close) for (let j = -10; j <= 10; j++) part(0, (j + phase) * 0.17, y, 0.064, 0.143, 0.8, 0.107, iron)
     part(5, -0.036, y, 0.952, 4.25, 0.846, 0.196, black)
     for (let j = -2; j <= 2; j++) {
       let x = j * 0.809
@@ -337,7 +363,7 @@ export function armory(part, root) {
   }
   function walker(o, dye, body, legs, time) {
     for (let j = 0; j < legs; j++) {
-      const a = (tau * j) / legs + PI / 2,
+      const a = (tau * j) / legs + (legs === 4 ? PI / 4 : PI / 2),
         x = cos(a),
         y = sin(a)
       const stride = min(0.57, hypot(o.vx, o.vy) * 0.11),
@@ -529,14 +555,83 @@ export function armory(part, root) {
     lamp(fly ? 2.474 : 2.021, 0, 1.072, 0.668)
     return 0.34
   }
+  function ram(o, dye, body) {
+    const phase = (o.x * cos(o.a) + o.y * sin(o.a)) / 0.31
+    part(7, 0, 0, 0.75, 4.69, 2.3, 1.16, iron)
+    part(8, 0, 0, 1.28, 4.63, 2.37, 0.55, body)
+    for (const i of sides) {
+      for (const j of sides) {
+        const x = j * 1.24,
+          y = 1.39 * i
+        part(9, x, y, 0.61, 2.22, 1.15, 0.95, rubber, 0, 0, 1)
+        for (let n = -1; n <= 1; n++) wheel(x + n * 0.69, y + i * 0.44, 0.5, 0.79, 0.26, i, dye)
+        part(7, x, y, 1.14, 2.32, 1.11, 0.66, body)
+        part(5, x, y + i * 0.3, 1.51, 1.99, 0.18, 0.09, dye)
+        for (let n = -2; n <= 2; n++)
+          part(0, x + (n + (phase % 1) * 0.36) * 0.32, y, 1.526, 0.15, 0.41, 0.046, iron)
+      }
+      // Angled hydraulic blades and a recessed pair of shock emitters.
+      part(7, 2.54, i * 0.97, 0.71, 0.43, 2.16, 1.23, steel, i * 0.26)
+      part(5, 2.62, i * 0.97, 1.31, 0.42, 2.14, 0.17, dye, i * 0.26)
+      for (let n = 0; n < 4; n++)
+        part(5, 2.9 - n * 0.12, i * (0.3 + n * 0.48), 0.62, 0.17, 0.28, 1.01, black, i * 0.26)
+      shaft(2.32, i * 0.72, 1.44, 0.97, 0.46, black)
+      shaft(2.83, i * 0.72, 1.44, 0.08, 0.29, lens, 1)
+      fan(-1.75, i * 0.51, 1.59, 0.41, steel, phase * 0.38)
+    }
+    return 1.72
+  }
+  function nightjar(o, dye, body, time) {
+    const z = 0.57 + sin(time * 3.8) * 0.055
+    part(8, 0.25, 0, z, 4.37, 1.58, 0.74, iron)
+    part(8, 0.67, 0, z + 0.29, 3.48, 1.43, 0.53, body)
+    part(10, 1.32, 0, z + 0.52, 1.37, 0.87, 0.42, glass, 0, -6)
+    for (const i of sides) {
+      part(5, -0.48, i * 1.01, z + 0.23, 1.41, 1.96, 0.29, dye, -i * 0.67)
+      part(8, -0.71, i * 1.62, z, 3.92, 0.83, 0.83, body, -i * 0.24)
+      part(8, -1.15, i * 1.74, z + 0.32, 2.64, 0.65, 0.39, iron, -i * 0.24)
+      part(5, -1.37, i * 1.8, z + 0.53, 1.88, 0.16, 0.09, lens, -i * 0.24, 0.9)
+      fan(0.22, i * 1.34, z + 0.4, 0.78, steel, time * 8 * i)
+      part(5, 1.35, i * 1.13, z + 0.04, 1.65, 0.19, 0.16, body, -i * 0.24)
+      part(5, 1.65, i * 1.04, z + 0.145, 0.72, 0.13, 0.06, dye, -i * 0.24)
+      for (const [x, d, c] of [
+        [-2.41, 0.71, iron],
+        [-2.64, 0.56, black],
+        [-2.7, 0.41, lens],
+      ])
+        shaft(x, i * 2.04, z, 0.21, d, c, c === lens ? 1 : 0)
+    }
+    return z + 0.79
+  }
+  function seraph(o, dye, body, time) {
+    const z = walker(o, dye, body, 4, time)
+    for (const i of sides) {
+      part(7, -0.71, i * 1.69, 2.72, 2.06, 0.73, 0.65, steel, i * 0.15)
+      part(8, -1.14, i * 1.76, 3.06, 1.94, 0.73, 0.48, dye, i * 0.15)
+      fan(-0.91, i * 1.73, 3.41, 0.74, iron, time * 7)
+      for (let j = 0; j < 3; j++) part(5, 0.22 + j * 0.28, i * 1.52, 2.71, 0.17, 0.14, 0.42, lens, 0, 1)
+    }
+    return z + 0.15
+  }
   function mobile(o, dye, body, model, time) {
+    if (o.kind !== 'player' && o.hull === undefined) {
+      if (model === 7) return car(o, dye, body, 7)
+      if (model === 8) model = 10
+    }
     if (model === 0 || model === 6) return tank(o, dye, body, model === 6, time)
     const airborne = model === 3 || model === 5
-    const z = airborne
-      ? aircraft(o, dye, body, model === 5, time)
-      : model === 4 || model === 8
-        ? walker(o, dye, body, model === 4 ? 2 : 6, time)
-        : car(o, dye, body, model)
+    const z =
+      model === 7
+        ? ram(o, dye, body)
+        : model === 8
+          ? nightjar(o, dye, body, time)
+          : model === 9
+            ? seraph(o, dye, body, time)
+            : airborne
+              ? aircraft(o, dye, body, model === 5, time)
+              : model === 4 || model === 10
+                ? walker(o, dye, body, model === 4 ? 2 : 6, time)
+                : car(o, dye, body, model)
     if (!z) return
     const k = o.scale || 1
     root(o.x, o.y, (o.z || 0) + k * z, o.t, k * (airborne ? 0.83 : 0.922), o.flash > 0)

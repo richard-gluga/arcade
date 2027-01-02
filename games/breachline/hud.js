@@ -4,7 +4,8 @@ import { names } from './field.js'
 import { plume, detonation } from './clouds.js'
 import { lesson, calls } from './operations.js'
 import { dispatches, regions } from './sectors.js'
-import { hidden } from './combat.js'
+import { siteCode, projects } from './vault.js'
+import { hidden, protectedTarget } from './combat.js'
 const amber = '#ffba28',
   white = '#fff8e9',
   cyan = '#60eaf4',
@@ -120,7 +121,21 @@ export function hud(ctx, v, g, input) {
   }
   for (const o of g.warnings) {
     const [x, y] = P(o),
-      c = o.team === 1 ? cyan : red
+      c = o.team === 1 ? (o.w === 16 ? '#c99bff' : cyan) : red
+    if (o.w === 16) {
+      for (let i = 0; i < 8; i++) {
+        const a = (i * PI) / 4 + o.time * 5,
+          r = scale * o.r * (0.23 + (0.74 * o.time) / o.total)
+        line(
+          x + cos(a) * r,
+          y + sin(a) * r * v.tilt,
+          x + cos(a - 0.65) * r * 0.64,
+          y + sin(a - 0.65) * r * v.tilt * 0.64,
+          c,
+          3 * u,
+        )
+      }
+    }
     ring(x, y, o.r * scale, c, 3 * u, 1, v.tilt)
     ring(x, y, (o.r * scale * o.time) / o.total, c, 2 * u, 1, v.tilt)
     line(x - 10, y, x + 10, y, c)
@@ -130,6 +145,25 @@ export function hud(ctx, v, g, input) {
         [x1, y1] = P(o.from)
       glow(x * (1 - f) + x1 * f, y * (1 - f) + y1 * f - 10 * scale * sin(f * PI), scale * 0.63, white, amber)
     }
+  }
+  if (g.nodes) {
+    for (const n of g.nodes) {
+      if (n.done || g.mode === 'recover') continue
+      const [x, y] = P(n)
+      ring(x, y, n.r * scale, n.cool ? muted : g.target === n ? amber : cyan, 2 * u, 1, v.tilt)
+      if (n.progress > 0) ring(x, y, n.r * scale * 0.89, white, 5 * u, clamp(n.progress), v.tilt)
+    }
+    if (g.cache?.visible && !g.foundCipher) {
+      const [x, y] = P(g.cache)
+      ring(x, y, scale * 2.15, '#ee89ff', 3 * u, 1, v.tilt)
+      ctx.save()
+      ctx.scale(u, u)
+      tag('CIPHER', x / u, y / u - 70, '#ee89ff')
+      ctx.restore()
+    }
+    if (g.wreck) ring(...P(g.wreck), scale * 4.8, cyan, u * 5, clamp(g.wreck.progress), v.tilt)
+    for (const o of [g.prize, g.main])
+      if (o && protectedTarget(g, o)) ring(...P(o), scale * (o.r + 1.1), cyan, u * 3, 1, 0.88)
   }
   const [gx, gy] = P({ ...p, z: 0 })
   ring(gx, gy, scale * 2.36, g.cloak ? cyan : '#ffe297ad', 1.8 * u, 1, v.tilt)
@@ -160,6 +194,7 @@ export function hud(ctx, v, g, input) {
   for (let o of g.units) {
     if (o.hp <= 0 || o === p || dist(o, p) > g.range || hidden(g, o)) continue
     const [x, y] = P({ ...o, z: (o.z || 0) + (o.building ? 5.2 : o === g.boss ? 5 : 2.6) })
+    if (o.kind === 'prototype' && o.fake) continue
     if (!o.team) {
       if (o.kind === 'mine' || o.kind === 'gridmine') ring(...P(o), scale * 0.87, red, 2 * u)
       continue
@@ -190,7 +225,18 @@ export function hud(ctx, v, g, input) {
   }
   for (const b of g.shots) {
     let [x, y] = P(b),
-      c = b.team === 1 ? (g.tier === 3 ? '#fff35c' : b.w === 3 ? '#7bff5f' : amber) : red
+      c =
+        b.team === 1
+          ? g.tier === 3
+            ? '#fff35c'
+            : b.w === 15
+              ? '#ff92c9'
+              : b.w === 14
+                ? '#ff8226'
+                : b.w === 3
+                  ? '#7bff5f'
+                  : amber
+          : red
     const tail = P({ ...b, x: b.x - b.vx * 0.047, y: b.y - b.vy * 0.047 })
     line(x, y, ...tail, c + '75', 6.4 * u)
     line(x, y, ...tail, c, 2.97 * u)
@@ -291,7 +337,9 @@ export function hud(ctx, v, g, input) {
   text(
     g.drill
       ? 'TRAINING   /   ' + g.drill + ' OF 8'
-      : (g.id === 15 ? '∞' : digits(g.id + 1)) + '    /    ' + missions[g.id].name.toUpperCase(),
+      : (g.id === 15 ? '∞' : g.site ? siteCode(g.id) : digits(g.id + 1)) +
+          '    /    ' +
+          missions[g.id].name.toUpperCase(),
     inset + 17,
     top + 28,
     20,
@@ -341,6 +389,9 @@ export function hud(ctx, v, g, input) {
       rect(x - r, y - r, r * 2, r * 2, o.team === -1 ? red : o.team === 1 ? cyan : muted)
     }
   }
+  if (g.cache?.visible && !g.foundCipher) ring(...map(g.cache), 5, '#ee89ff', 3)
+  if (g.nodes && g.mode !== 'recover')
+    for (const n of g.nodes) if (!n.done) ring(...map(n), 3, n.cool ? muted : cyan, 2)
   let [x, y] = map(p)
   ring(x, y, (g.range * (m - 14)) / 112, '#92aeac96', 1)
   ring(x, y, 3, white, 3)
@@ -353,6 +404,7 @@ export function hud(ctx, v, g, input) {
     let [a, b] = P(g.target)
     if (g.drill && (g.drill === 1 || g.drill === 8))
       ring(a / u, b / u, (scale * (g.drill === 1 ? 3.3 : 4.5)) / u, amber, 4, 1, v.tilt)
+    if (g.nodes && dist(p, g.target) < 4.9) b -= u * 62
     if (g.target === g.pads[0] && dist(p, g.target) < 5) b -= u * 65
     a /= u
     b /= u
@@ -479,6 +531,11 @@ export function hud(ctx, v, g, input) {
       )
       rect(x - width / 2 + 7, y + 28, ((width - 14) * g.health[j]) / hulls[id].hp, 4, cyan)
     })
+  }
+  if (g.save.protocol >= 0 && !short && !small && !touch) {
+    const title = g.phoenix ? 'PHOENIX  /  USED' : projects[g.save.protocol].name.toUpperCase()
+    panel(start, base - 129, Math.min(width, 150), 28)
+    text(title, start + 12, base - 109, 16, g.phoenix ? muted : cyan, 'Narrow')
   }
   if (g.hacking) ring(px / u, py / u, 63, cyan, 4, g.hacking)
   if (g.p.hp < g.p.max * 0.3) {

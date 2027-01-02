@@ -1,6 +1,6 @@
 import { hypot, clamp, dist } from './math.js'
 import { letters } from './menu.js'
-import { nearest, hidden } from './combat.js'
+import { nearest, hidden, protectedTarget } from './combat.js'
 
 // Keep the selected contact through short changes in distance. A deliberate
 // cycle moves through the other on-screen enemies in order of proximity.
@@ -9,6 +9,7 @@ export function laptopTarget(g, view, current, cycle = false) {
   const contacts = []
   for (const u of g.units) {
     if (u.team !== -1 || u.hp <= 0 || dist(p, u) > Math.min(29, g.range) || hidden(g, u)) continue
+    if (protectedTarget(g, u)) continue
     if (g.drill && u === g.gate) continue
     if (
       u === g.intel ||
@@ -23,7 +24,7 @@ export function laptopTarget(g, view, current, cycle = false) {
     // Destructible barricades can be breached. A cliff will absorb every shell.
     if (
       !p.air &&
-      g.hull !== 4 &&
+      ![4, 9].includes(g.hull) &&
       g.cliffs.some((rock) => {
         const dx = u.x - p.x,
           dy = u.y - p.y
@@ -32,12 +33,15 @@ export function laptopTarget(g, view, current, cycle = false) {
       })
     )
       continue
-    if (u === current && !cycle) return u
+    if (u === current && !cycle && !g.site) return u
     contacts.push(u)
   }
   if (!contacts.length) return null
   contacts.sort((a, b) => dist(p, a) - a.r - (dist(p, b) - b.r))
   if (!cycle) {
+    // A shield drone or the exposed hub gets priority during a short attack window.
+    if (g.site && contacts.includes(g.target)) return g.target
+    if (g.site && contacts.includes(current)) return current
     const live = contacts.filter(
       (u) => !u.building || u === g.target || ['tower', 'pill', 'aa', 'prism', 'spire'].includes(u.kind),
     )

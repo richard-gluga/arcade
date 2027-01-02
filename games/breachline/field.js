@@ -1,3 +1,4 @@
+import { sites, aceWeapon } from './vault.js'
 import { layOut } from './sectors.js'
 import { sin, cos, dist, clamp, random, min, abs, floor, PI } from './math.js'
 import { missions, factions, doctrine, hulls } from './data.js'
@@ -117,16 +118,18 @@ export function mount(g, index) {
     h = hulls[id],
     kit = g.save.kits[id],
     p = g.p
+  if (g.wings) for (const wing of g.wings) if (wing) wing.hp = 0
+  g.wings = null
   g.slot = index
   g.hull = id
   g.paint = kit.paint
   g.kit = kit
   p.hp = g.health[index]
   p.max = h.hp
-  p.scale = [1, 0.73, 0.95, 0.9, 1.05, 0.94, 1.36][id]
+  p.scale = [1, 0.73, 0.95, 0.9, 1.05, 0.94, 1.36, 1.13, 0.88, 1.02][id]
   p.r = p.scale * 1.4
   p.air = id === 5
-  p.z = p.air ? 3.3 : id === 3 ? 0.4 : 0
+  p.z = p.air ? 3.3 : [3, 8].includes(id) ? 0.4 : 0
   p.shield = g.shields[index]
   p.weapons = kit.guns
   g.light &&= id === 1 || id === 2
@@ -161,6 +164,7 @@ export function field(save, id = 0, mods = [], first = 0, wave = 1) {
     rand,
     f,
     mode: m.mode,
+    site: sites[id - 16],
     bay,
     kit: null,
     shots: [],
@@ -197,7 +201,7 @@ export function field(save, id = 0, mods = [], first = 0, wave = 1) {
     xp: 0,
     kills: 0,
     profile: [0, 0, 0, 0],
-    usage: Array(14).fill(0),
+    usage: save.mastery.map(() => 0),
     loot: [],
     light: true,
     trees: save.trees,
@@ -271,7 +275,8 @@ export function field(save, id = 0, mods = [], first = 0, wave = 1) {
   })
   g.p = spawn('player', 34, 88, 480, 1.45, 1, { t: -PI / 2 })
   mount(g, first)
-  const regional = (effect) => save.wins.some((n) => missions[n].effect === effect && n < id && id - n <= 3)
+  const regional = (effect) =>
+    id < 15 && save.wins.some((n) => missions[n].effect === effect && n < id && id - n <= 3)
   g.noAir = regional('air')
   g.noArmor = regional('armor')
   const fort = (kind, x, y, hp = 160, r = 2.15) => spawn(kind, x, y, hp * (f === 0 ? 1.14 : 1), r, -1)
@@ -453,13 +458,13 @@ export function field(save, id = 0, mods = [], first = 0, wave = 1) {
       unit(roster[j], x, y, -1, j === 1 ? { patrol: at(x - 13, y), origin: at(x, y) } : {})
     }
   }
-  if (id % 5 >= 1 && id !== 15 && save.aces[f] !== 15) {
+  if (id % 5 >= 1 && id < 15 && save.aces[f] !== 15) {
     let prototype = save.aces[f] > 0 ? 380 : 305
     g.ace = unit('ace', 65, 31, -1, {
       max: prototype,
       hp: prototype,
       name: factions[f][2],
-      resist: save.aces[f] - 1,
+      resist: aceWeapon(save.aces[f]),
       air: f === 2,
       z: f === 2 ? 2 : 0,
       speed: 6,

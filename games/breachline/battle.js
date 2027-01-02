@@ -1,3 +1,4 @@
+import { startSite, siteMission } from './blacksites.js'
 import { exercise, opening, award, bossPhase, dispatch, situation } from './operations.js'
 import { sin, cos, dist, angle, turn, clamp, min, max, hypot, PI, tau, floor } from './math.js'
 import { hulls, missions } from './data.js'
@@ -22,6 +23,7 @@ import {
 } from './combat.js'
 export function battle(save, id, mods, first, wave) {
   const g = field(save, id, mods, first, wave)
+  startSite(g)
   g.salvo = []
   g.scenery = scenery(g)
   g.invuln = 2
@@ -38,6 +40,7 @@ export function hack(g, o, drone = false) {
     return
   }
   g.hacks++
+  if (!drone && g.save.protocol === 2 && !g.core) g.cloak = Math.max(5, g.cloak)
   if (!drone && !o.rewarded) {
     award(g, 'override' + Math.min(3, g.hacks), 'System override', 200)
     o.rewarded = true
@@ -124,8 +127,8 @@ function move(g, o, dx, dy, air = false) {
         if (u.team < 0) g.cloak = 0
         if (
           u.kind === 'crate' ||
-          (u.kind === 'wall' && ([0, 6].includes(g.hull) || g.kit.parts[0] === 1)) ||
-          (u.soft && [0, 2, 4, 6].includes(g.hull))
+          (u.kind === 'wall' && ([0, 6, 7].includes(g.hull) || g.kit.parts[0] === 1)) ||
+          (u.soft && [0, 2, 4, 6, 7, 9].includes(g.hull))
         ) {
           destroy(g, u)
           if (u.soft) momentum(g, 4)
@@ -141,7 +144,7 @@ function move(g, o, dx, dy, air = false) {
           hit(g, u, 75 * (g.trees[0] === 4 ? 2 : 1), 1, 1, o)
           g.boost = 0
         }
-        if (u.kind === 'wall' && g.hull === 4) continue
+        if (u.kind === 'wall' && [4, 9].includes(g.hull)) continue
       }
       if ((!u.solid && !p && u.team !== o.team) || u.soft || u.kind === 'crate') continue
       if (p && !g.save.prefs.assist && u.solid) return
@@ -158,7 +161,7 @@ function pilot(g, i, dt) {
   const p = g.p,
     h = hulls[g.hull],
     kit = g.kit,
-    hover = g.hull === 3
+    hover = [3, 8].includes(g.hull)
   for (let k of [
     'boost',
     'scan',
@@ -213,7 +216,7 @@ function pilot(g, i, dt) {
     (kit.parts[2] === 10 || kit.parts[2] === 9 ? 0.85 : 1) *
     (water ? 0.29 : 1) *
     (p.emp ? 0.27 : g.boost ? 2.25 : g.slow && !g.over ? 0.56 : 1)
-  const heavy = [0, 2, 6].includes(g.hull)
+  const heavy = [0, 2, 6, 7].includes(g.hull)
   const reversing = p.vx * cos(dir) + p.vy * sin(dir) < -1
   const blend = 1 - Math.exp(-dt * (heavy ? (reversing ? 3.1 : throttle ? 5 : 4.4) : hover ? 6 : 7))
   const oldSpeed = hypot(p.vx, p.vy)
@@ -228,7 +231,7 @@ function pilot(g, i, dt) {
     : 0
   move(g, p, p.vx * dt, p.vy * dt, p.air || g.jump > 0)
   // Keep the visual tread history independent of projectile and AI timers.
-  if (!water && [0, 6].includes(g.hull)) {
+  if (!water && [0, 6, 7].includes(g.hull)) {
     const marks = (g.imprints ??= []),
       last = marks.at(-1)
     if (!last || dist(last, p) > 0.274) {
@@ -244,6 +247,25 @@ function pilot(g, i, dt) {
     fx(g, hover ? 'wake' : 'dust', at(p.x - 1.65 * cos(p.a), p.y - 1.65 * sin(p.a)), 0.7, { z: 0.4 })
   if (g.tier >= 2 && g.time - g.last > 5) repair(p, dt * 6)
   if (hover && g.time - g.last > 3) p.shield = min(160, p.shield + dt * 19)
+  // The carrier can lose escorts. Each berth has a separate rebuild timer.
+  if (g.hull === 9) {
+    g.wings ??= [null, null]
+    for (const j of [0, 1]) {
+      const wing = g.wings[j]
+      if (!wing || (!wing.hp && (wing.rebuild -= dt) <= 0)) {
+        g.wings[j] = g.unit('drone', p.x, p.y, 1, {
+          sentry: true,
+          side: j ? 1 : -1,
+          rebuild: 11,
+          scale: 0.49,
+        })
+        fx(g, 'pulse', p, 0.32, { r: 3 })
+      }
+      const drone = g.wings[j]
+      drone.x = p.x + cos(g.time * 1.8) * 3.3 * drone.side
+      drone.y = p.y + sin(g.time * 1.8) * 3.3 * drone.side
+    }
+  }
   if (g.hull === 2) {
     if ((g.nextAPC -= dt) < 0) {
       g.spawn('pill', p.x - 2.6 * cos(p.a), p.y - 2.6 * sin(p.a), 130, 1, 1, {
@@ -281,7 +303,7 @@ function pilot(g, i, dt) {
   if (near && i.hack && !p.emp) {
     if (g.ace && g.ace.resist >= 0 && g.f === 1 && on(g.ace) && dist(g.ace, p) < 15) g.jam = 1
     g.hacking +=
-      (dt * ([1, 2].includes(g.hull) ? 2 : 1) * (g.trees[1] ? 1.45 : 1)) /
+      (dt * ([1, 2, 8].includes(g.hull) ? 2 : 1) * (g.trees[1] ? 1.45 : 1)) /
       (g.counter === 2 || g.jam ? 5 : 2.6)
     if (g.hacking >= 1) {
       hack(g, near)
@@ -392,7 +414,7 @@ function ai(g, o, dt) {
   }
   if (!t || t.hp <= 0) {
     if (!o.building) {
-      if (ally) navigate(g, o, p, dt, 5)
+      if (ally && !o.sentry) navigate(g, o, p, dt, 5)
       else if (o.escort && g.trucks[0]?.hp > 0) navigate(g, o, g.trucks[0], dt, 4)
       else if (o.patrol) {
         if (dist(o, o.patrol) < 2.5) [o.origin, o.patrol] = [o.patrol, o.origin]
@@ -403,7 +425,7 @@ function ai(g, o, dt) {
   }
   let range = k === 'flame' || k === 'scorch' ? 8 : o.soft ? 11 : k === 'siege' ? 26 : o.building ? 18 : 15
   const d = dist(o, t)
-  if (!o.building) {
+  if (!o.building && !o.sentry) {
     if (k === 'tank' && o.hp < o.max * 0.4 && g.depotRepair && on(g.depotRepair)) {
       navigate(g, o, g.depotRepair, dt, 4)
       if (dist(o, g.depotRepair) < 5) repair(o, dt * 28)
@@ -441,6 +463,7 @@ function ai(g, o, dt) {
       sapper: 3,
       mirage: 6,
     }[k] ?? 1
+  if (o === g.prize) w = 14 + g.f
   if (o === g.ace) w = g.f === 1 ? 10 : o.resist < 0 ? 4 : g.f === 2 ? 11 : p.air || g.counter === 3 ? 5 : 7
   if (o === g.boss && g.stageUntil > g.time) return
   if (o === g.boss) w = g.f === 2 ? 6 : g.f === 1 ? 10 : 1
@@ -452,6 +475,7 @@ function ai(g, o, dt) {
   }
   o.charge = false
   let power = ally ? 0.76 : w === 0 ? 0.94 : w === 9 || w === 10 ? 2.2 : w === 5 ? 0.62 : 0.21
+  if (o === g.prize) power = g.f === 1 ? 0.39 : 0.4
   if (k === 'aa' || k === 'sam') power *= t.air ? 2.4 : 0.47
   if (k === 'prism') {
     let nodes = g.units.filter((u) => u !== o && u.kind === k && on(u))
@@ -514,14 +538,14 @@ function passive(g, o, dt) {
     if (g.mods.includes(1) || (k === 'relay' && g.power)) repair(o, dt * 3)
   }
   if (k === 'crystal' && d < 3.4) {
-    if (g.kit.parts[1] === 7 || g.hull === 3) repair(p, dt * 22)
+    if (g.kit.parts[1] === 7 || [3, 8].includes(g.hull)) repair(p, dt * 22)
     else if (!p.air) {
       p.hp -= dt * 9
       g.lastSource = 'Crystal radiation'
     }
     p.shield = min(160, p.shield + dt * 15)
   }
-  if ((k === 'mine' || k === 'gridmine') && d < 1.65 && !p.air && g.hull !== 3 && !g.jump) {
+  if ((k === 'mine' || k === 'gridmine') && d < 1.65 && !p.air && ![3, 8].includes(g.hull) && !g.jump) {
     if (k === 'gridmine') stun(g, p)
     if (g.kit.parts[0] !== 1) hit(g, p, 65, -1, 8, o)
     destroy(g, o)
@@ -593,6 +617,7 @@ export function choose(g, n) {
       'usage',
       'loot',
       'second',
+      'phoenix',
       'light',
     ])
       next[key] = g[key]
@@ -616,6 +641,10 @@ function mission(g, dt) {
   g.order = missions[g.id].goal
   g.target = g.main
   g.detail = ''
+  if (g.site) {
+    won = siteMission(g, dt)
+    lost = !!g.failure
+  }
   if (m === 'siege') won = opening(g, dt)
   if (m === 'clock') {
     if (g.power) g.clock -= dt
@@ -728,22 +757,33 @@ function mission(g, dt) {
       else g.choice = true
     }
   }
+  if (p.hp <= 0 && g.save.protocol === 6 && !g.phoenix) {
+    g.phoenix = true
+    p.hp = p.max * 0.42
+    p.dead = false
+    g.health[g.slot] = p.hp
+    p.shield = 80
+    g.invuln = 3
+    fx(g, 'pulse', p, 1, { r: 10 })
+    notify(g, 'Phoenix  /  Hull restored')
+  }
   if (lost || p.hp <= 0) {
     g.end = 'lost'
     g.reason =
       p.hp <= 0
         ? 'Hull breached  ·  ' + (g.lastSource || 'Enemy fire')
-        : m === 'intel'
-          ? 'Base lockdown'
-          : m === 'clock'
-            ? 'Weapon launched'
-            : m === 'hold'
-              ? 'Relay lost'
-              : m === 'scrap'
-                ? 'Resource race lost'
-                : m === 'escort'
-                  ? 'Convoy lost'
-                  : 'Target escaped'
+        : g.failure ||
+          (m === 'intel'
+            ? 'Base lockdown'
+            : m === 'clock'
+              ? 'Weapon launched'
+              : m === 'hold'
+                ? 'Relay lost'
+                : m === 'scrap'
+                  ? 'Resource race lost'
+                  : m === 'escort'
+                    ? 'Convoy lost'
+                    : 'Target escaped')
   } else if (won) g.end = 'won'
 }
 export function tick(g, i, dt) {

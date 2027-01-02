@@ -3,9 +3,20 @@
   "id": "breachline",
   "title": "Breachline",
   "tagline": "Breach a fortress, hijack its defenses and call down a new vehicle mid-battle.",
-  "description": "Command one vehicle at a time in a 3D isometric war. Load three chassis into your orbital strike bay, then fight across 15 connected sectors. Steal cores, ambush convoys, overload power grids and hunt rival aces. Salvage and reconnaissance survive defeat. Customize seven vehicles, pursue medals and prototype weapons, or test your nerve in the endless Iron Tide gauntlet.\n\nTry Training on the campaign map to practice driving, hacking and calling in a new hull. Drive with WASD or the arrows. On a laptop, tap R for automatic primary fire, K for secondary fire and L to cycle targets. Click either mouse button to take over aiming. Hold F to hack, use Q and E for abilities and Space to boost. Gamepad and touch controls are also available.",
-  "version": "1.3.0",
+  "description": "Command one vehicle at a time in a 3D isometric war. Load three chassis into your orbital strike bay, then tackle 24 missions across three theaters. Steal cores, ambush convoys and hunt rival aces. Clear Breaker Pass to open Black Sites. Recover field ciphers to reveal secret missions and capture prototype vehicles. Spend blueprints in Research, customize ten chassis and seventeen weapons, or test yourself in the endless Iron Tide gauntlet.\n\nTry Training on the campaign map to practice driving, hacking and calling in a new hull. Drive with WASD or the arrows. On a laptop, tap R for automatic primary fire, K for secondary fire and L to cycle targets. Click either mouse button to take over aiming. Hold F to hack, use Q and E for abilities and Space to boost. Gamepad and touch controls are also available.",
+  "version": "1.4.0",
   "changelog": [
+    {
+      "version": "1.4.0",
+      "date": "2027-01-02",
+      "changes": [
+        "Explore nine new Black Sites across Iron, Obsidian and Aegis. Clear Breaker Pass to start the first assignment.",
+        "Evacuate rail crews, sabotage a forge, record enemy signals, race through fuel gates, redirect lightning and breach a shielded port.",
+        "Find violet field ciphers and clear both assignments in a theater to reveal a classified mission. Capture and deploy three prototype vehicles.",
+        "Research the Rivet gun, Razor fan and Gravity well. Choose one of four protocols for your whole strike bay.",
+        "Keep existing campaign wins, medals, equipment, weapon mastery and Iron Tide records."
+      ]
+    },
     {
       "version": "1.3.0",
       "date": "2027-01-02",
