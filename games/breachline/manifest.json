@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "id": "breachline",
+  "title": "Breachline",
+  "tagline": "Breach a fortress, hijack its defenses and call down a new vehicle mid-battle.",
+  "description": "Command one vehicle at a time in a 3D isometric war. Load three chassis into your orbital strike bay, then fight across 15 connected sectors. Steal cores, ambush convoys, overload power grids and hunt rival aces. Salvage and reconnaissance survive defeat. Customize seven vehicles, pursue medals and prototype weapons, or test your nerve in the endless Iron Tide gauntlet.\n\nDrive with WASD or the arrows. On a laptop, tap R for automatic primary fire, K for secondary fire and L to cycle targets. Click either mouse button to take over aiming. Hold F to hack, use Q and E for abilities and Space to boost. Gamepad and touch controls are also available.",
+  "version": "1.2.0",
+  "changelog": [
+    {
+      "version": "1.2.0",
+      "date": "2027-01-02",
+      "changes": [
+        "Drive without the trackpad. Tap R to toggle automatic primary fire, use J and K to fire manually and press L to cycle targets.",
+        "See your target and auto fire status on the HUD. Automatic fire pauses while cloaked or hacking."
+      ]
+    },
+    {
+      "version": "1.1.0",
+      "date": "2027-01-02",
+      "changes": [
+        "Inspect all seven rebuilt chassis in Strike Bay and see individual mounts recoil in combat.",
+        "Fight through textured mountain passes, industrial bases and waterways with new lighting, shadows, smoke and track marks."
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "date": "2027-01-02",
+      "changes": [
+        "Launch the 15-sector campaign or fight endless waves in Iron Tide.",
+        "Equip seven chassis, hack enemy bases and swap vehicles at captured landing zones."
+      ]
+    }
+  ],
+  "created_at": "2027-01-02T04:30:00Z",
+  "license": "MIT",
+  "authors": ["Open Slop Arcade"],
+  "tier": "sandbox",
+  "engine": { "type": "web-static", "version": "es2022", "entry": "index.html", "renderer": "webgl2" },
+  "platforms": ["web"],
+  "devices": [
+    {
+      "profile": "web-desktop",
+      "status": "supported",
+      "fps_target": 60,
+      "aspect_ratios": ["4:3", "16:9", "responsive"]
+    },
+    {
+      "profile": "web-mobile",
+      "status": "supported",
+      "fps_target": 60,
+      "aspect_ratios": ["responsive"],
+      "notes": "Touch controls. Landscape recommended. WebGL 2 required."
+    }
+  ],
+  "controls": {
+    "primary": "keyboard",
+    "supported": ["keyboard", "mouse", "gamepad", "touch"],
+    "players": { "min": 1, "max": 1, "modes": ["solo"] }
+  },
+  "categories": ["action", "strategy", "shooter"],
+  "tags": ["3d", "isometric", "tanks", "tactical", "campaign", "vehicle-combat", "offline"],
+  "monetization": { "price_usd": 0, "ads": false, "iap": false, "dlc": false },
+  "permissions": { "network": false },
+  "ai_disclosure": {
+    "tools": ["Codex", "ImageGen", "Sound"],
+    "scope": [
+      "code",
+      "shaders",
+      "2d-art",
+      "3d-models",
+      "music",
+      "sfx",
+      "level-design",
+      "writing",
+      "testing"
+    ],
+    "prompts_doc": "README.md",
+    "notes": "Original generated key art, material atlas and instrumental score. Authored procedural geometry, WebGL shaders and synthesized effects."
+  },
+  "media": {
+    "icon": "icon.svg",
+    "cover": "store/cover.webp",
+    "screenshots": [
+      "store/screen_1.webp",
+      "store/screen_2.webp",
+      "store/screen_3.webp",
+      "store/screen_4.webp",
+      "store/screen_5.webp"
+    ]
+  },
+  "testing": {
+    "run_command": "python3 -m http.server 8000",
+    "check_command": "node --test games/breachline/tests/*.test.js"
+  },
+  "cloud": {
+    "saves": { "slots": ["progress"], "max_bytes": 49152 },
+    "leaderboards": [
+      {
+        "id": "high_score",
+        "label": "Best sortie",
+        "field": "highScore",
+        "max_value": 1000000000,
+        "unit": "points",
+        "primary": true
+      }
+    ]
+  }
+}
