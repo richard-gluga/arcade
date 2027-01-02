@@ -9,6 +9,14 @@ export function laptopTarget(g, view, current, cycle = false) {
   const contacts = []
   for (const u of g.units) {
     if (u.team !== -1 || u.hp <= 0 || dist(p, u) > Math.min(29, g.range) || hidden(g, u)) continue
+    if (g.drill && u === g.gate) continue
+    if (
+      u === g.intel ||
+      u === g.depot ||
+      (u === g.main && (g.mode === 'heist' || (g.mode === 'siege' && !g.breached)))
+    )
+      continue
+    if (u.timer > 0 || (u === g.boss && g.stageUntil > g.time)) continue
     if (u === g.boss && g.wards.some((ward) => ward.hp > 0)) continue
     const [x, y] = view.project(u)
     if (x < 0 || y < 0 || x > view.w || y > view.h) continue
@@ -29,7 +37,12 @@ export function laptopTarget(g, view, current, cycle = false) {
   }
   if (!contacts.length) return null
   contacts.sort((a, b) => dist(p, a) - a.r - (dist(p, b) - b.r))
-  if (!cycle) return contacts[0]
+  if (!cycle) {
+    const live = contacts.filter(
+      (u) => !u.building || u === g.target || ['tower', 'pill', 'aa', 'prism', 'spire'].includes(u.kind),
+    )
+    return live[0] || (g.mode === 'siege' && !g.breached ? null : contacts[0])
+  }
   return contacts[(contacts.indexOf(current) + 1) % contacts.length]
 }
 

@@ -5,7 +5,7 @@ import { initial, validate, merge, settle } from '../progress.js'
 import { available, missions, hulls, weapons, rank, doctrine, fits } from '../data.js'
 import { shoot, armor, hit, hidden, destroy, nearest, activate } from '../combat.js'
 import { dist, angle, view } from '../math.js'
-import { gamepadState } from '../controls.js'
+import { gamepadState, laptopTarget } from '../controls.js'
 import { candidate, letters } from '../menu.js'
 import { wet } from '../field.js'
 
@@ -66,32 +66,58 @@ test('drive, tank steering, traverse and frontal, flank and rear impacts', () =>
     assert.equal(g.p.max - g.p.hp, d)
   }
 })
-test('a complete outpost run via driving and firing, with zero scripted damage', () => {
-  const g = create(),
+function outpost(stealth) {
+  const g = battle(initial(), 0, [], stealth ? 1 : 0),
     p = g.p
-  const route = [
-    [34, 64],
-    [43, 54],
-    [55, 60],
-    [76, 65],
-    [76, 38],
-    [76, 26],
+  const path = [
+    [34, 74],
+    [32, 74],
+    [34, 66],
+    [49, 64],
+    [44, 55],
+    [48, 60],
+    [76, 64],
+    [76, 41],
+    [76, 29],
   ].map(([x, y]) => ({ x, y }))
-  let index = 0
+  let index = 0,
+    lock = null
   for (let j = 0; j < 7200 && !g.end; j++) {
-    const pos = route[index] || g.main
-    if (dist(p, pos) < 3) index++
-    const aim = nearest(g, p, 23, (u) => u.team === -1 && !hidden(g, u)) || g.main
-    const a = angle(p, pos) + 0.6435
-    const go = dist(p, pos) > 3 && !(aim !== g.main && dist(p, aim) < 12 && dist(p, aim) > 6)
-    step(g, 1, {
-      x: go ? Math.cos(a) : 0,
-      y: go ? Math.sin(a) : 0,
-      aim,
-      fire: dist(p, aim) < 25,
-      alt: g.heat < 60 && dist(p, aim) < 18,
-    })
+    const point = path[index] || g.main,
+      go = dist(p, point) > 1.1
+    const waiting =
+      (index === 1 && !g.gateClear) ||
+      (index === 3 && (!g.linked || (stealth && g.slot !== 0))) ||
+      (index === 4 && !g.breached)
+    if (!go && !waiting) index++
+    const a = angle(p, point) + 0.6435
+    lock = laptopTarget(g, view(1366, 723, { x: p.x, y: p.y - 1.7 }), lock)
+    const hack = stealth && index === 1 && !g.hacks
+    const aim = lock || g.target || g.gate
+    const fight = !!lock && !hack
+    tick(
+      g,
+      {
+        x: go ? Math.cos(a) : 0,
+        y: go ? Math.sin(a) : 0,
+        aim,
+        autoFire: true,
+        lock,
+        alt: fight && g.heat < 60 && dist(p, aim) < 16,
+        hack,
+        switch: g.pad?.progress === 1 && stealth ? 0 : undefined,
+        actions: [(stealth && j === 0) || (g.slot === 0 && p.hp < 244), g.link > 3 && !g.linked, false],
+      },
+      1 / 60,
+    )
   }
+  return g
+}
+
+test('drive the assault route, hold the pad, disable power and win without scripted damage', () => {
+  const g = outpost(false)
+  assert(g.breached && g.linked && !g.power && g.time > 30)
+  assert.equal(g.hacks, 0)
   assert.equal(g.end, 'won')
   assert.equal(g.main.hp, 0)
   assert(g.kills > 4)
@@ -162,12 +188,16 @@ test('terrain hazards, capture, tactical bridge and drop physics', () => {
   destroy(g, g.pipes[0])
   step(g, 120)
   assert.equal(g.pipes[8].hp, 0)
-  const q = { x: 64, y: 64 }
-  assert(!wet(g, q))
-  destroy(g, g.bridges[0])
-  assert(wet(g, q))
-  destroy(g, g.dam)
-  assert(wet(g, { x: 66, y: 40 }))
+  const yard = create(6),
+    q = yard.bridges[0]
+  assert(!wet(yard, q))
+  destroy(yard, q)
+  assert(wet(yard, q))
+  const pass = create(10)
+  const bank = { x: pass.dam.x + 4, y: pass.dam.y - 10 }
+  assert(!wet(pass, bank))
+  destroy(pass, pass.dam)
+  assert(wet(pass, bank))
 })
 test('failed sortie, scouted rematch, doctrine, conflict merge and settlement idempotence', () => {
   const s = initial(),
@@ -198,6 +228,14 @@ test('objective resolution in every sector, including extraction and wave decisi
     step(g)
     switch (m.mode) {
       case 'siege':
+        destroy(g, g.gate)
+        g.pads[0].progress = 1
+        g.link = 20
+        destroy(g, g.plants[0])
+        step(g, 8)
+        assert(g.breached)
+        destroy(g, g.main)
+        break
       case 'clock':
         destroy(g, g.main)
         break
@@ -237,10 +275,21 @@ test('objective resolution in every sector, including extraction and wave decisi
           assert(g.boss.hp > 0)
           for (const ward of g.wards) destroy(g, ward)
         }
-        hit(g, g.boss, 5000, 1, 1, g.p)
+        for (let n = 1; n <= 3; n++) {
+          assert.equal(g.stage, n)
+          hit(g, g.boss, 5000, 1, 1, g.p)
+          step(g, 5)
+          if (n < 3) {
+            assert(g.boss.hp > 0)
+            const remaining = g.boss.hp
+            hit(g, g.boss, 5000, 1, 1, g.p)
+            assert.equal(g.boss.hp, remaining)
+            step(g, 194)
+          }
+        }
         break
     }
-    step(g)
+    step(g, 6)
     assert.equal(g.end, 'won', m.name)
     settle(g.save, g, true)
     assert(validate(g.save), m.name)
@@ -282,35 +331,10 @@ test('gamepad face lettering, digital triggers, deadzones and shoulders', () => 
 })
 
 test('infiltrate under cloak, hijack the gun tower, secure the LZ and finish with the tank', () => {
-  const g = battle(initial(), 0, [], 1),
-    p = g.p
-  const route = [
-    [34, 74],
-    [32, 74],
-    [34, 67],
-    [49, 64],
-    [76, 65],
-    [76, 38],
-    [76, 26],
-  ].map(([x, y]) => ({ x, y }))
-  let index = 0
-  for (let j = 0; j < 6000 && !g.end; j++) {
-    const current = route[index] || g.main
-    if (dist(p, current) < 1.3 && (index !== 1 || g.hacks) && (index !== 3 || g.slot === 0)) index++
-    const t = nearest(g, p, 24, (o) => o.team < 0 && !hidden(g, o)) || g.main
-    const a = angle(p, current) + 0.6435,
-      go = dist(p, current) > 0.8
-    step(g, 1, {
-      x: go ? Math.cos(a) : 0,
-      y: go ? Math.sin(a) : 0,
-      aim: t,
-      fire: g.slot === 0 && dist(p, t) < 25,
-      alt: g.slot === 0 && g.heat < 65 && dist(p, t) < 18,
-      hack: index === 1,
-      switch: g.pad?.progress === 1 ? 0 : undefined,
-      actions: [j === 0, false, false],
-    })
-  }
+  const g = outpost(true)
+  assert(g.breached && g.linked)
+  assert.equal(g.awards.swap, 250)
+  assert.equal(g.awards.override1, 200)
   assert.equal(g.pads[0].progress, 1)
   assert.equal(g.hacks, 1)
   assert.equal(g.slot, 0)

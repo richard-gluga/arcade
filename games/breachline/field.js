@@ -1,3 +1,4 @@
+import { layOut } from './sectors.js'
 import { sin, cos, dist, clamp, random, min, abs, floor, PI } from './math.js'
 import { missions, factions, doctrine, hulls } from './data.js'
 
@@ -108,7 +109,7 @@ export function wet(g, o) {
     (b) =>
       abs(o.x - b.x) < b.w / 2 &&
       abs(o.y - b.y) < b.l / 2 &&
-      !g.bridges.some((t) => t.hp > 0 && dist(o, t) < 4),
+      !g.bridges.some((t) => t.hp > 0 && abs(o.x - t.x) < 4 * (t.span || 1) && abs(o.y - t.y) < 3.8),
   )
 }
 export function mount(g, index) {
@@ -147,6 +148,11 @@ export function field(save, id = 0, mods = [], first = 0, wave = 1) {
     rand = random(seed),
     bay = save.bay
   const g = {
+    awards: {},
+    link: 0,
+    stage: 1,
+    stageUntil: 0,
+    barrage: 0,
     save,
     seed,
     id,
@@ -289,35 +295,12 @@ export function field(save, id = 0, mods = [], first = 0, wave = 1) {
     for (let i = 0; i < n; i++)
       spawn('wall', x + (dy ? 0 : i * 2.45), y + (dy ? i * 2.45 : 0), 55, 1.17, 0, { a: dy ? PI / 2 : 0 })
   }
-  const rocks = [
-    [18, 87, 8],
-    [49, 86, 5],
-    [18, 55, 5],
-    [48, 100, 6],
-    [26, 40, 7],
-    [58, 46, 6],
-    [90, 82, 8],
-    [9, 19, 8],
-    [47, 14, 6],
-    [97, 56, 6],
-    [103, 15, 7],
-    [68, 101, 7],
-  ]
-  if (id > 0)
-    for (let i = 0; i < 8; i++) {
-      let x = 10 + rand() * 92,
-        y = 8 + rand() * 90
-      if (abs(x - 34) > 10 && abs(y - 64) > 13 && abs(y - 30) > 11 && abs(x - 76) > 14)
-        rocks.push([x, y, 2 + rand() * 3])
-    }
-  for (let [x, y, r] of rocks) g.cliffs.push(spawn('cliff', x, y, 1e7, r))
-  g.pads.forEach((o) => (o.progress = 0))
   const defend = m.mode === 'hold' || id === 15
   if (defend) {
     g.p.x = 49
     g.p.y = 64
     g.pads[0].progress = 1
-    if (id !== 15) g.home = spawn('home', 49, 60, 1250, 2.4, 1)
+    if (id !== 15) g.home = spawn('home', 49, 58.5, 1250, 2.4, 1)
     g.nextWave = 1
     g.started = false
   }
@@ -335,22 +318,7 @@ export function field(save, id = 0, mods = [], first = 0, wave = 1) {
     for (let i = 0; i < 4; i++) unit(i % 2 ? 'bike' : 'tank', 23 + i * 9, 59, -1, { escort: !escort })
     g.exit = at(101, 64)
   }
-  if (id > 0) {
-    g.water.push({ x: 64, y: 75, w: 5, l: 45 })
-    g.bridges.push(spawn('bridge', 64, 64, 190, 2.5))
-    g.dam = spawn('dam', 64, 51, 150, 2.5)
-  }
   if (m.mode === 'scrap') g.zones = [at(34, 66), at(56, 33), at(84, 62)].map((o) => ({ ...o, hold: 0 }))
-  // Offset the industrial blocks by region and move tactical sites off the main highway.
-  if (f === 1) {
-    g.roads.push([46, 38, 6, 56, PI / 2], [86, 67, 6, 66, 0])
-    g.pads[1] = at(86, 44)
-    g.pads[1].progress = 0
-  } else if (f === 2) {
-    g.roads.push([52, 51, 7, 75, 0], [59, 49, 7, 92, PI / 2])
-    g.pads[1] = { x: 52, y: 44, progress: 0 }
-    g.water.push({ x: 23, y: 27, w: 6, l: 40 })
-  }
   if (id === 15)
     for (let j = 0; j < 4; j++) {
       const a = (j * PI) / 2 + rand() * 0.9
@@ -380,8 +348,8 @@ export function field(save, id = 0, mods = [], first = 0, wave = 1) {
   g.bank = fort('refinery', 95, 22, 290, 2.7)
   if (id && !g.noAir) fort('helipad', 92, 49, 193)
   if (id) fort('barracks', f === 2 ? 30 : 23, 31, 177)
-  fort('pill', 39, 59, 135, 1.65)
-  fort(f === 0 ? 'tower' : f === 1 ? 'spire' : 'prism', 28, 75, 145, 1.9)
+  g.pill = fort('pill', 39, 59, 135, 1.65)
+  g.gate = fort(f === 0 ? 'tower' : f === 1 ? 'spire' : 'prism', 28, 75, 145, 1.9)
   fort(f === 0 ? 'tower' : f === 1 ? 'spire' : 'prism', 71, 38, 214)
   if (id) fort('aa', 81, 31, 159)
   row(24, 79, 4)
@@ -407,8 +375,9 @@ export function field(save, id = 0, mods = [], first = 0, wave = 1) {
     row(40, 57, 3)
     row(54, 55, 3)
   }
-  for (let i = 0; i < 9; i++) g.pipes.push(spawn('fuel', 40 + i * 1.62, 76, 6, 0.68))
-  for (let i = 0; i < 10; i++) g.pipes.push(spawn('fuel', (defend ? 70 : 49) + i * 1.61, 68, 6, 0.68))
+  for (let i = 0; i < (id ? 9 : 5); i++) g.pipes.push(spawn('fuel', (id ? 40 : 56) + i * 1.62, 76, 6, 0.68))
+  for (let i = 0; i < (id ? 10 : 5); i++)
+    g.pipes.push(spawn('fuel', (defend ? 70 : id ? 49 : 62) + i * 1.61, 69, 6, 0.68))
   for (let [x, y] of [
     [30, 84],
     [43, 62],
@@ -420,12 +389,7 @@ export function field(save, id = 0, mods = [], first = 0, wave = 1) {
     spawn('crate', x, y, 12, 0.84)
   for (let i = 0; i < 7 + (g.counter && f === 0 ? 9 : 0); i++)
     spawn(g.counter === 1 ? 'gridmine' : 'mine', 40 + rand() * 40, 38 + rand() * 17, 8, 0.55)
-  for (let [x, y] of [
-    [18, 72],
-    [92, 59],
-    [58, 82],
-    [68, 13],
-  ])
+  for (let [x, y] of [[18, 72], [92, 59], id === 0 ? [74, 92] : [58, 82], [68, 13]])
     spawn('crystal', x, y, 104, 2.5)
   if (f === 0) {
     g.train = spawn('train', 103, 16, 300, 2, -1, { a: PI })
@@ -519,6 +483,7 @@ export function field(save, id = 0, mods = [], first = 0, wave = 1) {
       spawn(f === 0 ? 'vent' : 'orbit', 75, 48, 155, 1.1, -1, { index: i }),
     )
   }
+  layOut(g)
   // Keep installation footprints clear of generated rocks and optional wall pieces.
   const buildings = g.units.filter((o) => o.building)
   g.units = g.units.filter(
@@ -532,8 +497,7 @@ export function field(save, id = 0, mods = [], first = 0, wave = 1) {
     if (u.building) {
       const kind = Object.keys(names).indexOf(u.kind)
       u.key =
-        kind * 5 +
-        g.units.filter((a) => a.kind === u.kind && g.units.indexOf(a) < g.units.indexOf(u)).length
+        kind * 5 + g.units.filter((a) => a.kind === u.kind && g.units.indexOf(a) < g.units.indexOf(u)).length
     }
   for (let o of g.units.filter((o) => o.building && o.team === -1 && !generators.includes(o.kind))) {
     const src = g.plants.reduce((a, b) => (dist(o, a) < dist(o, b) ? a : b))

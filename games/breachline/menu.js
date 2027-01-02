@@ -55,6 +55,7 @@ const btn = (act, label, cls = '', title = '') =>
 const row = (left, right) => '<span>' + left + '</span><em>' + right + '</em>'
 const mark = (on) => (on ? 'selected' : '')
 export const unlocked = (s) => Math.min(12, Math.floor(s.xp / 370))
+const count = (n, noun) => n + ' ' + noun + (n === 1 ? '' : 's')
 export const points = (s) => unlocked(s) - s.trees.reduce((n, k) => n + k, 0)
 export const letters = (s) => (s.prefs.layout ? 'ABXY' : 'BAYX')
 export const cost = (s, n) => Math.ceil(n * (s.trees[2] >= 4 ? 0.5 : 1))
@@ -203,7 +204,25 @@ export function candidate(kit, id, kind, n, i) {
   if (kind === 'active') c.active[n] = i
   return c
 }
+import { dispatches, regions } from './sectors.js'
 const number = (n) => n.toLocaleString('en-US')
+function recoveryTip(g) {
+  if (g.lastSource === 'Fuel blast' || g.lastSource === 'Burning ground')
+    return 'Pull away from red drums when they spark. Their fire lingers after the blast.'
+  if (g.reason === 'Base lockdown')
+    return 'Use the Jackal cloak to cross patrols. Hack the uplink before the depot.'
+  if (g.boss)
+    return [
+      'Circle behind the landship. Boost past the line of impact rings.',
+      'Use pulse scan to expose decoys. Change direction when the barrage starts.',
+      'Break the orbiting pylons. Move through the gap before the EMP ring closes.',
+    ][g.f]
+  if (g.id === 0)
+    return g.linked
+      ? 'Bring a fresh hull to the final assault. Disable a turbine to lower the command shield.'
+      : 'Hijack the gate cannon to speed up the uplink. Change hulls inside the pad when damaged.'
+  return missions[g.id].brief
+}
 export function menu(a) {
   let { s, page, id, tab, choice, slot, first, threat, g, pad } = a
   const caps = letters(s),
@@ -224,13 +243,7 @@ export function menu(a) {
     number(s.xp) +
     ' <b>XP</b></div>'
   const head = (title) =>
-    '<header>' +
-    btn('back', icon('back'), 'square', 'Back') +
-    '<h2>' +
-    title +
-    '</h2>' +
-    wallet +
-    '</header>'
+    '<header>' + btn('back', icon('back'), 'square', 'Back') + '<h2>' + title + '</h2>' + wallet + '</header>'
   const label = (t) => '<small>' + t + '</small>'
   const desc = (t) => '<p>' + t + '</p>'
   const large = (t) => '<h3>' + t + '</h3>'
@@ -245,11 +258,7 @@ export function menu(a) {
     '<i></i><span class="brand">OPEN SLOP ARCADE</span></footer>'
   const buttons = (items, style = '') => '<div class="stack ' + style + '">' + items.join('') + '</div>'
   const switcher = (n, id) =>
-    btn(
-      'slot:' + n,
-      '<b>0' + (n + 1) + '</b>' + hulls[id].name,
-      mark(n === (page === 'map' ? first : slot)),
-    )
+    btn('slot:' + n, '<b>0' + (n + 1) + '</b>' + hulls[id].name, mark(n === (page === 'map' ? first : slot)))
   const screen = (title, content) => head(title) + '<div class="content">' + content + '</div>' + footer
   const sheet = (sub, title, body) => '<div class="sheet">' + label(sub) + large(title) + body + '</div>'
   const sid = s.bay[slot],
@@ -302,9 +311,8 @@ export function menu(a) {
           desc(fac[4]) +
           desc(
             (m.effect
-              ? (m.effect === 'air'
-                  ? 'Airfield raid · fewer aircraft'
-                  : 'Foundry raid · fewer heavy tanks') + '<br>'
+              ? (m.effect === 'air' ? 'Airfield raid · fewer aircraft' : 'Foundry raid · fewer heavy tanks') +
+                '<br>'
               : '') +
               'Countermeasures   /   ' +
               counters[doctrine(s, f)] +
@@ -326,8 +334,10 @@ export function menu(a) {
           ? label('Operation  /  Iron Tide') +
             large('Endless') +
             desc('Three hulls. One life. Extract between waves to cash in your multiplier.')
-          : label('Sector medals') +
-            challenges
+          : label(regions[id] + '  /  ' + s.wins.length + ' of 15 secured') +
+            desc(dispatches[id][clear ? 1 : 0]) +
+            label('Sector medals') +
+            challenges(id)
               .map(
                 (c, j) =>
                   '<div class="medal">' + (sector.medals.includes(j) ? '★' : '☆') + ' ' + c + '</div>',
@@ -349,6 +359,7 @@ export function menu(a) {
           'tabs',
         ) +
         '<div class="bar">' +
+        (id === 0 ? btn('training', 'Training') : '') +
         btn('bay', icon('bay') + ' Refit') +
         btn('deploy', deploy ? 'Deploy ' + icon('arrow') : 'Locked', deploy ? 'prime' : 'locked') +
         '</div>',
@@ -496,14 +507,17 @@ export function menu(a) {
       'Pilot skills',
       box(
         label('Pilot level  ' + (1 + unlocked(s))) +
-          large(points(s) + ' points') +
+          large(count(points(s), 'point')) +
           desc(number(s.xp) + ' XP · Earn a point every 370 XP. Respec freely.') +
           label('Combat record') +
           desc(
             s.wins.length +
               ' / 15 sectors cleared<br>' +
-              s.maps.reduce((n, m) => n + m.medals.length, 0) +
-              ' medals<br>' +
+              count(
+                s.maps.reduce((n, m) => n + m.medals.length, 0),
+                'medal',
+              ) +
+              '<br>' +
               number(s.records.highScore) +
               ' best score',
           ) +
@@ -544,9 +558,26 @@ export function menu(a) {
           'Sound effects',
           'Music',
           'Button labels',
+          'Large HUD',
+          'Field tips',
+          'Radio voice',
+          'Briefing flyover',
         ].map((t, i) =>
           btn(
-            'pref:' + ['tank', 'assist', 'quality', 'shake', 'sound', 'music', 'layout'][i],
+            'pref:' +
+              [
+                'tank',
+                'assist',
+                'quality',
+                'shake',
+                'sound',
+                'music',
+                'layout',
+                'large',
+                'tips',
+                'radio',
+                'intro',
+              ][i],
             row(
               t,
               [
@@ -555,6 +586,8 @@ export function menu(a) {
                 ['Full', 'Performance', 'Auto'][prefs.quality],
                 ...['shake', 'sound', 'music'].map((k) => (prefs[k] ? 'On' : 'Off')),
                 prefs.layout ? 'Xbox' : 'RG477V',
+                prefs.large ? 'On' : 'Off',
+                ...['tips', 'radio', 'intro'].map((k) => (prefs[k] === false ? 'Off' : 'On')),
               ][i],
             ),
           ),
@@ -566,12 +599,12 @@ export function menu(a) {
     return sheet(
       m.name + '  /  ' + clock(g.time),
       'Paused',
-      desc(g.order) +
+      desc(g.order || m.brief) +
         buttons([
           btn('back', 'Resume', 'prime'),
           btn('guide', 'Field manual'),
           btn('settings', 'Settings'),
-          btn('drop', 'Black box eject'),
+          g.drill ? btn('map', 'Leave training') : btn('drop', 'Black box eject'),
         ]),
     )
   if (page === 'drop')
@@ -597,6 +630,17 @@ export function menu(a) {
       ) + buttons(options.map((t, i) => btn('take:' + i, t))),
     )
   }
+  if (page === 'result' && g.drill)
+    return sheet(
+      'Training  /  8 of 8',
+      'Cleared for duty',
+      desc('The gate is yours. Choose a first vehicle and lead the evacuation team through Breaker Pass.') +
+        buttons([
+          btn('map', 'Campaign', 'prime'),
+          btn('training', 'Repeat training'),
+          btn('home', 'Main menu'),
+        ]),
+    )
   if (page === 'result') {
     const r = g.result
     return sheet(
@@ -604,12 +648,20 @@ export function menu(a) {
       r.won ? (id === 15 ? 'Extracted' : id === 14 ? 'Campaign clear' : 'Sector clear') : 'Black box saved',
       desc(
         r.won
-          ? g.kills + ' kills · ' + g.hacks + ' hacks · ' + r.medals.length + ' medals'
+          ? count(g.kills, 'kill') + ' · ' + count(g.hacks, 'hack') + ' · ' + count(r.medals.length, 'medal')
           : (g.reason || 'Emergency eject') + ' · Retained 70% of salvage, all intel and XP',
       ) +
+        (r.won ? desc(dispatches[id][1]) : desc(recoveryTip(g))) +
         label(number(r.score) + ' points') +
         large('+' + r.credits + ' CR') +
-        desc('+' + r.xp + ' XP    /    +' + r.plans + ' blueprints') +
+        desc('+' + r.xp + ' XP    /    +' + count(r.plans, 'blueprint')) +
+        (Object.keys(g.awards).length
+          ? desc(
+              'Tactics included   +' +
+                Object.values(g.awards).reduce((a, b) => a + b, 0) +
+                ' CR before modifiers',
+            )
+          : '') +
         g.loot.map((j) => desc('Recovered ' + weapons[j].name)).join('') +
         buttons([
           r.won

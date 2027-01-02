@@ -1,4 +1,4 @@
-import { hulls, missions, weapons, fits, factors } from './data.js'
+import { par, hulls, missions, weapons, fits, factors } from './data.js'
 export const initial = () => ({
   version: 1,
   rev: 0,
@@ -18,7 +18,19 @@ export const initial = () => ({
   aces: [0, 0, 0],
   history: [],
   maps: missions.map(() => ({ seen: [], medals: [], best: 0 })),
-  prefs: { tank: false, assist: true, sound: true, music: true, shake: true, layout: 0, quality: 2 },
+  prefs: {
+    tips: true,
+    radio: true,
+    large: false,
+    intro: true,
+    tank: false,
+    assist: true,
+    sound: true,
+    music: true,
+    shake: true,
+    layout: 0,
+    quality: 2,
+  },
 })
 const int = (n, limit = 1e9) => Number.isSafeInteger(n) && n >= 0 && n <= limit
 const list = (a, n, f) => Array.isArray(a) && a.length === n && a.every(f)
@@ -57,6 +69,9 @@ export function validate(s) {
       s.history.length <= 3 &&
       s.history.every((a) => list(a, 6, (x) => int(x))) &&
       ['tank', 'assist', 'sound', 'music', 'shake'].every((k) => typeof s.prefs[k] === 'boolean') &&
+      ['tips', 'radio', 'large', 'intro'].every(
+        (k) => s.prefs[k] === undefined || typeof s.prefs[k] === 'boolean',
+      ) &&
       int(s.prefs.quality, 2) &&
       int(s.prefs.layout, 1) &&
       JSON.stringify(s).length < 49152
@@ -90,7 +105,7 @@ export function settle(s, g, won) {
   if (g.result) return g.result
   let map = s.maps[g.id],
     multi = 1 + g.mods.reduce((n, i) => n + factors[i], 0) + (g.id === 15 ? (g.wave - 1) * 0.25 : 0)
-  const medals = [g.time < 420, g.hacks >= 2, g.light].flatMap((m, i) => (m && won ? [i] : []))
+  const medals = [g.time <= par[g.id], g.hacks >= 2, g.light].flatMap((m, i) => (m && won ? [i] : []))
   const fresh = medals.filter((i) => !map.medals.includes(i))
   const credits = Math.round((g.cash * (won ? 1 : 0.7) + (won ? 400 : 0)) * multi)
   const plans = Math.ceil((g.plans + (won ? 1 : 0) + fresh.length) * multi)
