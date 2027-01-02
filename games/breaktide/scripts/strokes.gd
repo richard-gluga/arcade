@@ -33,13 +33,158 @@ func streak(at: Vector2,delta: Vector2,size: float,c: Color):
 	var side = delta.orthogonal().normalized()*size
 	g.primitive([at-delta,at-side-delta*0.29,at,at+side-delta*0.29],c)
 
-func normal(f,p,tr):
+func signature(f,p,tr,fade,rival):
+	var c = R.DATA[f.id].power
+	var hot = c.lerp(WHITE,0.54)
+	var pos = p.near_hand if p.keyed or not p.cel.is_empty() else p.tip
+	var kit = preload("styles.gd").BOOK[f.id]
+	var age = p.elapsed
+	g.draw_set_transform_matrix(tr)
+	match f.id:
+		R.RILL:
+			for i in 3:
+				var at = Vector2(24-i*15,-21)
+				sweep(at,Vector2(245,142-27*i),-0.16,2.49,26-i*5,c if i!=1 else hot,fade)
+			for i in (10 if g.full else 5):
+				var travel = fposmod(0.37*i+p.elapsed*0.06,1)
+				var dot = pos-Vector2(186*travel,108*sin(PI*travel)*absf(cos(i*8)))
+				g.draw_circle(dot,7-4*travel,Color(hot,fade*(1-travel)))
+		R.ROOK:
+			for j in 3:
+				var y = -308+j*43+clampf(p.elapsed,-3,7)*7
+				var line = PackedVector2Array([Vector2(163,y-31),Vector2(219,y),Vector2(283,y-51)])
+				g.draw_polyline(line,Color(INK,fade),25,true)
+				g.draw_polyline(line,Color(c,fade),17,true)
+				g.draw_polyline(line,Color(WHITE,fade),5,true)
+		R.FLINT:
+			for i in 4:
+				var point = pos+Vector2(49-7*i,(i-1.5)*25)
+				var tail = Vector2(137+27*cos(4*i+age),33-17*i)
+				streak(point,tail,22,Color(c,fade))
+				streak(point,tail*0.8,11,Color(GOLD,fade))
+				streak(point,tail*0.56,6,Color(WHITE,fade))
+		R.NYX:
+			for i in 3:
+				var center = pos+Vector2(28-41*i,0)
+				var ring = PackedVector2Array()
+				for j in 5:
+					ring.append(center+Vector2.from_angle(j*PI/2)*Vector2(26,68+7*i))
+				g.draw_polyline(ring,Color(INK,fade),14,true)
+				g.draw_polyline(ring,Color(c,fade),9,true)
+				g.draw_polyline(ring,Color(WHITE,fade),2,true)
+		R.KITE:
+			var v = p.front-p.hip
+			for i in 3:
+				sweep(p.hip,Vector2.ONE*(v.length()+48-i*23),v.angle()+0.13,1.99-i*0.26,25-6*i,c if i!=1 else hot,fade)
+		R.VEX:
+			for i in 3:
+				var at = pos+Vector2(30-26*i,32-18*i)
+				sweep(at-Vector2(128,76),Vector2(142,184),0.77,1.58,32,INK,fade)
+				sweep(at-Vector2(128,76),Vector2(142,184),0.77,1.58,20,c,fade)
+		R.MAKO:
+			for i in 3:
+				sweep(pos,Vector2(85,72),age*0.26+TAU*i/3,1.72,24,GOLD if i==1 else c,fade)
+				streak(pos+Vector2(-29,(i-1)*41),Vector2(174,5),5,Color(hot,fade))
+		R.BRASS:
+			var distance = (rival.x-f.x)*f.dir
+			var at = Vector2(clampf(distance-24,197,kit.stats[4]),-kit.stats[5])
+			for i in 7:
+				var link = pos.lerp(at,i/7.0)
+				g.draw_arc(link,15,0,TAU,12,Color(INK,fade),10,true)
+				g.draw_arc(link,15,0,TAU,12,Color(c if i%2 else GOLD,fade),6,true)
+			for sign_x in [-1,1]:
+				sweep(at,Vector2(47,59),sign_x*1.2,sign_x*2.47,19,GOLD,fade)
+			pos = at
+		R.PEONY:
+			for i in 8:
+				var v = Vector2.from_angle(-1.04+i*0.29)
+				var at = pos+v*(95+17*sin(i*9+age*0.4))
+				streak(at,v.rotated(0.6)*46,14,Color(hot if i%2 else c,fade))
+			sweep(pos,Vector2.ONE*108,1.11,2.21,16,c,fade)
+		R.VOLT:
+			for i in [-1,1]:
+				var line = PackedVector2Array([pos+Vector2(65,0)])
+				for j in 10:
+					line.append(pos+Vector2(58-j*20,i*(19+42*absf(sin(j*8.8+age*0.9)))))
+				g.draw_polyline(line,Color(INK,fade),20,true)
+				g.draw_polyline(line,Color(c,fade),12,true)
+				g.draw_polyline(line,Color(WHITE,fade),4,true)
+		R.SUMI:
+			var at = Vector2(177,-240)
+			sweep(at,Vector2(49,121),0.15*age,5.7,31,INK,fade)
+			sweep(at,Vector2(52,123),0.15*age,5.7,8,c,fade)
+			for i in 8:
+				g.draw_circle(at+Vector2.from_angle(i*1.45)*Vector2(63,128),4+i%5,Color(INK,fade))
+		R.TAIGA:
+			for i in 6:
+				var spoke = Vector2.from_angle(i*PI/3+age*0.08)
+				streak(pos+spoke*97,spoke*96,21,Color(c,fade))
+				streak(pos+spoke*96,spoke*78,7,Color(WHITE,fade))
+		R.REGENT:
+			for i in [-1,0,1]:
+				var point = pos+Vector2(84-37*abs(i),i*62)
+				streak(point,Vector2(106,0),24,Color(GOLD,fade))
+				streak(point,Vector2(91,0),14,Color(c,fade))
+				streak(point,Vector2(70,0),6,Color(WHITE,fade))
+		R.ZEPH:
+			for i in 5:
+				var at = pos+Vector2(4*i-18,24-i*18)
+				var feather = Vector2(126+21*i,97-i*5)
+				streak(at,feather,15,Color(c,fade))
+				streak(at,feather,4,Color(WHITE,fade))
+		R.CORAL:
+			sweep(pos-Vector2(45,56),Vector2(100,142),-0.89,-2.45,31,c,fade)
+			for i in 6:
+				var at = pos+Vector2(28+55*sin(i*4.1),101-i*39-5*age)
+				g.draw_arc(at,11+4*(i%3),0,TAU,14,Color(hot,fade),5,true)
+				g.draw_circle(at-Vector2(4,4),4,Color(WHITE,fade))
+		R.CRAG:
+			pos = p.body.head+Vector2(54,0)
+			for i in 5:
+				var shard = Vector2.from_angle(-0.88+i*0.44)
+				streak(pos+shard*(74+i%2*27),shard*94,23,Color(INK,fade))
+				streak(pos+shard*(73+i%2*27),shard*80,16,Color(c,fade))
+				streak(pos+shard*(72+i%2*27),shard*45,7,Color(GOLD,fade))
+		R.LUMA:
+			var x = clampf((rival.x-f.x)*f.dir,135,kit.stats[4])
+			pos = Vector2(x,-216)
+			for i in 4:
+				streak(pos+Vector2(0,181),Vector2(0,402),95-i*23,Color(c if i<3 else WHITE,fade*(0.4+i*0.14)))
+			for i in 3:
+				sweep(Vector2(x,-378+159*i),Vector2(79,19),age*0.27+i,TAU,12,GOLD if i==0 else hot,fade)
+		R.BRIAR:
+			for i in 8:
+				var base = Vector2(74+i*31,-7)
+				var thorn = Vector2(30, -77-57*absf(cos(i*8+age*0.11)))
+				streak(base+thorn,thorn,22,Color(INK,fade))
+				streak(base+thorn,thorn*0.9,14,Color(c,fade))
+				streak(base+thorn*0.65+Vector2(29,-8),Vector2(41,-19),10,Color(hot,fade))
+		R.HEX:
+			for i in 9:
+				var at = pos+Vector2(47+14*sin(age*2+i*34),i*18-73)
+				var gap = 22+posmod(i*47+age*9,83)
+				g.draw_line(at,at-Vector2(gap,0),Color(Color.CYAN if i%2 else c,fade),13)
+				g.draw_rect(Rect2(at+Vector2(7,-7),Vector2(14,14)),Color(hot,fade))
+	g.draw_set_transform_matrix(Transform2D.IDENTITY)
+	g.aura(tr*pos,156,137,Color(c,0.48*fade))
+
+func normal(f,p,tr,rival):
+	if p.tech: return
 	var a = f.action
 	var age = p.elapsed
 	var fade = smoothstep(-3,0,age)*(1-smoothstep(0,a.active+3,age))
+	if a.signature:
+		fade = smoothstep(-3,0,age)*(1-smoothstep(a.active-1,a.active+4,age))
+		if f.id==R.SUMI:
+			fade = smoothstep(-a.start+1,-a.start+4,age)*(1-smoothstep(0,7,age))
+		elif f.id==R.HEX:
+			fade *= 1-smoothstep(3,5,age)+smoothstep(8,11,age)
 	if fade<=0:
 		return
 	var c = R.DATA[f.id].power
+	if a.signature:
+		signature(f,p,tr,fade,rival)
+		return
 	var tip = p.front if p.high_leg else (p.far_hand if a.move=="lp" else p.near_hand)
 	var hot = c.lerp(WHITE,0.48)
 	g.draw_set_transform_matrix(tr)
@@ -106,6 +251,7 @@ func impact(pos: Vector2,e,t: float,c: Color):
 	g.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 func special(f,p,tr):
+	if p.tech: return
 	var a = f.action
 	var c = R.DATA[f.id].power
 	var age = p.elapsed
@@ -337,41 +483,14 @@ func core(id,c,bright,age,large):
 			g.draw_circle(zero,0.88,bright)
 			g.draw_circle(Vector2(0.1,0),0.67,WHITE)
 			sweep(zero,Vector2.ONE*1.15,spin,3.7,0.21,GOLD,1)
-		R.RILL:
-			g.draw_circle(Vector2(0.22,0.1),0.77,c)
-			g.draw_circle(Vector2(0.26,0.23),0.49,bright)
-			sweep(Vector2(-0.26,0.07),Vector2(1.54,1.17),-2.82,-4.81,0.87,c,1)
-			sweep(zero,Vector2(1.07,0.8),-2.43,-3.18,0.65,bright,1)
-			for i in 5:
-				var u = fposmod(i*0.22+spin*0.12,1)
-				g.draw_circle(Vector2(-u*2.6,0.59-1.49*sin(u*PI)),0.13*(1-u)+0.036,WHITE)
-		R.ROOK:
-			for i in 3:
-				var x = 0.83-0.72*i
-				var edge = PackedVector2Array([Vector2(x-0.57,-1.02),Vector2(x,-0.57),Vector2(x,0.57),Vector2(x-0.57,1.02)])
-				g.draw_polyline(edge,INK,0.51,true)
-				g.draw_polyline(edge,c,0.38,true)
-				g.draw_polyline(edge,WHITE if i==0 else GOLD,0.12,true)
-		R.NYX:
-			for i in 4:
-				var arm = Vector2.from_angle(spin+i*PI/2)
-				streak(arm*1.52,arm*1.9,0.59,c)
-				streak(arm*1.27,arm*1.5,0.31,WHITE)
-			g.draw_arc(zero,0.98,0,TAU,27,bright,0.077,true)
-			g.draw_circle(zero,0.28,INK)
-		R.KITE:
-			for i in 3:
-				var head = i*TAU/3-spin
-				sweep(zero,Vector2.ONE*1.24,head,-1.99,0.61,c,1)
-			g.draw_circle(zero,0.48,WHITE)
-			g.draw_circle(zero,0.27,c)
-		R.VEX:
-			g.draw_circle(zero,0.91,c)
-			g.draw_circle(zero,0.72,INK)
-			for i in 3:
-				var head = i*TAU/3+spin
-				var at = Vector2.from_angle(head)
-				sweep(zero,Vector2.ONE*1.23,head,1.54,0.45,c,1)
-				g.draw_circle(at*1.13,0.18,WHITE)
-			g.draw_circle(zero,0.46,bright)
-			g.draw_circle(zero,0.32,WHITE)
+
+func roots(p,tr,bound):
+	g.draw_set_transform_matrix(tr)
+	var fade = smoothstep(0,10,bound)
+	for foot in [p.front,p.rear]:
+		for j in 2:
+			var angle = j*PI+bound*0.11
+			var center = foot-Vector2(0,j*17)
+			sweep(center,Vector2(56,16),angle,5.1,15,INK,fade)
+			sweep(center,Vector2(56,16),angle,5.1,8,R.DATA[R.BRIAR].power,fade)
+	g.draw_set_transform_matrix(Transform2D.IDENTITY)

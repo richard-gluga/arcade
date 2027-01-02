@@ -4,38 +4,114 @@ An original six-button fighting game by Open Slop Arcade. Start with twelve figh
 
 ## Play
 
-**Try the new sprites.** Choose any fighter to see the changes to the layered 2D art. In Practice, choose Flint as player one to see his rendered sprite frames. On desktop run `./games/breaktide/run.sh -- --flint --quality=full` to start against Rook. Walk in and press **O** for a heavy punch or **L** for a high kick. Press **Space** for Red Horizon. Try Pause → Dummy → Spar to test defense and knockdowns.
+Use **Up / Down** on the title screen. Confirm with **Enter**, **B** on RG477V or **A** on Xbox. Start also accepts the highlighted mode here. **Esc**, **A** on RG477V or **B** on Xbox goes back. The first choice is **Tournament** on a new profile and **Continue** when a run is in progress.
 
-**Inspect a pose.** In Flint’s Practice match, press **Esc** or **Start** to see an enlarged view of the current sprite, the action and the frame number. Resume to continue on the same tick.
+**New to fighters?** Open **Fight School**. Play six short lessons as Flint. Land a jab, block high and low, throw a guarding rival, link two attacks and finish with Sunbreaker. Follow the buttons above the fighters. The game remembers the next lesson. Finish the sixth to replay from the start. Pause to retry, check the command list or leave.
+
+**Options** includes control style, button labels, effects, camera shake, music, fighter voices and credits. Preferences, lesson progress, scores, tournament checkpoints and unlocks stay on the device. Breaktide keeps the preceding save as a backup and checks for a complete temporary file after an interrupted write. If the profile uses a different version or recovery fails, a message warns that new progress cannot be saved.
+
+**Choose your controls.** On fighter select press medium punch (I, X on RG477V, Y on Xbox) to switch both players between Modern and Classic. The setting saves locally. Modern adds shortcuts for specials. Classic uses motions and button pairs. Both schemes use the same attack values. Keyboard examples below use Modern.
+
+**Try a fighter combo.** Pick Practice, pause and open **Training Lab**. Choose **Drill**, switch to **Fighter combo** and confirm. For Mako, land K and press J as the first kick connects. For Rook, land I then use Bear Trap. The gold line on each fighter’s special moves page explains their combo and its reward. Press the second button during the first move’s last clean impact. Blocking the opener denies the extra link.
+
+**React to repeated attacks.** Contender and Ace remember the last nine moves started by the opponent. They can change guard, jump a grab, punish a miss or dash through an ordinary shot. Mix up the timing and use a close strike to catch a dash. Repeated projectiles and traps have longer recovery. Use another move or stay ready for a second to reset it.
+
+**Learn a fighter.** Choose **Command List** on the title screen or fighter select, or open **Pause → Command List** during a match. Tab on keyboard, Select on RG477V and View on Xbox open the list directly. In Local VS, player two can use the numeric keypad minus key to see their own controls.
+
+* **Up / Down** browses all 19 fighters, including locked rivals. Looking at a fighter leaves your picks and unlocks intact.
+* **Left / Right** switches between special moves and standing attacks. Read the arrows facing right and mirror them when you face left. The standing page shows effects, startup frames and base damage.
+* **Enter**, **B** on RG477V or **A** on Xbox starts a looping demonstration. Use Left / Right for the next move and Up / Down for another fighter. Each fighter has three specials, a Surge, an Ultimate, six standing attacks and a throw. Watch the directions light up in order.
+* **I**, **X** on RG477V or **Y** on Xbox jumps straight to the Ultimate demo. Press Up or Down to compare all 19.
+* **Esc**, **Start** or **Menu** returns to the list. Press it again to return to fighter select, Pause or your match. The silent demonstration runs in a separate fight, so the clock, health and Surge meter stay frozen.
+
+**Land an Ultimate.** Start Practice, walk within punching distance and press **F**. With a gamepad, press medium punch and medium kick together. In a match, you need a full Surge meter and both feet on the ground. Each fighter gets one attempt per round. A miss, interruption or successful block spends the attempt. Practice gives you unlimited tries.
+
+A clean opener stops the clock and deals **500 of 1,000 HP** across the sequence, even during a combo. After the opener lands, enter the direction shown above the fighters before the last strike. Nyx can swap sides, Rook can carry a rival to the corner and Briar can leave a patch of binding thorns. Release the controls for the standard finish. Sumi can also counter a melee strike on startup frames 5 through 10. A correct guard takes no damage. Hold down and back for a low, stand and hold back for an overhead, or use either guard for a mid. The gold cue appears above the attacker. Surges still use the same meter, and only a Surge counts toward Luma’s Moon Strike trophy.
+
+**Try the new fighting styles.** In Practice, start with these three exchanges.
+
+* With **Kite**, use Q to plant your hands and vault. On contact, tap K for a second kick in the air. With **Mako**, L commits to a two-foot dropkick. A hit or a block springs you back out of range.
+* With **Vex**, press Q to pounce. Watch for three slashes above your opponent. Land K or L before the mark expires to recover 34 health. With **Flint**, land I or L and fire Q while your gloves burn to punch through one ordinary shot.
+* With **Hex**, tap J, recover, then press Q. The double will aim low. Tap U before your next Q and the double will attack overhead instead. With **Coral**, use Q to plant a bubble pool. Jump onto it for a second launch or let a rival walk into it.
+
+The six standing buttons are light, medium and heavy on each row. The same input can be a strike, a grab or a weapon attack. Each fighter keeps their standing heavy signature. Most crouching and jumping light attacks, movement inputs and basic throws still share the original controls.
+
+**Hear the new special moves.** In Practice, press Q as Mako to hear Sky Cutter turn back, or try Brass and listen for the chain before Depth Charge fires. Press Space as Flint for Red Horizon. Turn off **Voices** in the pause menu to keep the effects and music without the calls. This setting applies to both fighters and saves locally when you resume.
+
+**Try each fighter’s signature move.** While standing, press **O** on the keyboard, **L1** on RG477V or **LB** on Xbox. The heavy punch button keeps its normal attack in the air and while crouching. Press **Tab** or **Select** for the move list and a tip on fighting back. For a quick comparison in Practice, try Rill against a standing guard, then Rook against a low guard.
+
+**Desktop animation studies.** All normal modes use the same layered 2D artwork. On desktop, launch `./games/breaktide/run.sh -- --mako --quality=full` to compare Mako’s original and alternate key poses from Pause. Use `./games/breaktide/run.sh -- --flint --quality=full` to inspect Flint’s experimental frames against Rook. Pause for a larger view and frame number. Both studies stay in the source project and are disabled in the Android release.
 
 Run `./games/breaktide/run.sh` from the repository root with Godot 4.8 installed. It starts the OpenGL Compatibility preview with Light effects. Use `./games/breaktide/run.sh -- --quality=full` for all the effects on OpenGL or `./games/breaktide/run.sh --full` for Vulkan Mobile with the saved setting. The first-launch Mobile default is Full. On a phone, connect a gamepad or keyboard.
 
-A new game opens on Mako against Brass. Move left or right to pick a fighter. Tab or Select opens the highlighted fighter’s move list. Press Up from CPU Duel for [Tournament](#tournament). Press Down to cycle through Local VS and Practice. In those modes and CPU Duel, confirm your fighter, choose a rival and confirm again to preview stages. In CPU Duel the second selection also lets you pick a difficulty. First to two rounds wins. A draw repeats the fight with the score unchanged. Practice provides unlimited Surge and automatic health recovery after a combo. Pause to set the dummy to stand, block, guard low or spar.
+Fighter select starts with Mako against Brass. Move left or right to pick a fighter. Tab or Select opens the highlighted fighter’s command list. Use Up or Down to switch modes without going back to the title screen. In CPU Duel, Local VS and Practice, confirm your fighter, choose a rival and confirm again to preview stages. In CPU Duel the second selection also lets you pick a difficulty. First to two rounds wins. A draw repeats the fight with the score unchanged. Practice provides unlimited Surge and automatic health recovery after a combo. Pause to set the dummy to stand, block, guard low or spar.
 
 | Action | Keyboard | RG477V | Xbox |
 | --- | --- | --- | --- |
 | Move, jump or crouch | WASD or arrows | D-pad or left stick | D-pad or left stick |
+| Standing guard | Hold A facing right or D facing left | Hold back | Hold back |
+| Crouching guard | Hold S + A facing right or S + D facing left | Hold down-back | Hold down-back |
 | Punch from light to heavy | U I O | Y X L1 | X Y LB |
 | Kick from light to heavy | J K L | B A R1 | A B RB |
-| Throw up close | U + J | Y + B | X + A |
+| Throw or break a normal throw | U + J | Y + B | X + A |
+| Modern specials in command list order | Q E R | L2 R2 R3 | LT RT RS |
+| Classic Surge | O + L | L1 + R1 | LB + RB |
 | Surge at full meter | Space | L1 + R1 | LB + RB |
+| Ultimate at full meter | F or I + K | X + A | Y + B |
 | Confirm | Enter | B | A |
-| Move list | Tab | Select | View |
+| Command list | Tab | Select | View |
 | Pause or back | Esc | Start | Menu |
 
-Press O or the left shoulder on fighter select to change pad lettering. Pause also lets you change labels, effects, shake and music. The game saves preferences and your wins against the CPU locally. Losing focus pauses the bout. Quitting ends it.
+Press O or the left shoulder on fighter select to change pad lettering. Pause also lets you change labels, effects, shake, music and voices. The game saves preferences and your wins against the CPU locally. Losing focus or disconnecting a controller pauses the bout, including the countdown. Quitting ends the current fight.
 
-In Local VS, use two gamepads or use WASD and the regular keys for player one with arrows and the numeric keypad for player two. Keypad 4 5 6 punch, 1 2 3 kick, 7 8 9 perform specials, and 0 activates Surge. For a mixed match with one pad, use the keyboard to confirm the first fighter to give the pad to player two.
+In Local VS, use two gamepads or use WASD and the regular keys for player one with arrows and the numeric keypad for player two. Keypad 4 5 6 punch, 1 2 3 kick, 7 8 9 perform specials, 0 activates Surge, and the decimal key or 5 + 2 activates an Ultimate. For a mixed match with one pad, use the keyboard to confirm the first fighter to give the pad to player two.
+
+## Blocking
+
+Hold **away from the opponent** on the ground. Hold left when the opponent is on your right, or right when they’re on your left. Add down for a crouching guard. At a distance, holding back walks you away. A nearby attack makes you plant your feet and brace. If your opponent crosses over, reverse direction.
+
+| Incoming attack | Standing guard | Crouching guard |
+| --- | --- | --- |
+| Overhead or jumping strike | Blocks | Hit |
+| Mid that reaches you | Blocks | Blocks |
+| Low kick or sweep | Hit | Blocks |
+| Throw or command grab | Grabbed | Grabbed |
+
+Keep holding back through every hit. Down alone only crouches. Jumping, dashing or starting an attack gives up your guard. Ordinary blocked strikes and blocked Ultimate openers deal no damage. Specials and Surges can deal chip damage, which leaves at least 1 HP.
+
+In Practice, pause and change **Dummy** to **High guard** or **Low guard**. Try Rook’s Bell Drop and Rill’s Keel Sweep with heavy punch. As Hex, use Frame Trap to see why the defender needs to start low and stand up for the second hit.
+
+**Escape a grab.** Keep walking back during a grab windup or jump. Press both lights together as a normal throw arrives. A throw input from a ready stance opens an eight-frame break window. Command grabs still beat the break.
+
+**Parry or roll.** Tap forward just before a melee hit, or down-forward against a low. The three-frame window grants 15 meter and leaves the attacker open. Shots, grabs, Surges and Ultimates bypass this defense. While down, press a horizontal direction and a kick early to roll that way. A root prevents rolling.
+
+## Training Lab
+
+From Practice, pause and select **Training lab**. Use Up and Down to choose a row and Left or Right to change the drill. Confirm to start it at close range. Switching the regular dummy setting exits the drill.
+
+* **Input history** shows the last six commands in facing-relative keypad notation. 6 is forward, 4 is back, 2 is down and 5 is neutral.
+* **Hitboxes** show the body in blue, active strikes in red and pending traps or invulnerable bodies in gold. The display is a guide to range. Grab eligibility, facing, overheads, projectile interactions and dodge states also affect contact.
+* **Frame data** keeps the last attack’s startup, active and recovery counts. The signed result measures the difference between the fighters regaining control after contact. Positive favors player one.
+* **Record dummy** puts player two under your controls for up to five seconds. Pause and return to the lab to stop earlier. **Loop playback** repeats your inputs relative to the dummy’s facing. Recordings stay in memory for this session.
+* **Whiff punish** asks you to land a strike during the dummy’s recovery. **Wake-up reversal** checks a Rise as you get up. **Guard after hit** lets the dummy stand-block as soon as a gap appears.
+
+## Arcade records
+
+Choose a mode with Up or Down on fighter select. Each fight lasts one round. The game saves your best result in each mode on this device. Retry restarts a run. Tournament progress stays intact.
+
+* **Survival** carries health and meter between fights, restores 135 HP on a win and increases difficulty every three wins up to Ace.
+* **Time Attack** times five wins against a fixed Contender lineup. Only live match ticks count, including hit stops and Ultimates.
+* **Challenges** gives you 30 seconds to win and accomplish a goal in each fight. Land a throw, make a three-hit combo, land a Rise, complete your fighter combo and land a Surge.
 
 ## Tournament
 
-1. Press **Up** from CPU Duel and pick a fighter. Confirm with **Enter**, **B** on RG477V or **A** on Xbox. Choose a difficulty with left or right and confirm to begin.
-2. Beat five different challengers, first to two rounds each. Follow the gold frame from Lantern Quay through Neon Koi, Aurora Pass, Sky Armada and Cinder Forge. Blue WIN markers track your victories.
-3. Face **Regent** at Moonveil Keep. He starts the match with half a Surge bar. Win to unlock him permanently on this local profile. Confirm on the champion screen to select him immediately. Both players can pick him in any mode that supports two players. His regular form starts with the same meter as other fighters.
+1. Choose **Tournament** and pick a fighter. Confirm with **Enter**, **B** on RG477V or **A** on Xbox. Choose a difficulty with left or right and confirm to begin.
+2. Beat five different challengers, first to two rounds each. Start at Lantern Quay. Four more arenas are drawn without replacement. Your personal rival challenges you in bout three. Blue WIN markers track your victories.
+3. Face **Regent** at Moonveil Keep. He starts the match with half a Surge bar. At half health he calls down a crown on a marked strip of floor. Move clear or stand-block the drop. Win to unlock him permanently on this local profile. Confirm on the champion screen to select him immediately. Both players can pick him in any mode that supports two players. His regular form starts with the same meter as other fighters.
 
 Rookie steps up to Contender for the final. Contender opens with a Rookie, then four Contenders and an Ace boss. Ace uses Ace opponents throughout. All three levels award the same unlock. Replay as Regent to face his alternate costume in the final.
 
-**Continue and retry** as often as you like. A checkpoint remembers your fighter, level, opponents and next bout. It saves the win on the deciding hit. Pause and choose **Save and exit** to return to fighter select. After quitting, confirm the preselected fighter and choose **Continue** to restart the unfinished bout from round one. Other modes leave this progress intact.
+**Continue and retry** as often as you like. A checkpoint remembers your fighter, level, opponents, venues and next bout. It saves the win on the deciding hit. Pause and choose **Save and exit** to return to fighter select. After quitting, choose **Continue** on the title screen and confirm on the ladder to restart the unfinished bout from round one. Other modes leave this progress intact.
 
 **New run** appears on a saved ladder. Use O, L1 or LB to draw new opponents, or choose a different fighter at Tournament select. You can back out safely until you confirm **Replace save**. Titles and the roster unlock survive a new run.
 
@@ -84,38 +160,65 @@ Hold away from the rival to block. Down-back blocks lows. Stand to guard jumping
 
 | Motion facing right | Keyboard shortcut | Action |
 | --- | --- | --- |
-| ↓ ↘ → and punch | Q | Projectile |
+| ↓ ↘ → and punch | Q | Fighter special |
 | → ↓ ↘ and punch | E | Rising attack |
 | ↓ ↙ ← and kick | R | Rush |
 | ↓ ↘ → ↓ ↘ → and punch | Space | Surge |
+| Medium punch + medium kick | F | Ultimate |
 
-A missed rising attack leaves you open as you land. If you’re pinned in a corner by repeated jabs, hold back after the first hit. Multi-hit specials build meter according to their damage, and a Surge spends the entire bar. See the [roster playtest](BALANCE.md) for the changes and matchup results.
+Rook, Brass, Sumi, Crag, Regent and Luma stay on the ground during their rising attacks. The other fighters can be punished when they land. If you’re pinned in a corner by repeated jabs, hold back after the first hit. Multi-hit specials build meter according to their damage, and a Surge spends the entire bar. See the [roster playtest](BALANCE.md) for the changes and matchup results.
 
 The quarter-circle motions also accept a quick roll through the two cardinal directions. A double tap down and a punch gives another way to perform the rising attack.
 
-| Fighter | Projectile | Rising attack | Rush | Surge |
+| Fighter | Fighter special | Rising attack | Rush | Surge |
 | --- | --- | --- | --- | --- |
-| Flint | Sun Cannon, a straight fireball | Burning Mast | Cinder Heel, a double kick | Red Horizon |
-| Rill | Rip Current, a low wave | Riptide | Reef Slide, a low sweep | Great Deluge |
-| Rook | Iron Bell, a short-range shock | Sky Hammer | Breakwater, an armored charge | Landslide |
-| Nyx | Twin Stars at two heights | Black Needle | Phase Shift, invulnerable on approach | Nightfall |
-| Kite | Gale Disc, a rising arc | Skyhook | Pinwheel, an overhead kick | Eye of the Storm |
-| Vex | Foxfire, a weaving flame | Ghost Fang | Raking Claw, a double strike | Nine Lives |
+| Flint | Sun Cannon spends a lit glove for more power | Burning Mast | Cinder Heel, a double kick | Red Horizon |
+| Rill | Rip Current drags ankles toward you | Riptide | Reef Slide, a low sweep | Great Deluge |
+| Rook | Bear Trap grabs through guard and slams down | Sky Hammer | Breakwater, an armored charge | Landslide |
+| Nyx | Back Stitch appears behind a nearby rival | Black Needle | Phase Shift, invulnerable on approach | Nightfall |
+| Kite | Sky Vault chains into an air attack on contact | Skyhook | Pinwheel, an overhead kick | Eye of the Storm |
+| Vex | Blood Mark sets up a life drain | Ghost Fang | Raking Claw, a double strike | Nine Lives |
 | Mako | Sky Cutter hits again on return | Jet Stream | Backdraft steps back before the kick | Tailwind |
 | Brass | Depth Charge sinks, then fires | Ballast Lift | Hull Clamp grabs through a guard | Crush Depth |
 | Peony | Petal Fan spreads across three heights | Ribbon Lift | Silk Wheel kicks overhead | Full Bloom |
-| Volt | Amp Spark accelerates | Live Wire | Short Circuit slips through shots | Overdrive |
-| Sumi | Ink Seal absorbs a regular shot | Rising Reed | Still Water counters an early melee hit | Final Stroke |
+| Volt | Arc Fence reaches a fixed distance and can cancel into a dash | Live Wire | Short Circuit slips through shots | Overdrive |
+| Sumi | Ink Seal absorbs an ordinary shot | Rising Reed | Still Water counters an early melee hit | Final Stroke |
 | Taiga | Ice Fang bounces off the pier | Snow Break | Wild Pounce leaps into an overhead strike | Avalanche |
-| Regent | Undertow dips then rises | Crown Break, a two-hit launcher | Royal Charge strikes twice | King Tide, a four-hit advance |
-| Zeph | Dive Feather sinks as it flies | Updraft | Talon Dive leaps overhead | Jet Flock |
-| Coral | Air Pearl grows as it floats | Reef Hook | Drum Roll delivers three punches | Riptide Rush |
-| Crag | Fault Line hits low at short range | Stone Horn | Ram Wall absorbs a hit late in the windup | Caldera |
-| Luma | Twin Moons cross in flight | Halo Lift | Veil Step slips through ordinary shots | Total Eclipse |
-| Briar | Thorn Seed climbs after rolling | Wild Vine | Root Sweep hits low | Overgrowth |
-| Hex | Bit Skip moves in bursts | Overclock | Frame Shift stalls between hits | System Crash |
+| Regent | Undertow reels them in with a trident | Crown Break, a two-hit launcher | Royal Charge strikes twice | King Tide, a four-hit advance |
+| Zeph | Downburst can dive once per jump | Updraft | Talon Dive leaps overhead | Jet Flock |
+| Coral | Spring Pool juggles a rival or launches Coral | Reef Hook | Drum Roll delivers three punches | Riptide Rush |
+| Crag | Fault Line sends up a row of low pillars | Stone Horn | Ram Wall absorbs a hit late in the windup | Caldera |
+| Luma | Starfall marks a spot for an overhead column | Halo Lift | Veil Step slips through ordinary shots | Total Eclipse |
+| Briar | Thorn Seed plants a low trap that stops jumps and dashes | Wild Vine | Root Sweep hits low | Overgrowth |
+| Hex | Ghost Input echoes a punch high or a kick low | Overclock | Frame Shift stalls between hits | System Crash |
+
+Hold down-back against Rip Current, Fault Line and Thorn Seed. Stand to guard Starfall, or move out of its footprint before the column falls. Jump a command grab. Watch which side Nyx lands on before choosing a guard. Her blink leaves her in front when there is no space behind you.
 
 Try Mako’s Sky Cutter from midrange. Follow it in and attack as it comes back. As Sumi, start Still Water just before a punch lands. A throw beats the counter. Taiga can throw from a little farther away than anyone else.
+
+### Ultimates
+
+| Fighter | Move | Opening | Finish |
+| --- | --- | --- | --- |
+| Flint | Sunbreaker | Mid | Punch through a blazing solar disc and launch the rival high. |
+| Rill | Undertow Spiral | Low | Drag the rival up through a twisting waterspout. |
+| Rook | Titan Press | Mid | Crush the rival between two steel pistons. |
+| Nyx | Night of Knives | Mid | Call two doubles to cross their blades inside a ring of knives. |
+| Kite | Jade Cyclone | Overhead | Spin into a rising kick inside a spiral of paper kites. |
+| Vex | Devour the Sun | Mid | Close a spectral beast’s jaws beneath nine burning tails. |
+| Mako | Mach Eclipse | Mid | Fly through a jet formation with a horizontal dropkick. |
+| Brass | Deep Six | Low | Cross two chains around the rival and sink them with an anchor. |
+| Peony | Thousand Petals | Overhead | Unfold twin fans and scatter a spinning flower into petals. |
+| Volt | Grid Overload | Mid | Connect a charged fist to the sky and bring down a thunderbolt. |
+| Sumi | Seal of Silence | Low | Enclose the rival in a brush circle and stamp the paper red. |
+| Taiga | Absolute Zero | Mid | Flip the rival upside down and shatter an ice cage. |
+| Regent | Thronefall | Mid | Drive a crowned trident down through the palace. |
+| Zeph | Heaven’s Talon | Overhead | Spread a pair of bladed wings and dive through the rival. |
+| Coral | Prism Lagoon | Mid | Lift the rival in a rainbow bubble and pop it above the reef. |
+| Crag | Caldera Maw | Mid | Close two rows of molten fault lines around the rival. |
+| Luma | Moon Collision | Overhead | Orbit two crescents until they collide in an eclipse. |
+| Briar | Venus Flytrap | Low | Snap a giant carnivorous bloom shut around the rival. |
+| Hex | Hard Reset | Mid | Split the rival into colored echoes and scatter the reset symbol into pixels. |
 
 ## Visual brief
 
@@ -123,7 +226,7 @@ In the opening exchange, read the two guards first, the stretch of boards betwee
 
 Lantern Quay is the visual reference for the new stages. A molten sun against blue peaks lights the fighters from behind. Use blue-black contour ink, sharply grouped cel shadows, a bright strip on the upper edges and big cuffs and shoes. Repeat the tapered crest of a wave in hair, belts, attack trails and the slant of the heavy italic type. Moving cloth follows the hips, then overshoots on impact. Avoid a constant haze of glow around idle players.
 
-For the second six, pair an unmistakable silhouette with a distinct projectile. Mako’s goggles and long scarf echo the arc of her cutter. Brass carries a round lamp and a toothed depth charge. A folding fan and pink petals signal Peony’s range. Volt fights behind bright gloves and a zigzag spark. Sumi wears a string of beads and draws expanding rings of ink. Taiga has a striped tail and a six-point ice crystal. Two costumes per fighter keep mirror matches readable.
+Give each fighting style a readable silhouette and a characteristic line of attack. See the [weapon and trap brief](ARTWORK.md#distinct-fighting-styles-in-013). Mako’s goggles and long scarf echo the arc of her cutter. Brass carries a round lamp and a chain anchor. A folding fan and pink petals signal Peony’s range. Volt fights behind bright gloves and a zigzag spark. Sumi wears a string of beads and draws expanding rings of ink. Taiga has a striped tail and a three-pronged ice shard. Two costumes per fighter keep mirror matches readable.
 
 For Tournament, frame the next opponents against their arena and show all six rivals beneath them. Gold marks the current stop, with a word and a raised card to distinguish it without color. Echo the diamond on Regent’s horned mask in his breastplate, Undertow and the champion’s crown. Separate the red mane, gold armor and cape from Moonveil Keep’s violet sky. Keep the boss label between the Surge bars during play.
 
@@ -142,6 +245,142 @@ See [stage art and prompts](STAGES.md) for the ten new environments and [artwork
 ### Flint prototype
 
 Use the shoulder crossing the chin and the sash carrying through a frozen punch to judge motion. Compare the same attack with the original renderer using the commands below. Keep combat-time sampling and effects landmarks together so both quality levels show the same contact.
+
+### Console release candidate 1.0.0-rc.1
+
+The Android arm64 candidate targets the RG477V. See [match and pressure results](BALANCE.md) and [menu and HUD direction](ARTWORK.md). Godot 4.8 passed 6,968 automated checks. They include both keyboard and Classic controller input events for Fight School, the tournament ending, all trophy rivals, profile recovery, disconnects and suspension. These tests use simulated inputs.
+
+On Linux desktop, checked the title, mode changes, options, credits, quit prompt, Fight School guard and success states, fighter select, tournament continuation and a Cinder Forge exchange with both HUDs visible. Reviewed Full and Light at both 1280 × 960 and 1920 × 1080 on Godot 4.8 Vulkan Mobile using llvmpipe. Ten rapid stage-change and exit runs completed without a lingering music stream.
+
+The following desktop update timings cover 1,200 intervals per setting across ten preloaded arenas. Linux, OpenGL Compatibility on Mesa virgl (Radeon 780M), 1280 × 960, VSync off, 60 FPS cap, dummy audio. A miss means an interval longer than 1/60 s. The cap puts many samples just above or below that threshold. These figures measure the application loop. Display pacing, device thermals and input latency require hardware testing.
+
+| Effects | Mean FPS | Median ms | p99 ms | Worst ms | Misses | Longest run |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Full | 60.00 | 16.69 | 17.93 | 23.54 | 643 | 7 |
+| Light | 60.00 | 16.68 | 18.33 | 21.03 | 638 | 8 |
+
+One earlier Light pass overlapped another renderer and reached 107.75 ms. The sequential results above exclude concurrent capture. Reproduce the checks from the game directory with a separate data folder.
+
+```sh
+export XDG_DATA_HOME="$(mktemp -d)"
+./run.sh --headless --audio-driver Dummy --script tests/check.gd
+for effects in full light
+do
+  ./run.sh --debug --resolution 1280x960 --audio-driver Dummy --script tests/profile.gd -- --tour --quality="$effects"
+  for size in 1280x960 1920x1080
+  do
+    export CAPTURE_DIR="$XDG_DATA_HOME/$size-$effects"
+    mkdir -p "$CAPTURE_DIR"
+    ./run.sh --full --resolution "$size" --audio-driver Dummy --script tests/console_views.gd -- --stills --quality="$effects"
+  done
+done
+```
+
+**Before final sign-off on the handheld**
+
+* Check a clean install and an upgrade with a saved ladder. Confirm unlocks, settings, records, next opponent and retry after a forced close.
+* Play the lessons with the built-in controls and Local VS with two controllers. Try disconnect, sleep, resume and Android Back at the countdown, mid-combo and during a victory.
+* Check guard cues and Ultimate inputs on both effects settings, hear all eleven themes and check the first use of stage effects. Finish a tournament with side battles.
+* Repeat a demanding fight after 10–15 minutes and compare frame presentation, button-to-display latency and thermal state with the first run. Record the display mode, device configuration and package checksum. Follow the [handheld performance guide](../../dev_notes/RG477V_PERFORMANCE.md).
+
+### Arcade review in 0.17.0
+
+At 1280 × 960 on Linux, checked Light on OpenGL Compatibility (Mesa virgl) and Full on Vulkan Mobile (llvmpipe). Views included fighter select, both Practice pause layouts, Training Lab, the live hitbox HUD, Sumi’s command list, the rival ladder, Regent’s second phase, a champion ending, the Challenges intro, Briar’s Ultimate and the results screen. The [roster tests](BALANCE.md) cover both sides, all levels and repeated inputs. These desktop captures do not measure Android frame pacing or controller latency.
+
+Run from the game directory with CAPTURE_DIR set to an existing absolute folder. The reel uses one rendered frame per tick to compare Rook, Mako and Taiga against Flint before showing combo routes, a parry, optional finishes and the crown warning.
+
+```sh
+./run.sh --debug --resolution 1280x960 --audio-driver Dummy --script tests/arcade_views.gd -- --quality=light
+./run.sh --full --resolution 1280x960 --audio-driver Dummy --script tests/arcade_views.gd -- --quality=full
+./run.sh --debug --fixed-fps 60 --resolution 1280x960 --audio-driver Dummy --write-movie "$CAPTURE_DIR/arcade.avi" --script tests/arcade_reel.gd -- --quality=full
+```
+
+### Guard poses and review in 0.16.0
+
+A standing fighter plants their feet and brings the hands up to the chin. Down-back lowers the hips and covers the leading knee. The guard indicator under the health bar points up or down. It changes from cyan GUARD to white BLOCK on contact, with a hollow crescent at the strike. The pose blends over three ticks. The held direction takes effect on the combat tick that resolves the hit.
+
+On Linux desktop, reviewed standing and crouching blocks with the HUD for all 19 fighters at 1280 × 960 Full in OpenGL Compatibility. Checked Flint, Mako, Regent and Hex at 1920 × 1080 Light in OpenGL Compatibility and sampled guard contacts in the Vulkan Mobile renderer on llvmpipe at 1920 × 1080 Full. Also checked the Command List at 1280 × 960 Light. Physical RG477V controls and performance remain unverified.
+
+Set `CAPTURE_DIR` to an existing absolute directory, then run the following from this folder.
+
+```sh
+./run.sh --debug --audio-driver Dummy --resolution 1280x960 --script tests/guards.gd -- --quality=full --roster
+./run.sh --debug --audio-driver Dummy --resolution 1920x1080 --script tests/guards.gd -- --quality=light
+```
+
+### Ultimate direction and review in 0.15.0
+
+The opener happens at playable range. Confirm contact before moving to a close view, and show the move name below the fighters. Frame the leading silhouette and the target inside the 4:3 safe area. Use the extra width for trails. The two layers of scenery surround the same fighter poses used in combat. Keep the face, guard cue and health bars readable over both dark and light effects. The [art notes](ARTWORK.md#ultimate-effects) cover timing and sound.
+
+On Linux desktop, reviewed all 19 with the HUD at 1280 × 960 Full in OpenGL Compatibility and the reverse facing at 1920 × 1080 Light. Reviewed Flint’s impact, Kite’s controller guide and Peony’s demo at 1920 × 1080 Full in Vulkan Mobile on llvmpipe. Physical RG477V controls, performance, audio and thermals remain unverified.
+
+Run from this folder with an existing absolute directory in `CAPTURE_DIR`. Omit `--stills` and add `--fixed-fps 60 --write-movie "$CAPTURE_DIR/ultimates.avi"` before `--script` to record the full Practice reel.
+
+```sh
+./run.sh --debug --audio-driver Dummy --resolution 1280x960 --script tests/ultimates.gd -- --quality=full --stills
+./run.sh --debug --audio-driver Dummy --resolution 1920x1080 --script tests/ultimates.gd -- --quality=light --stills --duel --mirror
+```
+
+### Command list in 0.14.0
+
+Use the existing portraits, slanted ink panels and gold highlights to identify the fighter first, then the active page and input. Direction arrows use drawn strokes so they stay legible without an external symbol font. The [command list](scripts/commands.gd) centers all prompts inside the 4:3 area. Demonstrations keep the opponent and weapon tips visible between the input strip and the explanation below the fighters.
+
+On desktop, reviewed the fighter selector, pause menu, both list pages, motion demonstrations and the Practice HUD in Vulkan Mobile Full at 1280 × 960 on llvmpipe and OpenGL Compatibility Light at 1920 × 1080. Also reviewed the 1280 × 960 Full OpenGL preview. These are desktop captures with simulated pad prompts. Physical handheld controls and frame pacing remain unverified.
+
+Run `./run.sh --debug --audio-driver Dummy --resolution 1280x960 --script tests/commands.gd -- --quality=full` with `CAPTURE_DIR` set to an existing absolute directory. The headless suite checks the inputs in both facing directions, all 228 demonstrations and preservation of an active match.
+
+### Roster review in 0.13.0
+
+[Standing techniques](scripts/arts.gd) drive [pose timing](scripts/art_poses.gd), displacement, contact and cancels. [Placed attacks](scripts/fields.gd) keep their world positions during hit stop. [Weapon drawings](scripts/implements.gd) track the hands. A single simulation step lasts 1/60 second. The guide reads startup and nominal damage from the combat data. Actual damage depends on guard, how many hits connect and combo scaling.
+
+On Linux desktop, reviewed all 19 fighters with the HUD visible in OpenGL Compatibility at 1280 × 960 Full and 1920 × 1080 Light. Reviewed 76 medium, heavy kick and Surge contact frames at 1280 × 960 Light. At 1920 × 1080 Full in Vulkan Mobile on llvmpipe, checked Crag’s horn lift and charge, six Surges and Kite’s controller guide. These captures show desktop rendering. Physical RG477V timing, sound, controls and thermals remain unverified.
+
+For a contact sheet, set `CAPTURE_DIR` to an existing absolute directory. From this folder run either command. To record the roster at one frame per tick, replace `--stills` in the first command with `--fixed-fps 60 --write-movie /tmp/breaktide.avi` placed before `--script`.
+
+```sh
+./run.sh --debug --resolution 1280x960 --audio-driver Dummy --script tests/disciplines.gd -- --quality=full --stills
+./run.sh --debug --resolution 1280x960 --audio-driver Dummy --script tests/motion.gd -- --quality=light --techniques
+```
+
+### Fighter audio in 0.12.0
+
+Each fighter has distinct sounds for the standing heavy, cast, rising attack, rush and Surge. The voice starts as the fighter winds up. The release plays on the first active frame, even on a miss. A clean final hit adds a short accent from that fighter. Blocks and grabs have their own sounds. Mako’s turning blade, Brass’s delayed launch, Taiga’s bounce, Sumi’s reflection and additional signature strikes follow events in combat.
+
+The two players have independent voice channels. Each has a short cooldown during combos. A Surge can interrupt a grunt, and repeatedly pressing Surge in Practice gives the first call time to finish. Sound follows the fighters when they switch sides. [Audio notes](ARTWORK.md#fighter-recordings) describe the editable banks.
+
+Run the [sound reel](tests/soundstage.gd) from the repository root to record one attack per fighter with the HUD visible and music muted.
+
+```sh
+./games/breaktide/run.sh --debug --fixed-fps 60 --resolution 1280x960 --audio-driver Dummy --write-movie "$PWD/build/dist/soundstage.avi" --script tests/soundstage.gd -- --quality=full
+```
+
+Desktop review used Godot 4.8 OpenGL Compatibility at 1280 × 960. Checked the Practice HUD, Flint and Mako layouts, standard Practice and Tournament pause menus in Full and Light. Checked the 19-fighter reel in Full and simultaneous attacks with music in Light. Physical RG477V playback, speaker balance and input-to-sound latency remain unmeasured.
+
+### Fighting styles in 0.11.0
+
+The character select screen shows the signature under the Surge name. The [combat profiles](scripts/styles.gd) set jump speed, dash travel, stride, follow-ups and how basic punches and kicks compare with the starting values. [Pose drawings](scripts/style_poses.gd) control individual guards, windups, contact and recovery. A Rill player should recognize the low slide from a seated silhouette and a water trail. Rook’s raised fists and descending chevrons warn of an overhead. Draw the strike trails behind the bodies so both the hands and the defender stay visible. A snared fighter can walk, attack and guard while green rings around the boots signal the temporary loss of jump and dash.
+
+On desktop, reviewed the HUD and signature poses for all 19 fighters on Lantern Quay at 1280 × 960 Full and 1920 × 1080 Light with OpenGL Compatibility. Checked the selector, move list and grounded anti-airs, including keyboard and RG477V labels. Also checked Rill and Rook in stance, signature and Surge views on Vulkan Mobile with software rendering at those two settings. These are visual checks. Handheld performance has not been measured.
+
+To record a full-speed reel of the signatures across the eleven stages, run the following from the repository root. For the [matchup results and commands](BALANCE.md), use the headless tests.
+
+```sh
+./games/breaktide/run.sh --debug --fixed-fps 60 --resolution 1280x960 --audio-driver Dummy --write-movie "$PWD/build/dist/signatures.avi" --script tests/showcase.gd -- --quality=full
+```
+
+### Mako motion study in 0.10.0
+
+Mako fights from a compact guard with the rear glove up. On a cross, watch the back heel pivot and the belt turn before the shoulder. The high kick folds under a raised knee, arcs up and circles back before the foot lands. Sky Cutter swings overhead and releases at chest height. The returning blade can still hit a second time.
+
+[The pose drawings](scripts/mako.gd) give the torso, head, elbows, gloves, knees and boots shared key times, with smooth interpolation between poses. The existing 2D costume and portrait art, contact effects and 60 Hz combat clock are unchanged. Only player one in Practice can opt in. Stance, steps, crouching, the six standing strikes and all three strengths of Sky Cutter use the new poses. The other moves transition to the existing animation system.
+
+On desktop with Godot 4.8 and OpenGL Compatibility, reviewed the Practice HUD on Lantern Quay at 1280 × 960 Full for movement, the six standing attacks, hit reactions and Sky Cutter. Also inspected the pause switch, stance, heavy punch, high kick and Sky Cutter at 1920 × 1080 Light. This was a visual review. Device performance on the RG477V has not been measured for this build.
+
+To compare the same inputs, run the following command from the game directory and repeat with `--original` after `--quality=full`, using a different output filename. The silent comparison uses the two recordings at combat speed and replays the heavy punch, high kick and Sky Cutter at one third speed.
+
+```sh
+./run.sh --debug --resolution 1280x960 --audio-driver Dummy --fixed-fps 60 --write-movie ../../build/dist/mako.avi --script tests/keyframes.gd -- --quality=full
+```
 
 ## Sprite-only release in 0.9.1
 

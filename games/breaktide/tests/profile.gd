@@ -46,7 +46,5 @@ func _process(_delta):
 		var mean = samples.reduce(func(s,n):return s+n,0.0)/samples.size()
 		print("Full ",game.full,"  FPS %.2f median %.2f p99 %.2f worst %.2f misses %d longest %d"%[
 			1000/mean,samples[duration/2],samples[ceili(duration*0.99)-1],samples.back(),missed,longest])
-		game.sound.music.stop()
-		game.set_physics_process(false)
-		create_timer(0.4).timeout.connect(quit)
+		game.quit_game()
 	return false

@@ -1,5 +1,10 @@
 extends Node2D
 
+@export var start_at_home = false
+var front = preload("front.gd").new()
+var lesson = preload("lesson.gd").new()
+var studies = false
+var flint_preview = false
 const R = preload("roster.gd")
 const Duel = preload("duel.gd")
 const Artist = preload("fighter.gd")
@@ -39,6 +44,9 @@ const ICE = Color("4ffbff")
 const HOT = Color("ff4429")
 const FLOOR_Y = 791.0
 var artist = Artist.new()
+var mako_preview = false
+var implements_art = preload("implements.gd").new(self)
+var ultimate_art = preload("ultimate_art.gd").new(self)
 var strokes = preload("strokes.gd").new(self)
 var battle = Duel.new(R.MAKO,R.BRASS)
 var clock = 0.0
@@ -49,8 +57,15 @@ var view = Transform2D.IDENTITY
 
 const Controls = preload("input.gd")
 const Sound = preload("sound.gd")
-const MODE = ["CPU DUEL","LOCAL VS","PRACTICE","TOURNAMENT"]
-const TOURNAMENT = 3
+const MODE = ["CPU DUEL","LOCAL VS","PRACTICE","COMMAND LIST","SURVIVAL","TIME ATTACK","CHALLENGES","TOURNAMENT"]
+const COMMAND_LIST = 3
+const TOURNAMENT = 7
+const Rivals = preload("rivals.gd")
+var arcade = preload("arcade.gd").new()
+
+func sprint():
+	return mode>=arcade.SURVIVAL and mode<=arcade.MISSIONS
+
 const Cup = preload("tournament.gd")
 var cup = Cup.new()
 var trials = preload("trials.gd").new()
@@ -67,13 +82,17 @@ var phase = 0
 var mode = 0
 var pick = [R.MAKO,R.BRASS]
 var difficulty = 1
+var lab = preload("lab.gd").new()
 var dummy = 0
 var cursor = 0
 var back_to = ""
+var commands = preload("commands.gd").new(self)
+var pause_side = 0
 var paused_from = ""
 var timer = 0
 var round_no = 1
 var records = 0
+var profile = preload("profile.gd").new()
 var profile_path = "user://save.json"
 var saved = true
 var quality = "full"
@@ -104,6 +123,7 @@ const TOUR = [
 var demo_match = []
 var demo_length = 240
 var first_pad = false
+var quitting = false
 
 func _ready():
 	Engine.max_fps = 60
@@ -121,7 +141,7 @@ func _ready():
 	load_profile()
 	stage.select(chosen)
 	add_child(sound)
-	sound.music.stream_paused = not music_on
+	sound.stage_music(chosen,music_on)
 	Input.joy_connection_changed.connect(change_pad)
 	Input.use_accumulated_input = false
 	for arg in OS.get_cmdline_user_args():
@@ -139,7 +159,17 @@ func _ready():
 				stage.prepare_tour()
 			begin_demo()
 	full = (quality if override_quality.is_empty() else override_quality) not in ["debug","light","minimum"]
-	if "--flint" in OS.get_cmdline_user_args() and not demo:
+	studies = not OS.has_feature("android") and ("--mako" in OS.get_cmdline_user_args() or "--flint" in OS.get_cmdline_user_args())
+	if start_at_home and not demo and not studies:
+		front.open(self)
+	if studies and "--mako" in OS.get_cmdline_user_args() and not demo:
+		mode = 2
+		pick = [R.MAKO,R.ROOK]
+		mako_preview = true
+		stage.select(Stages.QUAY)
+		start()
+	elif studies and "--flint" in OS.get_cmdline_user_args() and not demo:
+		flint_preview = true
 		mode = 2
 		pick = [R.FLINT,R.ROOK]
 		stage.select(Stages.QUAY)
@@ -148,24 +178,18 @@ func _ready():
 func save_profile():
 	if demo:
 		return
-	saved = false
-	var file = FileAccess.open(profile_path+".tmp",FileAccess.WRITE)
-	if not file:
-		return
-	file.store_string(JSON.stringify({"version":1,"wins":records,"titles":titles,"cup":cup.checkpoint(),"trials":trials.checkpoint(),"xbox":input.xbox,"difficulty":difficulty,
-		"quality":quality,"music":music_on,"shake":shake_on,"stage":Stages.MAPS[chosen].title}))
-	file.flush()
-	var written = file.get_error()==OK
-	file.close()
-	if written:
-		saved = DirAccess.rename_absolute(profile_path+".tmp",profile_path)==OK
+	var text = JSON.stringify({"version":1,"school":lesson.best,"best":arcade.scores,"wins":records,"titles":titles,"cup":cup.checkpoint(),"trials":trials.checkpoint(),"classic":input.classic,"xbox":input.xbox,"difficulty":difficulty,
+		"quality":quality,"music":music_on,"voices":sound.voices_on,"shake":shake_on,"stage":Stages.MAPS[chosen].title})
+	saved = profile.store(profile_path,text)
 
 func load_profile():
-	if not FileAccess.file_exists(profile_path):
-		return
-	var data = JSON.parse_string(FileAccess.get_file_as_string(profile_path))
-	if data is Dictionary and data.get("version")==1:
-		records = maxi(0,int(data.get("wins",0)))
+	var data = profile.restore(profile_path)
+	saved = not profile.read_only
+	if data:
+		var school = data.get("school",0)
+		if typeof(school) in [TYPE_INT,TYPE_FLOAT]: lesson.best = clampi(int(school),0,lesson.TASKS.size())
+		arcade.restore(data.get("best",[]))
+		records = profile.count(data,"wins")
 		var count = data.get("titles",0)
 		if typeof(count) in [TYPE_INT,TYPE_FLOAT] and count==int(count):
 			titles = maxi(0,int(count))
@@ -176,19 +200,39 @@ func load_profile():
 			trials.best = maxi(trials.best,cup.index)
 			pick[0] = cup.player
 			battle.fighters[0].id = pick[0]
+		input.classic = bool(data.get("classic",false))
 		input.xbox = bool(data.get("xbox",false))
-		difficulty = clampi(int(data.get("difficulty",1)),0,2)
+		difficulty = mini(2,profile.count(data,"difficulty",1))
 		quality = "light" if data.get("quality")=="light" else "full"
 		music_on = bool(data.get("music",true))
+		sound.voices_on = bool(data.get("voices",true))
 		shake_on = bool(data.get("shake",true))
 		chosen = Stages.lookup(data.get("stage",""))
 
+func quit_game():
+	if quitting: return
+	quitting = true
+	set_physics_process(false)
+	sound.music.stream_paused = false
+	var last_track = weakref(sound.music.get_stream_playback()) if sound.music.playing else null
+	sound.music.stop()
+	sound.music.stream = null
+	sound.reset_round()
+	# The audio thread retires a stopped stream asynchronously. Bound the
+	# wait even if the device has already suspended its mixer.
+	var tree = get_tree()
+	var deadline = Time.get_ticks_msec()+600
+	await tree.create_timer(0.12,true,false,true).timeout
+	while last_track and last_track.get_ref() and Time.get_ticks_msec()<deadline:
+		await tree.process_frame
+	tree.quit()
+
 func _notification(what):
-	if not is_node_ready():
+	if quitting or not is_node_ready():
 		return
 	if demo:
 		if what==NOTIFICATION_WM_CLOSE_REQUEST:
-			get_tree().quit()
+			quit_game()
 		return
 	match what:
 		NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_APPLICATION_FOCUS_OUT:
@@ -204,7 +248,7 @@ func _notification(what):
 			save_profile()
 		NOTIFICATION_WM_CLOSE_REQUEST:
 			save_profile()
-			get_tree().quit()
+			quit_game()
 
 func _input(event):
 	input.event(event)
@@ -212,10 +256,11 @@ func _input(event):
 func change_pad(_device,_connected):
 	input.slots.assign(Input.get_connected_joypads())
 	input.clear()
-	if screen=="fight" and not _connected:
+	if screen in ["intro","fight"] and not _connected:
 		pause_game()
 
 func pause_game():
+	pause_side = int(input.local and input.taps[1].has("pause"))
 	paused_from = screen
 	screen = "pause"
 	cursor = 0
@@ -232,6 +277,7 @@ func browse_stages():
 
 func confirm_stage():
 	chosen = stage.index
+	sound.stage_music(chosen,music_on)
 	if stage_from=="pause":
 		screen = "pause"
 		back()
@@ -240,7 +286,13 @@ func confirm_stage():
 		start()
 
 func back():
+	if screen in front.PAGES:
+		front.back(self)
+		return
 	match screen:
+		"lab":
+			screen = "pause"
+			input.clear()
 		"stage":
 			stage.select(chosen)
 			screen = stage_from
@@ -250,8 +302,12 @@ func back():
 				phase = 0
 			else:
 				save_profile()
-				get_tree().quit()
+				front.open(self)
 		"guide":
+			if commands.preview:
+				commands.stop()
+				input.clear()
+				return
 			screen = back_to
 			input.clear()
 		"fight","intro":
@@ -263,7 +319,7 @@ func back():
 			input.clear()
 		"trials":
 			var run = active_run()
-			stage.select(Cup.ARENAS[run.index])
+			stage.select(run.venues[run.index])
 			screen = "ladder"
 			input.clear()
 		"ladder":
@@ -308,7 +364,7 @@ func tournament_path(new_run=false):
 		draft = Cup.new()
 		draft.draw(pick[0],difficulty)
 	var run = active_run()
-	stage.select(Cup.ARENAS[run.index])
+	stage.select(run.venues[run.index])
 	screen = "ladder"
 	sound.music.volume_db = -8.5
 	input.clear()
@@ -338,10 +394,13 @@ func resolve_bout():
 	save_profile()
 
 func choose():
+	artist.mako_keys = false
 	artist.flint = null
 	draft = null
 	outcome = ""
 	stage.select(chosen)
+	sound.stage_music(chosen,music_on)
+	if mode==2: lab.drill = 0
 	if not trials.unlocked(pick[1],titles):
 		pick[1] = R.BRASS
 	screen = "select"
@@ -353,10 +412,14 @@ func choose():
 	save_profile()
 
 func start(reset=true):
+	sound.reset_round()
+	if not demo: sound.stage_music(stage.index,music_on)
 	var old = battle
 	battle = Duel.new(pick[0],pick[1])
 	battle.practice = mode==2
-	if battle.practice and pick[0]==R.FLINT:
+	if battle.practice: lab.reset()
+	artist.mako_keys = battle.practice and pick[0]==R.MAKO and mako_preview
+	if flint_preview and battle.practice and pick[0]==R.FLINT:
 		if artist.flint==null:
 			artist.flint = Flint.new()
 	else:
@@ -368,6 +431,7 @@ func start(reset=true):
 			battle.fighters[0].meter = 100
 	elif reset and mode==TOURNAMENT and not demo and bout==Cup.FINAL:
 		battle.fighters[1].meter = Cup.BOSS_METER
+	battle.boss = mode==TOURNAMENT and not trials.fighting and not demo and bout==Cup.FINAL
 	if not reset:
 		for i in 2:
 			battle.fighters[i].wins = old.fighters[i].wins
@@ -386,31 +450,60 @@ func start(reset=true):
 		battle.fighters[0].meter = 100
 
 func options():
-	var items = ["Resume","Move list","Effects    "+("Full" if full else "Light"),
+	if lesson.active: return ["Resume","Command list","Retry lesson","Main menu"]
+	var items = ["Resume","Command list","Effects    "+("Full" if full else "Light"),
 		"Shake    "+("On" if shake_on else "Off"),"Music    "+("On" if music_on else "Off"),
+		"Voices    "+("On" if sound.voices_on else "Off"),
 		"Buttons    "+("Xbox" if input.xbox else "RG477V"),"Change stage","Restart match","Fighter select"]
+	if sprint():
+		items.resize(7)
+		items.append_array(["Restart run","Fighter select"])
 	if mode==TOURNAMENT:
-		items.resize(6)
+		items.resize(7)
 		items.append_array(["Restart trial","Leave trial"] if trials.fighting else ["Restart bout","Save and exit"])
 	if mode==2:
-		items.insert(2,"Dummy    "+["Stand","Block","Low guard","Spar"][dummy])
+		items.insert(7,"Training lab")
+		items.insert(2,"Dummy    "+["Stand","High guard","Low guard","Spar"][dummy])
+		if studies and pick[0]==R.MAKO:
+			items.insert(3,"Mako    "+("Key poses" if mako_preview else "Original"))
 	return items
 
 func option(direction):
 	var n = cursor
+	if lesson.active:
+		match n:
+			0: back()
+			1: open_commands()
+			2: lesson.reset(self)
+			3: lesson.leave(self)
+		return
 	if mode==2:
 		if n==2:
+			lab.drill = 0
+			lab.reset()
 			dummy = posmod(dummy+direction,4)
 			return
+		if studies and pick[0]==R.MAKO:
+			if n==3:
+				mako_preview = not mako_preview
+				artist.mako_keys = mako_preview
+				artist.tracks[0].clear()
+				return
+			if n>3:
+				n -= 1
 		if n>2:
 			n -= 1
-	if mode==TOURNAMENT and n>=6:
+		if n==7:
+			screen = "lab"
+			lab.row = 0
+			input.clear()
+			return
+		if n>7: n -= 1
+	if (mode==TOURNAMENT or sprint()) and n>=7:
 		n += 1
 	match n:
 		0: back()
-		1:
-			back_to = "pause"
-			screen = "guide"
+		1: open_commands()
 		2:
 			full = not full
 			quality = "full" if full else "light"
@@ -418,14 +511,28 @@ func option(direction):
 		4:
 			music_on = not music_on
 			sound.music.stream_paused = not music_on
-		5: input.xbox = not input.xbox
-		6: browse_stages()
-		7: start()
+		5: sound.voices_on = not sound.voices_on
+		6: input.xbox = not input.xbox
+		7: browse_stages()
 		8:
+			if sprint(): arcade.start(self)
+			else: start()
+		9:
 			if trials.fighting:
 				trial_board()
 			else:
 				choose()
+
+func open_commands():
+	back_to = screen
+	var side = pause_side if screen=="pause" else 0
+	if screen=="select":
+		side = phase
+	elif input.local and not input.taps[1].is_empty():
+		side = 1
+	commands.open(pick[side],mode==1 and side==1)
+	screen = "guide"
+	input.clear()
 
 func menu():
 	var keys = input.taps[0].duplicate()
@@ -435,17 +542,36 @@ func menu():
 	var dx = int(keys.has("right"))-int(keys.has("left"))
 	var dy = int(keys.has("down"))-int(keys.has("up"))
 	var ok = keys.has("accept") or keys.has("lk") or (keys.has("super") and not input.pad)
-	if keys.has("pause") or (keys.has("mk") and screen in ["pause","guide","select","stage","result","ladder","trials","victory"] and (screen!="select" or phase>0)):
+	if screen in front.PAGES:
+		front.menu(self,dx,dy,ok,keys)
+		return
+	if lesson.active and screen=="fight" and lesson.cleared and lesson.wait>12 and ok:
+		lesson.index += 1
+		if lesson.index>=lesson.TASKS.size(): lesson.leave(self)
+		else: lesson.reset(self)
+		return
+	if screen=="guide" and not commands.preview and (keys.has("mp") or keys.has("ultimate")):
+		commands.watch_ultimate()
+		sound.play("lock")
+		input.clear()
+		return
+	if keys.has("pause") or (keys.has("mk") and screen in ["pause","lab","guide","select","stage","result","ladder","trials","victory"]):
 		back()
 		return
-	if screen=="guide":
-		if ok or keys.has("guide"):
-			back()
+	if screen=="lab":
+		lab.menu(self,dx,dy,ok)
 		return
-	if keys.has("guide") and screen in ["fight","select","pause"]:
-		back_to = screen
-		screen = "guide"
-		input.clear()
+	if screen=="guide":
+		if keys.has("guide"):
+			back()
+		elif dx or dy or ok:
+			commands.navigate(dx,dy,ok)
+			sound.play("lock" if ok else "click")
+			if ok:
+				input.clear()
+		return
+	if keys.has("guide") and screen in ["fight","select","pause","intro"]:
+		open_commands()
 		return
 	if screen in ["select","stage","pause","result","ladder","trials","victory"]:
 		sound.play("lock" if ok else "click")
@@ -457,11 +583,20 @@ func menu():
 				mode = posmod(mode+dy,MODE.size())
 			elif mode==0:
 				difficulty = posmod(difficulty+dy,3)
+			if keys.has("mp"):
+				input.classic = not input.classic
+				save_profile()
 			if keys.has("hp"):
 				input.xbox = not input.xbox
 				save_profile()
 			if ok:
 				if not phase:
+					if mode==COMMAND_LIST:
+						open_commands()
+						return
+					if sprint():
+						arcade.start(self)
+						return
 					if mode==TOURNAMENT:
 						tournament_path(cup.active() and cup.player!=pick[0])
 						return
@@ -509,9 +644,15 @@ func menu():
 				confirm_stage()
 		"pause":
 			cursor = posmod(cursor+dy,options().size())
-			if ok or (dx and cursor>=2 and cursor<options().size()-(2 if mode==TOURNAMENT else 3)):
+			if ok or (dx and cursor>=2 and cursor<options().size()-(2 if mode==TOURNAMENT or sprint() else 3)):
 				option(-1 if dx<0 else 1)
 		"result":
+			if sprint():
+				cursor = posmod(cursor+dx+dy,2)
+				if ok:
+					if cursor==0: arcade.start(self)
+					else: choose()
+				return
 			cursor = posmod(cursor+dx+dy,RESULTS.size())
 			if ok:
 				match cursor:
@@ -532,8 +673,12 @@ func simulate():
 	var a = battle.fighters[0]
 	var b = battle.fighters[1]
 	var p1 = input.read(0,a.dir,a.meter,battle.freeze>0)
+	if lesson.active:
+		lesson.advance(self,p1)
+		record_motion()
+		return
 	var p2 = Duel.STILL.duplicate()
-	if mode in [0,TOURNAMENT] or (mode==2 and dummy==3):
+	if sprint() or mode in [0,TOURNAMENT] or (mode==2 and dummy==3):
 		p2 = battle.cpu(1)
 	elif mode==1:
 		p2 = input.read(1,b.dir,b.meter,battle.freeze>0)
@@ -549,10 +694,16 @@ func simulate():
 			p2 = Duel.STILL.duplicate()
 			p1.button = demo_match[2]
 			p2.button = demo_match[3]
-	battle.step([p1,p2])
+	if sprint(): arcade.time += 1
+	if battle.practice and not demo:
+		battle.step(lab.commands(self,p1,p2))
+		lab.observe(battle)
+	else:
+		battle.step([p1,p2])
 	record_motion()
 	if battle.winner>=0:
-		if trials.fighting:
+		if sprint(): arcade.resolve(self)
+		elif trials.fighting:
 			trials.finish(battle)
 			save_profile()
 		elif mode==TOURNAMENT and not demo and battle.winner<2 and battle.fighters[battle.winner].wins==2:
@@ -564,15 +715,26 @@ func _physics_process(delta):
 	if not demo:
 		menu()
 	elif input.taps[0].has("pause"):
-		get_tree().quit()
-	if screen in ["stage","ladder","trials","victory"]:
+		quit_game()
+		return
+	if screen in front.PAGES:
+		clock += delta
+		front.age += 1
+	elif screen=="guide" and commands.preview:
+		commands.advance()
+		record_motion(commands.preview,commands.artist,commands.time)
+	elif screen in ["stage","ladder","trials","victory"]:
 		preview_time += delta
-	elif screen not in ["pause","guide","result"]:
+	elif screen not in ["pause","guide","result","lab"]:
 		if not battle.freeze or screen=="select":
 			clock += delta
 		match screen:
 			"intro":
 				timer -= 1
+				for i in 2:
+					var f = battle.fighters[i]
+					var u = clampf((74-timer-i*8)/45.0,0,1)
+					f.salute = smoothstep(0,0.36,u)*(1.0-smoothstep(0.62,1,u))
 				if timer==21:
 					sound.play("lock")
 				if timer<=0:
@@ -587,9 +749,17 @@ func _physics_process(delta):
 				timer -= 1
 				battle.step([Duel.STILL,Duel.STILL])
 				if timer==52 and battle.winner<2:
-					battle.fighters[battle.winner].pose = "win"
+					var champion = battle.fighters[battle.winner]
+					battle.neutral(champion)
+					champion.stun = 0
+					champion.pose = "win"
 				if timer==0:
-					if trials.fighting:
+					if sprint():
+						if arcade.finished:
+							screen = "result"
+							cursor = 0
+						else: arcade.next(self)
+					elif trials.fighting:
 						trial_board()
 						if trials.result=="UNLOCKED":
 							sound.play("surge")
@@ -610,9 +780,7 @@ func _physics_process(delta):
 						save_profile()
 					else:
 						start(false)
-		for key in battle.sounds:
-			sound.play(key)
-		battle.sounds.clear()
+		sound.consume(battle.sounds)
 	input.next()
 	queue_redraw()
 
@@ -655,7 +823,7 @@ func hud():
 		quad(c,-618,23,106,105,20)
 		quad(INK,-613,28,97,94,17)
 		draw_texture_rect(HEADS[f.id],Rect2(-627,16,131,120),false)
-		for k in (0 if trials.fighting else 2):
+		for k in (0 if trials.fighting or sprint() else 2):
 			draw_circle(Vector2(-103-28*k,99),12,INK)
 			draw_circle(Vector2(-103-28*k,99),8,GOLD if f.wins>k else Color("565273"))
 		quad(INK,-601,874,422,42,19)
@@ -667,44 +835,70 @@ func hud():
 		label(R.DATA[f.id].name,-479*side,115,37,Color.WHITE,-side)
 		label("P1" if i==0 else ("P2" if mode==1 else "CPU"),-279*side,111,26,c,-side,7)
 		label("SURGE",-548*side,905,26,c)
-		if f.meter>=100:
-			label("READY",-348*side,904,26,Color.WHITE,0,7)
-		if f.show>0 and battle.flash<=5:
+		if f.stock or f.reflect:
+			label("ARMOR" if f.id==R.CRAG else ("REFLECT" if f.reflect else "INK"),-553*side,859,25,GOLD,0,6)
+		if f.meter>=100 and not battle.final_scene:
+			var prompt = "READY"
+			if (mode==2 or not f.ultimate_used) and (i==0 or mode==1):
+				prompt = input.label("ultimate",i==1)+"   ULTIMATE"
+			label(prompt,-348*side,904,26,Color.WHITE,0,7)
+		var guarding = f.blocking and not f.walk and not battle.final_scene
+		if guarding:
+			var guarded = f.pose=="guard"
+			var y = 217 if f.bound else 173
+			var x = -572*side
+			var accent = Color.WHITE if guarded else ICE
+			var tip = Vector2(x,y-12)
+			var rise = Vector2(0,8 if f.crouch else -8)
+			var arrow = PackedVector2Array([tip+Vector2(-12,0)-rise,tip+rise,tip+Vector2(12,0)-rise])
+			draw_polyline(arrow,INK,13,true)
+			draw_polyline(arrow,accent,6,true)
+			var stance = "LOW" if f.crouch else "HIGH"
+			label(stance+(" BLOCK" if guarded else " GUARD"),-545*side,y,31,accent,-side,8)
+		if f.bound:
+			label("ROOTED",-590*side,176,33,R.DATA[R.BRIAR].power,-side,9)
+		elif f.show>0 and battle.flash<=5 and not guarding:
 			label(f.callout.to_upper(),-590*side,176,33,GOLD,-side,9)
 		if f.chain_time>0 and (f.total>1 or mode==2):
-			label("%d HIT   /   %d"%[f.total,f.damage],-584*side,229,39,Color.WHITE,-side,10)
+			label("%d HIT   /   %d"%[f.total,f.damage],-584*side,273 if f.bound and guarding else 229,39,Color.WHITE,-side,10)
 	quad(INK,-74,17,148,85,0)
 	quad(GOLD,-57,101,108,5,3)
 	label("--" if mode==2 else "%02d"%ceili(battle.left/60.0),-4,86,74)
-	label("TRIAL" if trials.fighting else ("PRACTICE" if mode==2 else "ROUND  %s"%round_no),0,138,24,GOLD,0,8)
+	var round_label = "TRIAL" if trials.fighting else ("PRACTICE" if mode==2 else "ROUND  %s"%round_no)
+	label(MODE[mode] if sprint() else round_label,0,138,24,GOLD,0,8)
 
-func record_motion():
+func record_motion(duel=battle,painter=artist,time=clock):
 	for i in 2:
-		var f = battle.fighters[i]
-		var pose = artist.sample(f,i,clock+i*2,battle.ticks)
+		var f = duel.fighters[i]
+		var pose = painter.sample(f,i,time+i*2,duel.ticks)
 		# The attack and its contact coordinates stay locked during hit stop.
 		# Only cloth and head follow through, returning by the release tick.
 		pose.impact_sway = 0.0
-		if battle.freeze>0 and (f.hit>0 or (f.connected and battle.fighters[1-i].hit>0)):
-			var fraction = float(battle.impact_age)/(battle.impact_age+battle.freeze)
+		if duel.freeze>0 and (f.hit>0 or (f.connected and duel.fighters[1-i].hit>0)):
+			var fraction = float(duel.impact_age)/(duel.impact_age+duel.freeze)
 			pose.impact_sway = sin(PI*fraction)*(-1.0 if f.hit else 1.0)
-		if i==0 and artist.flint!=null and f.connected:
-			artist.flint.follow_through(pose,battle.impact_age)
+		if i==0 and painter.flint!=null and f.connected:
+			painter.flint.follow_through(pose,duel.impact_age)
 
-func scene():
-	var shake = battle.shake if shake_on else 0.0
-	var wobble = battle.impact_age*0.94
-	var jolt = Vector2(cos(wobble)*battle.impact_dir,-0.59*sin(wobble+0.84))*shake
-	view = Transform2D(0.0,Vector2(-battle.camera,FLOOR_Y)+jolt)
-	if battle.flash:
-		var intensity = minf(1,battle.flash/11.0)
+func scene(duel=battle,painter=artist,time=clock):
+	implements_art.time = time
+	implements_art.painter = painter
+	if duel.final_scene:
+		ultimate_art.draw(duel,painter)
+		return
+	var shake = duel.shake if shake_on else 0.0
+	var wobble = duel.impact_age*0.94
+	var jolt = Vector2(cos(wobble)*duel.impact_dir,-0.59*sin(wobble+0.84))*shake
+	view = Transform2D(0.0,Vector2(-duel.camera,FLOOR_Y)+jolt)
+	if duel.flash:
+		var intensity = minf(1,duel.flash/11.0)
 		quad(Color(0.054,0.028,0.18,0.68*intensity),-wide,0,wide*2,960)
 		for j in 31:
-			var y = fposmod(clock*410+j*539,950)
+			var y = fposmod(time*410+j*539,950)
 			quad(Color(0.95,0.85,1,0.14*intensity),-wide,y,wide*2,1+j%4,19)
 	for i in 2:
-		var f = battle.fighters[i]
-		var p = artist.sample(f,i,clock+i*2,battle.ticks)
+		var f = duel.fighters[i]
+		var p = painter.sample(f,i,time+i*2,duel.ticks)
 		var pos = view * Vector2(f.x,0)
 		var contact = 1.0-smoothstep(0,235,-f.y)
 		aura(pos,510,83,Color(0.05,0.02,0.10,0.48+0.27*contact))
@@ -717,20 +911,23 @@ func scene():
 		draw_set_transform_matrix(Transform2D.IDENTITY)
 		if f.pose in Duel.SPECIAL:
 			aura(pos,556,118,Color(R.DATA[f.id].power,f.power*0.74))
+	implements_art.zones(duel.fields,view)
 	# Draw the striking fighter over the defender on either side.
-	var front = not battle.fighters[0].action.is_empty() and battle.fighters[1].action.is_empty()
+	var front = not duel.fighters[0].action.is_empty() and duel.fighters[1].action.is_empty()
 	for i in ([1,0] if front else [0,1]):
-		var f = battle.fighters[i]
-		var p = artist.tracks[i].back()
+		var f = duel.fighters[i]
+		var p = painter.tracks[i].back()
 		var tr = Transform2D(0.0,view*Vector2(f.x,f.y))
 		tr.x.x = f.dir
 		var c = R.DATA[f.id].power
 		var shade = Stages.MAPS[stage.index].light
-		for s in battle.shots:
+		for s in duel.shots:
 			var proximity = maxf(0,1-s.pos.distance_to(f.at(0,-201))/400)
-			shade += R.DATA[battle.fighters[s.owner].id].power*proximity*0.4
+			shade += R.DATA[duel.fighters[s.owner].id].power*proximity*0.4
 		if f.hit:
 			shade += Color.WHITE*0.44
+		if f.action.get("move","")=="ultimate" and f.age<=f.action.start:
+			ultimate_art.tell(f,tr)
 		if f.pose in Duel.SPECIAL:
 			var origin = tr*Vector2(76,-211)
 			var charge = 0.41*p.pull+0.66*p.t
@@ -740,31 +937,37 @@ func scene():
 				for k in 22:
 					var v = Vector2.from_angle(k*2.4)
 					draw_line(origin+v*83,origin+v*(180+k%5*80),Color(c,0.76),3,true)
-		var alt = i==1 and f.id==battle.fighters[0].id
-		if full and f.pose in ["rush","rise","dash","super"] and artist.tracks[i].size()==5:
-			var old = artist.tracks[i].front()
+		var alt = i==1 and f.id==duel.fighters[0].id
+		if full and (f.pose in ["rush","rise","dash","super"] or Duel.Styles.shot_dodge(f)) and painter.tracks[i].size()==5:
+			var old = painter.tracks[i].front()
 			var distance = p.origin.distance_to(old.origin)
 			if distance>24:
 				var trail = tr
 				trail.origin = view*old.origin
-				artist.paint(self,f,HEADS[f.id],trail,clock,Color(c,minf(0.33,distance/240.0)),alt,old)
+				painter.paint(self,f,HEADS[f.id],trail,time,Color(c,minf(0.33,distance/240.0)),alt,old)
 		if f.pose in Duel.SPECIAL and not p.projectile and p.elapsed>=0:
 			strokes.special(f,p,tr)
-		artist.paint(self,f,HEADS[f.id],tr,clock,shade,alt,p)
-		if f.pose=="attack":
-			strokes.normal(f,p,tr)
+		if Duel.Styles.signature(f):
+			strokes.normal(f,p,tr,duel.fighters[1-i])
+		painter.paint(self,f,HEADS[f.id],tr,time,shade,alt,p)
+		implements_art.draw(f,p,tr)
+		if f.bound:
+			strokes.roots(p,tr,f.bound)
+		if f.pose=="attack" and not Duel.Styles.signature(f):
+			strokes.normal(f,p,tr,duel.fighters[1-i])
 		elif f.pose in Duel.SPECIAL and (p.projectile or p.elapsed<0):
 			strokes.special(f,p,tr)
+	implements_art.foreground(duel.fields,view)
 	# Paint the leading shot last so a travelling Surge has a clear front.
-	for j in range(battle.shots.size()-1,-1,-1):
-		var shot = battle.shots[j]
+	for j in range(duel.shots.size()-1,-1,-1):
+		var shot = duel.shots[j]
 		if shot.delay<=0:
-			orb(shot,battle.fighters[shot.owner].id)
-	for e in battle.effects:
+			orb(shot,duel.fighters[shot.owner].id,time)
+	for e in duel.effects:
 		burst(e)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
-func orb(shot,id):
+func orb(shot,id,time):
 	var pos = view*shot.pos
 	var r = shot.size*(0.65 if shot.hit else 1)
 	var c = R.DATA[id].power
@@ -779,18 +982,18 @@ func orb(shot,id):
 			var angle = i+shot.age*0.15
 			draw_arc(Vector2.ZERO,1.29,angle,angle+2.51,24,Color(Color.WHITE,0.87),0.062,true)
 	if id>=R.MAKO:
-		special_shape(id,c,bright)
+		special_shape(id,c,bright,time)
 	else:
 		strokes.core(id,c,bright,shot.age,shot.large)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 # Unit radius follows the live collision size, including the expanding Ink Seal.
-func special_shape(id,c,bright):
+func special_shape(id,c,bright,time):
 	var origin = Vector2.ZERO
 	match id:
 		R.MAKO:
 			for i in 2:
-				var a = clock*18+PI*i
+				var a = time*18+PI*i
 				var v = Vector2.from_angle(a)
 				draw_arc(origin,0.9,a,a+2.42,21,c,0.31,true)
 				draw_arc(origin,1.06,a,a+2.6,21,GOLD,0.11,true)
@@ -799,96 +1002,34 @@ func special_shape(id,c,bright):
 			draw_circle(origin,0.32,ICE)
 			draw_circle(origin,0.19,Color.WHITE)
 		R.BRASS:
-			for i in 8:
-				var v = Vector2.from_angle(clock*3+i*TAU/8)
-				draw_line(v*0.78,v*1.21,GOLD,0.29,true)
-				draw_line(v*0.91,v*1.36,c,0.1,true)
-			draw_circle(origin,1.0,GOLD)
-			draw_circle(origin,0.89,INK)
-			draw_circle(origin,0.71,c)
-			draw_circle(origin,0.5+sin(clock*21)*0.16,Color.WHITE)
-			draw_arc(origin,1.28,0,TAU,40,bright,0.043,true)
-		R.PEONY:
-			for i in 5:
-				var v = Vector2.from_angle(clock*9+i*TAU/5)
-				var center = v*0.62
-				draw_circle(center,0.58,c)
-				draw_circle(center,0.42,bright)
-				primitive([v.rotated(-0.65)*0.5,v*1.13,v.rotated(0.65)*0.5],Color.WHITE)
-			draw_circle(origin,0.38,GOLD)
-			draw_circle(origin,0.23,Color.WHITE)
-		R.VOLT:
+			# A pressure cylinder with a brass ram and twin stabilizers.
 			for i in [-1,1]:
-				var last = Vector2(1.28,0)
-				for k in 8:
-					var next = Vector2(0.69-k*0.49,i*(0.24+sin(k*6.82+clock*27)*0.31+(k%2)*0.49))
-					draw_line(last,next,c,0.24-k*0.027,true)
-					draw_line(last,next,Color.WHITE,0.1-k*0.011,true)
-					last = next
-			primitive([Vector2(1.6,0),Vector2(-0.3,0.49),Vector2(-1.6,0),Vector2(-0.3,-0.49)],Color.WHITE)
+				primitive([Vector2(-0.36,0),Vector2(-1.29,i*0.97),Vector2(-1.04,0)],GOLD)
+				primitive([Vector2(0.15,0),Vector2(0.27,0.68*i),Vector2(1.33,0)],c)
+			quad(INK,-0.95,-0.54,1.38,1.08)
+			quad(c,-0.91,-0.39,1.26,0.78)
+			for j in 3:
+				quad(GOLD,-0.92+0.59*j,-0.63,0.19,1.26)
+			quad(Color.WHITE,-0.79,-0.31,1.64,0.14)
+		R.PEONY:
+			var axis = Vector2.from_angle(time*12)
+			var hinge = -axis*0.68
+			for j in 9:
+				var a = axis.rotated((j-4.5)*0.214)
+				var b = a.rotated(0.214)
+				primitive([hinge,hinge+a*1.54,hinge+b*1.54],c if j%2 else bright)
+				draw_line(hinge+a*1.57,hinge+b*1.57,INK,0.14,true)
+				draw_line(hinge+a*1.44,hinge+b*1.44,GOLD,0.09,true)
+				draw_line(hinge,hinge+a*1.36,INK,0.053,true)
+			draw_circle(hinge,0.21,GOLD)
 		R.SUMI:
 			draw_circle(origin,0.92,INK)
-			for i in 6:
-				var a = -clock*9+i*TAU/6
-				draw_arc(origin,0.99,a,a+1.1,16,INK,0.42-i*0.05,true)
-				draw_arc(origin,1.07,a,a+0.98,16,c,0.12-i*0.014,true)
-				draw_arc(origin,0.62,a,a+0.99,16,Color.WHITE,0.05+i*0.026,true)
-				draw_circle(Vector2.from_angle(a)*(1.27+0.28*sin(a*4)),0.06+i*0.017,INK)
-			draw_circle(origin,0.28,c)
-		R.ZEPH:
-			for i in [-1,1]:
-				primitive([Vector2(-1.2,i*1.14),Vector2(1.3,0),Vector2(-0.62,i*0.08)],c)
-				primitive([Vector2(-0.84,i*0.61),Vector2(1.48,0),Vector2(-0.1,0)],Color.WHITE)
-			draw_line(Vector2(-0.78,0),Vector2(1.14,0),GOLD,0.14)
-		R.CORAL:
-			draw_circle(origin,0.98,Color(c,0.51))
-			draw_arc(origin,0.98,0,TAU,36,ICE,0.11,true)
-			draw_arc(origin,0.82,3.5,5.7,19,Color.WHITE,0.21,true)
-			draw_arc(origin,0.73,0.31,1.91,13,bright,0.17,true)
-			for j in 4:
-				draw_circle(Vector2.from_angle(clock*4+j*PI*0.5)*1.24,0.12,Color.WHITE)
-		R.LUMA:
-			draw_arc(origin,0.84,clock*9,clock*9+PI*1.43,21,GOLD,0.32,true)
-			draw_arc(origin,0.71,clock*9,clock*9+PI,20,Color.WHITE,0.33,true)
-			primitive([Vector2(-0.5,0),Vector2(0,-0.68),Vector2(0.5,0),Vector2(0,0.68)],bright)
-		R.BRIAR:
-			for j in 7:
-				var leaf = Vector2.from_angle(clock*8+j*TAU/7)
-				var thorn = leaf*1.34+leaf.orthogonal()*0.28
-				primitive([leaf.rotated(-0.52)*0.42,thorn,leaf.rotated(0.54)*0.59],c)
-				primitive([origin,thorn,leaf*0.69],Color.WHITE)
-			draw_circle(origin,0.39,INK)
-			draw_circle(origin,0.24,HOT)
-		R.HEX:
-			for j in 3:
-				quad(c if j%2 else ICE,-1.6+0.2*sin(j+clock*13),-0.68+j*0.53,2.54,0.41)
-			quad(INK,-0.72,-0.72,1.44,1.44)
-			quad(c,-0.62,-0.62,1.24,1.24)
-			quad(Color.WHITE,-0.32,-0.32,0.64,0.64)
-		R.CRAG:
-			for n in 5:
-				var x = n*0.47-0.98
-				var spike = Vector2(x+0.39,-0.65-absf(sin(n*3.91+clock*14))*0.79)
-				primitive([Vector2(x-0.53,0.91),spike,Vector2(x+0.4,0.8)],c)
-				primitive([Vector2(x,0.7),spike,Vector2(x+0.26,0.59)],Color.WHITE)
-		R.REGENT:
-			draw_circle(origin,0.83,INK)
-			for j in 3:
-				var theta = clock*6+TAU*j/3
-				var v = Vector2.from_angle(theta)
-				primitive([v.rotated(-0.72)*0.61,v*1.36,v.rotated(0.72)*0.61],GOLD)
-				draw_arc(origin,0.93,theta,theta+1.86,18,c,0.13,true)
-				draw_arc(origin,0.62,theta-0.65,theta+0.94,18,bright,0.15,true)
-			primitive([Vector2(-0.33,0),Vector2(0,-0.53),Vector2(0.33,0),Vector2(0,0.53)],Color.WHITE)
-		R.TAIGA:
-			for i in 6:
-				var v = Vector2.from_angle(clock*5+TAU*i/6)
-				var w = v.orthogonal()*0.31
-				primitive([w,v*1.33,-w],c)
-				primitive([origin,v*1.33,-w],Color.WHITE)
-				draw_line(v*0.46,v*0.62+w,bright,0.11,true)
-				draw_line(v*0.46,v*0.62-w,bright,0.11,true)
-			draw_circle(origin,0.42,Color.WHITE)
+			for i in [-1,0,1]:
+				var root = Vector2(-0.73,0.48*i)
+				var tip = Vector2(1.32-0.64*abs(i),i*1.08)
+				primitive([root+Vector2(-0.23,0.39),tip,root-Vector2(0,0.52)],INK)
+				primitive([root+Vector2(-0.06,0.31),tip,root-Vector2(0,0.39)],c)
+				primitive([root,tip,root-Vector2(0,0.34)],Color.WHITE)
 
 func burst(e):
 	var t = 1-e.life/float(e.max)
@@ -934,8 +1075,8 @@ func hint(msg,y=914):
 
 func select():
 	var who = pick[phase]
-	var title = "CHOOSE  RIVAL" if phase else "CHOOSE  FIGHTER"
-	var opponent = ["CPU","P2","DUMMY","BOSS"][mode]
+	var title = "LEARN  MOVES" if mode==COMMAND_LIST else ("CHOOSE  RIVAL" if phase else "CHOOSE  FIGHTER")
+	var opponent = ["CPU","P2","DUMMY","","CPU","CPU","CPU","BOSS"][mode]
 	draw_set_transform(Vector2(0,144),-0.046)
 	quad(HOT,-397,-49,765,41,60)
 	label("BREAKTIDE",0,10,145,HOT,0,23)
@@ -963,23 +1104,34 @@ func select():
 		if cup.active():
 			info = "Continue" if resume else "Saved  /  "+R.DATA[cup.player].name
 		label(info,0,380,27,Color.WHITE,0,7,BODY)
+	elif sprint():
+		label(["Carry HP","Five fights","Win + goal"][mode-4],0,323,42,GOLD,0,9)
+		label(arcade.best(mode),0,375,29,Color.WHITE,0,8,BODY)
+	elif mode==COMMAND_LIST:
+		label("19 FIGHTERS",0,333,43,Color.WHITE,0,10)
+		label("Watch moves",0,378,29,GOLD,0,8,BODY)
 	else:
 		label("VS",0,361,96,Color.WHITE,0,15)
 	quad(INK,-184,409,355,59,25)
 	var choice = CPU[difficulty].to_upper() if mode==0 and phase else MODE[mode]
-	label(choice,0,452,38,ICE,0)
+	label(choice,0,452,38,GOLD if mode==COMMAND_LIST else ICE,0)
 	if not phase or mode==0:
 		var prompt = "UP / DOWN   "+("LEVEL" if phase else "MODE")
 		if mode==0 and not phase:
 			prompt = "Up   Tournament     Down   VS"
 		label(prompt,0,498,23,Color.WHITE,0,7,BODY)
-	label(R.DATA[who].style.to_upper(),0,565,25,GOLD,0,7,BODY)
+	quad(INK,-161,519,309,45,17)
+	label(input.label("accept" if mode==COMMAND_LIST else "guide")+"   /   "+("BROWSE ALL 19" if mode==COMMAND_LIST else "COMMAND LIST"),0,551,27,GOLD)
 	label(R.DATA[who].moves[3],0,605,33,Color.WHITE,0,8)
+	var kit = Duel.Styles.BOOK[who]
+	quad(INK,-152,619,296,40,13)
+	label(input.label("hp")+"   /   "+kit.name.to_upper(),0,648,24,ICE)
 	quad(Color(0.06,0.03,0.15,0.83),-wide,685,wide*2,275)
 	roster_tiles(who,opponent)
-	var layout = "Pad labels / "+("Xbox" if input.xbox else "RG477V")
-	hint("Left / Right   Pick      %s   %s      %s   Moves      %s   %s"%[
-		input.label("accept"),"Tournament" if mode==TOURNAMENT else ("Stage" if phase else "Lock in"),input.label("guide"),input.label("hp"),layout],938)
+	var layout = "Labels / "+("Xbox" if input.xbox else "RG477V")
+	var confirm = "Open list" if mode==COMMAND_LIST else ("Tournament" if mode==TOURNAMENT else ("Stage" if phase else "Lock in"))
+	hint("Left / Right   Pick      %s   %s      %s   Commands      %s   %s      %s   %s"%[
+		input.label("accept"),confirm,input.label("guide"),input.label("hp"),layout,input.label("mp"),"Classic" if input.classic else "Modern"],938)
 
 # Two centered rows leave room for names and both player markers on a 4:3 panel.
 func roster_tiles(who,opponent):
@@ -1122,6 +1274,9 @@ func ladder():
 	var heading = "TOURNAMENT"
 	if not draft:
 		heading = "TRY AGAIN" if outcome=="loss" else ("FINAL BOSS" if boss else "NEXT BOUT")
+	if current==2 and run.opponents[current]==Rivals.STORY[run.player][0]:
+		heading = "RIVAL BOUT"
+		label(Rivals.STORY[run.player][2],0,588,27,ICE,0,8,BODY)
 	label(heading,0,111,111,GOLD,0,20)
 	quad(INK,-309,134,600,51,20)
 	label("%s   /   %s"%["FINAL" if boss else "BOUT %d"%(current+1),Stages.MAPS[stage.index].title.to_upper()],0,172,36)
@@ -1188,8 +1343,8 @@ func victory():
 	primitive([Vector2(0,-29),Vector2(14,-2),Vector2(0,17),Vector2(-14,-2)],ICE)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	quad(Color(INK,0.88),-wide,610,wide*2,350)
-	var ending = "Six victories. The crown belongs to "+R.DATA[cup.player].name.capitalize()+"."
-	label(ending if saved else "Save failed. Keep playing to retry saving your title.",0,672,35,Color.WHITE,0,0,BODY)
+	var ending = Rivals.STORY[cup.player][3]
+	label(ending if saved else "Save failed. Keep playing to retry saving your title.",0,672,30,Color.WHITE,0,0,BODY)
 	quad(GOLD,-459,707,883,106,45)
 	label("REGENT UNLOCKED" if titles==1 else "TITLE NO. %d"%titles,0,785,76,INK)
 	hint("%s   Play as Regent            %s   Fighter select"%[input.label("accept"),input.label("mk" if input.pad else "pause")],920)
@@ -1240,7 +1395,7 @@ func flint_pause():
 	panel(58,800,488)
 	label("PAUSED",0,134,54,GOLD)
 	for i in items.size():
-		var y = 205+i*59
+		var y = 205+i*56
 		if cursor==i:
 			quad(ICE,-208,y-38,412,50,18)
 		var item = items[i].to_upper()
@@ -1253,7 +1408,10 @@ func flint_pause():
 	aura(Vector2(268,533),755,720,Color(0.18,0.34,0.65,0.35))
 	aura(Vector2(266,780),533,62,Color(0.02,0.02,0.06,0.84))
 	var tr = Transform2D(0.0,Vector2(265,779)).scaled_local(Vector2(1.23,1.23))
-	artist.flint.paint(self,tr,p,Color.WHITE)
+	if p.cel:
+		artist.flint.paint(self,tr,p,Color.WHITE)
+	else:
+		artist.paint(self,battle.fighters[0],HEADS[R.FLINT],tr,clock,Color.WHITE,false,p)
 	var nameplate = p.clip.capitalize().to_upper()
 	var caption = "%s   /   %02d"%[nameplate,p.cel_index+1]
 	label(caption,266,847,28,GOLD,0,5)
@@ -1261,42 +1419,17 @@ func flint_pause():
 
 func overlay():
 	quad(Color(0.04,0.02,0.11,0.63),-wide,0,wide*2,960)
-	if screen=="guide":
-		panel(79,790,1108)
-		var who = pick[phase] if back_to=="select" else pick[0]
-		label(R.DATA[who].name+"    /    MOVE LIST",0,157,54,GOLD)
-		var attacks = []
-		for a in ["lp","mp","hp","lk","mk","hk"]:
-			attacks.append(input.label(a))
-		label("PUNCH     %s   %s   %s           KICK     %s   %s   %s"%attacks,0,218,33,ICE)
-		label("Light, medium, heavy   /   Chain into stronger strikes, then a special.",0,265,25,Color.WHITE,0,0,BODY)
-		var cmds = ["Down, forward + punch","Forward, down, down-forward + punch","Down, back + kick","Down, forward twice + punch"]
-		var quick = [input.label("cast"),input.label("rise"),input.label("rush"),input.label("super")]
-		for j in 4:
-			var y = 337+j*62
-			label(R.DATA[who].moves[j].to_upper(),-486,y,30,GOLD if j==3 else ICE,-1)
-			label(cmds[j],-111,y,25,Color.WHITE,-1,0,BODY)
-			if not input.pad or j==3:
-				label(quick[j],490,y,26,GOLD,1)
-		label("Forward faces your rival. Surge needs a full gauge.",0,582,26,GOLD,0,0,BODY)
-		var rows = [
-			"Hold back to guard. Hold down-back for lows. Stand to block jumping attacks.",
-			"Tap forward twice to deflect normal shots. Light punch + light kick throws.",
-			"Move with the D-pad or left stick. Up jumps and down crouches." if input.pad else "Move with WASD or arrows. Up jumps and down crouches.",
-			"P2 uses a second pad or arrows with number pad 4 5 6 / 1 2 3." if mode==1 else R.DATA[who].tip
-		]
-		for j in rows.size():
-			label(rows[j],0,651+j*52,25,Color.WHITE,0,0,BODY)
-		hint(input.label("guide")+"    Back         "+input.label("pause")+"    Close",926)
-		return
 	var paused = screen=="pause"
 	var items = options() if paused else RESULTS
+	if sprint() and not paused: items = ["Retry run","Fighter select"]
 	var y0 = (70 if mode==2 else 100) if paused else 248
-	panel(y0,items.size()*62+168,726)
+	var spacing = 49 if items.size()>12 else (52 if items.size()>10 else 62)
+	panel(y0,items.size()*spacing+168,726)
 	var winner = battle.fighters[clampi(battle.winner,0,1)]
-	label("PAUSED" if paused else R.DATA[winner.id].name+" WINS",0,y0+78,62,GOLD)
+	var result = arcade.summary if sprint() else R.DATA[winner.id].name+" WINS"
+	label("PAUSED" if paused else result,0,y0+78,62,GOLD)
 	for i in items.size():
-		var y = y0+145+i*62
+		var y = y0+145+i*spacing
 		if i==cursor:
 			quad(ICE,-278,y-41,546,54,23)
 		label(items[i].to_upper(),0,y,34,INK if i==cursor else Color.WHITE)
@@ -1306,6 +1439,13 @@ func _draw():
 	var size = get_viewport_rect().size
 	wide = size.x/2
 	position = Vector2(wide,(size.y-960)/2)
+	if screen in front.PAGES:
+		stage.draw(self,sin(clock*0.2)*80,clock)
+		front.draw(self)
+		if screen=="home" and (not saved or (front.age<240 and profile.message)):
+			var notice = profile.message if profile.message else "Save failed    /    Check storage"
+			label(notice,255,682,26,GOLD,0,8,BODY)
+		return
 	if screen in ["ladder","trials","victory"]:
 		stage.draw(self,0.0,preview_time)
 		if screen=="trials":
@@ -1319,31 +1459,51 @@ func _draw():
 		stage.draw(self,0.0,preview_time)
 		stage_picker()
 		return
+	if screen=="guide":
+		if commands.preview:
+			stage.draw(self,commands.preview.camera,commands.time)
+			scene(commands.preview,commands.artist,commands.time)
+		else:
+			stage.draw(self,battle.camera,clock)
+		commands.draw()
+		return
 	stage.draw(self,battle.camera,clock)
+	if screen!="select": stage.react(self,battle)
 	if screen=="pause" and artist.flint!=null:
 		flint_pause()
 		return
-	if screen=="select" or (screen=="guide" and back_to=="select"):
+	if screen=="select":
 		select()
 	else:
 		scene()
 		if battle.flash>5:
 			cut_in()
 		hud()
+		if sprint(): arcade.draw(self)
 		if mode==TOURNAMENT:
 			quad(INK,-158,874,303,42,15)
 			if trials.fighting:
 				label(trials.status(battle),0,904,26,ICE if trials.met(battle) else GOLD)
 			else:
-				label("FINAL BOSS" if bout==Cup.FINAL else "BOUT  %d / 6"%(bout+1),0,905,28,GOLD)
+				label(("PHASE II" if battle.fury else "FINAL BOSS") if bout==Cup.FINAL else "BOUT  %d / 6"%(bout+1),0,905,28,GOLD)
+		if battle.fury and battle.decree<48 and not battle.final_scene:
+			label("CROWN    /    MOVE OR BLOCK HIGH",0,226,29,GOLD,0,9)
 		if tour:
 			quad(INK,-163,874,311,42,16)
 			label(Stages.MAPS[stage.index].title.to_upper(),0,905,26,GOLD)
 		if screen=="intro":
+			if timer>21:
+				var rival = mode==TOURNAMENT and not trials.fighting and bout==2 and pick[1]==Rivals.STORY[pick[0]][0]
+				var msg = Rivals.STORY[pick[0]][2 if rival else 1]
+				label(R.DATA[pick[0]].name+"    /    "+msg,0,815,31,ICE,0,9,BODY)
 			label(Stages.MAPS[stage.index].title.to_upper() if timer>21 else "FIGHT!",0,359,77 if timer>21 else 115,GOLD,0,16)
 		elif screen=="outro" and timer>28:
 			label("TIME" if battle.left<=0 else ("DRAW" if battle.winner==2 else "K.O."),0,389,128,GOLD,0,18)
+		elif screen=="lab":
+			lab.overlay(self)
 		elif screen=="fight" and mode==2:
-			label("%s    Moves      %s    Pause"%[input.label("guide"),input.label("pause")],0,950,22,Color.WHITE,0,6,BODY)
-	if screen in ["pause","result","guide"]:
+			if lesson.active: lesson.draw(self)
+			else: lab.draw(self)
+			label("%s    Command list      %s    Pause"%[input.label("guide"),input.label("pause")],0,950,22,Color.WHITE,0,6,BODY)
+	if screen in ["pause","result"]:
 		overlay()

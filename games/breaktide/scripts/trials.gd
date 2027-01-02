@@ -91,7 +91,7 @@ func status(duel):
 
 func tip(input):
 	match rival():
-		R.ZEPH: return "Use forward, down, down-forward + punch." if input.pad else "Press E up close for a rising special."
+		R.ZEPH: return "Use forward, down, down-forward + punch." if input.classic else "Press "+input.label("rise")+" up close for a rising special."
 		R.CORAL: return "Try light punch, medium punch, then a rise."
 		R.CRAG: return "Get close and press %s + %s together."%[input.label("lp"),input.label("lk")]
 		R.LUMA: return "Start with full meter. Press %s to spend it."%input.label("super")

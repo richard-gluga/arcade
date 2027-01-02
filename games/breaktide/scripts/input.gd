@@ -6,20 +6,24 @@ const KEYS = {
 	"lk":[KEY_J,KEY_KP_1], "mk":[KEY_K,KEY_KP_2], "hk":[KEY_L,KEY_KP_3],
 	"pause":[KEY_ESCAPE,KEY_KP_ADD], "guide":[KEY_TAB,KEY_KP_SUBTRACT],
 	"accept":[KEY_ENTER,KEY_KP_ENTER], "super":[KEY_SPACE,KEY_KP_0],
+	"ultimate":[KEY_F,KEY_KP_PERIOD],
 	"cast":[KEY_Q,KEY_KP_7],"rise":[KEY_E,KEY_KP_8],"rush":[KEY_R,KEY_KP_9]
 }
 const PADS = {
 	"left":JOY_BUTTON_DPAD_LEFT,"right":JOY_BUTTON_DPAD_RIGHT,"up":JOY_BUTTON_DPAD_UP,"down":JOY_BUTTON_DPAD_DOWN,
 	"lp":JOY_BUTTON_X,"mp":JOY_BUTTON_Y,"hp":JOY_BUTTON_LEFT_SHOULDER,
 	"lk":JOY_BUTTON_A,"mk":JOY_BUTTON_B,"hk":JOY_BUTTON_RIGHT_SHOULDER,
-	"pause":JOY_BUTTON_START,"guide":JOY_BUTTON_BACK
+	"rush":JOY_BUTTON_RIGHT_STICK,"pause":JOY_BUTTON_START,"guide":JOY_BUTTON_BACK
 }
 const CAPS = {
 	JOY_BUTTON_A:["B","A"],JOY_BUTTON_B:["A","B"],JOY_BUTTON_X:["Y","X"],JOY_BUTTON_Y:["X","Y"],
 	JOY_BUTTON_LEFT_SHOULDER:["L1","LB"],JOY_BUTTON_RIGHT_SHOULDER:["R1","RB"],
 	JOY_BUTTON_START:["Start","Menu"],JOY_BUTTON_BACK:["Select","View"]
 }
-const ATTACKS = ["lp","mp","hp","lk","mk","hk","cast","rise","rush","super"]
+const ATTACKS = ["lp","mp","hp","lk","mk","hk","cast","rise","rush","super","ultimate"]
+const AXES = {JOY_AXIS_LEFT_X:["left","right"],JOY_AXIS_LEFT_Y:["up","down"],
+	JOY_AXIS_TRIGGER_LEFT:["cast"],JOY_AXIS_TRIGGER_RIGHT:["rise"]}
+var classic = false
 var pad = OS.has_feature("android")
 var xbox = false
 var slots = []
@@ -54,14 +58,26 @@ func _init():
 			axis.axis_value = -1 if action in ["left","up"] else 1
 			InputMap.action_add_event(name,axis)
 
-func label(a:String) -> String:
+func label(a:String,keypad=false) -> String:
+	if classic and a in ["ultimate","super"]:
+		return label("mp" if a=="ultimate" else "hp",keypad)+" + "+label("mk" if a=="ultimate" else "hk",keypad)
 	if pad:
+		if a in ["cast","rise","rush"]:
+			return {"cast":"LT" if xbox else "L2","rise":"RT" if xbox else "R2","rush":"RS" if xbox else "R3"}[a]
 		if a == "accept":
 			a = "lk"
+		if a == "ultimate":
+			return label("mp")+" + "+label("mk")
 		if a == "super":
 			return label("hp")+" + "+label("hk")
 		if PADS.has(a):
 			return CAPS[PADS[a]][int(xbox)] if CAPS.has(PADS[a]) else "D-pad"
+	if keypad:
+		var key = KEYS[a][1]
+		if key==KEY_KP_PERIOD: return "."
+		if key==KEY_KP_ADD: return "+"
+		if key==KEY_KP_SUBTRACT: return "-"
+		return OS.get_keycode_string(key).trim_prefix("Kp ").trim_prefix("KP ")
 	return OS.get_keycode_string(KEYS[a][0])
 
 func clear():
@@ -77,7 +93,7 @@ func event(e:InputEvent):
 	var axis = e is InputEventJoypadMotion
 	if not (key or axis or e is InputEventJoypadButton):
 		return
-	if axis and e.axis not in [JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y]:
+	if axis and e.axis not in AXES:
 		return
 	var player = 0
 	if not key and local:
@@ -90,7 +106,7 @@ func event(e:InputEvent):
 				continue
 			player = int(local and e.keycode==KEYS[a][1])
 		elif axis:
-			if a not in (["left","right"] if e.axis==JOY_AXIS_LEFT_X else ["up","down"]):
+			if a not in AXES[e.axis]:
 				continue
 		elif e.button_index != PADS.get(a,-1):
 			continue
@@ -155,7 +171,7 @@ func read(i,face,meter,frozen=false):
 	var button = ""
 	var strength = 1
 	for a in ATTACKS:
-		if tapped.has(a):
+		if tapped.has(a) and (not classic or a.length()==2):
 			button = a
 			if a.length()==2:
 				strength = ATTACKS.find(a)%3
@@ -165,6 +181,8 @@ func read(i,face,meter,frozen=false):
 		dash = tap_dir
 	if chord(i,"lp","lk"):
 		button = "throw"
+	elif chord(i,"mp","mk") and meter>=100:
+		button = "ultimate"
 	elif chord(i,"hp","hk") and meter>=100:
 		button = "super"
 	elif button in ["lp","mp","hp"]:
@@ -176,7 +194,7 @@ func read(i,face,meter,frozen=false):
 			button = "cast"
 	elif button in ["lk","mk","hk"] and motion(i,face,[2,4]):
 		button = "rush"
-	if button in ["cast","rise","rush","super"] or dash:
+	if button in ["cast","rise","rush","super","ultimate"] or dash:
 		histories[i].clear()
 	# The duel already holds button and jump edges during hit stop. Keep
 	# a double-tap on the same schedule without replaying it on later frames.
@@ -190,4 +208,4 @@ func read(i,face,meter,frozen=false):
 		if not dash:
 			dash = pending_dash[i]
 		pending_dash[i] = 0
-	return {"x":d.x,"down":d.y>0,"jump":tapped.has("up"),"dash":dash,"button":button,"strength":strength}
+	return {"tap":tap_dir,"x":d.x,"down":d.y>0,"jump":tapped.has("up"),"dash":dash,"button":button,"strength":strength}

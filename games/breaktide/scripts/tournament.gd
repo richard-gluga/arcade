@@ -6,6 +6,8 @@ const Stages = preload("stages.gd")
 const ARENAS = [Stages.QUAY,Stages.NEON,Stages.FROST,Stages.FLEET,Stages.FORGE,Stages.KEEP]
 const FINAL = 5
 const BOSS_METER = 50
+const Rivals = preload("rivals.gd")
+var venues = ARENAS.duplicate()
 var player = 0
 var level = 1
 var opponents = []
@@ -17,7 +19,15 @@ func draw(fighter,setting):
 	index = 0
 	var pool = range(R.REGENT)
 	pool.erase(player)
+	var rival = Rivals.STORY[player][0]
+	pool.erase(rival)
 	pool.shuffle()
+	pool.insert(2,rival)
+	var stops = range(Stages.MAPS.size())
+	stops.erase(Stages.KEEP)
+	stops.erase(Stages.QUAY)
+	stops.shuffle()
+	venues = [Stages.QUAY]+stops.slice(0,4)+[Stages.KEEP]
 	opponents = pool.slice(0,FINAL)
 	opponents.append(R.REGENT)
 
@@ -36,10 +46,19 @@ func cpu_level():
 func checkpoint():
 	if not active():
 		return {}
-	return {"player":player,"level":level,"opponents":opponents.duplicate(),"index":index}
+	return {"venues":venues.duplicate(),"player":player,"level":level,"opponents":opponents.duplicate(),"index":index}
 
 func restore(data,unlocked,trophies=[]):
 	opponents.clear()
+	venues = ARENAS.duplicate()
+	if data is Dictionary and data.get("venues") is Array and data.venues.size()==ARENAS.size():
+		var path = []
+		for place in data.venues:
+			if typeof(place) not in [TYPE_INT,TYPE_FLOAT] or place!=int(place) or place<0 or place>=Stages.MAPS.size() or int(place) in path:
+				return
+			path.append(int(place))
+		if path.back()!=Stages.KEEP: return
+		venues = path
 	if not data is Dictionary or not data.get("opponents") is Array or data.opponents.size()!=ARENAS.size():
 		return
 	for field in ["player","level","index"]:

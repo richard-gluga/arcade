@@ -111,6 +111,7 @@ func run():
 	game.pause_game()
 	await snap("pause")
 	game.back_to = "pause"
+	game.commands.open(game.pick[0],false)
 	game.screen = "guide"
 	await snap("guide")
 	game.input.pad = false
@@ -120,6 +121,7 @@ func run():
 	game.input.pad = true
 	game.input.xbox = true
 	game.pick[0] = 4
+	game.commands.open(game.pick[0],false)
 	await snap("xbox")
 	game.screen = "result"
 	game.battle.winner = 0

@@ -249,3 +249,41 @@ func ground_burst(g,pos,t):
 			g.primitive([pos2-leaf,pos2+n,pos2+leaf,pos2-n],c)
 		else:
 			g.draw_circle(pos2,1.5+(i%3),c)
+
+# A landing sends a pulse through scenery behind the silhouettes.
+func react(g,d):
+	var t = (d.ticks-d.event_tick)/54.0
+	if d.fury:
+		g.aura(Vector2(0,245),1980,1360,Color(0.82,0.09,0.2,0.34))
+		if d.decree<48 and not d.final_scene:
+			var x = d.mark-d.camera
+			var y = 230+501*pow(1-d.decree/48.0,3)
+			g.quad(Color(1,0.2,0.1,0.25),x-117,0,234,g.FLOOR_Y)
+			g.quad(g.GOLD,x-117,g.FLOOR_Y-9,234,8)
+			var p = Vector2(x,y)
+			g.aura(p,356,300,g.HOT)
+			for j in [-1,0,1]:
+				var peak = p+Vector2(j*69,-10)
+				g.primitive([peak+Vector2(-36,-72),peak+Vector2(36,-72),peak+Vector2(0,68)],g.GOLD)
+	if t>=1 or t<0: return
+	var x = d.event_x-d.camera
+	var color = Color(["ffd387","25f9ff","c9efff","ff783e","ffbcd6","61e5ff","ffd078","ffffff","b49aff","c2ff5a","ffdb3d"][index],1-t)
+	match index:
+		QUAY,NEON,ABYSS:
+			for k in 3:
+				g.draw_set_transform(Vector2(x,580+k*42),0,Vector2(1,0.12))
+				g.draw_arc(Vector2.ZERO,45+680*t+56*k,0,TAU,54,color,6)
+			g.draw_set_transform_matrix(Transform2D.IDENTITY)
+		FROST,KEEP,FLEET:
+			for side in [-1,1]:
+				var pos = Vector2(x+side*130,545)
+				for j in 8:
+					var to = pos+Vector2(side*(34+99*t),-39-32*sin(j*9.2))
+					g.draw_line(pos,to,color,4*(1-t),true)
+					pos = to
+		_:
+			for k in (25 if full else 12):
+				var dir = Vector2.from_angle(-PI*(k+1)/(26 if full else 13))
+				var pos = Vector2(x,541)+dir*t*(363+k*137%259)+Vector2.DOWN*295*t*t
+				g.aura(pos,39,43,color)
+				g.draw_line(pos,pos+dir*(26 if index==FORGE else 8),color,5)

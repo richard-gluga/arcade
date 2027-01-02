@@ -231,6 +231,7 @@ func sash(hip: Vector2, wind: float, drag: Vector2):
 
 const Pose = preload("pose.gd")
 var flint = null
+var mako_keys = false
 
 func paint(target: Node2D, f, head: Texture2D, tr: Transform2D, clock: float, color=Color.WHITE, alt=false,sample=null):
 	if flint!=null and sample!=null and not sample.cel.is_empty():
@@ -335,8 +336,8 @@ func sample(f,side: int,clock: float,tick: int):
 			return trail.back()
 		trail.clear()
 	var prev = trail.back() if not trail.is_empty() and tick==trail.back().tick+1 else null
-	var p = Pose.new(f,clock,tick,prev)
-	if side==0 and flint!=null and f.id==R.FLINT:
+	var p = Pose.new(f,clock,tick,prev,side==0 and mako_keys)
+	if side==0 and flint!=null and f.id==R.FLINT and not f.grip and not f.carried:
 		flint.sample(f,p,prev)
 	trail.append(p)
 	if trail.size()>5:
