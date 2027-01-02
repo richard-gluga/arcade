@@ -26,7 +26,7 @@ test('all chassis and special mounts emit finite transforms at rest and in motio
   )
   for (const close of [true, false]) {
     gear.detail(close, 0x66ffff)
-    for (let id = 0; id <= 8; id++) {
+    for (let id = 0; id <= 9; id++) {
       const o = {
         kind: 'player',
         x: 0,
@@ -42,7 +42,7 @@ test('all chassis and special mounts emit finite transforms at rest and in motio
       gear.mobile(o, 0xfdc845, 0xfffdea, id, 2)
       assert(draws > before)
     }
-    for (let i = 0; i <= 13; i++) gear.gun(i, 0, 0xffa510, 0.1)
+    for (let i = 0; i <= 16; i++) gear.gun(i, 0, 0xffa510, 0.1)
   }
 })
 test('camera changes preserve mouse aiming and elevation across screen shapes', () => {

@@ -1,3 +1,4 @@
+import { sites } from './vault.js'
 import { dist, PI } from './math.js'
 
 // Each operation has its own road plan, insertion point, forward base and terrain.
@@ -291,6 +292,7 @@ const charts = [
     ],
   ],
 ]
+charts.push(...sites.map((site) => site.chart))
 export const regions = charts.map((c) => c[0])
 export const dispatches = [
   [
@@ -359,6 +361,7 @@ export const dispatches = [
   ],
 ]
 
+dispatches.push(...sites.map((site) => site.story))
 export function layOut(g) {
   const [region, theme, start, pad, objective, paths, rocks] = charts[g.id]
   g.theme = theme
@@ -461,7 +464,57 @@ export function layOut(g) {
       o.y = (g.id === 5 ? 61 : g.id === 8 ? 55 : 42) + Math.floor(j / 10) * 9
     }
   }
+  if (g.site) {
+    // Keep objective circles and the optional field cipher clear of scenery.
+    g.nodes = g.site.points.map(([x, y]) => ({ x, y, r: 4, progress: 0 }))
+    if (g.site.cache && !g.save.ciphers.includes(g.f)) {
+      const [x, y] = g.site.cache
+      g.cache = { x, y, r: 2.3 }
+    }
+    // Service pads are deliberately separate from pickup and detonation zones.
+    if (g.id === 17) {
+      place(g.pads[0], [60, 90])
+      place(g.pads[1], [60, 20])
+    }
+    if (g.id === 19) place(g.pads[1], [73, 61])
+    if (g.id === 20) {
+      place(g.pads[0], [15, 40])
+      place(g.pads[1], [51, 18])
+    }
+    if (g.id === 22) {
+      place(g.pads[1], [50, 86])
+      place(g.plants[2], [49, 16])
+    }
+    if (g.id === 23) {
+      place(g.pads[0], [30, 92])
+      place(g.pads[1], [90, 58])
+      place(g.plants[0], [21, 45])
+      place(g.plants[2], [75, 12])
+    }
+    if (g.id === 24) {
+      place(g.pads[1], [18, 29])
+      // One approach can silence the batteries. Leave the walker room to maneuver.
+      place(g.plants[2], [28, 71])
+      const batteries = g.units.filter((o) => o.kind === 'prism' && o !== g.gate)
+      for (const [index, o] of batteries.entries())
+        place(
+          o,
+          [
+            [91, 20],
+            [19, 17],
+            [98, 85],
+          ][index],
+        )
+    }
+    if (g.id === 21)
+      place(
+        g.units.find((o) => o.kind === 'tunnel'),
+        [31, 21],
+      )
+  }
   const avoid = [
+    ...(g.nodes || []),
+    g.cache,
     g.p,
     g.main,
     ...g.pads,

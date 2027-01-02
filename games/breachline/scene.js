@@ -604,19 +604,21 @@ export function renderer(canvas) {
           const model =
             o === g.p
               ? g.hull
-              : o.kind === 'boss'
-                ? [6, 8, 5][g.f]
-                : o.kind === 'ace'
-                  ? [0, 3, 5][g.f]
-                  : ['train', 'collector', 'truck'].includes(o.kind)
-                    ? 7
-                    : o.air
-                      ? 5
-                      : o.kind === 'bike'
-                        ? 1
-                        : ['mirage', 'lancer'].includes(o.kind)
-                          ? 3
-                          : 0
+              : o.hull !== undefined
+                ? o.hull
+                : o.kind === 'boss'
+                  ? [6, 8, 5][g.f]
+                  : o.kind === 'ace'
+                    ? [0, 3, 5][g.f]
+                    : ['train', 'collector', 'truck'].includes(o.kind)
+                      ? 7
+                      : o.air
+                        ? 5
+                        : o.kind === 'bike'
+                          ? 1
+                          : ['mirage', 'lancer'].includes(o.kind)
+                            ? 3
+                            : 0
           mobile(lift ? { ...o, z: (o.z || 0) + lift } : o, col, body, model, g.time)
         }
     }
@@ -747,6 +749,55 @@ export function renderer(canvas) {
       if (b.hp > 0) {
         add(2, b.x, b.y, 0.37, 0.33, 0.33, 1.61, 0, iron, 0, 2)
       }
+    // Service beacons sit at the perimeter, leaving the drive-through area clear.
+    if (g.nodes)
+      for (const n of [
+        ...g.nodes,
+        ...(g.extraction === g.target ? [g.extraction] : []),
+        ...(g.wreck ? [g.wreck] : []),
+      ]) {
+        if (
+          !inFrame(n, 7) ||
+          n.done ||
+          (g.mode === 'recover' && !g.wreck) ||
+          (g.mode === 'recover' && n !== g.wreck)
+        )
+          continue
+        const color = n.cool ? steel : n === g.target ? gold : ice
+        root(n.x, n.y, 0)
+        for (let j = 0; j < 12; j++) {
+          const a = (j * PI) / 6
+          part(
+            5,
+            cos(a) * n.r,
+            sin(a) * n.r,
+            0.09,
+            0.29,
+            1.38,
+            0.16,
+            j % 2 ? steel : color,
+            a,
+            j % 2 ? 0 : 0.6,
+          )
+          if (j % 3 !== 0) continue
+          const x = cos(a) * n.r,
+            y = sin(a) * n.r
+          part(7, x, y, 0.46, 0.61, 0.61, 0.91, iron, a)
+          part(5, x, y, 1, 0.47, 0.47, 0.28, color, a, 0.9)
+          part(5, x, y, 1.2, 0.54, 0.54, 0.13, dark, a)
+        }
+        if (g.mode === 'rescue' && n !== g.extraction) {
+          part(7, 2.73, 0, 0.44, 1.18, 1.54, 0.9, whiteMetal)
+          for (const a of [0, PI / 2]) part(0, 2.73, 0, 0.924, 0.78, 0.25, 0.08, 0xff5031, a)
+        }
+      }
+    if (g.cache?.visible && !g.foundCipher) {
+      const { x, y } = g.cache
+      root(x, y, 0.18, g.time * 0.5)
+      part(7, 0, 0, 0.44, 1.66, 1.66, 1.15, dark)
+      for (const i of [-1, 1]) part(5, i * 0.48, 0, 0.6, 0.15, 1.72, 1.27, 0xd760ff, 0, 1)
+      part(12, 0, 0, 2.06 + sin(g.time * 3) * 0.28, 0.81, 0.81, 1.19, 0xef86ff, 0, 1)
+    }
     for (const [a, b] of g.links) {
       if (g.f === 1 && !g.scan && g.hull !== 1) continue
       let mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }

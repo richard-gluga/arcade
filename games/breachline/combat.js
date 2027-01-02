@@ -1,7 +1,7 @@
 import { sin, cos, dist, angle, turn, min, max, abs, hypot, tau } from './math.js'
 import { weapons, skills } from './data.js'
 import { at, cover, generators, on } from './field.js'
-export const blast = [1, 2, 5, 6, 7, 8, 13]
+export const blast = [1, 2, 5, 6, 7, 8, 13, 14, 16]
 export const notify = (g, msg) => {
   g.messages.unshift({ msg, until: g.time + 3 })
   g.messages.length = min(3, g.messages.length)
@@ -22,7 +22,9 @@ export function burst(g, o, r = 1) {
   sound(g, 'blast', o)
   if (dist(g.p, o) < 15) g.shake = max(g.shake, r * 0.16)
 }
-export const repair = (o, n) => (o.hp = min(o.max, o.hp + n))
+export function repair(o, n) {
+  if (o.hp > 0) o.hp = min(o.max, o.hp + n)
+}
 export function momentum(g, n) {
   g.vet = min(100, g.vet + n * (g.trees[0] > 1 ? 1.35 : 1))
   g.lastKill = g.time
@@ -44,6 +46,12 @@ export function reward(g, o) {
   let haul = ['train', 'collector'].includes(o.kind) ? 295 : o.building ? 85 : o.soft ? 12 : 35
   g.cash += Math.round(haul * (g.trees[2] ? 1.3 : 1))
   g.kills++
+  if (g.save.protocol === 4 && g.kills % 4 === 0) {
+    g.cap = min(g.hull === 2 ? 135 : 100, g.cap + 35)
+    for (const u of g.units) if (u.team < 0 && dist(g.p, u) < 11) stun(g, u, 2.4)
+    fx(g, 'pulse', g.p, 0.65, { r: 11 })
+    notify(g, 'Flux loop  /  EMP')
+  }
   g.xp += o.building ? 36 : 14
   if (o.kind === 'lab' || o === g.ace || o === g.boss) {
     g.plans += 3
@@ -103,6 +111,12 @@ export function destroy(g, o, team = 1) {
 export function armor(dot, sloped = false) {
   return dot > 0.64 ? (sloped ? 0.31 : 0.5) : dot < -0.64 ? (sloped ? 2.2 : 1.75) : 1
 }
+export function protectedTarget(g, o) {
+  return (
+    (o === g.main && g.mode === 'battery' && g.clock <= 0) ||
+    (o === g.prize && ((g.f === 0 && g.power) || (g.f === 2 && g.screen.some((u) => u.hp > 0))))
+  )
+}
 export function hit(g, o, damage, team, w, from) {
   if (
     !o ||
@@ -115,6 +129,7 @@ export function hit(g, o, damage, team, w, from) {
     isPlayer = o === p,
     explosive = blast.includes(w)
   if (
+    protectedTarget(g, o) ||
     (o === g.main && g.mode === 'siege' && !g.breached) ||
     (o === g.boss && (g.stageUntil > g.time || g.wards.some((w) => w.hp > 0)))
   ) {
@@ -203,6 +218,7 @@ export function hit(g, o, damage, team, w, from) {
       damage *= 1.25
     }
   }
+  if (o === g.prize && g.f === 2 && !g.escortLaunched) damage = min(damage, max(0, o.hp - o.max * 0.5))
   if (o === g.boss && g.stage < 3) damage = min(damage, max(0, o.hp - o.max * (g.stage === 1 ? 0.66 : 0.32)))
   o.hp -= damage
   o.flash = 0.08
@@ -232,6 +248,7 @@ export function splash(g, pos, r, d, team, w, both = false, ignore = null) {
 }
 export function hidden(g, u) {
   const mine = u.kind === 'mine' || u.kind === 'gridmine'
+  if (u === g.prize || u.sentry || (u.fake && u.kind === 'prototype')) return false
   if ((!mine && u.team !== -1) || g.scan || g.hull === 1 || dist(g.p, u) < 5 || g.time - u.seenAt < 1.5)
     return false
   if (mine) return !g.seen.has(u.key)
@@ -268,7 +285,7 @@ function firemod(g, u, w) {
   if (mods.includes(1)) u.ember = 2
   if (mods.includes(3)) u.emp = max(u.emp, 0.17)
 }
-const reachOf = (w) => (w === 9 ? 10 : w === 3 ? 13 : 29)
+const reachOf = (w) => (w === 15 ? 19 : w === 9 ? 10 : w === 3 ? 13 : 29)
 
 export function shoot(g, o, w, a, aim, power = 1) {
   o.fired ??= {}
@@ -281,9 +298,26 @@ export function shoot(g, o, w, a, aim, power = 1) {
   const point = (r) => at(o.x + cos(a) * r, o.y + sin(a) * r)
   let pos = point(p ? 2.7 : o.r)
   const z = (o.z || 0) + (o.soft ? 0.65 : 1.45)
-  if (p && [1, 4, 7, 13].includes(w)) g.kick = 0.11
+  if (p) g.lastShot = g.time
+  if (p && [1, 4, 7, 13, 14].includes(w)) g.kick = 0.11
   if (w === 8) {
     g.mines.push({ ...at(o.x, o.y), team, d, time: 68, emp: g.save.mods[8].includes(3) })
+    return
+  }
+  if (w === 16) {
+    const loc = point(min(reach, dist(o, aim)))
+    g.warnings.push({
+      ...loc,
+      r: 5.8,
+      time: 1.5,
+      total: 1.5,
+      team,
+      w,
+      d,
+      from: { ...at(o.x, o.y), name: o.name },
+      mods: p,
+    })
+    sound(g, 'charge', o)
     return
   }
   if (w === 7 || w === 13) {
@@ -335,25 +369,26 @@ export function shoot(g, o, w, a, aim, power = 1) {
     sound(g, w === 4 ? 'rail' : 'beam', o)
   } else {
     const vel = [69, 39, 28, 30, 0, 46, 18][w] || 32
-    const speed = p ? vel : vel * 0.68
+    const speed = w === 15 ? (p ? 54 : 35) : p ? vel : vel * 0.68
     let lock = w === 6 ? (p ? target(g, o, aim, reach, 6) : aim) : null
-    g.shots.push({
-      ...at(o.x, o.y),
-      team,
-      z,
-      w,
-      d,
-      life: reach / speed,
-      vx: cos(a) * speed,
-      vy: sin(a) * speed,
-      lock,
-      aim: at(aim.x, aim.y),
-      from: { ...at(o.x, o.y), kind: o.kind, name: o.name },
-      high: p && (o.air || g.hull === 4),
-      mods: p,
-    })
+    for (let j = w === 15 ? -2 : 0; j <= (w === 15 ? 2 : 0); j++)
+      g.shots.push({
+        ...at(o.x, o.y),
+        team,
+        z,
+        w,
+        d,
+        life: reach / speed,
+        vx: cos(a + j * 0.092) * speed,
+        vy: sin(a + j * 0.092) * speed,
+        lock,
+        aim: at(aim.x, aim.y),
+        from: { ...at(o.x, o.y), kind: o.kind, name: o.name },
+        high: p && (o.air || [4, 9].includes(g.hull)),
+        mods: p,
+      })
     fx(g, 'flash', pos, 0.12, { z })
-    sound(g, w === 0 ? 'mg' : w === 1 ? 'cannon' : 'shot', o)
+    sound(g, w === 0 ? 'mg' : w === 1 || w === 14 ? 'cannon' : 'shot', o)
   }
   if (p && (w === 1 || w === 4)) {
     const recoil = (w === 4 ? 7 : 3) * (g.hull === 6 || g.hull === 0 ? 0.52 : 1)
@@ -409,6 +444,17 @@ export function ordnance(g, dt) {
         false,
         u,
       )
+    if (b.w === 14)
+      g.warnings.push({
+        ...at(u.x, u.y),
+        r: 4.3,
+        d: b.d * 1.55,
+        w: 14,
+        team: b.team,
+        time: 0.9,
+        total: 0.9,
+        attached: u,
+      })
     hit(g, u, b.d, b.team, b.w, b.from)
     if (b.mods) firemod(g, u, b.w)
     fx(g, 'flash', b, 0.15)
@@ -425,12 +471,28 @@ export function ordnance(g, dt) {
   }
   g.mines = g.mines.filter((m) => m.time > 0)
   for (const b of g.warnings) {
+    if (b.attached) {
+      b.x = b.attached.x
+      b.y = b.attached.y
+    }
+    if (b.w === 16) {
+      for (const o of g.units) {
+        if (o.team !== -b.team || o.hp <= 0 || o.building || o.sentry || !o.speed || o === g.boss) continue
+        const d = dist(o, b)
+        if (d > 10 || d < 0.6) continue
+        const strength = dt * (o === p ? 0.72 : 1.85)
+        o.x += (b.x - o.x) * strength
+        o.y += (b.y - o.y) * strength
+      }
+    }
     b.time -= dt
     if (b.time > 0) continue
     if (g.matrix && b.team === -1 && dist(p, b) < 8 && b.from) {
       fx(g, 'arc', p, 0.2, { end: b })
       continue
     }
+    if (b.mods)
+      for (const u of g.units) if (u.team !== b.team && u.hp > 0 && dist(u, b) < b.r) firemod(g, u, b.w)
     burst(g, b, 2)
     splash(g, b, b.r, b.d, b.team, b.w, b.team === 0)
     if (b.emp && dist(p, b) < b.r) stun(g, p, 2)
@@ -472,7 +534,26 @@ export function activate(g, j, aim) {
   sound(g, 'grid')
   if (k === 0) {
     sound(g, 'boost')
-    g.boost = j === 2 ? [0.4, 0.65, 0.52, 0.67, 0.7, 0.58, 0.32][g.hull] : 0.55
+    g.boost = j === 2 ? [0.4, 0.65, 0.52, 0.67, 0.7, 0.58, 0.32, 0.5, 0.59, 0.48][g.hull] : 0.55
+    if (g.save.protocol === 0) {
+      const amount = min(g.heat, 35)
+      g.heat -= amount
+      p.shield = min(175, p.shield + amount)
+      if (amount) fx(g, 'shield', p, 0.36)
+    }
+    if (g.hull === 7) {
+      for (const u of g.units)
+        if (u.hp > 0 && u.team < 0 && dist(u, p) < 8) {
+          stun(g, u, 1.4)
+          hit(g, u, 62, 1, 1, p)
+        }
+      fx(g, 'pulse', p, 0.53, { r: 8 })
+      sound(g, 'blast')
+    }
+    if (g.hull === 8 && !g.core) {
+      g.cloak = Math.max(3, g.cloak)
+      g.unit('decoy', p.x, p.y, 1, { ttl: 5, hp: 175, max: 175, speed: 0, hull: 8 })
+    }
     if (g.hull === 4) g.jump = 1.25
     if (g.kit.parts[2] === 11) g.heat += 16
   }
@@ -505,7 +586,18 @@ export function activate(g, j, aim) {
 // trigger pull. Test each mount separately so a short-range gun can stay idle.
 export function canAutoFire(g, i, w) {
   const u = i.lock
-  if (!i.autoFire || !u || u.hp <= 0 || u.team !== -1 || g.cloak || i.hack || w === 8) return false
+  if (
+    !i.autoFire ||
+    !u ||
+    protectedTarget(g, u) ||
+    (g.mode === 'listen' && g.nodes.some((o) => !o.done && dist(o, g.p) < 5)) ||
+    u.hp <= 0 ||
+    u.team !== -1 ||
+    g.cloak ||
+    i.hack ||
+    w === 8
+  )
+    return false
   const delta = angle(g.p, u) - g.p.t,
     distance = dist(g.p, u)
   return distance < reachOf(w) && cos(delta) > 0 && abs(sin(delta)) * distance < u.r * 0.8 + 0.1

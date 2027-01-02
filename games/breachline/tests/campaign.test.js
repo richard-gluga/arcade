@@ -227,6 +227,29 @@ test('objective resolution in every sector, including extraction and wave decisi
     const g = create(i)
     step(g)
     switch (m.mode) {
+      case 'rescue':
+      case 'listen':
+      case 'demolition':
+      case 'sprint':
+      case 'ground':
+        g.invuln = 60
+        for (const n of g.nodes) {
+          Object.assign(g.p, { x: n.x, y: n.y })
+          step(g, m.mode === 'ground' ? 216 : m.mode === 'sprint' ? 2 : 222)
+        }
+        Object.assign(g.p, { x: g.start.x, y: g.start.y })
+        break
+      case 'recover':
+        destroy(g, g.prize)
+        Object.assign(g.p, { x: g.prize.x, y: g.prize.y })
+        step(g, 126)
+        break
+      case 'battery':
+        Object.assign(g.p, { x: g.nodes[0].x, y: g.nodes[0].y })
+        step(g)
+        assert(g.clock > 0)
+        hit(g, g.main, 99999, 1, 1, g.p)
+        break
       case 'siege':
         destroy(g, g.gate)
         g.pads[0].progress = 1

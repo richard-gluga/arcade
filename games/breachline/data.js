@@ -1,3 +1,4 @@
+import { sites, siteOpen } from './vault.js'
 // Socket letters are light, medium, heavy and utility. A weapon can fit several sockets.
 export const weapons = [
   ['Vulcan', 'L', 2, 3, 3, 0.085, 8, 2, 'Rapid fire against troops and shields. Weak against armor.'],
@@ -14,6 +15,39 @@ export const weapons = [
   ['Tesla coil', 'H', 8, 11, 9, 1.14, 80, 24, 'Chain stun ignores shields and leaps to three targets.'],
   ['Vampire', 'H', 8, 10, 9, 1, 82, 21, 'Prototype Tesla converts 15% of damage to shields.'],
   ['Hydra', 'H', 9, 4, 6, 2.1, 150, 23, 'Prototype mortar scatters three live mines.'],
+  [
+    'Rivet gun',
+    'H',
+    8,
+    6,
+    7,
+    0.84,
+    48,
+    14,
+    'Bolts stick for 0.9s, then detonate. Hit a moving target to carry a blast into its squad.',
+  ],
+  [
+    'Razor fan',
+    'L',
+    3,
+    4,
+    4,
+    0.53,
+    16,
+    9,
+    'Five flechettes per trigger pull. Close the distance to land the full spread.',
+  ],
+  [
+    'Gravity well',
+    'MU',
+    4,
+    5,
+    4,
+    3.4,
+    118,
+    22,
+    'Folds infantry and armor into a singularity. Collapses after 1.5s.',
+  ],
 ].map(([name, slot, weight, draw, heat, delay, damage, cost, info]) => ({
   name,
   slot,
@@ -164,6 +198,51 @@ export const hulls = [
     [2, 4],
     'Dual reactors and linked guns. Slow redeployment.',
     2100,
+  ],
+  [
+    'Ram',
+    'Line breaker',
+    'HMU',
+    620,
+    8.1,
+    3.9,
+    26,
+    22,
+    22,
+    [1, 2, 8],
+    [2, 4],
+    'Four track pods break walls. Boost releases a shock wave that stuns and damages nearby enemies.',
+    -1,
+  ],
+  [
+    'Nightjar',
+    'Infiltration skimmer',
+    'LLU',
+    260,
+    16,
+    7.5,
+    14,
+    18,
+    16,
+    [0, 2, 3],
+    [10, 5],
+    'Skims water and mines. Boost leaves a decoy and cloaks you for three seconds. Double hack speed.',
+    -1,
+  ],
+  [
+    'Seraph',
+    'Quadruped carrier',
+    'MLU',
+    435,
+    10,
+    5.5,
+    19,
+    23,
+    20,
+    [6, 0, 8],
+    [7, 4],
+    'Steps over low walls. Two autonomous gun drones orbit the hull and rebuild after destruction.',
+    -1,
   ],
 ].map(([name, role, slots, hp, speed, traverse, mass, power, thermal, guns, active, info, price]) => ({
   name,
@@ -337,22 +416,43 @@ export const missions = [
     'endless',
   ][i],
 }))
+missions.push(...sites.map((site, i) => ({ ...site, f: Math.floor(i / 3) })))
 function minFaction(i) {
   return Math.min(2, Math.floor(i / 5))
 }
 export const contracts = ['Ion storms', 'Elite engineers', 'Volatile ammo', 'No repair crates']
 export const factors = [0.2, 0.3, 0.4, 0.5]
-export const par = [65, 75, 26, 100, 120, 32, 80, 55, 75, 120, 60, 75, 70, 55, 135, 90]
+export const par = [
+  65,
+  75,
+  26,
+  100,
+  120,
+  32,
+  80,
+  55,
+  75,
+  120,
+  60,
+  75,
+  70,
+  55,
+  135,
+  90,
+  ...sites.map((site) => site.par),
+]
 export const challenges = (id) => [
   'Finish in ' + par[id] + ' seconds',
   'Hack two structures',
   'Jackal or Bastion only',
 ]
 export const available = (s, n) =>
-  n === 15 ||
-  n === 0 ||
-  s.wins.includes(n) ||
-  (n % 5 === 3 ? [n - 1, n - 2] : [n - (n % 5 === 2 ? 2 : 1)]).some((i) => s.wins.includes(i))
+  n >= 16
+    ? siteOpen(s, n)
+    : n === 15 ||
+      n === 0 ||
+      s.wins.includes(n) ||
+      (n % 5 === 3 ? [n - 1, n - 2] : [n - (n % 5 === 2 ? 2 : 1)]).some((i) => s.wins.includes(i))
 export const rank = (x) => Math.min(10, 1 + Math.floor(Math.sqrt(x / 75)))
 export function doctrine(s, f) {
   let hist = s.history.filter((a) => a[0] === f || Math.abs(a[0] - f) === 1)

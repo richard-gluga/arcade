@@ -1,3 +1,4 @@
+import { branches, branchStart, siteCode, projects, projectReady, costOf, aceWeapon } from './vault.js'
 import {
   hulls,
   missions,
@@ -22,6 +23,8 @@ import {
   factors,
 } from './data.js'
 export const icons = {
+  vault: 'M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5M12 12v10M7 5l9 5v4',
+  lab: 'M8 3h8m-6 0v7L3 20q-1 1 2 1h14q3 0 2-1L14 10V3M7 15h10M10 18h2',
   play: 'M4 20V4l16 8z M9 11v2',
   flag: 'M5 22V3m0 1h8l2 2h6v10h-7l-2-2H5',
   bay: 'M2 15h20l-3 5H5z M5 15l1-5h12l1 5M10 10V7h5l5-4',
@@ -122,6 +125,14 @@ export const pages = [
         'Earn mastery by dealing damage with a weapon. Ranks 3 and 7 open mod slots. Ace kills drop prototypes. Earn a new finish for every three medals.',
       ],
       [
+        'Black Sites',
+        'Clear a theater opener to find its assignments. Search either for a violet case. The cipher survives ejection. Clear both assignments to open the classified vault.',
+      ],
+      [
+        'Research',
+        'Spend BP on weapons and protocols. One protocol covers the whole bay. Fit developed weapons in Armament. Select a recovered vehicle under Change chassis.',
+      ],
+      [
         'War map',
         'Take either branch to push forward. Airfields and foundries weaken nearby defenses. Completed sectors accept stackable contracts.',
       ],
@@ -209,6 +220,10 @@ const number = (n) => n.toLocaleString('en-US')
 function recoveryTip(g) {
   if (g.lastSource === 'Fuel blast' || g.lastSource === 'Burning ground')
     return 'Pull away from red drums when they spark. Their fire lingers after the blast.'
+  if (g.reason === 'Out of fuel')
+    return 'Boost at each gate to shorten the next leg. Crossing one restores your boost.'
+  if (g.reason === 'Forge detonation')
+    return 'Finish with the eastern valve and drive south along the boulevard to extraction.'
   if (g.reason === 'Base lockdown')
     return 'Use the Jackal cloak to cross patrols. Hack the uplink before the depot.'
   if (g.boss)
@@ -266,8 +281,12 @@ export function menu(a) {
     kit = s.kits[sid]
   if (page === 'play') return ''
   if (page === 'home') {
+    const targetBranch =
+      [0, 1, 2].find((f) => available(s, branchStart(f)) && !s.wins.includes(branchStart(f) + 2)) ?? 0
     const list = [
       ['map', 'flag', 'Campaign'],
+      ['sites:' + targetBranch, 'vault', 'Black Sites'],
+      ['research', 'lab', 'Research'],
       ['bay', 'bay', 'Strike bay'],
       ['pilot', 'pilot', 'Pilot skills'],
       ['tide', 'endless', 'Iron Tide'],
@@ -290,6 +309,176 @@ export function menu(a) {
       '</div>' +
       footer
     )
+  }
+  const theaters = (action, faction) =>
+    buttons(
+      branches.map((title, n) => btn(action + ':' + n, title, mark(faction === n))),
+      'tabs',
+    )
+  if (page === 'research') {
+    const branch = a.lab ?? 0
+    const owned = s.owned.includes(7 + branch),
+      h = hulls[7 + branch]
+    const entry = (i) => {
+      const item = projects[i],
+        known = s.research.includes(i),
+        open = projectReady(s, i),
+        active = s.protocol === i
+      const kind = item.weapon !== undefined ? 'Weapon' : 'Protocol'
+      const action = known
+        ? item.weapon !== undefined
+          ? 'Developed'
+          : active
+            ? 'Active'
+            : 'Equip'
+        : open
+          ? costOf(s, i)
+            ? costOf(s, i) + ' BP'
+            : 'Claim'
+          : 'Locked'
+      const clue = !open
+        ? i === 6
+          ? 'Recover all three prototypes.'
+          : 'Clear ' + missions[item.requires].name + '.'
+        : known && item.weapon !== undefined
+          ? 'Ready to mount in Strike bay.'
+          : ''
+      return btn(
+        'study:' + i,
+        '<div>' +
+          row(item.name, action) +
+          desc(kind + ' · ' + item.info) +
+          (clue ? label(clue) : '') +
+          '</div>',
+        'item project ' + (active ? 'active' : known ? 'unlocked' : open ? 'ready' : 'sealed'),
+      )
+    }
+    const a1 = box(
+      theaters('labtab', branch) +
+        '<div class="blueprint">' +
+        schematic(branch) +
+        '<span>' +
+        branches[branch] +
+        ' / PX–0' +
+        (branch + 1) +
+        '</span></div>' +
+        label(owned ? 'Recovered   /   ' + h.role : 'Classified   /   ' + h.role) +
+        large(owned ? h.name : 'Prototype 0' + (branch + 1)) +
+        desc(h.info) +
+        desc(
+          owned
+            ? 'Available now. Change chassis in Strike bay to deploy it.'
+            : 'Recover this hull from the hidden ' +
+                branches[branch] +
+                ' site. Find the violet cipher in either field mission.',
+        ) +
+        buttons(
+          [btn('sites:' + branch, 'Black Sites ' + icon('arrow'), 'access'), btn('bay', 'Strike bay')],
+          'tabs',
+        ),
+    )
+    const a2 = box(
+      label('Engineering   /   ' + s.research.length + ' of 7 developed') +
+        desc(
+          'Spend blueprints to develop equipment. Select one protocol for the whole strike bay. Switch freely between missions.',
+        ) +
+        entry(branch * 2) +
+        entry(branch * 2 + 1) +
+        entry(6) +
+        btn('back', 'Done', 'prime'),
+    )
+    return screen('Research', a1 + a2)
+  }
+  if (page === 'map' && id >= 16) {
+    const base = branchStart(f),
+      open = available(s, id),
+      secret = id === base + 2,
+      encrypted = secret && !open
+    const cipher = s.ciphers.includes(f)
+    const required =
+      id === base
+        ? 'Clear ' + missions[f * 5].name + (f ? ' or recover the ' + branches[f - 1] + ' prototype.' : '.')
+        : id === base + 1
+          ? 'Clear ' + missions[base].name + '.'
+          : 'Clear both assignments and recover one cipher.'
+    const route = [base, base + 1, base + 2].map((n, j) => {
+      const status = s.wins.includes(n) ? 'Secured' : available(s, n) ? 'Open' : 'Locked'
+      return btn(
+        'sector:' + n,
+        '<b>' +
+          siteCode(n) +
+          '</b>' +
+          row(j === 2 && !available(s, n) ? 'Classified' : missions[n].name, status),
+        'op ' + mark(n === id),
+      )
+    })
+    const left = box(
+      theaters('sites', f) +
+        label('Special operations  /  ' + s.wins.filter((i) => i >= 16).length + ' of 9') +
+        buttons(route) +
+        '<div class="signal ' +
+        (cipher ? 'found' : '') +
+        '">' +
+        label((cipher ? '◆ Cipher secured' : '◇ Missing cipher') + '  /  ' + branches[f]) +
+        desc(
+          cipher
+            ? 'Both assignments must be clear to access the vault.'
+            : secret
+              ? 'Search either assignment for a violet case. Drive through it to recover the cipher.'
+              : m.clue + ' Drive over the violet case.',
+        ) +
+        '</div>' +
+        buttons([btn('campaign', 'Campaign'), btn('research', icon('lab') + ' Research', 'access')], 'tabs'),
+    )
+    const grant = secret ? 'Prototype chassis' : projects[f * 2 + (id - base)].name
+    const right = box(
+      label(siteCode(id) + '   /   ' + (encrypted ? 'Encrypted' : m.type)) +
+        large(encrypted ? 'Classified' : m.name) +
+        (encrypted
+          ? ''
+          : '<p class="transmission">' +
+            dispatches[id][clear ? 1 : 0] +
+            '</p>' +
+            desc('<strong>' + m.brief + '</strong>')) +
+        label((clear ? 'Secured' : 'First clear') + '   /   ' + grant + (clear ? '' : ' + 2 BP')) +
+        (!open
+          ? desc(required) +
+            btn(
+              id === base ? 'sector:' + f * 5 : 'sector:' + base,
+              id === base ? 'Main campaign' : 'First assignment',
+              'prime',
+            )
+          : '<div class="objectives">' +
+            challenges(id)
+              .map(
+                (c, j) =>
+                  '<span class="' + (sector.medals.includes(j) ? 'done' : '') + '">★ ' + c + '</span>',
+              )
+              .join('') +
+            '</div>' +
+            (clear
+              ? btn(
+                  'contracts',
+                  row(
+                    'Contracts',
+                    '+' +
+                      Math.round(threat.reduce((x, i) => x + factors[i] * 100, 0)) +
+                      '%  /  ' +
+                      clock(sector.best),
+                  ),
+                )
+              : '') +
+            label('First drop  /  ' + (projects[s.protocol]?.name || 'No protocol')) +
+            buttons(
+              s.bay.map((id, n) => switcher(n, id)),
+              'tabs',
+            ) +
+            '<div class="bar">' +
+            btn('bay', icon('bay') + ' Refit') +
+            btn('deploy', 'Deploy ' + icon('arrow'), 'prime') +
+            '</div>'),
+    )
+    return screen('Black Sites', left + right)
   }
   if (page === 'map') {
     const route = id === 15 ? '' : theater(s, f, id)
@@ -323,18 +512,29 @@ export function menu(a) {
               (s.wins.some((i) => missions[i].mode === 'intel')
                 ? '<br>Regional forecast   /   ' + counters[doctrine(s, Math.min(f + 1, 2))]
                 : '') +
-              (s.aces[f] && s.aces[f] < 15
-                ? '<br>' + fac[2] + ' adapted to ' + weapons[s.aces[f] - 1].name
+              (s.aces[f] && s.aces[f] !== 15
+                ? '<br>' + fac[2] + ' adapted to ' + weapons[aceWeapon(s.aces[f])].name
                 : ''),
           ))
     const left = box(
       choices +
         route +
         (id === 15
+          ? ''
+          : btn(
+              'sites:' + f,
+              icon('vault') +
+                row(
+                  'Black Sites',
+                  s.wins.filter((i) => i >= branchStart(f) && i < branchStart(f) + 3).length + ' / 3',
+                ),
+              'access',
+            )) +
+        (id === 15
           ? label('Operation  /  Iron Tide') +
             large('Endless') +
             desc('Three hulls. One life. Extract between waves to cash in your multiplier.')
-          : label(regions[id] + '  /  ' + s.wins.length + ' of 15 secured') +
+          : label(regions[id] + '  /  ' + s.wins.filter((i) => i < 15).length + ' of 15 secured') +
             desc(dispatches[id][clear ? 1 : 0]) +
             label('Sector medals') +
             challenges(id)
@@ -347,6 +547,7 @@ export function menu(a) {
     )
     const right = box(
       info +
+        (s.protocol >= 0 && id < 16 ? label('Protocol  /  ' + projects[s.protocol].name) : '') +
         (clear
           ? btn(
               'contracts',
@@ -448,7 +649,10 @@ export function menu(a) {
           btn(
             'hull:' + j,
             '<div>' +
-              row(o.name + ' · ' + o.role, s.owned.includes(j) ? 'Owned' : o.price + ' CR') +
+              row(
+                j >= 7 && !s.owned.includes(j) ? 'Classified · ' + o.role : o.name + ' · ' + o.role,
+                s.owned.includes(j) ? 'Owned' : j >= 7 ? branches[j - 7] + ' vault' : o.price + ' CR',
+              ) +
               desc(o.info) +
               '</div>',
             mark(j === sid) + ' item',
@@ -485,7 +689,9 @@ export function menu(a) {
               row(
                 title,
                 price < 0
-                  ? 'Ace drop'
+                  ? i >= 14
+                    ? 'Research'
+                    : 'Ace drop'
                   : !fit
                     ? 'Over budget'
                     : selected
@@ -512,7 +718,7 @@ export function menu(a) {
           label('Combat record') +
           desc(
             s.wins.length +
-              ' / 15 sectors cleared<br>' +
+              ' / 24 sectors cleared<br>' +
               count(
                 s.maps.reduce((n, m) => n + m.medals.length, 0),
                 'medal',
@@ -652,6 +858,7 @@ export function menu(a) {
           : (g.reason || 'Emergency eject') + ' · Retained 70% of salvage, all intel and XP',
       ) +
         (r.won ? desc(dispatches[id][1]) : desc(recoveryTip(g))) +
+        r.rewards.map((t) => desc('<strong>' + t + '</strong>')).join('') +
         label(number(r.score) + ' points') +
         large('+' + r.credits + ' CR') +
         desc('+' + r.xp + ' XP    /    +' + count(r.plans, 'blueprint')) +
@@ -665,8 +872,13 @@ export function menu(a) {
         g.loot.map((j) => desc('Recovered ' + weapons[j].name)).join('') +
         buttons([
           r.won
-            ? btn('next', id === 15 ? 'New gauntlet' : 'War map', 'prime')
+            ? btn('next', id === 15 ? 'New gauntlet' : id >= 16 ? 'Black Sites' : 'War map', 'prime')
             : btn('deploy', 'Retry', 'prime'),
+          ...(g.site
+            ? [btn('research', 'Research')]
+            : r.won && [0, 5, 10].includes(id)
+              ? [btn('sites:' + f, 'Black Sites')]
+              : []),
           btn('bay', 'Strike bay'),
           btn('map', 'Mission briefing'),
           btn('home', 'Main menu'),
@@ -743,5 +955,32 @@ function theater(s, f, id) {
     '</svg>' +
     nodes +
     '</div>'
+  )
+}
+
+// Orthographic intelligence plates reveal the chassis geometry before recovery.
+function schematic(f) {
+  const halves = [
+    'M-52 -5V-22H-47V-37H-5V-25H2V-37H46V-22H51L48 -41L58 -44L68 0H33V-9H21V-17H-10L-19 -10V0H-52Z M-40 -30H-12M10 -30H39M-42 -16H-24M-10 0V-8H17V-3H55',
+    'M-60 -42L-17 -35L37 -21L51 -16L19 -15L-7 -20L-20 -10L24 -12L61 0H35L20 -6H-2V0H-50L-35 -12L-29 -18L-52 -26Z M-49 -35L-12 -26M-18 -7L-11 -3M-30 -4H-21',
+    'M-55 -31L-36 -42L-23 -31L-20 -18H19L26 -31L43 -42L59 -33L45 -22L31 -24L24 -10L33 0H19V-6H10V-14H-12L-17 -8V0H-41L-33 -10L-40 -23Z M-43 -33L-26 -16M44 -34L23 -15M-9 0V-8H4V-4H52',
+  ]
+  return (
+    '<svg aria-hidden="true" viewBox="-110 -58 220 116"><g class="gridInk"><path d="M-95 -42h10M-90 -47v10M85 42h10M90 37v10M-96 0H96M0 -54V54"/><circle r="50"/><circle r="40"/></g>' +
+    [-1, 1]
+      .map(
+        (i) =>
+          '<g transform="scale(1 ' +
+          i +
+          ')"><path d="' +
+          halves[f] +
+          '"/><circle cx="' +
+          [-32, 2, -20][f] +
+          '" cy="' +
+          [-8, -25, -22][f] +
+          '" r="5"/></g>',
+      )
+      .join('') +
+    '</svg>'
   )
 }
