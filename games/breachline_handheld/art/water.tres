@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[sub_resource type="Shader" id="water"]
+code = "shader_type spatial;
+varying vec2 p;
+void vertex(){p=(MODEL_MATRIX*vec4(VERTEX,1.)).xz;}
+void fragment(){
+float wave=sin(p.x*3.+p.y*5.+TIME*1.8)+.5*sin(p.y*12.+p.x*5.-TIME*1.6);
+ALBEDO=mix(vec3(.014,.064,.084),vec3(.04,.18,.21),wave*.24+.58);
+ROUGHNESS=.27;
+NORMAL=normalize(NORMAL+vec3(dFdx(wave),dFdy(wave),0.)*.37);
+}"
+[resource]
+shader=SubResource("water")

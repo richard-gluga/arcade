@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "id": "breachline_handheld",
+  "title": "Breachline Handheld",
+  "tagline": "Drive with one stick, aim with the other and swap tanks under fire.",
+  "description": "Take the gate at Breaker Pass, turn an enemy cannon against its crew and call in a new hull from your Strike Bay. Fight across 15 campaign missions and nine Black Sites. Recover ciphers, capture three prototypes, customize ten vehicles and master seventeen weapons. Take your best squad into Iron Tide for an endless run.\n\nNative offline edition for the Anbernic RG477V. Requires a controller on Android. Drive with the left stick, aim with the right, fire with R2 and L2, boost with L1 and click L3 for automatic fire. Select Training for eight short exercises. Progress is stored on this device, separate from the browser edition.",
+  "version": "1.0.0",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2027-01-02",
+      "changes": [
+        "Play all 24 Breachline missions and Iron Tide offline with twin-stick controls and a native 3D battlefield.",
+        "Tune aim assistance, controller labels, stick dead zones and render quality. Suspend a sortie and resume it on this device."
+      ]
+    }
+  ],
+  "created_at": "2027-01-02T11:07:28Z",
+  "license": "MIT",
+  "authors": [
+    "Open Slop Arcade"
+  ],
+  "tier": "sandbox",
+  "engine": {
+    "type": "godot",
+    "version": "4.8",
+    "entry": "project.godot",
+    "renderer": "mobile"
+  },
+  "platforms": [
+    "android",
+    "linux-x86_64"
+  ],
+  "devices": [
+    {
+      "profile": "rg477v",
+      "status": "supported",
+      "fps_target": 60,
+      "aspect_ratios": [
+        "4:3",
+        "16:9"
+      ],
+      "notes": "Designed for the RG477V controls and 1280 × 960 display. Desktop preview tested. Physical device testing pending."
+    },
+    {
+      "profile": "android-arm64",
+      "status": "supported",
+      "fps_target": 60,
+      "aspect_ratios": [
+        "4:3",
+        "16:9"
+      ],
+      "notes": "Requires a gamepad."
+    },
+    {
+      "profile": "linux-desktop",
+      "status": "supported",
+      "fps_target": 60,
+      "aspect_ratios": [
+        "4:3",
+        "16:9"
+      ],
+      "notes": "Keyboard or controller."
+    }
+  ],
+  "controls": {
+    "primary": "gamepad",
+    "supported": [
+      "gamepad",
+      "keyboard"
+    ],
+    "players": {
+      "min": 1,
+      "max": 1,
+      "modes": [
+        "solo"
+      ]
+    }
+  },
+  "categories": [
+    "action",
+    "strategy",
+    "shooter"
+  ],
+  "tags": [
+    "anbernic-rg477v",
+    "android",
+    "handheld-first",
+    "3d",
+    "isometric",
+    "tanks",
+    "tactical",
+    "campaign",
+    "vehicle-combat",
+    "offline"
+  ],
+  "monetization": {
+    "price_usd": 0,
+    "ads": false,
+    "iap": false,
+    "dlc": false
+  },
+  "permissions": {
+    "network": false
+  },
+  "ai_disclosure": {
+    "tools": [
+      "Codex",
+      "ImageGen",
+      "Sound"
+    ],
+    "scope": [
+      "code",
+      "shaders",
+      "2d-art",
+      "3d-models",
+      "music",
+      "sfx",
+      "level-design",
+      "writing",
+      "testing"
+    ],
+    "prompts_doc": "README.md",
+    "notes": "Native Godot code, materials, mesh conversion and testing assisted by Codex. Uses the original Breachline art, score, voice and campaign."
+  },
+  "media": {
+    "icon": "icon.svg",
+    "cover": "store/cover.webp",
+    "screenshots": [
+      "store/screen_1.webp",
+      "store/screen_2.webp",
+      "store/screen_3.webp",
+      "store/screen_4.webp",
+      "store/screen_5.webp"
+    ],
+    "trailer": "store/trailer.mp4"
+  },
+  "testing": {
+    "run_command": "./games/breachline_handheld/run.sh",
+    "check_command": "godot --headless --path games/breachline_handheld --script tests/check.gd"
+  }
+}
