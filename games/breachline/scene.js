@@ -31,7 +31,7 @@ function terrain(g) {
     t.fillRect(-w / 2, -h / 2, w, h)
     t.restore()
   }
-  patch(56, 56, 176, 176, land)
+  patch(56, 56, 176, 176, g.theme === 'city' ? '#757674' : g.theme === 'port' ? '#768184' : land)
   const shades = [
     ['#b39563', '#59653e', '#6a7d45', '#534f3c', '#caad7b'],
     ['#9e7451', '#895946', '#c29973', '#966746'],
@@ -109,6 +109,16 @@ function terrain(g) {
     t.restore()
   }
   for (let [x, y, w, l, a] of g.roads) road(x, y, w, l, a)
+  if (g.runway) {
+    for (const i of [-1, 1]) {
+      patch(g.runway + 7 * i, 54, 0.17, 96, '#eddfab')
+      for (let j = 0; j < 6; j++) {
+        patch(g.runway + i * (1 + j), 12, 0.56, 6, '#dddacd')
+        patch(g.runway + i * (1 + j), 95, 0.56, 6, '#dddacd')
+      }
+      for (let j = 24; j < 90; j += 12) patch(g.runway + i * 4, j, 2, 0.49, '#fff0ce')
+    }
+  }
   for (let { x, y } of g.pads) {
     m.fillStyle = '#fff'
     m.fillRect(x - 5, y - 5, 10, 10)
@@ -188,6 +198,7 @@ export function scenery(g) {
       continue
     if (g.units.some((o) => dist(o, { x, y }) < o.r + 2)) continue
     if (g.water.some((b) => abs(x - b.x) < b.w / 2 + 3 && abs(y - b.y) < b.l / 2 + 3)) continue
+    if (['city', 'airstrip', 'port'].includes(g.theme) || (g.f === 1 && i % 10)) continue
     if (i < 130) for (let n = 0; n < 4; n++) add('pine', x + r() * 3, y + r() * 3, 1.2 + r() * 2.6)
     for (let n = 0; n < 6; n++) add('grass', x + r() * 4, y + r() * 4, 0.22 + r() * 0.65)
   }
@@ -237,8 +248,7 @@ export function renderer(canvas) {
       const a = (axis * PI) / 2,
         u = cos(a),
         v = sin(a)
-      const panel = (d, x, z, w, h, l, c, e = 0) =>
-        part(5, d * u - x * v, d * v + x * u, z, w, h, l, c, a, e)
+      const panel = (d, x, z, w, h, l, c, e = 0) => part(5, d * u - x * v, d * v + x * u, z, w, h, l, c, a, e)
       for (const s of [-1, 1]) {
         panel(size * 0.886, s * size * 0.667, 1.252, 0.366, size * 0.224, 2.236, iron)
         panel(size * 0.92, s * size * 0.667, 1.341, 0.287, size * 0.185, 1.541, color)
@@ -401,8 +411,69 @@ export function renderer(canvas) {
     let body = o.team === 1 ? 0xf3e5cc : [0x8f8376, 0x584866, 0x8296ad][g.f]
     let power = o.team === 1 ? ice : g.power && !o.emp ? [0xff6330, 0xf775ff, 0x9aebff][g.f] : 0x364248
     gear.detail(!g.units, o.team === 1 ? ice : power)
-    root(o.x, o.y, o.z || 0, o.a || 0, o.scale || 1, o.flash > 0)
+    const lift = o === g.p ? g.suspension || 0 : 0
+    root(o.x, o.y, (o.z || 0) + lift, o.a || 0, o.scale || 1, o.flash > 0)
+    if (o.kind === 'bridge' && o.span) part(5, 0, 0, 0.054, 7.6 * o.span, 7.3, 0.18, iron, 0, -7)
+    if (o === g.p && o.hp < o.max * 0.6) {
+      const side = g.incoming === undefined ? 1 : Math.sign(sin(g.incoming - o.a)) || 1
+      for (let j = 0; j < 4; j++)
+        part(12, -1.46 + j * 0.33, side * 1.04, 1.39, 0.55, 0.32, 0.19, dark, j * 0.38)
+      if (o.hp < o.max * 0.3) part(2, -1.36, side * 0.82, 1.51, 0.27, 0.24, 0.25, 0xff5622, 0, 1)
+    }
     switch (o.kind) {
+      case 'block':
+      case 'bastion': {
+        const height = o.kind === 'block' ? 6 + Math.floor(o.x % 4) : 5.1
+        const lit = g.f === 2 ? ice : gold
+        part(5, 0, 0, 0.42, 6.6, 6.5, 0.84, iron)
+        part(1, 0, 0, height * 0.5, 5.62, 5.52, height, 0x727981, 0, -7)
+        for (let j = 1; j < height - 1; j += 1.55) {
+          part(0, 0, 0, j + 0.4, 5.75, 5.71, 0.69, dark)
+          for (const side of [-1, 1])
+            for (let i = -2; i <= 2; i++) {
+              part(0, i, 2.88 * side, j + 0.4, 0.65, 0.07, 0.41, (j + i) % 3 < 0.8 ? lit : steel, 0, 0.24)
+              part(0, 2.89 * side, i, j + 0.4, 0.07, 0.67, 0.41, (j - i) % 4 < 1 ? lit : steel, 0, 0.21)
+            }
+        }
+        part(5, 0, 0, height, 6.03, 6.06, 0.49, iron)
+        part(5, 0, 0, height + 0.18, 5.56, 5.58, 0.23, g.f === 2 ? 0xc8dbdf : 0x92928b)
+        part(5, -1, -1, height + 0.6, 2.31, 1.7, 0.85, steel)
+        gear.fan(-1, -1, height + 1.1, 0.62, steel, g.time)
+        if (o.kind === 'bastion') for (let j of [-1, 1]) part(1, 2.3 * j, 0, 3, 1.2, 4, 7, 0x324151)
+        break
+      }
+      case 'hangar':
+        part(0, 0, 0, 1.57, 7.4, 6.82, 3.14, steel, 0, -7)
+        for (let j = -3; j <= 3; j++) part(5, j, 0, 3.4 - 0.112 * j * j, 1.25, 7.1, 0.81, 0xb7c1c2)
+        for (let j of [-1, 1]) {
+          part(0, 0, j * 3.5, 1.3, 5.5, 0.18, 2.6, dark)
+          for (let k = 0; k < 6; k++) part(0, 0, j * 3.62, 0.2 + k * 0.36, 5.4, 0.12, 0.09, steel)
+          part(0, 0, j * 3.73, 2.61, 5.59, 0.17, 0.15, gold, 0, 0.85)
+        }
+        break
+      case 'cargo':
+        for (let j = 0; j < 2; j++) {
+          part(0, 0, 0, 1.1 + j * 2.2, 5, 2.41, 2.16, j ? 0xb75534 : 0x306977)
+          for (let k = -5; k <= 5; k++) part(0, k * 0.43, 0, 1.1 + j * 2.2, 0.1, 2.5, 2.24, iron)
+          for (let k of [-1, 1]) part(0, 2.38 * k, 0, 1.1 + j * 2.2, 0.17, 2.57, 2.31, steel)
+        }
+        break
+      case 'crane':
+        for (let k of [-1, 1]) for (let j of [-1, 1]) part(0, k * 1.4, j * 1.4, 3.5, 0.41, 0.41, 7, gold)
+        part(5, 0, 0, 7, 4.1, 4.1, 0.73, iron)
+        part(0, 2, 0, 8, 12, 1.1, 1.2, gold)
+        part(5, -3, 0, 8, 2.1, 2, 1.5, dark)
+        for (let k = 0; k < 11; k++) part(0, k - 3, 0, 8, 0.18, 1.25, 1.3, iron)
+        part(0, 7.5, 0, 6, 0.09, 0.09, 4, dark)
+        part(5, 7.5, 0, 4, 0.39, 0.4, 0.57, gold)
+        break
+      case 'stack':
+        for (const j of [-1, 1]) {
+          part(2, j * 1.05, 0, 3, 1.89, 1.89, 6, 0xba7554)
+          for (let k = 0; k < 4; k++) part(2, j * 1.05, 0, 1 + k * 1.54, 2.03, 2.03, 0.38, iron)
+          part(2, j * 1.05, 0, 6.07, 1.72, 1.72, 0.2, dark)
+        }
+        break
       case 'wall':
         part(5, 0, 0, 0.171, 2.391, 1.397, 0.343, iron)
         part(1, 0, 0, 0.739, 2.402, 1.195, 1.151, 0xa09a87, 0, -7)
@@ -507,28 +578,8 @@ export function renderer(canvas) {
           for (let j = -1; j <= 1; j++)
             part(0, x * 1.895, y * 1.895, 0.683 + j * 0.164, 0.056, 1.913, 0.072, steel, a)
           for (let s of [-1, 1]) {
-            part(
-              5,
-              x * 1.723 - y * s * 1.172,
-              y * 1.723 + x * s * 1.172,
-              0.734,
-              0.314,
-              0.416,
-              1.43,
-              iron,
-              a,
-            )
-            part(
-              0,
-              x * 1.725 - y * s * 1.171,
-              y * 1.725 + x * s * 1.171,
-              1.452,
-              0.222,
-              0.369,
-              0.086,
-              col,
-              a,
-            )
+            part(5, x * 1.723 - y * s * 1.172, y * 1.723 + x * s * 1.172, 0.734, 0.314, 0.416, 1.43, iron, a)
+            part(0, x * 1.725 - y * s * 1.171, y * 1.725 + x * s * 1.171, 1.452, 0.222, 0.369, 0.086, col, a)
           }
         }
         root(o.x, o.y, 2.133, o.t, 1, o.flash > 0)
@@ -566,7 +617,7 @@ export function renderer(canvas) {
                         : ['mirage', 'lancer'].includes(o.kind)
                           ? 3
                           : 0
-          mobile(o, col, body, model, g.time)
+          mobile(lift ? { ...o, z: (o.z || 0) + lift } : o, col, body, model, g.time)
         }
     }
   }
@@ -622,6 +673,16 @@ export function renderer(canvas) {
     for (const o of g.scenery) {
       let { x, y, size: w, b } = o
       if (!inFrame(o, w * 1.45)) continue
+      // Cut a shallow window through foreground scenery along the camera ray.
+      const dx = x - g.p.x,
+        dy = y - g.p.y
+      const across = abs(dx * v.c - dy * v.s),
+        front = dx * v.s + dy * v.c
+      const fade = Math.max(
+        0,
+        Math.min(1, Math.max(across - w * 0.48 - 1, front - w * 0.95 - 2, -front - w * 0.5 - 1) * 0.48),
+      )
+      if (o.kind === 'rock' || o.kind === 'pine') w *= 0.09 + 0.91 * fade
       root(x, y, 0, o.a, w * (o.kind === 'rock' ? 0.747 : 1))
       if (o.kind === 'rock') {
         const tone = [0x908a79, 0x966f60, 0x8295a2][g.f]
@@ -662,6 +723,9 @@ export function renderer(canvas) {
     for (let o of g.drops) {
       if (!inFrame(o, 4)) continue
       root(o.x, o.y, 0, o.x)
+      part(2, 0, 0, 0.013, o.size * 2.65, o.size * 2.36, 0.022, 0x302b25)
+      part(2, 0, 0, 0.032, o.size * 1.8, o.size * 1.79, 0.028, dark)
+      if (g.time - o.time < 6) part(2, 0, 0, 0.066, 0.71, 0.7, 0.085, 0xef5d19, 0, 0.84)
       for (let i = 0; i < 7; i++)
         part(
           12 + (i % 3),
@@ -710,9 +774,21 @@ export function renderer(canvas) {
         o.hp > 0 &&
         inFrame(o, o.r + 7) &&
         !hidden(g, o) &&
-        !(o.team < 0 && dist(o, g.p) > g.range && !g.seen.has(o.key))
-      )
+        !(o.team < 0 && !(g.flyby > 0) && dist(o, g.p) > g.range && !g.seen.has(o.key))
+      ) {
+        if (o.solid && o.kind !== 'cliff' && o.r >= 2 && o !== g.target) {
+          const dx = o.x - g.p.x,
+            dy = o.y - g.p.y
+          const front = dx * v.s + dy * v.c
+          if (front > 0 && front < o.r + 10 && abs(dx * v.c - dy * v.s) < o.r + 1.8) {
+            root(o.x, o.y, 0)
+            part(5, 0, 0, 0.2, o.r * 1.8, o.r * 1.8, 0.43, iron)
+            for (let i of [-1, 1]) part(0, 0, i * o.r * 0.8, 0.46, o.r * 1.6, 0.1, 0.09, gold)
+            continue
+          }
+        }
         object(o, g)
+      }
     if (g.swap) {
       const p = g.p
       root(p.x, p.y, 5 + Math.pow(abs(g.swap.time - 2), 3) * 3, p.a, 2)
@@ -726,7 +802,7 @@ export function renderer(canvas) {
         gear.lamp(1.909, 0.841 * i, 1, 0.481)
       }
     }
-    engine.draw(v, g.range, 1, g)
+    engine.draw(v, g.flyby > 0 ? 44 : g.range, 1, g)
   }
   return {
     draw,

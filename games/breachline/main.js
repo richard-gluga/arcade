@@ -3,9 +3,10 @@ import { initial, validate, merge, settle } from './progress.js'
 import { view, clamp, min, hypot } from './math.js'
 import { renderer } from './scene.js'
 import { battle, tick, choose } from './battle.js'
-import { hud } from './hud.js'
+import { hud, briefing } from './hud.js'
 import { menu, icon, partOptions, candidate, points } from './menu.js'
 import { hulls, rank, fits, available, skills, missions } from './data.js'
+import { prepareRange } from './operations.js'
 import { audio } from './sound.js'
 import { controls } from './controls.js'
 
@@ -177,14 +178,23 @@ function back() {
   if (game && state.page === 'play') prev = 0
   drawPage()
 }
-function deploy() {
+function deploy(training = false) {
   if (!available(app.s, app.id)) {
     toast('Clear an adjoining sector first')
     return
   }
   if (!engine()) return
   held = slow = elapsed = frames = 0
-  game = app.g = battle(app.s, app.id, app.threat, app.first)
+  if (training) {
+    const local = initial()
+    local.prefs = app.s.prefs
+    game = app.g = battle(local, 0, [], 1)
+    prepareRange(game)
+  } else game = app.g = battle(app.s, app.id, app.threat, app.first)
+  game.flyby =
+    !training && app.s.prefs.intro !== false && !app.s.wins.includes(app.id) && app.page !== 'result'
+      ? 5.5
+      : 0
   stack = []
   r.init(game)
   acc = 0
@@ -192,6 +202,11 @@ function deploy() {
   go('play', false)
 }
 function finish() {
+  if (game.drill) {
+    sound.play('won')
+    go('result', false)
+    return
+  }
   settle(app.s, game, game.end === 'won')
   checkpoint()
   sound.play(game.result.won ? 'won' : 'lost')
@@ -224,6 +239,10 @@ function command(action) {
         .requestFullscreen?.()
         .catch(() => toast('Fullscreen unavailable in this player'))
     return
+  }
+  if (key === 'training') {
+    app.id = 0
+    return deploy(true)
   }
   if (key === 'deploy') return deploy()
   if (key === 'quit') {
@@ -293,6 +312,7 @@ function command(action) {
       low = s.prefs.quality === 1
       resize()
     } else if (value === 'layout') s.prefs.layout = 1 - s.prefs.layout
+    else if (['tips', 'intro', 'radio'].includes(value)) s.prefs[value] = s.prefs[value] === false
     else s.prefs[value] = !s.prefs[value]
   }
   if (key === 'paint') {
@@ -418,6 +438,38 @@ function frame(now) {
     const shake = app.s.prefs.shake ? g.shake : 0
     const v = view(w, h, { x: p.x + Math.sin(now) * shake, y: p.y - 1.7 + Math.cos(now) * shake })
     let input = control.input(g, v)
+    if (g.flyby > 0) {
+      if (
+        input.fire ||
+        input.autoFire ||
+        input.alt ||
+        input.hack ||
+        input.actions.some(Boolean) ||
+        input.x ||
+        input.y
+      )
+        g.flyby = 0
+      else {
+        g.flyby = Math.max(0, g.flyby - min(dt, 0.08))
+        const t = 1 - g.flyby / 5.5,
+          a = t * t * (3 - 2 * t)
+        const focus = g.boss || g.intel || g.trucks[0] || g.home || g.zones?.[0] || g.main
+        const pan = view(
+          w,
+          h,
+          { x: p.x + (focus.x - p.x) * (1 - a), y: p.y - 1.7 + (focus.y - p.y) * (1 - a) },
+          0.69 + 0.48 * a,
+          0.31 * (1 - a),
+        )
+        pan.reduced = low
+        r.draw(g, pan)
+        briefing(ctx, pan, g, input, t)
+        touchButtons(input)
+        sound.update(app.s.prefs, true, 0, false, g)
+        requestAnimationFrame(frame)
+        return
+      }
+    }
     acc += min(0.16, dt)
     let steps = 0
     while (acc >= 1 / 60 && steps++ < 10) {
@@ -433,7 +485,7 @@ function frame(now) {
     r.draw(g, v)
     hud(ctx, v, g, input)
     touchButtons(input)
-    sound.update(app.s.prefs, true, hypot(p.vx, p.vy))
+    sound.update(app.s.prefs, true, hypot(p.vx, p.vy), false, g)
     for (let cue of g.audio) sound.play(cue)
     g.audio.length = 0
     if (g.end) finish()

@@ -4,9 +4,11 @@ An original, single-player WebGL2 action strategy game by Open Slop Arcade.
 
 ## Visual brief
 
-In the first ten seconds, find the ivory hull with its yellow recognition stripe, follow the gold diamond up the cracked highway, then read the red sentries between the barricades. Look for the instant recoil of the long gun and dust rolling off the tracks. The gate approach is the reference for scale and the two fuel racks for peak impact contrast.
+After the opening flyover, find the ivory hull with its yellow recognition stripe, follow the gold diamond up the cracked highway, then read the red sentries between the barricades. Look for the instant recoil of the long gun and dust rolling off the tracks. The gate approach is the reference for scale and the two fuel racks for peak impact contrast.
 
 Frame a grounded alpine battlefield in late afternoon. Layer fractured granite, irregular evergreen branches, sunlit grass, worn asphalt and weathered concrete. Cast shadows to screen right. Separate warm direct sunlight from cool reflected light, and keep optical bloom tight enough to preserve the sight picture. Use chamfered plating, black chevrons, cool glass and warm muzzle flashes. Keep red for threats, ice blue for systems and marigold for orders. Avoid floating labels on every soldier. Heavy condensed type carries the orders, with tabular numerals on instruments.
+
+Give each route a recognizable silhouette. Use cranes and striped quays in the port, illuminated towers in the city, hangars along the runway and cold stone in the glacier passes. Cut away foreground rock over the hull. Let the suspension settle after braking and leave scorched rubble where a building falls.
 
 The orthographic camera holds the hull near centre. At 1280 × 960 keep the middle 900 × 640 clear for sight lines, with orders and radar above and hull and hardpoints below. Aim for a 135–180 px tank, 35–50 px infantry and buildings up to 220 px. A 1920 × 1080 window adds flank space. Short and portrait frames rearrange instruments.
 
@@ -16,7 +18,9 @@ Use original, instanced 3D geometry for all playable subjects, jointed weapons a
 
 Serve the repository root with `python3 -m http.server 8000` and open [Breachline](http://127.0.0.1:8000/games/breachline/). Use a modern browser with WebGL 2 and hardware acceleration enabled. The source game uses the public arcade SDK two directories above it. The local release copy in `build/dist/Breachline.html` embeds the modules, fonts, artwork, score and licenses for direct offline play.
 
-Start with **Campaign → Breaker Pass → Deploy**. A direct assault works with Vanguard. For a quieter approach, pick the Jackal as your first drop, cloak, drive through the gap between the barriers and hold the hack control near the red cannon. Secure the blue landing zone at the crossroads, call down Vanguard and follow the gold diamond to the command center.
+Choose **Campaign → Training** for eight hands-on exercises with stock vehicles. Training leaves campaign progress alone.
+
+Start the evacuation with **Campaign → Breaker Pass → Deploy**. Destroy the gate gun with Vanguard or use Jackal to cloak and hack it. Capture the landing zone and stay within 13 meters while the uplink connects. A friendly gate gun speeds up the link. Call down a fresh hull for a 250 CR bonus, cut power at the turbine and breach the command center. Each sector has its own medal time on the war map.
 
 ## Controls
 
@@ -37,7 +41,7 @@ On a laptop, drive with **WASD** and tap **R** once. The turret tracks a nearby 
 | Confirm and back | Enter and Esc | Bottom and right face |
 | Pause | Esc or P | Start |
 
-On touch screens, drag on the left to drive and on the right to aim and fire. Tap or hold the contextual buttons for the other actions. Landscape provides more lateral visibility. Settings includes screen or tank steering, corner assist, music, effects, camera shake, graphics and RG477V or Xbox lettering.
+On touch screens, drag on the left to drive and on the right to aim and fire. Tap or hold the contextual buttons for the other actions. Landscape provides more lateral visibility. Settings includes screen or tank steering, corner assist, music, effects, camera shake, graphics, field tips, larger instruments, radio, flyovers and RG477V or Xbox lettering.
 
 ## Operations
 
@@ -52,12 +56,12 @@ Each theater opens with one sector, splits into two routes, then converges on a 
 
 ## Implementation
 
-The browser version uses JavaScript and a purpose-built orthographic WebGL 2 renderer. The simulation runs in 1/60-second steps. A grid search routes ground units around intact structures and water, and rebuilds after structures fall. Three theaters share a road network with seeded terrain, varied installation locations, defense rules and mission-specific landmarks. The game generates the meshes and terrain layout locally and loads the material atlas from the game bundle. It uses no remote assets, third-party analytics, billing or ads.
+The browser version uses JavaScript and a purpose-built orthographic WebGL 2 renderer. The simulation runs in 1/60-second steps. A grid search routes ground units around intact structures and water, and rebuilds after structures fall. Each campaign sector has a road plan, deployment points, terrain and mission-specific landmarks. The game generates the meshes and terrain layout locally and loads the material atlas from the game bundle. It uses no remote assets, third-party analytics, billing or ads.
 
 | File | Responsibility |
 | --- | --- |
-| `data.js`, `field.js` | Vehicle and equipment tables, map construction, route search and deployment |
-| `battle.js`, `combat.js` | Steering, abilities, enemy simulation, hacking, damage and objectives |
+| `data.js`, `field.js`, `sectors.js` | Vehicle and equipment tables, map construction, route search and deployment |
+| `battle.js`, `combat.js`, `operations.js` | Steering, abilities, enemy simulation, hacking, damage and objectives |
 | `gpu.js`, `lighting.js` | Instanced drawing, shadow maps, material response, contact shading and antialiasing |
 | `meshes.js`, `armor.js`, `scene.js` | Mesh generation, vehicle assemblies, fortifications, water, vegetation and road markings |
 | `clouds.js`, `math.js` | Procedural smoke and fire, camera projection and spatial helpers |
@@ -72,6 +76,14 @@ All original game work is credited to Open Slop Arcade. The cover comes from an 
 Full quality renders extra samples up to 1.55 times the canvas dimensions, with a 3.1-million-pixel ceiling on extra sampling. It resolves the result to the display canvas. The shadow map is 2048 × 2048, or 1024 × 1024 on Performance. A screen pass uses opposing depth samples for contact shading. Instrument and aim overlays stay at display resolution in both modes.
 
 Sound generated the 96-second instrumental score from a brief for an urgent industrial breakbeat, analog bass, strings, low brass, metallic drums and quieter stealth passages. The browser copy has short entry and exit fades. Weapon, engine, alarm and interface effects use local Web Audio synthesis. Barlow and Barlow Condensed come from the repository's bundled fonts under the [SIL Open Font License](assets/Barlow-OFL-LICENSE.txt).
+
+Sound also generated three original 48-second instrumental cues for the Directorate, the Lattice and high-pressure combat, plus 15 spoken lines for Kestrel. The original theme plays in the menus and Obsidian theater. The mix ducks music during transmissions and crossfades during combat. Radio captions stay visible when speech is disabled.
+
+## Play checks • 1.3.0 • 2027-01-02
+
+Run `node --test games/breachline/tests/*.test.js` from the repository root. The 30 tests include the old rush route, fuel damage, the uplink, a complete training run, objective placement, legacy saves and timed medals. A scripted keyboard run in Chromium cleared Breaker Pass in 45 seconds and another completed all eight training steps without changing the campaign save. These runs establish reproducible routes. Human difficulty and full-campaign completion times remain unmeasured.
+
+Desktop Chromium checks included all 15 campaign openings and Iron Tide at 1280 × 960 Full, combat at 1280 × 960 Performance with an 858 × 643 scene canvas, and the first mission and training at 1366 × 768 Auto. Simulated touch previews at 390 × 800 and 720 × 326 covered training prompts and touch controls. No physical handheld measurements were taken for this revision.
 
 ## Laptop controls • 1.2.0 • 2027-01-02
 

@@ -232,8 +232,8 @@ export const missions = [
   [
     'Breaker Pass',
     'Base cracker',
-    'Destroy the command center',
-    'Cut either turbine to disable the gun line. Secure the blue landing zone at the crossroads.',
+    'Silence the gate cannon',
+    'Silence the gate gun, defend the landing zone and cut a turbine to expose the command center.',
   ],
   [
     'Dead Letter',
@@ -342,7 +342,12 @@ function minFaction(i) {
 }
 export const contracts = ['Ion storms', 'Elite engineers', 'Volatile ammo', 'No repair crates']
 export const factors = [0.2, 0.3, 0.4, 0.5]
-export const challenges = ['Finish within 7 minutes', 'Hack two structures', 'Light chassis only']
+export const par = [65, 75, 26, 100, 120, 32, 80, 55, 75, 120, 60, 75, 70, 55, 135, 90]
+export const challenges = (id) => [
+  'Finish in ' + par[id] + ' seconds',
+  'Hack two structures',
+  'Jackal or Bastion only',
+]
 export const available = (s, n) =>
   n === 15 ||
   n === 0 ||

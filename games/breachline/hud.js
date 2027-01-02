@@ -2,6 +2,8 @@ import { abs, clamp, min, max, cos, sin, PI, tau, dist } from './math.js'
 import { missions, hulls, weapons, skills, clock, digits } from './data.js'
 import { names } from './field.js'
 import { plume, detonation } from './clouds.js'
+import { lesson, calls } from './operations.js'
+import { dispatches, regions } from './sectors.js'
 import { hidden } from './combat.js'
 const amber = '#ffba28',
   white = '#fff8e9',
@@ -11,7 +13,7 @@ const amber = '#ffba28',
   ink = '#09161cf2'
 export function hud(ctx, v, g, input) {
   const { w, h, project: P, scale } = v
-  const u = clamp(min(w / 1220, h / 850), 0.62, 1.8),
+  const u = clamp(min(w / 1180, h / 805) * (g.save.prefs.large ? 1.2 : 1), 0.62, 2.15),
     W = w / u,
     H = h / u,
     small = W < 890,
@@ -23,11 +25,12 @@ export function hud(ctx, v, g, input) {
     ctx.fillStyle = color
     ctx.fillRect(x, y, w, h)
   }
-  function text(t, x, y, size = 19, col = white, font = 'Narrow', align = 'left') {
+  function text(t, x, y, size = 19, col = white, font = 'Narrow', align = 'left', limit = Infinity) {
     ctx.font = size + 'px ' + font
     ctx.fillStyle = col
     ctx.textAlign = align
-    ctx.fillText(t, x, y)
+    if (Number.isFinite(limit)) ctx.fillText(t, x, y, limit)
+    else ctx.fillText(t, x, y)
   }
   function tag(t, x, y, col = white) {
     ctx.font = '19px Narrow'
@@ -78,6 +81,10 @@ export function hud(ctx, v, g, input) {
       r = (o.d ? 0.67 : 4.7) * scale
     ring(x, y, r, c + '77', 2 * u, 1, v.tilt)
     ring(x, y, r, c, 5 * u, clamp(o.progress ?? Math.abs(o.hold || 0)), v.tilt)
+    if (o === g.pads[0] && g.id === 0 && g.link > 0 && !g.linked) {
+      ring(x, y, scale * 13, '#62d3ff99', 3 * u, 1, v.tilt)
+      ring(x, y, r * 0.94, amber, 5 * u, g.link / 20, v.tilt)
+    }
     if (o.progress !== undefined && o !== g.pad) {
       ctx.save()
       ctx.scale(u, u)
@@ -121,13 +128,7 @@ export function hud(ctx, v, g, input) {
     if (o.from) {
       let f = o.time / o.total,
         [x1, y1] = P(o.from)
-      glow(
-        x * (1 - f) + x1 * f,
-        y * (1 - f) + y1 * f - 10 * scale * sin(f * PI),
-        scale * 0.63,
-        white,
-        amber,
-      )
+      glow(x * (1 - f) + x1 * f, y * (1 - f) + y1 * f - 10 * scale * sin(f * PI), scale * 0.63, white, amber)
     }
   }
   const [gx, gy] = P({ ...p, z: 0 })
@@ -284,25 +285,30 @@ export function hud(ctx, v, g, input) {
     m = small ? 133 : short ? 147 : 176
   const mX = W - m - 78,
     base = H - top
-  const titleWidth = min(330, mX - 2 * inset)
+  const titleWidth = min(small ? 345 : 376, mX - 2 * inset, small ? W : W / 2 - 140)
   panel(inset, top, titleWidth, g.detail ? 103 : 76)
   rect(inset, top, 4, 76, amber)
   text(
-    (g.id === 15 ? '∞' : digits(g.id + 1)) + '    /    ' + missions[g.id].name.toUpperCase(),
+    g.drill
+      ? 'TRAINING   /   ' + g.drill + ' OF 8'
+      : (g.id === 15 ? '∞' : digits(g.id + 1)) + '    /    ' + missions[g.id].name.toUpperCase(),
     inset + 17,
     top + 28,
     20,
     amber,
     'Heavy',
   )
-  text(g.order, inset + 17, top + 58, titleWidth < 283 ? 18 : 22)
+  text(g.order, inset + 17, top + 58, titleWidth < 283 ? 20 : 24, white, 'Narrow', 'left', titleWidth - 26)
   if (g.detail)
     text(
       g.mode === 'escort' ? g.detail + ' · ' + (touch ? 'Tap' : pad ? 'Select' : 'G') : g.detail,
       inset + 17,
       top + 86,
-      19,
+      20,
       cyan,
+      'Narrow',
+      'left',
+      titleWidth - 26,
     )
   if (!small) {
     panel(W / 2 - 113, top, 226, 43)
@@ -318,6 +324,14 @@ export function hud(ctx, v, g, input) {
   let jam = ((g.power && g.radar.hp && !g.radar.emp) || g.jam) && !g.scan
   for (let [a, b] of g.links)
     if (g.seen.has(a.key) && g.seen.has(b.key)) line(...map(a), ...map(b), '#bb8a43', 1)
+  if (!jam) {
+    for (const [rx, ry, rw, rl, angle] of g.roads) {
+      const [xx, yy] = map({ x: rx, y: ry })
+      const dx = ((angle ? rl : rw) * (m - 14)) / 112,
+        dy = ((angle ? rw : rl) * (m - 14)) / 112
+      rect(xx - dx / 2, yy - dy / 2, dx, dy, '#bacac624')
+    }
+  }
   for (const o of [...g.pads, ...g.units]) {
     if (o.hp <= 0 || o === p) continue
     let [x, y] = map(o)
@@ -337,6 +351,9 @@ export function hud(ctx, v, g, input) {
   }
   if (g.target) {
     let [a, b] = P(g.target)
+    if (g.drill && (g.drill === 1 || g.drill === 8))
+      ring(a / u, b / u, (scale * (g.drill === 1 ? 3.3 : 4.5)) / u, amber, 4, 1, v.tilt)
+    if (g.target === g.pads[0] && dist(p, g.target) < 5) b -= u * 65
     a /= u
     b /= u
     const dx = a - W / 2,
@@ -443,9 +460,9 @@ export function hud(ctx, v, g, input) {
               : g.cloak
                 ? 'Cloaked'
                 : ''
-  if (status) tag(status, px / u, py / u + 91, cyan)
+  if (status && !g.drill) tag(status, px / u, py / u + 91, cyan)
   if (g.core) tag('CORE', px / u, py / u - 82, amber)
-  if (g.pad && g.pad.progress >= 1 && !g.swap && !short) {
+  if (g.pad && g.pad.progress >= 1 && !g.swap && !short && (!g.drill || g.drill === 6)) {
     const y = py / u + 116
     const width = small ? 118 : 150
     g.bay.forEach((id, j) => {
@@ -464,15 +481,81 @@ export function hud(ctx, v, g, input) {
     })
   }
   if (g.hacking) ring(px / u, py / u, 63, cyan, 4, g.hacking)
+  if (g.p.hp < g.p.max * 0.3) {
+    const alert = 0.45 + 0.35 * sin(g.time * 6)
+    ctx.globalAlpha = alert
+    rect(0, H - 6, W, 6, red)
+    ctx.globalAlpha = 1
+  }
+  if (g.mode === 'siege' && !g.breached) {
+    const [x, y] = P(g.main)
+    ring(x / u, y / u, (5.2 * scale) / u, '#5feaffbd', 3, 1, v.tilt)
+    if (x > 100 && x < w - 100 && y > 90 && y < h - 110) tag('COMMAND SHIELD', x / u, y / u - 58, cyan)
+  }
+  for (const drum of g.pipes)
+    if (drum.hp > 0 && drum.burn > 0) {
+      const [x, y] = P(drum)
+      ring(x / u, y / u, (4.8 * scale) / u, red, 3, 1, v.tilt)
+    }
+  const instruction = g.drill ? '' : lesson(g, input)
   let msg = g.messages.find((o) => o.until > g.time)
-  if (msg) tag(msg.msg, center, short ? H * 0.32 : 152, amber)
-  else if (!touch && !small && g.time < 8)
-    tag(
-      pad
-        ? 'Move  L    /    Aim  R    /    Hack  ' + caps[2]
-        : 'WASD   Drive    /    R   Auto fire    /    K   Secondary    /    Hold F   Hack',
-      center,
-      H - 122,
+  const com = g.radio?.until > g.time ? calls[g.radio.n] : ''
+  const caption = (str, y, width, col) => {
+    const n = Math.min(width, W - 24)
+    panel(center - n / 2, y - 26, n, 36)
+    text(str, center, y, 20, col, 'Narrow', 'center', n - 20)
+  }
+  if (com && !short)
+    caption(
+      'KESTREL   /   ' + com,
+      small ? top + m + 61 : top + 87,
+      Math.min(460, small ? W - 18 : W - 2 * m - 146),
+      cyan,
     )
+  if (msg) caption(msg.msg, short ? H * 0.34 : small ? top + m + 102 : top + 132, 320, amber)
+  if (instruction && !short && !g.hacking) caption(instruction, H - (touch ? 176 : 127), 510, white)
   ctx.restore()
+}
+
+export function briefing(ctx, v, g, input, t) {
+  const { w, h } = v
+  const k = Math.min(1.6, Math.max(0.66, Math.min(w / 840, h / 520)))
+  const margin = 32 * k,
+    band = 128 * k
+  ctx.clearRect(0, 0, w, h)
+  const gradient = ctx.createLinearGradient(0, h - band * 1.7, 0, h)
+  gradient.addColorStop(0, '#06111600')
+  gradient.addColorStop(0.64, '#061116ed')
+  gradient.addColorStop(1, '#061116')
+  ctx.fillStyle = gradient
+  ctx.fillRect(0, 0, w, h)
+  ctx.fillStyle = ink
+  ctx.fillRect(0, 0, w, 38 * k)
+  const write = (str, x, y, size, color, font = 'Narrow') => {
+    ctx.font = size * k + 'px ' + font
+    ctx.fillStyle = color
+    ctx.fillText(str, x, y, w - margin * 2)
+  }
+  write(
+    'KESTREL    /    ' + regions[g.id].toUpperCase() + '     •     MOVE TO SKIP',
+    margin,
+    26 * k,
+    17,
+    cyan,
+  )
+  write(missions[g.id].name.toUpperCase(), margin, h - band + 30 * k, 41, amber, 'Heavy')
+  let row = '',
+    y = h - band + 60 * k
+  ctx.font = 20 * k + 'px Narrow'
+  for (const word of dispatches[g.id][0].split(' ')) {
+    if (ctx.measureText(row + word).width > Math.min(740 * k, w - margin * 2)) {
+      write(row, margin, y, 20, white)
+      y += 23 * k
+      row = ''
+    }
+    row += word + ' '
+  }
+  write(row, margin, y, 20, white)
+  ctx.fillStyle = amber
+  ctx.fillRect(0, h - 5 * k, t * w, 5 * k)
 }

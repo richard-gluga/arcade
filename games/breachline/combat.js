@@ -55,7 +55,7 @@ export function reward(g, o) {
     notify(g, 'Prototype  /  ' + weapons[id].name)
   }
   let close = dist(g.p, o) < 11
-  momentum(g, (close ? 17 : 6) + (g.time - g.lastKill < 4 ? 10 : 0))
+  momentum(g, (close ? 9 : 6) + (g.time - g.lastKill < 4 ? 3 : 0))
   if (g.tier === 3) {
     repair(g.p, 12)
     if (g.trees[0] > 2) g.p.shield = min(150, g.p.shield + 25)
@@ -82,14 +82,21 @@ export function destroy(g, o, team = 1) {
     notify(g, g.mods.includes(3) ? '+55 credits' : 'Repair  /  +55 credits')
   }
   if (o.kind === 'dam') {
-    g.water.push({ x: 66, y: 41, w: 12, l: 21 })
+    g.water.push({ x: o.x, y: o.y - 10, w: 12, l: 21 })
     for (const u of g.units)
-      if (!u.air && !u.building && u.team && abs(u.x - 66) < 6 && abs(u.y - 41) < 10)
+      if (!u.air && !u.building && u.team && abs(u.x - o.x) < 6 && abs(u.y - o.y + 10) < 10)
         hit(g, u, 400, 0, 1, o)
   }
   if (generators.includes(o.kind)) network(g)
   if (o === g.train || o === g.ore) g.funds = 0
-  if (o.building || o.kind === 'tank') g.drops.push(at(o.x, o.y))
+  if (o.building || o.kind === 'tank' || o.solid) {
+    g.drops.push({ ...at(o.x, o.y), size: o.r, time: g.time })
+    if (g.drops.length > 80) g.drops.shift()
+    if (o.solid) {
+      for (let i = 0; i < 7; i++)
+        fx(g, 'smoke', o, 1.3, { vx: cos(i) * 2, vy: sin(i) * 2, z: 0.3 + i * 0.19, vz: 1.5 })
+    }
+  }
   if (o.team === -1 && g.rand() < 0.12 && !g.mods.includes(3)) g.spawn('crate', o.x, o.y, 12, 0.75)
   if (g.mods.includes(2) && o.team === -1 && !o.building) splash(g, o, 4, 40, 1, 1, true)
 }
@@ -97,23 +104,36 @@ export function armor(dot, sloped = false) {
   return dot > 0.64 ? (sloped ? 0.31 : 0.5) : dot < -0.64 ? (sloped ? 2.2 : 1.75) : 1
 }
 export function hit(g, o, damage, team, w, from) {
-  if (!o || o.hp <= 0 || o.kind === 'cliff') return
+  if (
+    !o ||
+    o.hp <= 0 ||
+    o.kind === 'cliff' ||
+    (g.drill && (o === g.gate || (o === g.dummy && g.drill === 7)))
+  )
+    return
   const p = g.p,
     isPlayer = o === p,
     explosive = blast.includes(w)
-  if (o === g.boss && g.wards.some((o) => o.hp > 0)) {
+  if (
+    (o === g.main && g.mode === 'siege' && !g.breached) ||
+    (o === g.boss && (g.stageUntil > g.time || g.wards.some((w) => w.hp > 0)))
+  ) {
     fx(g, 'shield', o, 0.22)
     return
   }
   if (o.kind === 'crystal' && !explosive) return
   if (o.kind === 'fuel' && o.burn) return
   if (o.kind === 'fuel' && explosive && dist(o, from) > 1 && !o.burn) {
-    o.burn = 0.15
+    o.burn = 0.42
     return
   }
   if ((o.kind === 'tunnel' && (w === 8 || w === 9)) || (o.kind === 'pill' && w === 9)) damage = 1e4
   if (isPlayer) {
-    if (from.kind === 'fuel') damage *= 0.4
+    if (from.kind === 'fuel') {
+      if (g.time < (g.fuelGrace || 0)) return
+      g.fuelGrace = g.time + 0.82
+      damage *= 0.32
+    }
     if (g.swap || g.jump > 0 || g.invuln > 0) return
     if (g.hull === 1 && hypot(p.vx, p.vy) > 12 && g.rand() < 0.45) return
     if (g.surge && damage >= 10) {
@@ -128,6 +148,14 @@ export function hit(g, o, damage, team, w, from) {
     g.last = g.time
     g.hit = 0.26
     g.incoming = angle(p, from)
+    if (damage >= 1)
+      g.lastSource =
+        from.name ||
+        { fuel: 'Fuel blast', mine: 'Minefield', crystal: 'Crystal blast', boss: 'Command armor' }[
+          from.kind
+        ] ||
+        from.kind ||
+        'Artillery'
     sound(g, 'hit')
   }
   if (w === 0) damage *= o.shield > 0 || o.soft || o.kind === 'bike' ? 1.9 : o.building ? 0.38 : 0.48
@@ -159,8 +187,7 @@ export function hit(g, o, damage, team, w, from) {
       o.vy -= sin(a) * (isPlayer ? 1.8 : 5)
     }
   }
-  if ((o === g.ace && o.resist === w) || (o.team === -1 && g.counter === 4 && g.history === w))
-    damage *= 0.4
+  if ((o === g.ace && o.resist === w) || (o.team === -1 && g.counter === 4 && g.history === w)) damage *= 0.4
   if (o === g.ace && g.f === 1 && o.resist >= 0 && [9, 10, 11, 12].includes(w)) damage *= 0.66
   if (g.scan && o.fake) damage = 1e4
   if (team === 1 && o.team === -1 && w >= 0) {
@@ -176,6 +203,7 @@ export function hit(g, o, damage, team, w, from) {
       damage *= 1.25
     }
   }
+  if (o === g.boss && g.stage < 3) damage = min(damage, max(0, o.hp - o.max * (g.stage === 1 ? 0.66 : 0.32)))
   o.hp -= damage
   o.flash = 0.08
   o.seenAt = g.time
@@ -253,6 +281,7 @@ export function shoot(g, o, w, a, aim, power = 1) {
   const point = (r) => at(o.x + cos(a) * r, o.y + sin(a) * r)
   let pos = point(p ? 2.7 : o.r)
   const z = (o.z || 0) + (o.soft ? 0.65 : 1.45)
+  if (p && [1, 4, 7, 13].includes(w)) g.kick = 0.11
   if (w === 8) {
     g.mines.push({ ...at(o.x, o.y), team, d, time: 68, emp: g.save.mods[8].includes(3) })
     return
@@ -319,7 +348,7 @@ export function shoot(g, o, w, a, aim, power = 1) {
       vy: sin(a) * speed,
       lock,
       aim: at(aim.x, aim.y),
-      from: at(o.x, o.y),
+      from: { ...at(o.x, o.y), kind: o.kind, name: o.name },
       high: p && (o.air || g.hull === 4),
       mods: p,
     })
@@ -410,10 +439,18 @@ export function ordnance(g, dt) {
         g.mines.push({ x: b.x + cos(i * 2.1) * 3, y: b.y + sin(i * 2.1) * 3, time: 60, team: 1, d: 100 })
   }
   g.warnings = g.warnings.filter((b) => b.time > 0)
+  let burning = false
   for (const f of g.fire) {
     f.time -= dt
     for (const o of g.units)
-      if (o.hp > 0 && !o.air && o.kind !== 'fuel' && dist(o, f) < f.r) hit(g, o, dt * 27, f.team, 9, f)
+      if (o.hp > 0 && !o.air && o.kind !== 'fuel' && dist(o, f) < f.r) {
+        if (o === p) {
+          if (burning) continue
+          burning = true
+          g.lastSource = 'Burning ground'
+        }
+        hit(g, o, dt * (o === p ? 14 : 27), f.team, 9, f)
+      }
   }
   g.fire = g.fire.filter((o) => o.time > 0)
 }
