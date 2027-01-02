@@ -1,6 +1,7 @@
 extends RefCounted
 ## A single frame of the articulated fighter. All points are in forward-facing
 ## character space. The simulation owns travel, attack windows and hit stop.
+const StylePoses = preload("style_poses.gd")
 const Duel = preload("duel.gd")
 const R = preload("roster.gd")
 var id: int
@@ -10,6 +11,10 @@ var dir: int
 var time: float
 var pose: String
 var move = ""
+var tech = ""
+var shaft = -1.16
+var length = 196.0
+const ArtPoses = preload("art_poses.gd")
 var hip: Vector2
 var rear: Vector2
 var front: Vector2
@@ -57,8 +62,11 @@ var hip_open = 0.0
 var knee_lift = 0.0
 var impact_sway = 0.0
 var blending = false
+const Mako = preload("mako.gd")
+var keyed = false
+var key_exit = 0
 
-func _init(f,clock: float,frame_tick: int=0,prev=null):
+func _init(f,clock: float,frame_tick: int=0,prev=null,mako_keys=false):
 	id = f.id
 	dir = f.dir
 	origin = Vector2(f.x,f.y)
@@ -186,10 +194,21 @@ func _init(f,clock: float,frame_tick: int=0,prev=null):
 	far_wrist = -0.21*breath*breathe
 	shoulder_roll = 5*probe
 	hip_open = -4*rock*breathe
-	if f.step_blend>0:
+	if id==R.REGENT:
+		near_hand = Vector2(88+6*rock,-170+8*wave)
+		far_hand = Vector2(124,-265+7*wave)
+	if id==R.SUMI:
+		near_hand += Vector2(77,25)
+	var custom = not f.grip and not f.carried and mako_keys and id==R.MAKO and Mako.applies(f) and not (pose=="ready" and f.brace>0)
+	if mako_keys and id==R.MAKO and not custom:
+		Mako.guard(self)
+	if f.step_blend>0 and not custom:
 		footwork(f,prev)
+	if not custom and pose in ["ready","dash","attack"] and not (mako_keys and id==R.MAKO):
+		StylePoses.carry(self,f)
 	if f.y<0:
 		airborne(f)
+		StylePoses.flight(self,smoothstep(0,128,-f.y)*(1-t))
 	elif prev!=null:
 		if not prev.grounded:
 			landing = 10
@@ -226,32 +245,50 @@ func _init(f,clock: float,frame_tick: int=0,prev=null):
 		near_hand += Vector2(-38,36)*pull
 		far_hand += Vector2(-16,19)*pull
 		wind = maxf(wind,t)
+	if custom:
+		Mako.draw_pose(self,f,prev)
+		return
 	match pose:
 		"cast","super","rush","rise":
 			surge = pose=="super"
-			projectile = pose=="cast" or (surge and R.DATA[id].ranged)
-			if projectile:
+			projectile = a.projectile
+			if a.tech and a.tech!="classic":
+				ArtPoses.apply(self,f)
+			elif projectile:
 				cast(a)
 			elif pose=="rise":
-				rise()
+				if id in Duel.Styles.PLANTED:
+					StylePoses.planted_rise(self)
+				else:
+					rise()
 			else:
 				rush(a)
 		"attack":
-			normal(f,a)
+			if a.tech and a.tech!="classic":
+				ArtPoses.apply(self,f)
+			elif a.signature:
+				StylePoses.apply(self,f)
+			else:
+				normal(f,a)
+				StylePoses.basic(self,f)
 		"dash":
 			dash(f)
-		"guard":
-			var brace = smoothstep(0,6,f.stun)
-			twist -= 0.48*brace
-			near_wrist -= 0.24*brace
-			far_wrist += 0.21*brace
-			shoulder_roll += 13*brace
-			var give = 1.0-smoothstep(0,6,f.age)
-			hip += Vector2(-14,16)*give
-			lean = lerpf(lean,0.09-give*0.27,brace)
-			var shield = hip+Vector2(95-15*give,-132+f.blend*21)
-			near_hand = near_hand.lerp(shield+Vector2(-24,-20),brace)
-			far_hand = far_hand.lerp(shield+Vector2(20,13),brace)
+		"ready","guard":
+			# Bring the leading forearm up before contact. Recoil is separate
+			# so changing height never requires waiting for the pose to finish.
+			var give = 1.0-smoothstep(0,6,f.age) if pose=="guard" else 0.0
+			var brace = maxf(f.brace,give)
+			if brace>0:
+				twist -= 0.48*brace
+				near_wrist -= 0.32*brace
+				far_wrist += 0.28*brace
+				shoulder_roll += 11*brace
+				hip += Vector2(-11,8)*brace+Vector2(-13,11)*give
+				lean = lerpf(lean,0.07+bent*0.36-give*0.21,brace)
+				head_tilt += 0.13*brace
+				var shield = hip+Vector2(99+bent*31-give*14,-143+bent*69)
+				near_hand = near_hand.lerp(shield+Vector2(-28,-15),brace)
+				far_hand = far_hand.lerp(shield+Vector2(27,19+bent*13),brace)
 		"hurt":
 			var recoil = smoothstep(0,10,f.stun)
 			var shock = recoil*(1.0-smoothstep(0,8,f.age))
@@ -290,15 +327,37 @@ func _init(f,clock: float,frame_tick: int=0,prev=null):
 				near_hand = near_hand.lerp(Vector2(-67,-57),impact)
 				boot_angle = -1.04*turn
 				flex *= 1.0-turn
+			elif not f.carried:
+				hip.x -= f.force*19*whip
+				lean += f.force*(0.22*whip-0.19*shock)
+				rear.x -= 37*f.force*whip
+				front.y -= 16*shock*f.force
 		"down":
 			knockdown(f)
+			if f.roll:
+				var gather = sin(PI*f.stun/10.0)
+				hip.y += 52*gather
+				front += Vector2(-46,-46)*gather
+				flex += 0.65*gather
+				lean += 0.43*gather
 		"win":
-			lean = -0.12
-			near_hand = Vector2(-46,-440+wave*9)
-			far_hand = Vector2(73,-213)
+			preload("rivals.gd").celebrate(self,f)
 
+	if f.salute:
+		preload("rivals.gd").salute(self,f)
+	if f.grip or f.carried:
+		Duel.Grapple.pose(self,f)
+	elif not a.is_empty() and a.strength==2 and grounded and not a.air and move!="throw":
+		var mass = 1.6 if id in [R.ROOK,R.CRAG,R.BRASS,R.REGENT] else 0.83
+		var settle = sin(PI*clampf(float(elapsed-a.active)/(a.end-a.start-a.active),0,1))
+		hip += Vector2(-10,14)*pull*mass+Vector2(11,9)*settle*mass
+		head_tilt += mass*(0.16*pull-0.11*settle)
+		shoulder_roll += mass*(-8*pull-7*settle)
+		rear_angle -= 0.19*settle
 	if prev!=null:
 		transition(f,prev)
+		if prev.keyed or prev.key_exit>0:
+			Mako.release(self,prev,f)
 	if grounded:
 		# Keep a rolling heel above the ground even on the largest boot.
 		front.y = minf(front.y,sole(boot_angle))
@@ -313,11 +372,17 @@ func _init(f,clock: float,frame_tick: int=0,prev=null):
 		Contact.KICK: tip = front+Vector2(31,-9)
 		Contact.LEADING: tip = near_hand if near_hand.x>=far_hand.x else far_hand
 	body = Anatomy.new(self,prev)
+	if key_exit:
+		Mako.ease_joints(body,prev.body,key_exit*0.2)
 
 static func sole(angle):
 	return -maxf(26.0*cos(angle)-29*sin(angle),28*cos(angle)+51*sin(angle))
 
 func transition(f,prev):
+	# Both arms and the support leg carry a signature's silhouette. Its
+	# passing poses already interpolate both sides of each contact.
+	if (tech or Duel.Styles.signature(f)) and extension>=1.0:
+		return
 	# Overlap the chest and the balance arm with fast changes of guard.
 	# The attacking hand and foot remain locked to their authored paths.
 	var travel = (hip-prev.hip).length()
@@ -354,12 +419,12 @@ func transition(f,prev):
 # local pixel back for each pixel the body advances. Only the free foot swings.
 func footwork(f,prev):
 	var step = f.step_blend
-	var distance = 68.0 if id in [R.ROOK,R.BRASS,R.CRAG,R.REGENT] else 77.0
-	if prev!=null and prev.gait_on:
+	var distance = float(Duel.Styles.BOOK[id].stride)
+	if prev!=null and prev.gait_on and not prev.keyed:
 		phase = prev.phase
 	if f.walk:
 		var travel = (origin.x-prev.origin.x)*dir if prev!=null else 0.0
-		if prev==null or not prev.gait_on:
+		if prev==null or not prev.gait_on or prev.keyed:
 			phase = 0.5 if f.walk>0 else 1.5
 		phase = fposmod(phase+travel/distance,2.0)
 	gait_on = step>0
@@ -638,15 +703,15 @@ func cast(a):
 	var gather = smoothstep(0,0.53,1+float(elapsed)/a.start)*(1-release)
 	var kickback = sin(PI*clampf(elapsed/9.0,0,1))
 	var turn = smoothstep(-7,-1,elapsed)*t
-	twist += (0.72*gather-0.89*turn if id in [R.MAKO,R.KITE,R.SUMI,R.VOLT,R.PEONY,R.ZEPH] else 0.69*turn-0.52*gather)
+	twist += (0.72*gather-0.89*turn if id in [R.MAKO,R.SUMI,R.PEONY] else 0.69*turn-0.52*gather)
 	flex += 0.31*gather+0.24*turn-0.35*kickback
 	rear_angle += 0.26*turn
 	rear.y -= 11*turn
 	front.y -= 17*gather
 	var y = -R.DATA[id].shot.height
-	var low = id in [R.RILL,R.TAIGA,R.BRASS,R.CRAG,R.BRIAR]
-	var single = id in [R.MAKO,R.PEONY,R.SUMI,R.KITE,R.VEX,R.VOLT,R.ZEPH,R.CORAL,R.BRIAR]
-	var spread = 66 if id==R.LUMA else (48 if id==R.NYX else 24)
+	var low = id in [R.TAIGA,R.BRASS]
+	var single = id in [R.MAKO,R.PEONY,R.SUMI]
+	var spread = 24
 	shoulder_roll += (-16 if single else 9)*turn+12*gather-9*kickback
 	far_wrist += 0.34*gather-0.29*turn+0.27*kickback
 	near_wrist += -0.29*gather+0.26*turn-0.23*kickback
@@ -661,37 +726,19 @@ func cast(a):
 	if id==R.MAKO:
 		far_hand += Vector2(-130,-114)*gather
 		lean -= 0.27*gather
-	elif id==R.KITE:
-		far_hand.y -= 85*gather
-		front += Vector2(-31,-85)*gather
-	elif id==R.ROOK:
-		near_hand += Vector2(-54,43)*gather
-		hip.x -= 23*gather
 	elif id==R.PEONY:
 		near_hand = near_hand.lerp(Vector2(3,-294),gather)
 	elif id==R.SUMI:
 		lean -= 0.31*t
 		far_hand += Vector2(-17,-106)*gather
-	elif id==R.REGENT:
-		near_hand += Vector2(-66,71)*gather
-		far_hand += Vector2(11,-83)*gather
-		lean += 0.17*t
 	elif id==R.TAIGA:
 		near_hand += Vector2(-59,-17)*gather
-	elif id==R.VOLT:
-		near_hand = near_hand.lerp(Vector2(51,-281),gather)
 	far_hand = far_hand.lerp(aim+Vector2(3,0 if single else -spread),t)
 	if single:
 		var off = Vector2(-103,-181)
 		match id:
 			R.PEONY: off = Vector2(-127,-338)
 			R.SUMI: off = Vector2(-112,-234)
-			R.VOLT: off = Vector2(91,-275)
-			R.KITE: off = Vector2(-79,-131)
-			R.VEX: off = Vector2(-85,-292)
-			R.ZEPH: off = Vector2(-145,-217)
-			R.CORAL: off = Vector2(83,-287)
-			R.BRIAR: off = Vector2(-91,-225)
 		near_hand = near_hand.lerp(off,t)
 	else:
 		near_hand = near_hand.lerp(aim+Vector2(-9,spread),t)

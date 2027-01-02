@@ -20,6 +20,7 @@ func _init():
 		pages.append(load("res://art/flint_cels/flint_%02d.png"%i))
 
 static func strike(a):
+	if a.move=="ultimate": return "Heavy"
 	if a.air:
 		return "Dive" if a.move.ends_with("k") else "AirFist"
 	if a.move!="throw" and a.height in [56,161]:
@@ -45,9 +46,9 @@ func sample(f,p,prev):
 	elif f.pose=="hurt":
 		clip = "Fall" if f.fall else "Reel"
 		frame = f.age
-	elif f.pose=="guard":
+	elif f.pose=="guard" or (f.pose=="ready" and f.brace>0):
 		clip = "Duck" if f.crouch else "Block"
-		frame = mini(5,f.stun+1)
+		frame = 5 if f.pose=="guard" else roundi(5*f.brace)
 	elif f.pose=="dash":
 		clip = "Dash" if f.vx*f.dir>0 else "Retreat"
 		frame = f.age

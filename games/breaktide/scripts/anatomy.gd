@@ -43,7 +43,9 @@ static func socket(at: Vector2,hand: Vector2) -> Vector2:
 	var d = hand-at
 	return at+d.normalized()*clampf((d.length()-129)*0.43,0,22)
 
-func _init(p,prior=null):
+func _init(p=null,prior=null):
+	if p==null:
+		return
 	rotation = clampf(p.twist,-1.2,1.2)
 	var deep_bend = smoothstep(0.84,1.36,absf(p.lean))
 	pelvis = p.lean*(0.53+0.47*deep_bend)-p.flex*0.39+rotation*0.11

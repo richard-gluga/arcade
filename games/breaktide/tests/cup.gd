@@ -62,6 +62,7 @@ func run():
 	game.pick = [R.REGENT,R.MAKO]
 	game.choose()
 	await snap("unlock")
+	game.commands.open(game.pick[0],false)
 	game.screen = "guide"
 	game.back_to = "select"
 	await snap("guide")

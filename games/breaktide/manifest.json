@@ -3,9 +3,82 @@
   "id": "breaktide",
   "title": "Breaktide",
   "tagline": "Challenge six trophy rivals and take Regent’s crown in a 19-fighter showdown.",
-  "description": "Take on five rivals in Tournament, then face Regent at Moonveil Keep. Retry a lost bout or continue from your last win. Beat the boss to play as Regent. Enter optional Trophy Trials to unlock six more fighters. Throw Crag, land a Surge on Luma or beat Hex in 20 seconds. Choose from eleven arenas for a six-button duel. Fight through a shower of sparks in Cinder Forge or under the northern lights on Aurora Pass. Catch a rival with Mako’s returning blade, break a guard with Brass or reverse a punch with Sumi. Chain jabs into launchers and spend a full gauge on a Surge. Pick both fighters for a first-to-two CPU duel or a shared-screen match. Practice with unlimited meter and a dummy that can guard or fight back.",
-  "version": "0.9.1",
+  "description": "Learn the basics in Fight School. Take on five rivals in Tournament, then face Regent at Moonveil Keep. Retry a lost bout or continue from your last win. Beat the boss to play as Regent. Enter optional Trophy Trials to unlock six more fighters. Throw Crag, land a Surge on Luma or beat Hex in 20 seconds. Choose from eleven arenas for a six-button duel. Fight through a shower of sparks in Cinder Forge or under the northern lights on Aurora Pass. Hook a rival with Regent’s trident, spring off Coral’s pool or blink behind a guard with Nyx. Chain jabs into launchers and spend a full gauge on a Surge or an Ultimate that takes half a health bar. Pick both fighters for a first-to-two CPU duel or a shared-screen match. Record a dummy and learn each fighter’s combos in the Training Lab. Take on Survival, Time Attack and Challenges to beat your local records.",
+  "version": "1.0.0-rc.1",
   "changelog": [
+    {
+      "version": "1.0.0-rc.1",
+      "date": "2027-01-02",
+      "changes": [
+        "Pick a mode from the main menu or learn the controls in six hands-on Fight School lessons.",
+        "Fight smarter rivals, hear the correct theme in every arena and use the same fighter artwork in Practice and matches.",
+        "Resume a tournament from the title screen. Local saves now keep a backup."
+      ]
+    },
+    {
+      "version": "0.17.0",
+      "date": "2027-01-02",
+      "changes": [
+        "Try 19 fighter combos, paired throws, parries, quick rolls and directional Ultimate finishes. Rivals adapt to repeated attacks.",
+        "Choose Modern or Classic controls. Record a dummy, inspect hitboxes and practice punishes in the Training Lab.",
+        "Face a personal rival and Regent’s second phase, hear ten new arena themes and chase local records in Survival, Time Attack and Challenges."
+      ]
+    },
+    {
+      "version": "0.16.0",
+      "date": "2027-01-02",
+      "changes": [
+        "Hold back to brace against overheads or down-back to block lows. Either guard stops mid attacks. Switch height between hits and reverse direction when a rival crosses over.",
+        "See the guard height and each successful block under your health bar. Try High guard and Low guard in Practice."
+      ]
+    },
+    {
+      "version": "0.15.0",
+      "date": "2027-01-02",
+      "changes": [
+        "Each of the 19 fighters has a unique Ultimate. Spend a full meter once per round to take half a health bar on a clean hit.",
+        "Open Command List to watch each Ultimate, learn the opening attack and see which guard stops it. Practice allows unlimited attempts."
+      ]
+    },
+    {
+      "version": "0.14.0",
+      "date": "2027-01-02",
+      "changes": [
+        "Open Command List from fighter select or Pause to browse all 19 fighters, including locked rivals. See directional inputs, shortcuts and standing attack stats.",
+        "Watch looping demonstrations of every special, Surge, standing attack and throw without leaving your match."
+      ]
+    },
+    {
+      "version": "0.13.0",
+      "date": "2027-01-02",
+      "changes": [
+        "All 19 fighters have their own standing move sets. Vault into air combos with Kite, snare ankles with Briar or record a delayed strike with Hex.",
+        "Open Moves and press Left or Right to see button effects, startup and damage. CPU rivals now react to traps, grabs and attacks from the air."
+      ]
+    },
+    {
+      "version": "0.12.0",
+      "date": "2027-01-01",
+      "changes": [
+        "All 19 fighters have their own special attack sounds and voices. Listen for Mako’s returning cutter, Taiga’s cracking ice and Hex’s digital stutter.",
+        "Pause and switch Voices off to keep the music and fight effects without battle cries."
+      ]
+    },
+    {
+      "version": "0.11.0",
+      "date": "2027-01-01",
+      "changes": [
+        "All 19 fighters have a signature standing heavy attack, distinct movement and new effects. Try Brass’s chain pull, Sumi’s reflection or Taiga’s overhead throw.",
+        "Open the move list to see each fighter’s strengths, weaknesses and signature button. CPU opponents now vary their spacing and follow-ups."
+      ]
+    },
+    {
+      "version": "0.10.0",
+      "date": "2027-01-01",
+      "changes": [
+        "Choose Mako in Practice and pause to compare a new fighting stance, footwork, six standing attacks and Sky Cutter with the original animations."
+      ]
+    },
     {
       "version": "0.9.1",
       "date": "2026-12-31",
@@ -138,7 +211,7 @@
     "tools": ["OpenAI Codex","ImageGen","Sound"],
     "scope": ["code","2d-art","3d-models","sfx","music","level-design","writing","testing"],
     "prompts_doc": "ARTWORK.md",
-    "notes": "Original stages and portraits, animated cel artwork, an offline Blender rig for Flint sprites, combat, effects, instrumental music and tests."
+    "notes": "Original stages and portraits, animated cel artwork, an offline Blender rig for Flint sprites, combat, effects, fighter voices, instrumental music and tests."
   },
   "media": {
     "icon": "art/icon.svg",

@@ -15,6 +15,10 @@ func run():
 	print("Motion review ",root.size," Full ",game.full)
 	if "--highlights" in args:
 		await highlights()
+	elif "--techniques" in args:
+		for id in R.COUNT:
+			for move in ["mp","mk","hk","super"]:
+				await sample(id,move)
 	elif "--roster" in args:
 		for id in R.COUNT:
 			for move in (Duel.SPECIAL if "--specials" in args else NORMAL+Duel.SPECIAL):
@@ -42,11 +46,18 @@ func sample(id,move,timing=false):
 	var a = d.fighters[0]
 	var b = d.fighters[1]
 	var range_x = 300
+	var form = Duel.Arts.BOOK[id].get(move,[])
+	var projectile = not form and (move=="cast" or (move=="super" and R.DATA[id].ranged))
 	if move=="throw":
 		range_x = 168
 	elif move=="rise":
 		range_x = 184
-	elif move=="cast" or (move=="super" and R.DATA[id].ranged):
+	elif form:
+		if form[0] in ["sow","copy","eclipse","pump","whirlpool","flood"]:
+			range_x = 287
+		else:
+			range_x = form[5]+min(70,form[7])+44
+	elif projectile:
 		range_x = 810
 	elif move in ["rush","super"]:
 		range_x = 485
@@ -63,8 +74,9 @@ func sample(id,move,timing=false):
 	var start = a.action.start
 	var active = a.action.active
 	var label = "%02d-%s"%[id,move]
-	var projectile = move=="cast" or (move=="super" and R.DATA[id].ranged)
 	var when = start+(8 if projectile else (5 if move=="rush" else (7 if move=="super" else (3 if move=="rise" else 0))))
+	if a.action.rule=="pool":
+		when = start+min(17,a.action.end-start-1)
 	var frames = [when]
 	if timing:
 		frames = [roundi(start*0.5),start-1,start,start+3,start+active+2,a.action.end-4]

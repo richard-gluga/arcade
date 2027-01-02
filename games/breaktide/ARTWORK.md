@@ -2,6 +2,28 @@
 
 Open Slop Arcade created the fighters, rig, setting and original game artwork for Breaktide. The assets use no franchise sprites, traced poses or sampled game audio. The source project is MIT licensed. Noto Sans Display Bold and Black Italic retain their SIL Open Font License in [art/OFL.txt](art/OFL.txt).
 
+## Console menus in 1.0.0-rc.1
+
+Frame the title with the gold-edged cream lettering from fighter select. Keep a dark strip down the left and put a large portrait on the right. Changing mode slides a new portrait into place. The cyan highlight and arrow identify the selected row, while the nearby gold text shows the roster count, next tournament bout, best score or lesson progress. Keep prompts and labels inside the 4:3 area and extend the background for 16:9.
+
+Fight School uses the regular 2D fighters and combat HUD. Place the goal between the health bars and the fighters and clear it during an Ultimate. Show the impact or block when the player succeeds. Keep the same fighter poses in Practice and in a scored bout. The alternate Mako and Flint studies are available with desktop launch flags.
+
+## Contact and stage direction in 0.17
+
+Keep the layered 2D fighters. The throw pair now shares one grip clock. Lead the movement with the hips, keep the attacker’s planted foot on the floor and release the rival along a fighter-specific arc. Rook drives down, Mako lifts a knee to kick away and Taiga turns the rival over the back. Vary the shoulder windup with the attacker’s mass and the victim’s recoil with the force and height of the hit. Use the opening salute and victory gesture to give the same stance a different rhythm before and after the fight.
+
+Knockdowns send ripples, sparks or streaks through the background. Keep the active silhouettes in front. Regent’s second phase casts a red wash over Moonveil Keep and marks the crown’s landing strip in gold. Preserve the warning and its text at both effects levels.
+
+## Stage music
+
+Open Slop Arcade used Sound to generate two original instrumental suites. The first supplies Neon Koi, Aurora Pass, Cinder Forge, Petal Gate and Abyss Station. The second supplies Sunken Dynasty, Sky Armada, Moonveil Keep, Titan Grove and Carnival Hill. The direction called for melodic electronic rock, bright orchestral strings, industrial guitar, woodwinds and spare sonar pulses in the first suite. The second moves through plucked leads, nautical brass, ominous organ, forest percussion and a carnival horn section. Each cue was cut to its own loop, crossfaded for 240 ms, loudness-normalized and encoded as 48 kHz stereo Ogg Vorbis. Lantern Quay retains the original theme.
+
+## Ultimate effects
+
+Open Slop Arcade drew the 19 Ultimate scenes in [ultimate_art.gd](scripts/ultimate_art.gd). The [move table](scripts/ultimate.gd) pairs two body poses with a guard height, reach, advance, sound cue and exit velocity. Keep the windup in stage coordinates so an opponent can judge the gap. On contact, bring the fighters into a shared close view and mirror the scenery with the attacker. Leave the title and HUD upright. Blend back to the saved stage positions before resuming the fight.
+
+The animation uses 84 reference beats. Each fighter reaches beat 59 after 39 to 59 combat ticks, then releases over 25 ticks. Earlier strikes can pay part of the fixed damage. Only the last hit can finish a round. The optional direction prompt changes to gold on selection. Use the fighter’s existing effort, signature, technique and Surge effects as separate beats. The hit accent and health change share a tick. Preserve the silhouettes in Light, reducing secondary particles, lightning branches and motion trails. The Command List plays the same sequence silently.
+
 ## Flint in Practice
 
 Player one’s Flint in Practice uses sprites rendered from an original Blender model. Pause to inspect a single frame. The existing character and a six-pose ImageGen concept study of his rear straight informed the design. The rig has sculpted hair locks, face and bandage, a separate vest over the tank, weighted trouser folds, boxing gloves and high tops. The red crest, split sash and lightning buckle read from the side. The back emblem appears when the shoulder crosses the body.
@@ -15,7 +37,7 @@ For the heavy punch, turn the belt first, transfer the load through the back foo
 * [pose.gd](scripts/pose.gd) samples the fight at 60 Hz. Walking uses distance travelled to keep the supporting boot planted. The belt, shoulders and striking limb have separate timing. A kick returns along a folded path, and a landing compresses the legs according to the speed of the fall. A cancel blends out of the last pose during startup. The simulation still decides when a strike connects.
 * [anatomy.gd](scripts/anatomy.gd) bends the spine at the waist and ribs, rolls each shoulder into reach and keeps the elbows and knees visible when a limb folds towards the viewer. The existing head drawing follows the neck with a short delay. [fighter.gd](scripts/fighter.gd) maps the costume across moving strips that curve with the torso, sleeves and trousers. Folds cross the elbows and knees. Cloth trails the body as it turns.
 * The camera follows the midpoint of the pair. Power colors light the costumes and boards. [strokes.gd](scripts/strokes.gd) draws tapered sweeps, impact sparks, guard arcs and projectile paths in Godot. The simulation pauses these along with the limbs during a hit freeze. Full adds a translucent, earlier pose during fast motion. Both tiers keep the same attack silhouette and timing. The special effects use original geometry and the existing palette.
-* The 48-second original instrumental from Sound has 5 ms and 12 ms fades at the loop edges. The game uses a local Vorbis encode. [sound.gd](scripts/sound.gd) creates the separate impact, guard, motion and menu effects from noise and swept oscillators at startup.
+* The 48-second original instrumental from Sound has 5 ms and 12 ms fades at the loop edges. The game uses a local Vorbis encode. [sound.gd](scripts/sound.gd) loads the fighter recordings and creates the original menu tones from noise and swept oscillators at startup.
 
 ## Stages
 
@@ -59,6 +81,25 @@ Each fighter used the right-facing head composition above. The direction called 
 * **Briar** — Forest ranger with a tan complexion, two green cheek stripes, sharp green eyes, an emerald mane with lime edges and a bright orange ribbon.
 * **Hex** — Cyborg in a black racing helmet with pixel eyes, earphones, swept cyan antennas, a black chrome jaw and a hot pink digital grin.
 
+## Fighter recordings
+
+Open Slop Arcade used Sound for original effects and separate dry performances from 19 different VoiceCaster catalog voices. The effects brief called for isolated one-shots with a strong immediate attack and a short decay. The vocal direction called for a short martial arts effort, a sharp attack call and a projected battle cry, recorded close with pauses between lines. Edited takes include level matching, trimmed silence, pitch shifts, filtered doubles for masked and mechanical fighters, and short delayed tails on Surges. Mako and Rill reuse their short attack phrases in the Surge mix.
+
+| Fighter | Main sound | Fighter | Main sound |
+| --- | --- | --- | --- |
+| Flint | Flame burst and crackle | Sumi | Wet brush across paper |
+| Rill | Water whip | Taiga | Fracturing ice |
+| Rook | Hammer on an anvil | Regent | Deep pressure wave |
+| Nyx | Singing blade | Zeph | Wing beats |
+| Kite | Spiralling wind | Coral | Bubbles popping |
+| Vex | Claw scrape | Crag | Breaking rock |
+| Mako | Turbine winding up | Luma | Glass bell |
+| Brass | Anchor chain | Briar | Snapping branches |
+| Peony | Fan and silk | Hex | Digital stutter |
+| Volt | Electrical arc | | |
+
+The [bank index](audio/banks.gd) lists the exclusive end frame of each cue in a 32 kHz, mono, signed 16-bit PCM WAV. Start at frame zero and use the previous end as the next start. The lowercase fighter names identify the files. The MOVES order covers five releases, a follow-up, a clean-hit accent and three voice clips. The shared impact file uses COMMON order. For a replacement, fade the edges, match the loudness, adjust subsequent frame ends by the change in clip length and reimport with compression, trimming and normalization disabled. The [mixer](scripts/sound.gd) slices the banks once when loading and plays local streams at fight time. The original music loop is unchanged.
+
 ## Sound prompt
 
 Seamless instrumental loop for a high-energy Japanese arcade fighting game set on an ocean pier at sunset. 160 bpm in 4/4, 32 bars, full force from first beat. Funky slap bass, punchy sampled breakbeat kit, crunchy syncopated rhythm electric guitar chords with bright soaring brassy synth lead, spirited shamisen plucks. Restless, melodic, triumphant. D minor to B flat to C then A7, middle section with drum breaks. Punctuate end with a fill that leads directly back to bar one. Studio mix. No speech, no effects, no vocals.
@@ -71,3 +112,9 @@ Lead with the silhouettes of the two fighters, then the space the attack crosses
 In the layered version, turn the wrist relative to the forearm and roll one shoulder up while the other drops. The forward knee leads the boot into the kick. Leave room above the forearm for the eyes and keep the upper streak in front of the face. The supporting ankle tracks the floor while walking and the rear heel pivots around the toe on a punch. At contact the striking extremity holds while the cloth and chin finish moving.
 
 For the rendered version, the two lead-in clips and eight ways to plant the feet connect the guard to different points in the stride. The 31 actions include both heavy impacts. Preserve those landmarks when editing the follow-through in Blender.
+
+## Distinct fighting styles in 0.13
+
+On the first exchange, read the fighter’s weapon or weight shift, then its line of attack, then the hit or guard response. Use the existing hand-painted figures and 60 Hz timing. Give a long weapon a visible handle, guard and tip, with a dark edge against bright skies and a warm rim against night. A grip stays attached through windup and recovery. A sweep follows the floor. A vault leaves the deck. A trap shows its footprint before it can hit. Avoid giving every move a glowing round core.
+
+Keep the existing camera, life bars and meter clear at 1280 × 960, with extra scenery at 1920 × 1080. Preserve weapon silhouettes, warning marks and contact frames in Light. Reserve afterimages and additional sparks for Full. Review Regent’s trident at close range and at its tip with the HUD visible before expanding the techniques.

@@ -20,6 +20,7 @@ func run():
 	var classic = "--original" in args
 	var artist = game.artist
 	game.mode = 2
+	game.flint_preview = true
 	game.shake_on = false
 	for i in SHOTS.size():
 		var shot = SHOTS[i]
