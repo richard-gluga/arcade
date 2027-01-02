@@ -1,0 +1,590 @@
+{
+  "contracts": ["Ion storms","Elite engineers","Volatile ammo","No repair crates"],
+  "counters": ["Standard patrol","EMP traps & flak","Sensors & firewalls","Mobile SAM network","Reactive reinforcements"],
+  "factions": [
+    [
+      "Iron Directorate",
+      "Marshal Vane",
+      "Anvil",
+      "Dreadnought",
+      "Steam lines feed heavy armor. Overload boilers or derail the supply train.",
+      "Destroy both rear vents to breach the landship."
+    ],
+    ["Obsidian Covenant","Archon Kael","Vesper","Widowmaker","Hidden cells deploy ambushes. Burn tunnels and turn cloak fields.","Scan for the real stalker among its holograms."],
+    [
+      "Aegis Lattice",
+      "Unit 00-OPTIMA",
+      "Unit 09-AEGIS",
+      "Sovereign",
+      "Linked prisms amplify damage. Hack a pylon to suppress all shields.",
+      "Break the four orbiting pylons before attacking the carrier."
+    ]
+  ],
+  "factors": [0.2,0.3,0.4,0.5],
+  "hulls": [
+    {
+      "name": "Vanguard",
+      "role": "Main battle tank",
+      "slots": "HLU",
+      "hp": 480,
+      "speed": 9,
+      "traverse": 4.2,
+      "mass": 20,
+      "power": 17,
+      "thermal": 17,
+      "guns": [1,2,3],
+      "active": [4,1],
+      "info": "Pivot tracks crush infantry and breach concrete.",
+      "price": 0
+    },
+    {
+      "name": "Jackal",
+      "role": "Recon buggy",
+      "slots": "LU",
+      "hp": 235,
+      "speed": 16,
+      "traverse": 7,
+      "mass": 9,
+      "power": 10,
+      "thermal": 10,
+      "guns": [0,3],
+      "active": [3,10],
+      "info": "Wide radar, evasion at speed and double hack speed.",
+      "price": 0
+    },
+    {
+      "name": "Bastion",
+      "role": "Combat APC",
+      "slots": "LLUU",
+      "hp": 385,
+      "speed": 11,
+      "traverse": 5.2,
+      "mass": 16,
+      "power": 18,
+      "thermal": 15,
+      "guns": [2,0,3,8],
+      "active": [8,4],
+      "info": "Double hacks, repair aura and automatic sentry drops.",
+      "price": 0
+    },
+    {
+      "name": "Manta",
+      "role": "Hover skimmer",
+      "slots": "MMU",
+      "hp": 220,
+      "speed": 14,
+      "traverse": 6,
+      "mass": 16,
+      "power": 22,
+      "thermal": 17,
+      "guns": [5,6,8],
+      "active": [7,3],
+      "info": "Strafe over water and mines with a 160 HP shield.",
+      "price": 800
+    },
+    {
+      "name": "Atlas",
+      "role": "Assault walker",
+      "slots": "MMH",
+      "hp": 520,
+      "speed": 8,
+      "traverse": 3.9,
+      "mass": 25,
+      "power": 24,
+      "thermal": 21,
+      "guns": [9,5,4],
+      "active": [5,4],
+      "info": "Walk and fire over cover. Boost to jump cliffs.",
+      "price": 1200
+    },
+    {
+      "name": "Kestrel",
+      "role": "Low-alt gunship",
+      "slots": "MML",
+      "hp": 255,
+      "speed": 15,
+      "traverse": 6.5,
+      "mass": 14,
+      "power": 20,
+      "thermal": 16,
+      "guns": [6,5,0],
+      "active": [1,5],
+      "info": "Fly over obstacles. Watch heat and avoid flak.",
+      "price": 1550
+    },
+    {
+      "name": "Goliath",
+      "role": "Mammoth siege",
+      "slots": "HHMMU",
+      "hp": 790,
+      "speed": 6,
+      "traverse": 2.9,
+      "mass": 36,
+      "power": 30,
+      "thermal": 30,
+      "guns": [1,7,5,6,3],
+      "active": [2,4],
+      "info": "Dual reactors and linked guns. Slow redeployment.",
+      "price": 2100
+    },
+    {
+      "name": "Ram",
+      "role": "Line breaker",
+      "slots": "HMU",
+      "hp": 620,
+      "speed": 8.1,
+      "traverse": 3.9,
+      "mass": 26,
+      "power": 22,
+      "thermal": 22,
+      "guns": [1,2,8],
+      "active": [2,4],
+      "info": "Four track pods break walls. Boost releases a shock wave that stuns and damages nearby enemies.",
+      "price": -1
+    },
+    {
+      "name": "Nightjar",
+      "role": "Infiltration skimmer",
+      "slots": "LLU",
+      "hp": 260,
+      "speed": 16,
+      "traverse": 7.5,
+      "mass": 14,
+      "power": 18,
+      "thermal": 16,
+      "guns": [0,2,3],
+      "active": [10,5],
+      "info": "Skims water and mines. Boost leaves a decoy and cloaks you for three seconds. Double hack speed.",
+      "price": -1
+    },
+    {
+      "name": "Seraph",
+      "role": "Quadruped carrier",
+      "slots": "MLU",
+      "hp": 435,
+      "speed": 10,
+      "traverse": 5.5,
+      "mass": 19,
+      "power": 23,
+      "thermal": 20,
+      "guns": [6,0,8],
+      "active": [7,4],
+      "info": "Steps over low walls. Two autonomous gun drones orbit the hull and rebuild after destruction.",
+      "price": -1
+    }
+  ],
+  "missions": [
+    {
+      "name": "Breaker Pass",
+      "type": "Base cracker",
+      "goal": "Silence the gate cannon",
+      "brief": "Silence the gate gun, defend the landing zone and cut a turbine to expose the command center.",
+      "f": 0,
+      "mode": "siege"
+    },
+    {
+      "name": "Dead Letter",
+      "type": "Deep recon",
+      "goal": "Hack the intel node",
+      "brief": "Hack the uplink, overload the depot and return to drop before lockdown.",
+      "effect": "air",
+      "f": 0,
+      "mode": "intel"
+    },
+    {
+      "name": "Red Freight",
+      "type": "Interception",
+      "goal": "Intercept the commander",
+      "brief": "Hunt the command carrier before it escapes along the east highway.",
+      "effect": "armor",
+      "f": 0,
+      "mode": "hunt"
+    },
+    {"name":"Sentry Hill","type":"Hold the line","goal":"Protect the relay","brief":"Survive three assaults. Spend field requisition on defenses between waves.","f":0,"mode":"hold"},
+    {"name":"Iron Crown","type":"Landship","goal":"Destroy the Dreadnought","brief":"Destroy both rear vents to breach the landship.","f":0,"mode":"boss"},
+    {
+      "name": "Cinder Run",
+      "type": "Convoy ambush",
+      "goal": "Stop the supply column",
+      "brief": "Destroy three trucks before they cross the valley. Fire travels along the pipeline.",
+      "f": 1,
+      "mode": "ambush"
+    },
+    {
+      "name": "Black Vault",
+      "type": "Core heist",
+      "goal": "Tether the core",
+      "brief": "Hack the lab, then carry its core to drop. Expect slower movement, no cloak and a full response.",
+      "effect": "armor",
+      "f": 1,
+      "mode": "heist"
+    },
+    {"name":"Glass Hammer","type":"Doomsday clock","goal":"Destroy the missile silo","brief":"Overload generators to reset the launch sequence.","effect":"air","f":1,"mode":"clock"},
+    {
+      "name": "Long Shadow",
+      "type": "Convoy escort",
+      "goal": "Escort the trucks",
+      "brief": "Signal stop or go and stay close to share capacitor shielding. Bring one truck across.",
+      "f": 1,
+      "mode": "escort"
+    },
+    {"name":"Veil of Ash","type":"Stalker","goal":"Destroy the Widowmaker","brief":"Scan for the real stalker among its holograms.","f":1,"mode":"boss"},
+    {"name":"Cold Claim","type":"Scrapyard","goal":"Capture crystal sectors","brief":"Stand inside a ring to claim it. Race enemy collectors to 100 resources.","f":2,"mode":"scrap"},
+    {
+      "name": "Ghost Signal",
+      "type": "Deep recon",
+      "goal": "Hack the intel node",
+      "brief": "Hack the uplink, overload the depot and return before lockdown.",
+      "effect": "air",
+      "f": 2,
+      "mode": "intel"
+    },
+    {"name":"White Night","type":"Core heist","goal":"Tether the core","brief":"Steal the lab core and return to drop under red alert.","effect":"armor","f":2,"mode":"heist"},
+    {"name":"Last Light","type":"Doomsday clock","goal":"Destroy the ion array","brief":"Overload relays to reset the countdown.","f":2,"mode":"clock"},
+    {"name":"Sky Burial","type":"Orbital carrier","goal":"Destroy the Sovereign","brief":"Break the four orbiting pylons before attacking the carrier.","f":2,"mode":"boss"},
+    {
+      "name": "Iron Tide",
+      "type": "Endless gauntlet",
+      "goal": "Clear the wave",
+      "brief": "Survive across shifting sectors. Choose an augment or extract with your accumulated bounty.",
+      "f": 2,
+      "mode": "endless"
+    },
+    {
+      "name": "Last Freight",
+      "mode": "rescue",
+      "type": "Crew recovery",
+      "goal": "Find the stranded crews",
+      "par": 51,
+      "brief": "Hold inside three rescue circles, then carry the rail crews back to the drop. Each rescue draws pursuers.",
+      "story": [
+        "The last train came through empty. Three crews jumped before the bridge collapsed. Pick them up before Vane seals the cutting.",
+        "A rescued machinist marked three cooling valves on our map. Without those, the entire forge goes dark."
+      ],
+      "points": [[20,65],[49,33],[86,65]],
+      "cache": [68,94],
+      "clue": "Follow the southern road east from your drop to the bend.",
+      "f": 0
+    },
+    {
+      "name": "Fuse Alley",
+      "mode": "demolition",
+      "type": "Demolition",
+      "goal": "Prime the cooling valves",
+      "par": 49,
+      "brief": "Stop inside each valve circle to arm a charge. When the last one locks, race back to extraction before the blast.",
+      "story": [
+        "Every track in the capital runs through this forge. Plant charges at all three valves. Leave the main furnace to us.",
+        "The furnace cracked open. Something with four sets of tracks drove out of the fire."
+      ],
+      "points": [[60,68],[22,42],[92,42]],
+      "cache": [22,90],
+      "clue": "Trace the bottom boulevard to its western corner.",
+      "f": 0
+    },
+    {
+      "name": "Anvil Zero",
+      "mode": "recover",
+      "type": "Vault I",
+      "goal": "Disable the Ram",
+      "par": 56,
+      "brief": "Cut power to break the Ram’s armor, dodge its shock fronts and secure the wreck before its crew recovers it.",
+      "story": [
+        "That hull survived a furnace. Its magnetic shoes are drawing current straight from the grid. Pull the plug.",
+        "We found a second stencil beneath the soot. A courier in the salt flats has the rest of these designs."
+      ],
+      "points": [[54,39]],
+      "f": 0
+    },
+    {
+      "name": "Dead Air",
+      "mode": "listen",
+      "type": "Signals intercept",
+      "goal": "Record the transmissions",
+      "par": 54,
+      "brief": "Stop firing inside each receiver circle. Weapons noise breaks the recording. Cloak to stay out of sight.",
+      "story": [
+        "A courier is using abandoned weather stations to send bursts of numbers. We need three clean recordings.",
+        "The numbers are fuel stops. We can trail the courier if we keep moving."
+      ],
+      "points": [[16,61],[52,88],[73,17]],
+      "cache": [34,32],
+      "clue": "Look for a short dead end southeast of insertion.",
+      "f": 1
+    },
+    {
+      "name": "Burn Window",
+      "mode": "sprint",
+      "type": "Fuel run",
+      "goal": "Cross the ignition gate",
+      "par": 30,
+      "brief": "Drive through the gates in sequence. The first gate starts the fuel clock. Each new gate gives you more time and a fresh boost.",
+      "story": [
+        "The courier burned every reserve tank behind her. Ride the last pressure wave and hit every refueling gate.",
+        "The runway ends at a painted wall. The heat trail goes straight through it."
+      ],
+      "points": [[15,69],[51,69],[51,40],[91,40],[91,69],[91,92]],
+      "cache": [51,92],
+      "clue": "Search the south end of the runway before the first gate.",
+      "f": 1
+    },
+    {
+      "name": "False Horizon",
+      "mode": "recover",
+      "type": "Vault II",
+      "goal": "Track the Nightjar",
+      "par": 55,
+      "brief": "Track the real skimmer among the echoes. Its copies have no health bar. Close in on the wreck to recover it.",
+      "story": [
+        "There are six identical radar returns and one pilot. Only a real hull can bleed coolant. Watch for sparks.",
+        "The pilot traded us her transponder. Its final destination is a weather station north of the ice shelf."
+      ],
+      "points": [[51,44]],
+      "f": 1
+    },
+    {
+      "name": "Thunder Snow",
+      "mode": "ground",
+      "type": "Storm control",
+      "goal": "Ground the lightning",
+      "par": 48,
+      "brief": "Stand inside a conductor until the storm targets you. Dodge out before impact. Ground three bolts to clear the pass.",
+      "story": [
+        "The weather station is a lightning gun. Make it strike its own conductors. The red ring is your cue to move.",
+        "The sky has gone quiet. Three charge cells are still sending a pulse down to the harbor."
+      ],
+      "points": [[93,54],[50,33],[21,65]],
+      "cache": [67,18],
+      "clue": "A spur north of the landing zone ends at the signal.",
+      "f": 2
+    },
+    {
+      "name": "Cold Circuit",
+      "mode": "battery",
+      "type": "Reactor siege",
+      "goal": "Recover a charge cell",
+      "par": 50,
+      "brief": "Drive through charge cells to collapse the command shield. Each cell gives a 16-second firing window. Return to any recharged cell if the shield rises.",
+      "story": [
+        "The port is running on stolen cells. Take one to reverse the current and bring down the command shield.",
+        "A machine beneath the harbor just answered. Its leg servos have been running under the ice for years."
+      ],
+      "points": [[30,58],[78,58],[78,25]],
+      "cache": [30,21],
+      "clue": "Take the west quay north past the landing zone.",
+      "f": 2
+    },
+    {
+      "name": "Nine Lives",
+      "mode": "recover",
+      "type": "Vault III",
+      "goal": "Bring down the Seraph",
+      "par": 68,
+      "brief": "Destroy the shield drones before attacking the walker. A second escort launches at half hull. Recover the wreck.",
+      "story": [
+        "There are no pilots down here. Its drones are trying to rebuild the carrier. Bring the machine back intact.",
+        "The missing pilots are home. The machines they left behind now answer to us."
+      ],
+      "points": [[70,48]],
+      "f": 2
+    }
+  ],
+  "modInfo": ["Reload 20% faster","Ignite on impact","Aim at nearby infantry","Brief EMP stun"],
+  "mods": ["Autoloader","Thermite","Smart link","Capacitor"],
+  "modules": [
+    ["Stock drive","No change to mobility.",0,0,0],
+    ["Crusher treads","Breach walls and traps.",3,0,1],
+    ["Stabilizers","Remove movement spread.",1,3,0],
+    ["Amphibious jets","Cross water safely.",1,2,2],
+    ["Stock plating","Standard protection.",0,0,0],
+    ["Sloped composite","Tougher front, fragile rear.",3,0,0],
+    ["Reactive mesh","Resist blasts. Vulnerable to beams.",2,1,1],
+    ["Crystal plate","Heal in crystal fields.",1,3,0],
+    ["Stock core","Standard hardpoints.",0,0,0],
+    ["Medium socket","Replace first light socket. Slower drive.",3,1,1],
+    ["Utility rig","Add a utility socket. Slower drive.",3,1,0],
+    ["Unstable core","Extra output. Boost inflicts heat.",1,-5,-3]
+  ],
+  "par": [65,75,26,100,120,32,80,55,75,120,60,75,70,55,135,90,51,49,56,54,30,55,48,50,68],
+  "skills": [
+    ["Ram boost",7,15,"Burst forward through light vehicles."],
+    ["Point defense",17,26,"Intercept incoming ordnance for 6s."],
+    ["Armor surge",12,22,"Reflect the next heavy hit as shrapnel."],
+    ["Phase cloak",18,32,"Break lock until firing or collision."],
+    ["Nanite repair",24,40,"Repair 40% over 4s. Weapons offline."],
+    ["Overclock",19,32,"Double fire rate without heat for 5s. Brief slowdown follows."],
+    ["Orbital strike",22,46,"Designate a blast after 3s. Disable enemy radar first."],
+    ["EMP",16,35,"Disarm nearby electronics for 4s."],
+    ["Drone bay",22,32,"Launch gun, repair and siphon drones."],
+    ["Decoy",15,20,"Draw fire with a false hull signature."],
+    ["Pulse scan",12,15,"Reveal mines, stealth, cables and weak points."]
+  ],
+  "trees": [
+    ["Vanguard","Rear criticals","Faster promotions","Heroic shields","Double ram damage"],
+    ["Tactician","Quicker hacks","Longer hijacks","Shorter drops","Faster orbital fire"],
+    ["Scavenger","Extra salvage","Second wind","Wider radar","Half blueprint cost"]
+  ],
+  "weapons": [
+    {"name":"Vulcan","slot":"L","weight":2,"draw":3,"heat":3,"delay":0.085,"damage":8,"cost":2,"info":"Rapid fire against troops and shields. Weak against armor."},
+    {"name":"120 mm","slot":"H","weight":9,"draw":4,"heat":6,"delay":0.91,"damage":86,"cost":17,"info":"Heavy shells with splash and knockback. Lead moving targets."},
+    {"name":"Rocket pod","slot":"LM","weight":4,"draw":3,"heat":5,"delay":2.2,"damage":16,"cost":20,"info":"Six unguided rockets in a tight salvo."},
+    {"name":"Acid spray","slot":"LU","weight":2,"draw":3,"heat":2,"delay":0.19,"damage":8,"cost":3,"info":"Corrodes armor for 8 seconds. Short range."},
+    {"name":"Railgun","slot":"H","weight":7,"draw":12,"heat":8,"delay":1.65,"damage":170,"cost":35,"info":"Charges, then pierces everything in a straight line."},
+    {"name":"Flak","slot":"M","weight":5,"draw":4,"heat":4,"delay":0.45,"damage":34,"cost":8,"info":"Proximity airburst shreds troops, missiles and aircraft."},
+    {"name":"Seeker","slot":"M","weight":5,"draw":6,"heat":4,"delay":1.45,"damage":106,"cost":19,"info":"Guided missile. Ideal for mobile targets."},
+    {"name":"Siege mortar","slot":"H","weight":10,"draw":3,"heat":6,"delay":2.3,"damage":162,"cost":26,"info":"Arcing shell. Aim at the ground beyond walls."},
+    {"name":"Mine layer","slot":"U","weight":3,"draw":1,"heat":1,"delay":1.8,"damage":170,"cost":4,"info":"Drops a proximity charge at your tracks."},
+    {"name":"Flamer","slot":"M","weight":5,"draw":3,"heat":6,"delay":0.1,"damage":12,"cost":2,"info":"Wide cone ignites ground and clears garrisons."},
+    {"name":"Prism","slot":"MH","weight":4,"draw":9,"heat":7,"delay":0.08,"damage":5,"cost":2,"info":"Stay on one target to amplify the beam."},
+    {"name":"Tesla coil","slot":"H","weight":8,"draw":11,"heat":9,"delay":1.14,"damage":80,"cost":24,"info":"Chain stun ignores shields and leaps to three targets."},
+    {"name":"Vampire","slot":"H","weight":8,"draw":10,"heat":9,"delay":1,"damage":82,"cost":21,"info":"Prototype Tesla converts 15% of damage to shields."},
+    {"name":"Hydra","slot":"H","weight":9,"draw":4,"heat":6,"delay":2.1,"damage":150,"cost":23,"info":"Prototype mortar scatters three live mines."},
+    {
+      "name": "Rivet gun",
+      "slot": "H",
+      "weight": 8,
+      "draw": 6,
+      "heat": 7,
+      "delay": 0.84,
+      "damage": 48,
+      "cost": 14,
+      "info": "Bolts stick for 0.9s, then detonate. Hit a moving target to carry a blast into its squad."
+    },
+    {
+      "name": "Razor fan",
+      "slot": "L",
+      "weight": 3,
+      "draw": 4,
+      "heat": 4,
+      "delay": 0.53,
+      "damage": 16,
+      "cost": 9,
+      "info": "Five flechettes per trigger pull. Close the distance to land the full spread."
+    },
+    {"name":"Gravity well","slot":"MU","weight":4,"draw":5,"heat":4,"delay":3.4,"damage":118,"cost":22,"info":"Folds infantry and armor into a singularity. Collapses after 1.5s."}
+  ],
+  "calls": [
+    "Pilot, this is Kestrel. Clear the pass.",
+    "Eyes up. Armor on the move.",
+    "Grid down. Push forward.",
+    "Landing zone secure. Call your ride.",
+    "Good hack. They're fighting for us.",
+    "Incoming barrage. Keep moving!",
+    "Hull critical. Find cover!",
+    "Heavy contact. Watch the flanks.",
+    "Target exposed. Hit it now!",
+    "Sector clear. Bring it home.",
+    "Signal lost. I'm pulling you out.",
+    "Convoy's rolling. Stay close.",
+    "New orders. Check your map.",
+    "I see the carrier. This ends here.",
+    "All stations, stand down. The valley is ours."
+  ],
+  "dispatches": [
+    [
+      "Kestrel to Six. Our last evacuation train is trapped north of the pass. Take the gate and give us a landing zone.",
+      "The train is through. We can send scouts into the foundry or chase the command convoy."
+    ],
+    ["Vane has the passenger lists. Copy the uplink and burn the paper trail before his patrols lock us in.","Our people are off the list. The air patrol has lost its orders."],
+    ["The marshal sent his reserve commander east by truck. Stop the carrier at the docks.","Their reserve crews have no orders. The road to the relay is open."],
+    ["These are the only antennas high enough to reach the coast. Hold the ridge while our crews transmit.","We have a signal. Vane is moving his landship into the old city."],
+    [
+      "Vane has turned the city into a fortress. Circle behind his landship and break the steam vents.",
+      "The Directorate has fallen. The last radio burst came from across the salt flats."
+    ],
+    ["Kael is buying the war with stolen fuel. Cut his convoy off at the refinery.","The fuel column is gone. A driver gave us the vault coordinates."],
+    ["The vault holds a navigation core. Get close under cover, then carry it back across the flooded yards.","The core has the coordinates of every Covenant foundry."],
+    ["Their launch rails are hot. Cross the runway, overload a generator for time and break the silo.","The launch crew has abandoned the airfield. Our transports can fly again."],
+    ["The dock crews are defecting. Signal their trucks and keep a shield over them until one gets clear.","We have the crews. They know where Kael hides his war machine."],
+    [
+      "Kael can project a whole squadron into the dust. Track the real Widowmaker through the mirages.",
+      "Kael is silent. Something in the ice has taken control of his remaining forces."
+    ],
+    ["The Lattice is mining crystal to keep its carrier airborne. Capture the quarry before its collectors do.","We have a sample. Every crystal repeats the same distress call."],
+    [
+      "That call belongs to our missing survey team. Trace the uplink through the switchbacks and erase their trail.",
+      "The survey team is alive under the capital. Their flight codes are ours."
+    ],
+    ["The second core can open the capital gates. Bring it north through the frozen shipping lanes.","The gates answer to us. The carrier is turning toward the valley."],
+    ["An ion battery is targeting the shelters. Hit it from the north before it fires.","The shelters are intact. Six, the carrier is all that stands between us and home."],
+    [
+      "The Sovereign hangs over the city. Break its orbiting pylons and pull it out of the sky.",
+      "The lights come back across the valley. The first train home leaves at dawn. Kestrel out."
+    ],
+    ["Hold the forward station. The next wave will find us on a different front.","The last dropship clears the perimeter."],
+    [
+      "The last train came through empty. Three crews jumped before the bridge collapsed. Pick them up before Vane seals the cutting.",
+      "A rescued machinist marked three cooling valves on our map. Without those, the entire forge goes dark."
+    ],
+    [
+      "Every track in the capital runs through this forge. Plant charges at all three valves. Leave the main furnace to us.",
+      "The furnace cracked open. Something with four sets of tracks drove out of the fire."
+    ],
+    [
+      "That hull survived a furnace. Its magnetic shoes are drawing current straight from the grid. Pull the plug.",
+      "We found a second stencil beneath the soot. A courier in the salt flats has the rest of these designs."
+    ],
+    [
+      "A courier is using abandoned weather stations to send bursts of numbers. We need three clean recordings.",
+      "The numbers are fuel stops. We can trail the courier if we keep moving."
+    ],
+    [
+      "The courier burned every reserve tank behind her. Ride the last pressure wave and hit every refueling gate.",
+      "The runway ends at a painted wall. The heat trail goes straight through it."
+    ],
+    [
+      "There are six identical radar returns and one pilot. Only a real hull can bleed coolant. Watch for sparks.",
+      "The pilot traded us her transponder. Its final destination is a weather station north of the ice shelf."
+    ],
+    [
+      "The weather station is a lightning gun. Make it strike its own conductors. The red ring is your cue to move.",
+      "The sky has gone quiet. Three charge cells are still sending a pulse down to the harbor."
+    ],
+    [
+      "The port is running on stolen cells. Take one to reverse the current and bring down the command shield.",
+      "A machine beneath the harbor just answered. Its leg servos have been running under the ice for years."
+    ],
+    [
+      "There are no pilots down here. Its drones are trying to rebuild the carrier. Bring the machine back intact.",
+      "The missing pilots are home. The machines they left behind now answer to us."
+    ]
+  ],
+  "projects": [
+    {"name":"Heat sink","info":"Boost to convert up to 35 heat into shield charge.","cost":1,"requires":16},
+    {"name":"Rivet gun","info":"Heavy mount · Bolts stick to armor and burst a moment later.","cost":3,"requires":17,"weapon":14},
+    {"name":"Ghost relay","info":"A manual hack cloaks your vehicle for five seconds.","cost":1,"requires":19},
+    {"name":"Razor fan","info":"Light mount · Five flechettes shred targets at close range.","cost":3,"requires":20,"weapon":15},
+    {"name":"Flux loop","info":"Every fourth kill restores 35 energy and sends out an EMP.","cost":1,"requires":22},
+    {"name":"Gravity well","info":"Utility or medium · Pulls enemy units together before collapsing.","cost":3,"requires":23,"weapon":16},
+    {"name":"Phoenix","info":"Survive one fatal hit per sortie with a repair and a brief shield.","cost":0,"requires":null}
+  ],
+  "branches": ["Iron","Obsidian","Aegis"],
+  "names": {
+    "plant": "Turbine",
+    "tower": "Cannon",
+    "pill": "Pillbox",
+    "aa": "SAM site",
+    "spire": "Obelisk",
+    "radar": "Radar",
+    "factory": "Factory",
+    "barracks": "Barracks",
+    "helipad": "Helipad",
+    "refinery": "Refinery",
+    "switch": "Rail switch",
+    "repair": "Repair depot",
+    "veil": "Cloak field",
+    "tunnel": "Tunnel",
+    "relay": "Grid relay",
+    "pylon": "Shield pylon",
+    "prism": "Prism array",
+    "intel": "Uplink",
+    "lab": "Research lab",
+    "depot": "Depot",
+    "sensor": "Sensor",
+    "silo": "Crystal silo",
+    "hq": "Command",
+    "clock": "Warhead",
+    "home": "Your relay",
+    "dummy": "Turbine"
+  }
+}
